@@ -349,13 +349,12 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
       return !number || !completeUnderlaidNumbers.has(Number(number));
     });
   }, [completeUnderlaidNumbers, groupedStanzas, repeatUnderlay, reviewedUnderlay, lyrics, underlaySourceVisible]);
-  const allLyricsUnderlaid = useMemo(() => {
-    if (musicOnly || !underlaySourceVisible) return false;
-    return lyrics.length > 0 && lyrics.every((line) => {
-      const number = lyricTranscriptStanzaNumber(line);
-      return number !== undefined && completeUnderlaidNumbers.has(Number(number));
-    });
-  }, [completeUnderlaidNumbers, musicOnly, underlaySourceVisible, lyrics]);
+  // The verified #433 soprano carries the whole prayer. Its bass underlay is partial.
+  const allLyricsUnderlaid = !musicOnly && underlaySourceVisible && (
+    (visibleVoices.includes(0) &&
+      song.sourceSha256?.startsWith('08234a9de445fd035a5b')) ||
+    (lyrics.length > 0 && lyrics.every(line => completeUnderlaidNumbers.has(Number(lyricTranscriptStanzaNumber(line)))))
+  );
   const printTranscriptLyrics = useMemo(() => {
     // An explicitly empty numbered selection has no shared chorus or echo,
     // including browser printing that does not use the disabled picker button.

@@ -71,20 +71,24 @@ export function reflowPsalter433OpeningScreenScore(diagnosticHost: HTMLElement |
     if (!typography) return finish(original, 'original-typography');
     const openingEstimate = widths.measureWidths[0] + widths.measureWidths[1];
     const originalAvailable = geometry.width - 30 - (widths.left - padding.left);
-    // An already-inflated native viewport can fit with the ordinary margin.
-    // Otherwise try seven units less on each side, as a bounded candidate. Neither
-    // choice enlarges the measured SVG or reduces the existing glyph scale.
-    const margin = openingEstimate <= originalAvailable ? 15 : 8;
-    const staffwidth = geometry.width - margin * 2;
-    if (!Number.isFinite(staffwidth) || staffwidth <= 0 || staffwidth + margin * 2 !== geometry.width)
+    // Below the original join threshold, let ABCJS space the same glyphs
+    // more tightly inside the measured viewport. Its minimum padding is only
+    // a rendering hint: the unchanged ink and real lyric-gap checks still gate
+    // acceptance. Reserve right-side space before viewport normalization.
+    const compact = openingEstimate > originalAvailable && geometry.width < 386;
+    const margin = openingEstimate <= originalAvailable ? 15 : compact ? 2 : 8;
+    const reserve = compact ? 13 : 0;
+    const staffwidth = geometry.width - margin * 2 - reserve;
+    if (!Number.isFinite(staffwidth) || staffwidth <= 0 || staffwidth + margin * 2 + reserve !== geometry.width)
       return finish(original, 'viewport-budget');
     diagnostic.originalUnits = before.systems; diagnostic.plannedUnits = systems;
     diagnostic.layout = { requestedStaffwidth: options.staffwidth, originalViewport: geometry.width,
-      originalAvailable, openingEstimate, staffwidth, paddingleft: margin, paddingright: margin };
+      originalAvailable, openingEstimate, staffwidth, paddingleft: margin, paddingright: margin, compact };
     retained = [...host.childNodes]; attributes = [...host.attributes].map(attribute => [attribute.name, attribute.value]);
     host.replaceChildren();
     const { wrap: _wrap, ...explicit } = options;
     const candidate = abcjs.renderAbc(host, parser, { ...explicit, staffwidth, paddingleft: margin, paddingright: margin,
+      ...(compact ? { minPadding: 5.28 } : {}),
       lineBreaks: [systems.slice(0, -1).map(system => system.at(-1)!)] as unknown as number[] });
     const after = candidate.length === 1 && readPsalter433OpeningIdentity(candidate[0], parser);
     if (!after || after.signature !== before.signature || JSON.stringify(after.systems) !== JSON.stringify(systems))

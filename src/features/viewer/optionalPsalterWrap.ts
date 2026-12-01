@@ -8,6 +8,11 @@ import { captureLyricTypography, verifyLyricTypography } from './lyricTypography
 
 const ATTRIBUTE = 'data-psalter211-repeat-wrap';
 const EPSILON = 0.05;
+const nativePartitions = [
+  '[[0,1],[2,3],[4,5],[6,7],[8,9],[10,11],[12,13],[14,15],[16,17],[18,19]]',
+  '[[0,1],[2],[3,4],[5,6],[7,8],[9,10],[11,12],[13,14],[15,16],[17],[18,19]]',
+  '[[0,1],[2,3],[4,5,6],[7,8],[9,10,11],[12,13],[14,15],[16,17],[18,19]]',
+];
 const close = (a: number, b: number) => Number.isFinite(a) && Number.isFinite(b) && Math.abs(a - b) <= EPSILON;
 
 // Exact unchanged canonical and prepared repeat-underlay witnesses.
@@ -39,7 +44,7 @@ function supported(host: HTMLElement, options: abcjs.AbcVisualParams, settings: 
 
 /** Source-bound post-repeat reflow for the reported 75% phone setting.
  * Preserve every pre-repeat boundary, source event, lyric and physical glyph.
- * One bounded whole-unit candidate uses the existing geometry and typography
+ * Bounded whole-unit plans use the existing geometry and typography
  * proofs; unsupported settings or failed proofs retain the original nodes. */
 export function reflowPsalter211RepeatScreenScore(diagnosticHost: HTMLElement | null, host: HTMLElement,
   canonical: string, prepared: string, songId: string | undefined, options: abcjs.AbcVisualParams,
@@ -63,8 +68,8 @@ export function reflowPsalter211RepeatScreenScore(diagnosticHost: HTMLElement | 
     const source = readScreenScoreIdentity(abcjs.parseOnly(parser, { lineBreaks: [[]] as unknown as number[] })[0], parser);
     if (!before || !source || before.signature !== source.signature || before.units.length !== 20)
       return finish(original, 'source-identity');
-    if (JSON.stringify(before.systems) !== '[[0,1],[2,3],[4,5],[6,7],[8,9],[10,11],[12,13],[14,15],[16,17],[18,19]]')
-      return finish(original, 'unaffected-partition');
+    const partition = nativePartitions.indexOf(JSON.stringify(before.systems));
+    if (partition < 0) return finish(original, 'unaffected-partition');
     const padding = original[0].engraver?.renderer?.padding;
     const section = (original[0] as abcjs.TuneObject & { explanation?: { widths?: NativeWidths; staffWidth?: number }[] }).explanation;
     const widths = section?.[0]?.widths;
@@ -78,13 +83,30 @@ export function reflowPsalter211RepeatScreenScore(diagnosticHost: HTMLElement | 
     if (!geometry) return finish(original, 'original-geometry');
     const typography = captureLyricTypography(host, before.notes, geometry);
     if (!typography) return finish(original, 'original-typography');
-    const systems = [...before.systems.slice(0, 5).map(system => [...system]), [10,11,12], [13,14], [15,16], [17,18,19]];
-    const margin = 15;
-    const staffwidth = geometry.width - margin * 2;
-    const available = staffwidth - (widths.left - padding.left);
-    if (!Number.isFinite(staffwidth) || staffwidth <= 0 || staffwidth !== options.staffwidth ||
-      systems.slice(5).some(system => system.reduce((sum, index) => sum + widths.measureWidths[index], 0) > available))
-      return finish(original, 'viewport-budget');
+    // Preserve the entire system carrying the repeat, even when abcjs puts
+    // the first post-repeat notes on it. Keep the double bar after unit 14
+    // and avoid a standalone system directly before the final cadence.
+    const prefixLength = [5, 6, 5][partition];
+    const tails = [
+      [[[10,11,12], [13,14], [15,16], [17,18,19]], [[10,11], [12,13,14], [15,16], [17,18,19]]],
+      [[[11,12], [13,14], [15,16], [17,18,19]]],
+      [[[12,13,14], [15,16], [17,18,19]]],
+    ][partition];
+    if (!close(geometry.width - 30, options.staffwidth!)) return finish(original, 'viewport-budget');
+    let plan: { tail: number[][]; margin: number; staffwidth: number; available: number } | undefined;
+    for (const margin of partition === 1 ? [15, 13] : [15]) {
+      const staffwidth = geometry.width - 2 * margin;
+      const available = staffwidth - (widths.left - padding.left);
+      const tail = tails.find(tail => tail.every(system =>
+        system.reduce((sum, index) => sum + widths.measureWidths[index], 0) <= available));
+      if (tail && Number.isFinite(staffwidth) && staffwidth > 0) {
+        plan = { tail, margin, staffwidth, available };
+        break;
+      }
+    }
+    if (!plan) return finish(original, 'viewport-budget');
+    const { tail, margin, staffwidth, available } = plan;
+    const systems = [...before.systems.slice(0, prefixLength).map(system => [...system]), ...tail];
     diagnostic.originalUnits = before.systems; diagnostic.plannedUnits = systems;
     diagnostic.layout = { requestedStaffwidth: options.staffwidth, originalViewport: geometry.width,
       available, staffwidth, paddingleft: margin, paddingright: margin };
@@ -103,16 +125,14 @@ export function reflowPsalter211RepeatScreenScore(diagnosticHost: HTMLElement | 
         containScreenSvgSystems(host);
         const next = readScreenScoreGeometry(host, after, true);
         const nextPadding = candidate[0].engraver?.renderer?.padding;
-        if (!next || !sameScreenScoreGeometry(geometry, next) || next.width !== geometry.width ||
+        const captured = next && captureLyricTypography(host, after.notes, next);
+        const proof = captured && verifyLyricTypography(host, typography, captured, { preserveNaturalWidth: true });
+        diagnostic.typography = proof;
+        if (!next || !sameScreenScoreGeometry(geometry, next, undefined, proof?.valid === true) || next.width !== geometry.width ||
           candidate[0].engraver?.width !== staffwidth || nextPadding?.left !== margin || nextPadding.right !== margin)
           diagnostic.reason = 'candidate-geometry';
-        else {
-          const captured = captureLyricTypography(host, after.notes, next);
-          const proof = captured && verifyLyricTypography(host, typography, captured, { preserveNaturalWidth: true });
-          diagnostic.typography = proof;
-          if (proof?.valid) { diagnostic.result = 'candidate'; return finish(candidate, 'accepted'); }
-          diagnostic.reason = 'candidate-typography';
-        }
+        else if (proof?.valid) { diagnostic.result = 'candidate'; return finish(candidate, 'accepted'); }
+        else diagnostic.reason = 'candidate-typography';
       }
     }
   } catch { diagnostic.reason = 'exception'; }

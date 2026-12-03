@@ -46,3 +46,6 @@ scripts
 /public/soundfonts/
 /.audio-cache/
 /public/abc/psalter-1912/
+
+# Produced from the checked-in upstream sources during the build.
+/public/preview-renderer/abc2svg-1.22.1-source.zip

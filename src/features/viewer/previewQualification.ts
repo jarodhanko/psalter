@@ -1,0 +1,61 @@
+import { unzlibSync } from 'fflate';
+import { readPreviewProof } from './previewProofPack';
+
+type Plan = { lyricEdge?:number; layers?:{id:string}; guardInk?: 1; l?: number[][]; h?: number[][]; b?: number[][]; o?: 1; c?: 1 };
+type Edition = [string, number[], boolean?, Plan?];
+type Group = [input: number, output: number, voiceCounts: number, printed?: number, plan?: number];
+type Packed = [number[][], Group[], number[][], Plan[]];
+type Witness = {raw: string; hashes: string[]; counts: number[][]; groups: Group[]; layouts: number[][]; plans: Plan[]};
+const manifests = new Map<string, { raw: string; result: Promise<Witness> }>();
+const error = () => new Error('This setting has no verified experimental engraving.');
+const hex = (a: Uint8Array) => Array.from(a,b => b.toString(16).padStart(2,'0')).join('');
+const digest = async (s: string) => hex(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))));
+
+function unpack(bytes: ArrayBuffer): Witness {
+  if (bytes.byteLength < 73) throw error();
+  const view = new DataView(bytes), count = view.getUint32(4, true);
+  const table = 40 + 32*count;
+  if (view.getUint32(0) !== 0x50535232 || !count || table >= bytes.byteLength) throw error();
+  const raw = hex(new Uint8Array(bytes,8,32));
+  const hashes = Array.from({length:count}, (_,i) => hex(new Uint8Array(bytes,40+32*i,32)));
+  const [counts,groups,layouts,plans]: Packed = JSON.parse(new TextDecoder().decode(unzlibSync(new Uint8Array(bytes,table))));
+  if (![counts,groups,layouts,plans].every(Array.isArray)) throw error();
+  return {raw,hashes,counts,groups,layouts,plans};
+}
+
+function manifestFor(song: string, raw: string): Promise<Witness> {
+  const existing = manifests.get(song);
+  if (existing?.raw === raw) return existing.result;
+  const result = (async () => {
+    const [bytes,actual] = await Promise.all([readPreviewProof(song),digest(raw)]);
+    const proof = unpack(bytes);
+    if (proof.raw !== actual) throw error();
+    return proof;
+  })();
+  if (manifests.size >= 8) manifests.delete(manifests.keys().next().value!);
+  manifests.set(song,{raw,result});
+  result.catch(() => { if (manifests.get(song)?.result === result) manifests.delete(song); });
+  return result;
+}
+const layoutInputs = new WeakMap<readonly string[], Promise<string[]>>();
+
+/** All 256 hash bits survive packing. Match the complete ordered group list
+ * plus the exact controls before selecting this group and its final hash. */
+export async function prepareQualifiedProjection(song: string, raw: string, sources: readonly string[],
+    copy: number, groupSize: number, steps: number, mask: number, learner: boolean, music: boolean) {
+  if (!Number.isInteger(steps) || steps < -10 || steps > 12 || !sources[copy]) throw error();
+  let inputs = layoutInputs.get(sources);
+  if (!inputs) {inputs = Promise.all(sources.map(digest)); layoutInputs.set(sources,inputs);}
+  const [proof,hashes] = await Promise.all([manifestFor(song,raw),inputs]);
+  const flags = Number(learner) + 2 * Number(music);
+  const layout = proof.layouts.find(l => l.length === 4+hashes.length && l[0]===groupSize && l[1]===steps && l[2]===mask && l[3]===flags &&
+    hashes.every((h,i) => proof.hashes[proof.groups[l[4+i]][0]] === h));
+  if (!layout) throw error();
+  const [,output,count,guardFlags = 0, plan] = proof.groups[layout[4+copy]];
+  if (Boolean(guardFlags & 4) !== (plan !== undefined) || plan !== undefined && (!Number.isSafeInteger(plan) || !proof.plans[plan])) throw error();
+  const edition: Edition = [proof.hashes[output], proof.counts[count], !!(guardFlags & 1),plan === undefined ? undefined : proof.plans[plan]];
+  if (!edition[0] || !edition[1]) throw error();
+  const source=sources[copy];
+  const display=steps ? (await import('./previewTranspose')).materializePreviewTranspose(source,steps) : source;
+  return {display,edition, checkOpening:!!(guardFlags & 2)};
+}

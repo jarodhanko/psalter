@@ -22,6 +22,7 @@ function matches(text: string, witness: Witness) {
     hash = BigInt.asUintN(64, (hash ^ BigInt(text.charCodeAt(i))) * 1099511628211n);
   return hash === witness[1];
 }
+export { matches as matchesPsalter433Text };
 export function hasPsalter433OpeningSource(source: string) { return matches(source, SOURCE); }
 export function psalter433WrappedNotation(prepared: string): string | undefined {
   if (!matches(prepared, PREPARED)) return;

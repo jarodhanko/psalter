@@ -9,7 +9,10 @@ export function refreshNotationTabStop(heads: VisibleHead[], memory: FocusMemory
     ?? heads.find(head => head.key === previous?.key && head.head === previous.head && head.copy === previous.copy)
     ?? heads[0];
   memory.current = current;
-  for (const head of heads) head.element.setAttribute('tabindex', head === current ? '0' : '-1');
+  for (const head of heads) {
+    const value = head === current ? '0' : '-1';
+    if (head.element.getAttribute('tabindex') !== value) head.element.setAttribute('tabindex', value);
+  }
 }
 
 /** The real glyphs are the controls. There is one Tab stop across all score
@@ -38,15 +41,31 @@ export function bindNotationKeyboard({ host, heads, allHeads, memory, label, sel
     head.element.focus({ preventScroll: true });
     head.element.scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
   };
+  const direct = heads[0]?.individual === true;
+  const byElement = new Map(heads.map(head => [head.element, head]));
   for (const head of heads) {
-    attribute(head.element, 'role', 'button');
-    attribute(head.element, 'tabindex', '-1');
-    attribute(head.element, 'aria-label', `${label(head)}. Choose next Play start.`);
-    attribute(head.element, 'aria-pressed', 'false');
-    attribute(head.element, 'aria-keyshortcuts', 'ArrowLeft ArrowRight ArrowUp ArrowDown Home End Enter Space');
-    attribute(head.element, 'aria-description', NOTATION_KEYBOARD_HELP);
-    const onFocus = () => { interrupt(); memory.current = head; refreshNotationTabStop(allHeads(), memory); };
-    const onKey = (event: KeyboardEvent) => {
+    const name = `${label(head)}. Choose next Play start.`;
+    if (direct) {
+      // These nodes belong only to this worker generation. One delegated
+      // listener covers them all, including shared and hollow outlines.
+      head.element.setAttribute('aria-label', name);
+    } else {
+      attribute(head.element, 'role', 'button');
+      attribute(head.element, 'tabindex', '-1');
+      attribute(head.element, 'aria-label', name);
+      attribute(head.element, 'aria-pressed', 'false');
+      attribute(head.element, 'aria-keyshortcuts', 'ArrowLeft ArrowRight ArrowUp ArrowDown Home End Enter Space');
+      attribute(head.element, 'aria-description', NOTATION_KEYBOARD_HELP);
+    }
+  }
+  if (direct) attribute(host, 'aria-description', NOTATION_KEYBOARD_HELP);
+  const onFocus = (event: FocusEvent) => {
+    const head = byElement.get(event.target as SVGElement);
+    if (head) { interrupt(); memory.current = head; refreshNotationTabStop(allHeads(), memory); }
+  };
+  const onKey = (event: KeyboardEvent) => {
+    const head = byElement.get(event.target as SVGElement);
+    if (!head) return;
       if (event.defaultPrevented || event.altKey || event.metaKey || event.ctrlKey) return;
       if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'Enter', ' '].includes(event.key)) return;
       event.preventDefault(); event.stopPropagation(); interrupt();
@@ -66,10 +85,9 @@ export function bindNotationKeyboard({ host, heads, allHeads, memory, label, sel
           .sort((a, b) => Math.abs(a.onset - head.onset) - Math.abs(b.onset - head.onset) || order(a, b))[0];
       }
       if (next) focus(next);
-    };
-    head.element.addEventListener('focus', onFocus);
-    head.element.addEventListener('keydown', onKey);
-    restore.push(() => { head.element.removeEventListener('focus', onFocus); head.element.removeEventListener('keydown', onKey); });
-  }
+  };
+  host.addEventListener('focusin', onFocus);
+  host.addEventListener('keydown', onKey);
+  restore.push(() => { host.removeEventListener('focusin',onFocus); host.removeEventListener('keydown',onKey); });
   return () => restore.reverse().forEach(remove => remove());
 }

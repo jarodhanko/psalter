@@ -7,9 +7,8 @@ import { PwaUpdatePrompt } from './features/pwa/PwaUpdatePrompt';
 const root = ReactDOM.createRoot(
   document.getElementById('root') as HTMLElement
 );
-root.render(
-  <React.StrictMode>
-    <App />
-    <PwaUpdatePrompt />
-  </React.StrictMode>
-);
+function ViewerApp() {
+  const [footerTarget, setFooterTarget] = React.useState<HTMLDivElement | null>(null);
+  return <><App onUpdateFooterTarget={setFooterTarget}/><PwaUpdatePrompt footerTarget={footerTarget}/></>;
+}
+root.render(<React.StrictMode><ViewerApp/></React.StrictMode>);

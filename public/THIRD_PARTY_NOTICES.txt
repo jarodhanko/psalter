@@ -108,7 +108,7 @@ Project: https://github.com/paulrosen/abcjs
 License: https://github.com/paulrosen/abcjs/blob/main/LICENSE.md
 
 Workbox
-The generated service worker includes Workbox code.
+The generated service worker includes Workbox code. This distribution modifies Workbox 7.4.1 to limit concurrent precache requests and wait for their cache writes before completing installation.
 Copyright 2018 Google LLC
 
 MIT License
@@ -254,3 +254,38 @@ fully precached instruments.
 Audio source-only distribution and reproduction
 
 This source repository excludes all MP3 binaries. The explicit audio:prepare setup fetches the pinned upstream originals and creates the three documented Db8 extensions. See docs/audio/setup.md and docs/audio/source-manifest.json for exact pins and reproduction requirements. A prepared distribution retains every notice above. The organ Db8 can be reproduced with FFmpeg 7.1.5 plus hash-gated historical encoder-label/length/CRC metadata reconstruction; it has identical audio frames and decoded PCM and retains the historical MP3 bytes. This reconstruction does not mean FFmpeg 4.4 was run. Guitar and harpsichord reproduce directly with the documented FFmpeg 7.1.5 recipe.
+
+Screen engraving with abc2svg 1.22.1
+The separately loaded engraving core includes a December 3, 2026 Old Psalter change for ordinary slurs that cross a system break. The downloadable corresponding source includes this change.
+Copyright (C) 2014–2022 Jean-François Moine. GNU LGPL v3 or later.
+The embedded abc2svg music font is copyright (C) 2018–2019 Jean-François Moine and licensed under the SIL Open Font License 1.1.
+Local license texts: /preview-renderer/LGPL-3.0.txt, /preview-renderer/GPL-3.0.txt and /preview-renderer/OFL-1.1.txt.
+Corresponding core sources, font sources and build instructions: /preview-renderer/abc2svg-1.22.1-source.zip
+Upstream: https://chiselapp.com/user/moinejf/repository/abc2svg/tarball/abc2svg.tar.gz?r=v1.22.1
+After extracting the archive, follow READER-BUILD.md to rebuild the standalone library from its sources.
+The core is a separate same-origin JavaScript library. An interface-compatible local replacement may be used at /preview-renderer/abc2svg-1.22.1.js.
+
+The notehead outlines in notehead-glyphs-v5.js are drawn from the bundled abc2svg music font under the SIL Open Font License 1.1. The font and original source are in /preview-renderer/abc2svg-1.22.1-source.zip, with the license in /preview-renderer/OFL-1.1.txt.
+
+Static-data decompression uses fflate 0.8.3.
+MIT License
+
+Copyright (c) 2026 Arjun Barrett
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

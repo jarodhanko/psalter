@@ -51,4 +51,17 @@ for (const [label, notices] of [['repository', repositoryNotices], ['runtime', r
   assert.ok(!notices.includes('2022-04-03'), `${label}: do not convert the creator's ambiguous 4.3.2022 date to an unverified ISO date`);
 }
 
+// The replaceable screen renderer and its font retain their upstream licenses.
+const renderer = 'public/preview-renderer/';
+const vendor = 'vendor/abc2svg-1.22.1/';
+for (const [asset, source] of [
+  ['GPL-3.0.txt', 'COPYING'], ['LGPL-3.0.txt', 'COPYING.LESSER'], ['OFL-1.1.txt', 'OFL-1.1.txt'],
+]) {
+  assert.equal(await read(renderer + asset), await read(vendor + source));
+  assert.ok(runtimeNotices.includes('/preview-renderer/' + asset));
+}
+for (const expected of ['abc2svg-1.22.1-source.zip', 'system break', 'fflate 0.8.3', 'Copyright (c) 2026 Arjun Barrett']) {
+  assert.ok(runtimeNotices.includes(expected), 'Missing notice: ' + expected);
+}
+
 console.log('License notices: original-code MIT, separate code/content scope, FluidR3 MIT/CC BY, and Salamander CC BY attribution retained.');

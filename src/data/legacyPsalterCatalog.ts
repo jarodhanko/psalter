@@ -19,7 +19,9 @@ export const legacyPsalterById: Readonly<Record<string, SongbookCatalogSong>> = 
   return index;
 }, {});
 
-const abcModules = import.meta.glob<{ default: string }>("./generated/abc/*.ts");
+// Each song visit needs one prefix directory. The other eight directories and
+// their hashed module URLs stay outside the initial catalog and viewer.
+const abcGroups = import.meta.glob<{ default: Record<string, () => Promise<{ default: string }>> }>('./abcGroups/group*.ts');
 const isRightsOrFooter = (line: string): boolean =>
   /^(?:copyright\b|©|all rights reserved\b|used by\b|published by\b|renewal\b|owner\b|by permission of\b|words and music copyrighted\b|photo footer:.*copyright)/i.test(line.trim());
 const containsRightsNotice = (line: string): boolean =>
@@ -203,7 +205,11 @@ export const loadLegacyPsalterSearchIndex = async (): Promise<SongbookSearchInde
 /** Loads the selected arrangement's ABC source from its own Vite chunk. */
 export const loadLegacyPsalterSong = async (id: string): Promise<SongbookSong | undefined> => {
   const song = legacyPsalterById[id];
-  const loadAbc = abcModules[`./generated/abc/${id}.ts`];
-  if (!song || !loadAbc) return undefined;
-  return (await import('./legacyPsalterSource')).loadLegacyPsalterSource(song, loadAbc);
+  if (!song) return undefined;
+  const loadGroup = abcGroups[`./abcGroups/group${id.charAt('psalter'.length)}.ts`];
+  if (!loadGroup) return undefined;
+  const [group, source] = await Promise.all([loadGroup(), import('./legacyPsalterSource')]);
+  const loadAbc = group.default[`../generated/abc/${id}.ts`];
+  if (!loadAbc) return undefined;
+  return source.loadLegacyPsalterSource(song, loadAbc);
 };

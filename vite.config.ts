@@ -4,14 +4,16 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+import { previewDataPacking } from './tools/previewDataPacking.mjs';
 import { VitePWA } from 'vite-plugin-pwa';
 
-// Apply the reviewed dependency fix even when install scripts were disabled or
-// Vite is invoked directly instead of through the npm lifecycle.
-execFileSync(process.execPath, [fileURLToPath(new URL('./tools/patch-abcjs.mjs', import.meta.url))], {
-  cwd: import.meta.dirname,
-  stdio: 'inherit',
-});
+// A direct Vite build must apply the same dependency fixes as the release build.
+for (const script of ['patch-abcjs.mjs', 'patch-workbox.mjs']) {
+  execFileSync(process.execPath, [resolve(import.meta.dirname, 'tools', script)], {
+    cwd: import.meta.dirname,
+    stdio: 'inherit',
+  });
+}
 
 // Also covers direct Vite invocations, which bypass npm lifecycle hooks.
 const generateCanonicalPsalter = () => execFileSync(process.execPath, [fileURLToPath(new URL('./tools/generate-legacy-psalter-data.mjs', import.meta.url))], {
@@ -68,6 +70,7 @@ export default defineConfig({
   },
   plugins: [
     canonicalPsalterSource,
+    previewDataPacking(),
     react(),
     VitePWA({
       registerType: 'prompt',
@@ -86,10 +89,19 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,mp3,txt}'],
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,mp3,txt}', 'preview-renderer/packs-v10/*.bin'],
         globIgnores: ['**/soundfonts/optional-v1/**', '**/psalter-icon.svg', '**/psalter-icon-192.png', '**/psalter-icon-512.png'],
+        // Give Workbox the same content digest that the reader checks. This lets
+        // it repair a missing proof on reconnect and reject corrupt installations.
+        manifestTransforms: [async entries => ({
+          manifest: entries.map(entry => {
+            const digest = /^preview-renderer\/packs-v10\/([a-f0-9]{64})\.bin$/.exec(entry.url)?.[1];
+            return digest ? { ...entry, integrity: 'sha256-' + Buffer.from(digest, 'hex').toString('base64') } : entry;
+          }),
+          warnings: [],
+        })],
         navigateFallback: 'index.html',
-        navigateFallbackDenylist: [/^\/abc(?:[/?]|$)/],
+        navigateFallbackDenylist: [/^\/abc(?:[/?]|$)/, /^\/(?:about|psalter-index)\.html(?:\?|$)/],
       },
     }),
   ],

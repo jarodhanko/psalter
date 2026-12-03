@@ -1,0 +1,13 @@
+{
+  "package": "workbox-precaching",
+  "version": "7.4.1",
+  "patches": [
+    {
+      "file": "PrecacheController.js",
+      "beforeSha256": "051cea46ca0c4a80c97b148d5e75508554045c20bcb2e76e3f96bdf6c7742003",
+      "afterSha256": "2ac5f7af14e8830b2fad3fc461f7d7bf885e516015e8f8068ba718fd63cd13af",
+      "before": "            // Cache entries one at a time.\n            // See https://github.com/GoogleChrome/workbox/issues/2528\n            for (const [url, cacheKey] of this._urlsToCacheKeys) {\n                const integrity = this._cacheKeysToIntegrities.get(cacheKey);\n                const cacheMode = this._urlsToCacheModes.get(url);\n                const request = new Request(url, {\n                    integrity,\n                    cache: cacheMode,\n                    credentials: 'same-origin',\n                });\n                await Promise.all(this.strategy.handleAll({\n                    params: { cacheKey },\n                    request,\n                    event,\n                }));\n            }\n",
+      "after": "            // Bound both the network responses and their CacheStorage writes.\n            const entries = this._urlsToCacheKeys.entries();\n            let stopped = false;\n            let failure;\n            const consume = async () => {\n                while (!stopped) {\n                    const next = entries.next();\n                    if (next.done) return;\n                    const [url, cacheKey] = next.value;\n                    try {\n                        const request = new Request(url, {\n                            integrity: this._cacheKeysToIntegrities.get(cacheKey),\n                            cache: this._urlsToCacheModes.get(url),\n                            credentials: 'same-origin',\n                        });\n                        const work = this.strategy.handleAll({ request, event, params: { cacheKey } });\n                        const outcomes = await Promise.allSettled(work);\n                        const rejected = outcomes.find(outcome => outcome.status === 'rejected');\n                        if (rejected) throw rejected.reason;\n                    } catch (error) {\n                        if (!stopped) failure = error;\n                        stopped = true;\n                    }\n                }\n            };\n            await Promise.all(Array.from({ length: 8 }, consume));\n            if (stopped) throw failure;\n"
+    }
+  ]
+}

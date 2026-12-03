@@ -6,14 +6,20 @@ import { getPsalterRecordingUrl } from './data/psalterRecordings';
 import { PsalmReader } from './features/psalms/PsalmReader';
 import { useScreenWakeLock } from './features/pwa/useScreenWakeLock';
 import { ViewerDrawer } from './features/viewer/ViewerDrawer';
-import { NumberNavigation } from './features/viewer/NumberNavigation';
+import { NumberNavigation, NavigationArrow, type NumberFavorite } from './features/viewer/NumberNavigation';
 import type { DrawerSection } from './features/viewer/ViewerDrawer';
 import { useSongCollections } from './features/collections/useSongCollections';
 import { COLLECTION_LIMITS, normalizeSavedSong, resolveSavedSong, sameResolvedSong, type SavedSongSelection, type SavedSongList } from './features/collections/songCollections';
 import { clearSharedViewerSettings, createShareUrl, readSharedViewerSettings, readSongLocation } from './features/sharing/shareUrl';
 import { settingsForSongNavigation, type ViewerSettings } from './features/sharing/viewerSettings';
 import { newSearchKey, parseTypedNumber, readSearchSession, replaceSearchSession, searchHistoryState, type SearchSession } from './features/search/searchHistory';
+import { PrintedHymnalContext, useInterfaceTheme } from './features/viewer/useInterfaceTheme';
+import { TuneCredits } from './features/viewer/SongReading';
+import { HymnalComposer, HymnalSongLine, HymnalTuneOptions, sharedStanzaTune, tuneChoiceLabel } from './features/viewer/HymnalSongLine';
+import { BookmarkIcon } from './features/viewer/BookmarkIcon';
+import { selectPreviewRenderer, usePreviewRenderer } from './features/viewer/previewRenderer';
 import './App.css';
+import './printedHymnal.css';
 
 const AddToList = lazy(() => import('./features/collections/AddToList').then(module => ({ default: module.AddToList })));
 const CollectionsPanel = lazy(() => import('./features/collections/CollectionsPanel').then(module => ({ default: module.CollectionsPanel })));
@@ -80,14 +86,10 @@ function pushLocation(songbook: SongbookPackage, song: SongbookCatalogSong, sett
   if (url.href !== window.location.href || search) window.history.pushState(searchHistoryState(undefined, search), '', url);
 }
 
-// One vector shape keeps both directions independent of platform arrow glyphs.
-function NavigationArrow({ direction }: { direction: 'previous' | 'next' }) {
-  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
-    <path d="M5 12h14m-6-6 6 6-6 6" transform={direction === 'previous' ? 'rotate(180 12 12)' : undefined} />
-  </svg>;
-}
-
-export default function App() {
+export default function App({ onUpdateFooterTarget }: { onUpdateFooterTarget?: (node: HTMLDivElement | null) => void }) {
+  const experimentalRenderer = usePreviewRenderer();
+  const linkedNumberTrack = useRef<HTMLDivElement | null>(null);
+  const { theme, chooseTheme, storageNotice } = useInterfaceTheme();
   const screenWakeStatus = useScreenWakeLock();
   const [selection, setSelection] = useState<AppSelection>(() => selectionFromLocation());
   const navigationPreferences = useRef<NavigationPreferences | undefined>(undefined);
@@ -311,7 +313,9 @@ export default function App() {
       .slice(0, 30);
   }, [query, searchIndex, songbook, listedSongs]);
 
-  const chooseSong = (song: SongbookCatalogSong, nextSongbook = songbook, settings?: ViewerSettings, fromResults = false, notice?: string) => {
+  const chooseSong = (song: SongbookCatalogSong, {
+    nextSongbook = songbook, settings, fromResults = false, notice, focusHeading = true,
+  }: { nextSongbook?: SongbookPackage; settings?: ViewerSettings; fromResults?: boolean; notice?: string; focusHeading?: boolean } = {}) => {
     const previousSearch = snapshotSearch(fromResults ? song.id : undefined);
     if (previousSearch) searchSnapshots.current.set(previousSearch.key, previousSearch);
     replaceSearchSession(previousSearch);
@@ -333,14 +337,14 @@ export default function App() {
     setPsalmOpen(false);
     closeDrawer(false);
     pushLocation(nextSongbook, song, settings, nextSearch);
-    setFocusScoreHeading(true);
+    setFocusScoreHeading(focusHeading);
     const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
   };
 
   const openSavedSong = (saved: SavedSongSelection) => {
     const resolved = resolveSavedSong(saved, installedSongbooks);
-    if (resolved) chooseSong(resolved.song, resolved.songbook, saved.settings, false, resolved.notice);
+    if (resolved) chooseSong(resolved.song, { nextSongbook: resolved.songbook, settings: saved.settings, notice: resolved.notice });
   };
   const openBooklet = (list: SavedSongList) => {
     if (currentSelection) setSelection(current => ({ ...current, settings: currentSelection.settings, preferences: undefined }));
@@ -352,7 +356,7 @@ export default function App() {
   const chooseSongbook = (songbookId: string) => {
     const nextSongbook = installedSongbooks.find((candidate) => candidate.id === songbookId);
     const firstSong = nextSongbook?.getEntry(nextSongbook.range.first)?.songs[0];
-    if (nextSongbook && firstSong) chooseSong(firstSong, nextSongbook);
+    if (nextSongbook && firstSong) chooseSong(firstSong, { nextSongbook });
   };
 
   const chooseNumber = (number: number) => {
@@ -417,10 +421,42 @@ export default function App() {
     });
     return () => cancelAnimationFrame(frame);
   }, [searchSession, songbook.id, query, hasCurrentBookSearchIndex, searchError, results]);
+  const numberFavorites = useMemo(() => {
+    if (!isPsalter || theme !== 'hymnal') return undefined;
+    const savedIds = new Map<number, Set<string>>();
+    for (const saved of collections.collections.favorites) {
+      const destination = resolveSavedSong(saved, installedSongbooks);
+      if (!destination || destination.songbook.id !== songbook.id) continue;
+      const { id, number } = destination.song;
+      const ids = savedIds.get(number) ?? new Set<string>();
+      ids.add(id);
+      savedIds.set(number, ids);
+    }
+    const marks = new Map<number, NumberFavorite>();
+    for (const [number, ids] of savedIds) {
+      const choices = songbook.getEntry(number)?.songs;
+      if (!choices?.length) continue;
+      const target = number === selectedSong.number ? selectedSong : choices[0];
+      const filled = ids.has(target.id);
+      const names = choices.filter(song => ids.has(song.id)).map(song => tuneChoiceLabel(song, choices, variantLabel)).join(', ');
+      const description = choices.length === 1 ? 'Saved to Favorites.'
+        : filled ? `Saved to Favorites (${names}).` : `A different ${sharedStanzaTune(choices) ? 'setting' : 'tune'} is saved at this number (${names}).`;
+      marks.set(number, { filled, description });
+    }
+    return marks;
+  }, [collections.collections.favorites, isPsalter, selectedSong, songbook, theme]);
   const savedFavorites = currentSelection ? collections.collections.favorites.filter(saved => sameResolvedSong(saved, currentSelection, installedSongbooks)) : [];
   const savedFavorite = savedFavorites.find(saved => saved.bookId === currentSelection?.bookId) ?? savedFavorites[0];
   const duplicateFavoriteLabel = savedFavorites.length > 1 ? `Remove favorite saved in ${savedFavorite.bookName}` : undefined;
   const favorite = !!savedFavorite;
+  const favoriteDisabled = !collections.ready || !currentSelection || (!favorite && collections.collections.favorites.length >= COLLECTION_LIMITS.favorites);
+  const toggleFavorite = () => {
+    if (favoriteDisabled || !currentSelection) return;
+    collections.dispatch(savedFavorite ? { type: 'favorite/remove', bookId: savedFavorite.bookId, songId: savedFavorite.songId }
+      : { type: 'favorite/add', song: currentSelection });
+    setCollectionNotice(savedFavorites.length > 1 ? `Removed the favorite saved in ${savedFavorite.bookName}. Another saved version remains in favorites.`
+      : favorite ? 'Removed from favorites.' : 'Added to favorites.');
+  };
 
 
   if (booklet) return <div className="app-shell booklet-shell">
@@ -431,8 +467,24 @@ export default function App() {
     </Suspense>
   </div>;
 
+  const tune = loadedSong?.tune || selectedSong.tune || '';
+  const composer = loadedSong?.composer || selectedSong.composer;
+  const numberLabel = isPsalter ? `${songbook.shortName} ${selectedSong.number}` : songbook.shortName;
+  const readPsalm = selectedSong.psalmNumber && <button className="psalm-toggle" type="button" aria-expanded={psalmOpen}
+    aria-label={`${psalmOpen ? 'Hide' : 'Read'} Psalm ${selectedSong.psalmNumber}`}
+    aria-controls={psalmOpen ? 'current-psalm' : undefined} onClick={() => setPsalmOpen(open => !open)}>
+    {psalmOpen ? 'Hide ' : theme === 'classic' ? 'Read ' : ''}Psalm {selectedSong.psalmNumber}</button>;
+  const footerLinks = <>
+        <span>Content from {songbook.displayName}.</span>
+        {theme === 'classic' && <a href="/about.html">About &amp; guide</a>}
+        {recordingUrl && <a href={recordingUrl} target="_blank" rel="noopener noreferrer" aria-label="Maria Van Dyke piano arrangement on Spotify (opens in a new tab)">Maria Van Dyke piano arrangement on Spotify</a>}
+        {!isPsalter && <Suspense fallback={null}><HymnRecordingLink bookId={songbook.id} songId={selectedSong.id} /></Suspense>}
+        {songbook.playlistUrl && <a href={songbook.playlistUrl} target="_blank" rel="noopener noreferrer" aria-label={`${songbook.displayName} on Spotify (opens in a new tab)`}>{songbook.displayName} on Spotify</a>}
+        <a href={`${import.meta.env.BASE_URL}THIRD_PARTY_NOTICES.txt`}>Third-party notices</a>
+      </>;
   return (
-    <div className="app-shell">
+    <PrintedHymnalContext.Provider value={theme === 'hymnal'}>
+    <div className="app-shell" data-interface-theme={theme}>
       <div className="app-page" inert={drawerOpen}>
       <header className="compact-header">
         <h1 className="visually-hidden">{songbook.shortName}{isPsalter ? ` ${selectedSong.number}` : ''}</h1>
@@ -440,6 +492,9 @@ export default function App() {
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
         </button>
         <form className="compact-search" role="search" onSubmit={submitSearch} noValidate>
+          {theme === 'hymnal' && <span className="hymnal-masthead" aria-hidden="true"><i>Old</i> Psalter
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" focusable="false"><circle cx="10" cy="10" r="6.5" /><path d="m15 15 6 6" /></svg>
+          </span>}
           <label className="visually-hidden" htmlFor="library-search">Search {isPsalter ? songbook.shortName : 'hymns'}</label>
           <input id="library-search" ref={searchInputRef} type="search" aria-invalid={!!numberError} aria-describedby={`library-search-help${numberError ? ' number-error' : ''}`} placeholder={isPsalter ? 'Psalter number or search…' : 'Search hymn titles…'} value={query} onChange={event => updateQuery(event.target.value)} />
           <span id="library-search-help" className="visually-hidden">{isPsalter ? 'Search by number, scripture reference, title, tune, composer, or lyric. Enter a whole Psalter number from 1 to 450 and submit to open it.' : 'Search this hymnbook by title, tune, composer, or lyric.'}</span>
@@ -458,7 +513,7 @@ export default function App() {
             {hymnsByTitle.map(hymn => <option key={hymn.id} value={hymn.id}>{hymn.title || 'Untitled hymn'}</option>)}
           </select>
         </div>}
-        {isPsalter && <NumberNavigation bookName={songbook.shortName} first={songbook.range.first} last={songbook.range.last} selected={selectedSong.number} placement="top" onSelect={chooseNumber} />}
+        {isPsalter && <NumberNavigation favorites={numberFavorites} linkedTrack={theme === 'hymnal' ? linkedNumberTrack : undefined} bookName={songbook.shortName} first={songbook.range.first} last={songbook.range.last} selected={selectedSong.number} placement="top" onSelect={chooseNumber} />}
         <section className="search-context" aria-label={`${songbook.shortName} search`} hidden={!searchSession || !!numberError || (isPsalter && searchSession.view === 'song' && /^\d+$/.test(query.trim()))}>
           {searchSession && <div className="search-context-actions">
             {searchSession.view === 'song' && <button type="button" onClick={returnToResults}>← Back to results for “{query}”</button>}
@@ -468,7 +523,7 @@ export default function App() {
             <div ref={resultsRef} className="search-results" role="region" aria-label="Search results">
               {!hasCurrentBookSearchIndex && !searchError ? <p className="result-count" role="status">Loading the complete search index…</p> : searchError ? <p className="notice error" role="alert">{searchError}</p> : <p className="result-count" role="status">{results.length === 30 ? 'First 30 matches' : `${results.length} ${results.length === 1 ? 'match' : 'matches'}`}</p>}
               {results.map((song) => (
-                <button className={`result-card${isPsalter ? '' : ' result-card--title'}`} type="button" aria-current={song.id === selectedSong.id ? 'true' : undefined} key={song.id} data-song-id={song.id} onClick={() => chooseSong(song, songbook, undefined, true)}>
+                <button className={`result-card${isPsalter ? '' : ' result-card--title'}`} type="button" aria-current={song.id === selectedSong.id ? 'true' : undefined} key={song.id} data-song-id={song.id} onClick={() => chooseSong(song, { fromResults: true })}>
                   {isPsalter && <span className="result-number">{song.number}</span>}
                   <span>
                     <strong>{song.title || `${songbook.shortName} ${song.number}`}</strong>
@@ -482,18 +537,31 @@ export default function App() {
         </section>
 
         <section className="score-panel" aria-labelledby="score-title" ref={swipeHostRef}>
+          <div className="song-frontmatter">
           <div className="score-heading">
             <p className="print-only">{songbook.shortName} {selectedSong.number}{selectedSong.variant ? ` · ${variantLabel(selectedSong.variant)}` : ''}<span className="print-build-marker">· App v{__APP_VERSION__} · build {__APP_BUILD__}</span></p>
-            <p className="eyebrow">{isPsalter ? `${songbook.shortName} ${selectedSong.number}` : songbook.shortName}</p>
-            <h2 id="score-title" ref={scoreHeadingRef} tabIndex={-1}>{selectedSong.title || `${songbook.shortName} ${selectedSong.number}`}</h2>
-            <div className="song-information">
+            {theme === 'hymnal'
+              ? <HymnalSongLine numberLabel={numberLabel} tune={entry.songs.length === 1 ? tune : sharedStanzaTune(entry.songs)} scripture={readPsalm} />
+              : <p className="eyebrow">{numberLabel}</p>}
+            {theme === 'hymnal' ? <div className="hymnal-title-row">
+              <div className="hymnal-title-copy">
+                <h2 id="score-title" ref={scoreHeadingRef} tabIndex={-1}>{selectedSong.title || `${songbook.shortName} ${selectedSong.number}`}</h2>
+                <HymnalComposer credit={composer} />
+              </div>
+              <button type="button" className="song-bookmark" aria-label={`Favorite ${songbook.shortName} ${selectedSong.number}, ${selectedSong.title}`} title={favorite ? 'Remove from favorites' : 'Add to favorites'} aria-pressed={favorite} disabled={favoriteDisabled} onClick={toggleFavorite}>
+                <BookmarkIcon filled={favorite} />
+              </button>
+            </div> : <h2 id="score-title" ref={scoreHeadingRef} tabIndex={-1}>{selectedSong.title || `${songbook.shortName} ${selectedSong.number}`}</h2>}
+            {theme === 'hymnal' && entry.songs.length > 1 && <HymnalTuneOptions choices={entry.songs} selectedId={selectedSong.id}
+              settingName={variantLabel} choose={song => chooseSong(song, { focusHeading: false })} />}
+            {theme === 'classic' && <div className="song-information">
               <details className="song-credits">
                 <summary>Tune &amp; credits</summary>
                 <p>{[loadedSong?.tune ?? selectedSong.tune, loadedSong?.composer ?? selectedSong.composer].filter(Boolean).join(' · ')}</p>
                 {selectedSong.catalogId && <p className="catalog-reference">Original catalog: {selectedSong.catalogId}</p>}
               </details>
-              {selectedSong.psalmNumber && <button className="psalm-toggle" type="button" aria-expanded={psalmOpen} aria-controls={psalmOpen ? 'current-psalm' : undefined} onClick={() => setPsalmOpen(open => !open)}>{psalmOpen ? 'Hide' : 'Read'} Psalm {selectedSong.psalmNumber}</button>}
-            </div>
+              {readPsalm}
+            </div>}
             <p className="print-only">{[loadedSong?.tune ?? selectedSong.tune, loadedSong?.composer ?? selectedSong.composer].filter(Boolean).join(' · ')}{selectedSong.catalogId ? ` · Original catalog: ${selectedSong.catalogId}` : ''}</p>
             <p className="visually-hidden" role="status">Showing {songbook.shortName} {selectedSong.number}: {selectedSong.title || `${songbook.shortName} ${selectedSong.number}`}</p>
           </div>
@@ -503,7 +571,7 @@ export default function App() {
             <p className="notice" role="status">This setting follows the photographed notes, but its unusual bar lengths are still under playback review.</p>
           )}
 
-          {entry.songs.length > 1 && (
+          {theme === 'classic' && entry.songs.length > 1 && (
             <fieldset className="variant-picker">
               <legend className="visually-hidden">Tune setting</legend>
               {entry.songs.map((song, index) => (
@@ -522,39 +590,35 @@ export default function App() {
 
           {selection.warning && <p className="notice" role="alert">{selection.warning}</p>}
           {selection.notice && <p className="notice" role="status">{selection.notice}</p>}
+          </div>
           {loadedSong ? (
             <Suspense fallback={<p className="notice" role="status">Loading score viewer…</p>}>
               <ScoreViewer key={`${songbook.id}:${loadedSong.id}:${viewerRevision}`} song={loadedSong} songbook={songbook} initialSettings={selection.preferences
                 ? settingsForSongNavigation(selection.preferences.settings, selection.preferences.voices, loadedSong.voices) : selection.settings} onSettingsChange={captureSettings} actionsTarget={actionsTarget} drawerSettings={{ target: settingsTarget, playbackTarget: drawerPlaybackTarget, open: drawerOpen && drawerSection === 'settings', onOpen: opener => openDrawer('settings', opener) }} collectionActions={{
-                favorite, favoriteLabel: duplicateFavoriteLabel, addToListDisabled: !collections.ready || !currentSelection, favoriteDisabled: !collections.ready || !currentSelection || (!favorite && collections.collections.favorites.length >= COLLECTION_LIMITS.favorites),
-                onFavorite: () => {
-                  if (!collections.ready || !currentSelection) return;
-                  collections.dispatch(savedFavorite ? { type: 'favorite/remove', bookId: savedFavorite.bookId, songId: savedFavorite.songId }
-                    : { type: 'favorite/add', song: currentSelection });
-                  setCollectionNotice(savedFavorites.length > 1 ? `Removed the favorite saved in ${savedFavorite.bookName}. Another saved version remains in favorites.`
-                    : favorite ? 'Removed from favorites.' : 'Added to favorites.');
-                },
+                favorite, favoriteLabel: duplicateFavoriteLabel, addToListDisabled: !collections.ready || !currentSelection, favoriteDisabled,
+                onFavorite: toggleFavorite,
                 onAddToList: () => { if (collections.ready && currentSelection) { setAddToListOpen(true); setAddToListFocusRequest(value => value + 1); setCollectionNotice(''); } },
               }} />
             </Suspense>
           ) : loadError ? <p className="notice error" role="alert">{loadError}</p> : <p className="notice" role="status">Loading score…</p>}
         </section>
-        {isPsalter && <NumberNavigation bookName={songbook.shortName} first={songbook.range.first} last={songbook.range.last} selected={selectedSong.number} placement="bottom" onSelect={chooseNumber} />}
+        {isPsalter && <NumberNavigation favorites={numberFavorites} linkedTrack={theme === 'hymnal' ? linkedNumberTrack : undefined} bookName={songbook.shortName} first={songbook.range.first} last={songbook.range.last} selected={selectedSong.number} placement="bottom" onSelect={chooseNumber} />}
       </main>
 
       <footer className="site-footer">
-        <span>Content from {songbook.displayName}.</span>
-        <a href="/about.html">About &amp; guide</a>
-        {recordingUrl && <a href={recordingUrl} target="_blank" rel="noopener noreferrer" aria-label="Maria Van Dyke piano arrangement on Spotify (opens in a new tab)">Maria Van Dyke piano arrangement on Spotify</a>}
-        {!isPsalter && <Suspense fallback={null}><HymnRecordingLink bookId={songbook.id} songId={selectedSong.id} /></Suspense>}
-        {songbook.playlistUrl && <a href={songbook.playlistUrl} target="_blank" rel="noopener noreferrer" aria-label={`${songbook.displayName} on Spotify (opens in a new tab)`}>{songbook.displayName} on Spotify</a>}
-        <a href={`${import.meta.env.BASE_URL}THIRD_PARTY_NOTICES.txt`}>Third-party notices</a>
+        {theme === 'hymnal' ? <>
+          <nav className="hymnal-guide-links" aria-label="Psalter guides"><a href="/about.html">Guide</a><a href="/psalter-index.html">Number index</a></nav>
+          <details className="hymnal-footer-details">
+          <summary>More &amp; updates</summary>
+          <div className="hymnal-footer-links">{footerLinks}<div ref={onUpdateFooterTarget}/></div>
+        </details></> : footerLinks}
       </footer>
       </div>
       <ViewerDrawer playbackTargetRef={setDrawerPlaybackTarget} open={drawerOpen} section={drawerSection} onSection={setDrawerSection} onClose={() => closeDrawer()} opener={drawerOpener} restorePosition={restoreDrawerPosition}>
         <section data-drawer-section="song" hidden={drawerSection !== 'song'}>
           <h2 data-drawer-heading tabIndex={-1}>This song</h2>
           <p className="drawer-song-title">{isPsalter ? `${songbook.shortName} ${selectedSong.number} · ` : ''}{selectedSong.title}</p>
+          {theme === 'hymnal' && <TuneCredits tune={tune} composer={composer} catalog={selectedSong.catalogId} />}
           <div className="song-actions-target" ref={setActionsTarget}>{!loadedSong && <p role="status">Song actions are available when the score loads.</p>}</div>
           {addToListOpen && <Suspense fallback={<p className="notice" role="status">Loading song lists…</p>}>
             <AddToList focusRequest={addToListFocusRequest} controller={collections} currentSelection={currentSelection} onClose={() => {
@@ -584,6 +648,21 @@ export default function App() {
         </section>
         <section data-drawer-section="settings" hidden={drawerSection !== 'settings'}>
           <h2 data-drawer-heading tabIndex={-1}>Score settings</h2>
+          <div className="book-picker interface-appearance">
+            <label htmlFor="interface-theme">Interface theme</label>
+            <select id="interface-theme" value={theme} onChange={event => chooseTheme(event.target.value === 'hymnal' ? 'hymnal' : 'classic')}>
+              <option value="classic">Classic</option>
+              <option value="hymnal">Printed hymnal</option>
+            </select>
+            {storageNotice && <p role="status">{storageNotice}</p>}
+          </div>
+          <div className="book-picker interface-appearance">
+            <label htmlFor="preview-renderer">Score renderer</label>
+            <select id="preview-renderer" value={experimentalRenderer ? 'abc2svg' : 'abcjs'} onChange={event => selectPreviewRenderer(event.target.value === 'abc2svg')} aria-describedby="preview-renderer-help">
+              <option value="abcjs">Standard (abcjs)</option><option value="abc2svg">Experimental (abc2svg)</option>
+            </select>
+            <small id="preview-renderer-help">Verified settings use experimental engraving with note selection and playback following. Other scores and settings use Standard. Audio and printing use abcjs. <a href="/preview-renderer/abc2svg-1.22.1-source.zip" download>Renderer source</a></small>
+          </div>
           <p className="screen-wake-status" aria-live="polite">{{
             starting: 'Screen awake: starting…',
             active: 'Screen awake: on.',
@@ -595,6 +674,6 @@ export default function App() {
           <div ref={setSettingsTarget}>{!loadedSong && <p role="status">Settings are available when the score loads.</p>}</div>
         </section>
       </ViewerDrawer>
-    </div>
+    </div></PrintedHymnalContext.Provider>
   );
 }

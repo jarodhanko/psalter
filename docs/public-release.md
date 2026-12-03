@@ -11,6 +11,12 @@ This is a clean source export of the Psalter viewer. It retains all current appl
 
 Generated Psalter app data is ignored and recreated during installation and build. Retained generated hymn catalogs can be checked against their source inputs with `node src/data/hymns/generate.mjs --check`. Private source photographs and working evidence are not distributed; source identities, public references, musical findings and regression witnesses remain where applicable.
 
+## Renderer verification data
+
+The public build includes abc2svg verification records only for the exact sources on the [published ABC list](abc-source-index.md). Each record identifies the original ABC by SHA-256 and checks the requested settings before screen engraving. The release build checks the complete record inventory and its source hashes. The other viewer editions continue to open in Standard. Audio and print use abcjs for every edition. The complete abc2svg and font sources ship with the build and can be downloaded from its third-party notices.
+
+The offline installer batches the existing public catalog data into small downloads. Release validation checks the decoded records against their source modules. The app offers an update once all required assets, including audio and renderer verification records, are cached.
+
 ## Deliberately excluded
 
 Audio MP3s and their local download cache, original Git history, owner-production profiles, deployment wrappers/helpers, the removed automated test suite, inherited GitHub Actions workflows, Hosting receipts/provider inventories, private issue-queue records, operational handoffs and release logs, scans/research attachments, dependency directories, build artifacts, caches and credentials are outside this export.

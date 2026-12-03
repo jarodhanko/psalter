@@ -1,5 +1,4 @@
 import { useSyncExternalStore } from 'react';
-import { usesNewReaderDefaults } from './readerDefaults';
 
 const rendererKey = 'psalter.score-renderer.v1';
 const choiceEvent = 'psalter-renderer-choice';
@@ -12,7 +11,7 @@ export function previewRendererEnabled(): boolean {
     const stored = localStorage.getItem(rendererKey);
     if (stored === 'abcjs' || stored === 'abc2svg') return stored === 'abc2svg';
   } catch { /* Use this visit's default when browser storage is unavailable. */ }
-  return usesNewReaderDefaults();
+  return true;
 }
 
 function subscribe(notify: () => void) {

@@ -146,6 +146,7 @@
   [data-interface-theme="hymnal"] .score-canvas {
     color: var(--sheet-ink);
     background: var(--sheet);
+    color-scheme: only light;
   }
   [data-interface-theme="hymnal"] .viewer-controls {
     order: 1;
@@ -214,12 +215,24 @@
 @media screen and (prefers-color-scheme: dark) {
   [data-interface-theme="hymnal"] {
     --cover: #302825;
-    --sheet: #211e1c;
+    --sheet: var(--cover);
     --sheet-ink: #f8edda;
     --accent-ink: #f5dfbc;
     --rule: #796857;
     background: #27231f;
   }
+  /* Dark binding and end matter surround a dim, ink-on-paper score. Keep
+     colors on the canvas, not every SVG path: noteheads and rests share
+     these glyphs with playing, selected and transparent hit targets. */
+  [data-interface-theme="hymnal"] .score-panel { background: var(--cover); }
+  [data-interface-theme="hymnal"] .score-heading { color-scheme: only dark; }
+  [data-interface-theme="hymnal"] .score-canvas { color: #29241f; background: #c6baa5; }
+  [data-interface-theme="hymnal"] .source-rights-note { color: #d3c6b8; }
+  [data-interface-theme="hymnal"] .source-rights-note a,
+  [data-interface-theme="hymnal"] .number-navigation__jump,
+  [data-interface-theme="hymnal"] .number-navigation__jump button { color: var(--accent-ink); }
+  [data-interface-theme="hymnal"] .number-navigation__jump input { accent-color: var(--gilt); }
+  [data-interface-theme="hymnal"] .number-navigation__jump button:disabled { opacity: .64; }
   [data-interface-theme="hymnal"] .viewer-controls input { accent-color: #d4a8ae; }
   [data-interface-theme="hymnal"] .compact-search input,
   [data-interface-theme="hymnal"] .viewer-controls :is(.follow-toggle, .settings-toggle) {
@@ -233,13 +246,17 @@
     background: var(--binding);
     border-color: var(--gilt);
   }
-  [data-interface-theme="hymnal"] .score-canvas :is(.playback-sounding-head, .playback-start-head) { fill: #ff938e !important; }
-  [data-interface-theme="hymnal"] .score-canvas .playback-next-head { stroke: #ff938e !important; }
-  [data-interface-theme="hymnal"] .score-canvas .playback-start-marker { fill: #ff938e; }
-  [data-interface-theme="hymnal"] .number-navigation button:hover:not([aria-current]) { color: #302821; background: var(--gilt); }
-  .number-carousel button:hover:not([aria-current]) .number-bookmark { color: #48222b; }
+  [data-interface-theme="hymnal"] .score-canvas :is(.playback-sounding-head, .playback-start-head) { fill: #941b2a !important; }
+  [data-interface-theme="hymnal"] .score-canvas .playback-next-head { stroke: #941b2a !important; }
+  [data-interface-theme="hymnal"] .score-canvas .playback-start-marker { fill: #901827; }
+  [data-interface-theme="hymnal"] .number-navigation button:hover:not(:disabled):not([aria-current]) { color: #302821; background: var(--gilt); }
+  .number-carousel button:hover:not(:disabled):not([aria-current]) .number-bookmark { color: #48222b; }
   [data-interface-theme="hymnal"] .site-footer,
   [data-interface-theme="hymnal"] .site-footer a { color: var(--accent-ink); }
+}
+@media screen and (forced-colors: active) and (max-width: 700px) {
+  /* In system contrast mode the native placeholder is visible. */
+  .compact-search:has(input:placeholder-shown) .hymnal-masthead { visibility: hidden; }
 }
 @media screen and (forced-colors: active) {
   [data-interface-theme="hymnal"] .number-navigation button[aria-current="page"] { outline: 2px solid Highlight; outline-offset: -4px; }

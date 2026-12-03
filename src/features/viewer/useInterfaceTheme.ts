@@ -1,16 +1,13 @@
 import { createContext, useEffect, useState } from 'react';
 
-import { usesNewReaderDefaults } from './readerDefaults';
-
 type InterfaceTheme = 'classic' | 'hymnal';
 const key = 'psalter.interface-theme.v1';
 
 function readTheme(): InterfaceTheme {
-  const fallback = usesNewReaderDefaults() ? 'hymnal' : 'classic';
   try {
     const stored = localStorage.getItem(key);
-    return stored === 'hymnal' || stored === 'classic' ? stored : fallback;
-  } catch { return fallback; }
+    return stored === 'classic' ? 'classic' : 'hymnal';
+  } catch { return 'hymnal'; }
 }
 
 export function useInterfaceTheme() {

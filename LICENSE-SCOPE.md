@@ -20,6 +20,8 @@ The following are outside this project's MIT grant:
 - Soundfonts, instrument samples, recordings, images, artwork, icons, scans, and other non-code assets
 - Third-party software, excerpts, and other materials whose terms are supplied by their respective rights holders
 
+The separately loaded abc2svg core uses LGPL-3.0-or-later. Its music font and exported glyph outlines use OFL-1.1. The fflate library retains its own MIT notice. Score-specific renderer verification data follows the scope of its source edition. See the [bundled notices](public/THIRD_PARTY_NOTICES.txt).
+
 For example, the score text in `src/psalter-abc/` and the notation/lyrics in `src/data/hymns/` are content, while original loader, catalog, generator, and validation logic remain MIT. A mixed file can contain MIT-covered code and separately governed content. Generated output preserves that distinction; building, converting, testing, or embedding content does not relicense it.
 
 This scope statement does not create new restrictions on material already in the public domain, revoke an existing third-party license, or claim rights the project author does not hold. A source's public-domain assertion or license must be evaluated for the exact edition and applicable territory. Material with an unresolved status is not relicensed under MIT merely because it is present here.

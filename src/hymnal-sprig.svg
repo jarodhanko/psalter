@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 104 111" fill="none" stroke="#e6c68e" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <g id="leaf" stroke-width="1.1">
+      <path d="M0 0Q13-13 30 0Q14 11 0 0Zm0 0Q14-1 30 0"/>
+      <path stroke-width=".65" d="m5 0 3-4m1 4 4-6m0 6 4-6m0 6 4-5m0 5 4-3M6 0l4 4m0-4 4 5m0-5 4 5m0-5 4 4"/>
+    </g>
+  </defs>
+  <path d="M10 106Q42 84 66 42Q76 26 79 10M13 105Q46 79 66 42" stroke-width="1.4"/>
+  <use href="#leaf" transform="translate(29 91) rotate(-158) scale(.8)"/>
+  <use href="#leaf" transform="translate(36 80) rotate(-41) scale(.85)"/>
+  <use href="#leaf" transform="translate(43 70) rotate(-150)"/>
+  <use href="#leaf" transform="translate(49 63) rotate(-33)"/>
+  <use href="#leaf" transform="translate(55 55) rotate(-132) scale(1.08)"/>
+  <use href="#leaf" transform="translate(60 49) rotate(-22)"/>
+  <use href="#leaf" transform="translate(65 43) rotate(-110)"/>
+  <use href="#leaf" transform="translate(70 35) rotate(-16) scale(.75)"/>
+  <use href="#leaf" transform="translate(73 28) rotate(-89) scale(.65)"/>
+  <path d="M37 80q1-9-3-14m18-6q8 0 12 4"/>
+  <g fill="#e6c68e"><ellipse cx="34" cy="64" rx="3" ry="5" transform="rotate(-20 34 64)"/><ellipse cx="66" cy="65" rx="3" ry="5" transform="rotate(45 66 65)"/></g>
+</svg>

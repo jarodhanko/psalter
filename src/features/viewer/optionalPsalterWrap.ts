@@ -1,4 +1,5 @@
 import abcjs from 'abcjs';
+import { reflowPsalter46OpeningScreenScore } from './psalter46ScreenReflow';
 import { reflowPsalter433OpeningScreenScore } from './lordsPrayerOpeningWrap';
 import type { HymnOpeningSettings } from './hymnOpeningWrap';
 import { normalizeScreenCandidateViewport, readScreenScoreGeometry, readScreenScoreIdentity, sameScreenScoreGeometry } from './isolatedChordWrap';
@@ -144,8 +145,11 @@ export function reflowPsalter211RepeatScreenScore(diagnosticHost: HTMLElement | 
   return finish(original, String(diagnostic.reason));
 }
 
-// Keep the two exact-source repairs in one optional chunk, outside the common
+// Keep the exact-source repairs in one optional chunk, outside the common
 // viewer closure. Each implementation retains its own source/settings guards.
+export { bindPsalter433Parts } from './psalter433TrackingParts';
 export function reflowOptionalPsalterScreenScore(...args: Parameters<typeof reflowPsalter433OpeningScreenScore>) {
-  return args[4] === 'psalter433' ? reflowPsalter433OpeningScreenScore(...args) : reflowPsalter211RepeatScreenScore(...args);
+  if (args[4] === 'psalter46') return reflowPsalter46OpeningScreenScore(...args);
+  if (args[4] === 'psalter433') return reflowPsalter433OpeningScreenScore(...args);
+  return reflowPsalter211RepeatScreenScore(...args);
 }

@@ -1,6 +1,6 @@
 import type { EditorialStanzaUnderlay } from '../../domain/editorialStanzaUnderlay';
 import { hasOLoveOpeningSource } from './oLoveOpeningSource';
-import { newOLoveSession, disposeOLoveSession, releaseOLoveFrame, captureOLoveFrame, reflowOLove, clearOLoveReflow } from './oLoveInteriorReflow';
+import { newOLoveSession, disposeOLoveSession, releaseOLoveFrame, clearOLoveReflow } from './oLoveSession';
 import { newRollInteriorSession, disposeRollInteriorSession, releaseRollInteriorFrame, captureRollInteriorFrame, reflowRollInterior, clearRollInteriorReflow } from './rollInteriorReflow';
 import type { RollInteriorSession } from './rollInteriorReflow';
 import type { RollGroupingBaseline } from './rollGroupingWrap';
@@ -30,10 +30,10 @@ import type { ReportedDuplicateCarriers } from '../../domain/reportedDuplicateCa
 import type { ReviewedUnderlay } from '../../domain/reviewedUnderlay';
 export { extractUnderlayModel } from '../../domain/underlayIdentity';
 export type { UnderlayModel, UnderlaySourceRow } from '../../domain/underlayIdentity';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import abcjs from 'abcjs';
 import { renderScreenScore } from './isolatedChordWrap';
-import { clearPsalter46OpeningWrap, reflowPsalter46OpeningScreenScore } from './psalter46OpeningWrap';
+import { clearPsalter46OpeningWrap } from './psalter46OpeningWrap';
 import { clearPsalterGroupedOpeningWrap, hasPsalterGroupedOpeningSource, reflowPsalterGroupedOpeningScreenScore } from './psalter47OpeningWrap';
 import { hasOhHowPickupSource } from './hymnPickupSource';
 import { hasCompleteInTheeWidthSource, hasOLoveWidthSource, hasWhateerWidthSource, hasSoftlyWidthSource, hasOldRuggedCrossWidthSource, renderCompleteInTheeScreenScore } from './completeInTheeWrap';
@@ -85,6 +85,21 @@ import type { PreparedScreenAbc } from '../export/abcExport';
 
 // Keep distinct lyric words separated even when the available width compresses
 // a system. Apply the same event spacing to screen and print engraving.
+import type { PreviewEngravingProps } from './PreviewEngraving';
+import { usePreviewRenderer } from './previewRenderer';
+function UnavailablePreview({source,onFailure}: PreviewEngravingProps) {
+  useEffect(() => onFailure(source),[source,onFailure]);
+  return <p className="preview-renderer-note" role="status">Preparing standard engraving…</p>;
+}
+const DirectEngraving = lazy(() => import('./PreviewEngraving')
+  .then(module => ({default:module.PreviewEngraving})).catch(() => ({default:UnavailablePreview})));
+
+function PreviewEngraving(props: PreviewEngravingProps) {
+  return <Suspense fallback={<p className="preview-renderer-note" role="status">Preparing experimental engraving…</p>}>
+    <DirectEngraving {...props}/>
+  </Suspense>;
+}
+
 const SCORE_MIN_PADDING = 6;
 // Copy primitive defaults into each fresh options object; never share mutable options.
 // Responsive SVG width owns the requested size, so ABCJS wrapping stays at scale 1.
@@ -1322,6 +1337,7 @@ export function ScoreRenderer(props: ScoreRendererProps) {
 function ReadyScoreRenderer({ abc, songId, sourceTimingContext, accessibleLabel, scale, transpose, learnerAccidentals = false, stanzasPerGroup = 5, printStanzaNumbers, showOriginalLyrics, visibleVoiceIndexes, repeatUnderlay, editorialUnderlay, onRendered, onScreenAbc, onScreenFit, onNoteClick, onPrintReady, registerVisible }: ScoreRendererProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const measureRef = useRef<HTMLDivElement>(null);
+  const experimentalRenderer = usePreviewRenderer();
   const printHostRef = useRef<HTMLDivElement>(null);
   const onPrintReadyRef = useRef(onPrintReady);
   onPrintReadyRef.current = onPrintReady;
@@ -1335,18 +1351,27 @@ function ReadyScoreRenderer({ abc, songId, sourceTimingContext, accessibleLabel,
   const visibleKey = visibleVoiceIndexes.join(',');
   // Exact-source adapters remain optional and arrangement-lazy. A newer song
   // retires pending completion; failed imports retain the ordinary renderer.
-  const [screenReflow, setScreenReflow] = useState<typeof import('./optionalPsalterWrap')>();
+  const [psalterLayout, setPsalterLayout] = useState<typeof import('./optionalPsalterWrap')>();
+  const screenReflow = psalterLayout?.reflowOptionalPsalterScreenScore;
   useEffect(() => {
-    if (songId !== 'psalter211' && songId !== 'psalter433') return;
+    if (songId !== 'psalter46' && songId !== 'psalter211' && songId !== 'psalter433') return;
     let active = true;
     void import('./optionalPsalterWrap').then(module => {
-      if (active) setScreenReflow(module);
+      if (active) setPsalterLayout(module);
     }).catch(() => undefined);
     return () => { active = false; };
   }, [songId]);
   const beatOpening = ([ALL_CREATURES_OPENING_ID, HIDETH_OPENING_ID, GOD_LEADS_OPENING_ID, MIGHTY_FORTRESS_OPENING_ID, SAVIORS_LOVE_OPENING_ID, PSALTER39_OPENING_ID, PSALTER46_LYRIC_ID, OH_HOW_OPENING_ID, HE_LEADETH_OPENING_ID, CHURCH_OPENING_ID, THOUSAND_OPENING_ID, PSALTER_BEAT_ID] as readonly (string | undefined)[]).includes(songId);
   const rollInterior = hasRollGroupingSource(songId, abc) && visibleKey === '0,1,2,3' && transpose === 0 && !learnerAccidentals && stanzasPerGroup === 1 && scale === 1;
   const oLoveInterior = hasOLoveOpeningSource(songId, abc) && visibleKey === '0,1,2,3' && transpose === 0 && !learnerAccidentals && stanzasPerGroup === 4 && scale === 1;
+  const [oLoveReflow, setOLoveReflow] = useState<typeof import('./oLoveInteriorReflow') | null>();
+  useEffect(() => {
+    if (!oLoveInterior || oLoveReflow !== undefined) return;
+    let current = true;
+    void import('./oLoveInteriorReflow').then(module => { if (current) setOLoveReflow(module); },
+      () => { if (current) setOLoveReflow(null); });
+    return () => { current = false; };
+  }, [oLoveInterior, oLoveReflow]);
   const heKeepsDefault = hasHeKeepsSizeSource(songId, abc) && visibleKey === '0,1,2,3' && transpose === 0 && !learnerAccidentals && stanzasPerGroup === 5 && scale === 1;
   const ordinaryOwner = !beatOpening && !oLoveInterior && !heKeepsDefault;
   const oLoveSession = useMemo(newOLoveSession, [abc, songId, transpose, learnerAccidentals, visibleKey, stanzasPerGroup, scale, showOriginalLyrics]);
@@ -1500,6 +1525,33 @@ function ReadyScoreRenderer({ abc, songId, sourceTimingContext, accessibleLabel,
     // All source witnesses and underlay groups above derive from these inputs.
   }, [abc, songId, transpose, learnerAccidentals, stanzasPerGroup, visibleKey, repeatUnderlay, editorialUnderlay, showOriginalLyrics, lyricProjection]);
   useEffect(() => { onScreenAbc?.(screenPreparation.prepared); }, [onScreenAbc, screenPreparation]);
+  const variant = [songId, transpose, learnerAccidentals, visibleKey, stanzasPerGroup, showOriginalLyrics].join('/');
+  const geometry = width + '/' + scale;
+  const currentGeometry = useRef(geometry);
+  currentGeometry.current = geometry;
+  const [failedPreview, setFailedPreview] = useState<{ variant: string; source: string; geometry?: string }>();
+  const failPreview = useCallback((source: string, layoutOnly = false) =>
+    setFailedPreview({variant, source, geometry:layoutOnly ? currentGeometry.current : undefined}), [variant]);
+  useEffect(() => { if (!experimentalRenderer) setFailedPreview(undefined); }, [experimentalRenderer]);
+  const rejected = failedPreview?.variant === variant && (!failedPreview.geometry || failedPreview.geometry === geometry) ? failedPreview.source : undefined;
+  const candidate = experimentalRenderer && transpose === engravingTranspose && visibleVoiceIndexes.length > 0 &&
+    !!songId && Number.isInteger(engravingTranspose) && engravingTranspose >= -10 && engravingTranspose <= 12;
+  const partMask = visibleVoiceIndexes.reduce((mask, index) => mask + 2 ** index, 0);
+  const previewSource = candidate && !grouped && screenPreparation.singleAbc !== rejected ? screenPreparation.singleAbc : undefined;
+  const previewGroups = candidate && grouped && !screenPreparation.groups?.some(group => group.abc === rejected) ? screenPreparation.groups : undefined;
+  const layoutSources = useMemo(() => grouped ? (screenPreparation.groups ?? []).map(group => group.abc)
+    : screenPreparation.singleAbc ? [screenPreparation.singleAbc] : [], [grouped, screenPreparation]);
+  const previewKey = previewSource ?? previewGroups?.[0]?.abc;
+  // Playback synthesizes its own canonical ABC. Parsing supplies the same readiness
+  // gate without engraving an invisible second screen score on every pinch.
+  useEffect(() => {
+    if (!previewKey) return;
+    try {
+      const tune = abcjs.parseOnly(abc)[0];
+      if (!tune) throw new Error('Unsupported score');
+      onRendered(tune);
+    } catch { failPreview(previewKey); }
+  }, [previewKey, abc, onRendered, failPreview]);
   const printStanzaKey = printStanzaNumbers?.join(',') ?? '';
   onNoteClickRef.current = onNoteClick;
 
@@ -1554,6 +1606,7 @@ function ReadyScoreRenderer({ abc, songId, sourceTimingContext, accessibleLabel,
 
   useEffect(() => {
     const host = hostRef.current;
+    if (previewKey || (oLoveInterior && oLoveReflow === undefined)) return;
     const probeHost = measureRef.current;
     const generation = beatGeneration.current;
     let currentRenderedTune: abcjs.TuneObject | undefined;
@@ -1653,7 +1706,7 @@ function ReadyScoreRenderer({ abc, songId, sourceTimingContext, accessibleLabel,
           prepareHymnResponseRows(tune, hymnAboveResponse, hymnBelowResponse);
           reserveHymnSlurClearance(tune, hymnSlurClearance);
           if (beatOpening && !ordinaryFrameSealed) beatFrame = captureOpeningBeatFrame(beatSession, tune, source, notationOnlyAbc, songId);
-          if (oLoveInterior && !ordinaryFrameSealed) captureOLoveFrame(oLoveSession, tune, source, notationOnlyAbc);
+          if (oLoveInterior && !ordinaryFrameSealed) oLoveReflow?.captureOLoveFrame(oLoveSession, tune, source, notationOnlyAbc);
           return tune;
         },
       }, lyricExtenders);
@@ -1675,8 +1728,7 @@ function ReadyScoreRenderer({ abc, songId, sourceTimingContext, accessibleLabel,
       presentSourceLayers(rendered[0], sourceLayers);
       if (notationOnlyAbc.includes('[K:') && !keysRecognized143 && !keysRecognized226) removeInlineKeySignatureArtifacts(host!);
       containScreenSvgSystems(host!);
-      rendered = reflowPsalter46OpeningScreenScore(probeHost, host!, abc, notationOnlyAbc, songId, screenOptions, rendered, probeSettings);
-      if (screenReflow) rendered = screenReflow.reflowOptionalPsalterScreenScore(probeHost, host!, abc, notationOnlyAbc, songId, screenOptions, rendered, probeSettings);
+      if (screenReflow) rendered = screenReflow(probeHost, host!, abc, notationOnlyAbc, songId, screenOptions, rendered, probeSettings);
       const beforeChurchSize = rendered, beforeChurchFrame = beatFrame;
       // This synchronous source-bound repair may accept a new whole-bar
       // partition. Capture its clean parse, but retain that frame only on
@@ -1702,8 +1754,8 @@ function ReadyScoreRenderer({ abc, songId, sourceTimingContext, accessibleLabel,
       if (heKeepsDefault) rendered = reflowHeKeepsDefault({ host: host!, source: abc, prepared: notationOnlyAbc,
         songId, options: screenOptions, original: ordinaryRendered, settings: probeSettings,
         current: currentScreen });
-      if (oLoveInterior) {
-        rendered = reflowOLove({ host: host!, canonical: abc, prepared: notationOnlyAbc, options: screenOptions,
+      if (oLoveInterior && oLoveReflow) {
+        rendered = oLoveReflow.reflowOLove({ host: host!, canonical: abc, prepared: notationOnlyAbc, options: screenOptions,
           original: ordinaryRendered, fit: screenFit, session: oLoveSession, settings: probeSettings,
           current: currentScreen });
         // The stronger accepted candidate fits the requested size. Do not feed
@@ -1717,6 +1769,21 @@ function ReadyScoreRenderer({ abc, songId, sourceTimingContext, accessibleLabel,
         onRestProjection: tune => { restSelectionView = tune; },
         current: currentScreen });
       beatFrame = undefined;
+      if (songId === 'psalter433' && visibleKey === '0,1,2,3' && !musicOnly && host &&
+          abc.includes('w:Our Fa-ther which art in heav-en. Hal-low-ed be Thy name.')) {
+        // Keep the original ABC and parser offsets for hit testing and audio.
+        // Only the two shared bass phrases have no second row in the printed witness.
+        const lyricWords = (voice: number) => [...host.querySelectorAll<SVGTextElement>('text.abcjs-lyric.abcjs-v' + voice)]
+          .map(node => ({node, word: (node.textContent ?? '').replace(/[^a-z]/gi, '').toLowerCase()}))
+          .filter(entry => entry.word);
+        const words = lyricWords(3);
+        const upper = lyricWords(0).slice(0, 22).map(entry => entry.word).join(' ');
+        const expected = 'our fa ther which art in heav en hal low ed be thy name thy king dom come thy will be done on earth on earth as it is in';
+        if (upper === 'our fa ther which art in heav en hal low ed be thy name thy king dom come thy will be done' &&
+            words.map(entry => entry.word).join(' ') === expected) {
+          for (const {node} of [...words.slice(0, 8), ...words.slice(14, 21)]) node.setAttribute('data-shared-433-bass', '');
+        }
+      }
       currentRenderedTune = rendered[0];
       if (screenFit?.accepted && screenFit.limited && host?.isConnected && host === hostRef.current &&
         !host.querySelector('[data-screen-horizontal-overflow="true"]')) {
@@ -1735,7 +1802,7 @@ function ReadyScoreRenderer({ abc, songId, sourceTimingContext, accessibleLabel,
         if (full[0]) fullTuneRef.current = { key: fullTuneKey, tune: full[0] };
       }
       onRendered(fullTuneRef.current?.key === fullTuneKey ? fullTuneRef.current.tune : sharedRests133 || sharedQuarterRests || keySignatures143 || keySignatures226 || reviewedFermatas || timingCarrier || sourceHeads || sourceLayers || lyricExtenders ? undefined : ordinaryRendered[0]);
-      let unregister = currentRenderedTune && registerVisible?.({ host: host!, tune: restSelectionView ?? currentRenderedTune, source: notationOnlyAbc, copy: 0, supported: trackingSupported });
+      let unregister = currentRenderedTune && registerVisible?.({ host: host!, tune: restSelectionView ?? currentRenderedTune, source: notationOnlyAbc, copy: 0, supported: trackingSupported, tiedParts: psalterLayout?.bindPsalter433Parts });
       if (ordinaryOwner) return unregister;
       return () => {
         // The persistent ordinary owner retains this click listener. Retire
@@ -1770,7 +1837,7 @@ function ReadyScoreRenderer({ abc, songId, sourceTimingContext, accessibleLabel,
       setRenderError(error instanceof Error ? `Unable to render this score: ${error.message}` : 'Unable to render this score.');
       onRendered(undefined);
     } finally { releaseOLoveFrame(oLoveSession); }
-  }, [abc, songId, grouped, musicOnly, lyricProjection, stanzasPerGroup, completeInTheeWidth, dayByDayWrap, ohHowPickup, hymnAboveResponse, hymnBelowResponse, lyricExtenders, hymnSlurClearance, timingCarrier, sourceTimingContext, sourceHeads, sourceLayers, carrier226, sharedRests133, sharedQuarterRests, keySignatures143, keySignatures226, preparation143.error, preparation226.error, renderingAbc, underlayAbc, underlayIdentity, reviewedUnderlay, duplicateCarriers, engravingTranspose, learnerAccidentals, onRendered, repeatActive, repeatUnderlay, scale, transpose, visibleKey, width, registerVisible, trackingSupported, beatOpening, beatSession, beatMetricsRevision, oLoveInterior, oLoveSession, screenReflow]);
+  }, [abc, songId, grouped, musicOnly, lyricProjection, stanzasPerGroup, completeInTheeWidth, dayByDayWrap, ohHowPickup, hymnAboveResponse, hymnBelowResponse, lyricExtenders, hymnSlurClearance, timingCarrier, sourceTimingContext, sourceHeads, sourceLayers, carrier226, sharedRests133, sharedQuarterRests, keySignatures143, keySignatures226, preparation143.error, preparation226.error, renderingAbc, underlayAbc, underlayIdentity, reviewedUnderlay, duplicateCarriers, engravingTranspose, learnerAccidentals, onRendered, repeatActive, repeatUnderlay, scale, transpose, visibleKey, width, registerVisible, trackingSupported, beatOpening, beatSession, beatMetricsRevision, oLoveInterior, oLoveSession, oLoveReflow, screenReflow, previewKey]);
 
   useEffect(() => {
     const host = printHostRef.current;
@@ -1908,7 +1975,7 @@ function ReadyScoreRenderer({ abc, songId, sourceTimingContext, accessibleLabel,
 
   return (
     <>
-      <div className={grouped ? 'score-verse-groups' : undefined} ref={measureRef}>
+      <div className={grouped ? 'score-verse-groups' : undefined} data-preview-score={experimentalRenderer || undefined} ref={measureRef}>
       {grouped ? (
         <div key="grouped-score">
           {visibleVoiceIndexes.length > 0 && screenPreparation.groups?.map((group, index) => {
@@ -1916,8 +1983,9 @@ function ReadyScoreRenderer({ abc, songId, sourceTimingContext, accessibleLabel,
             const last = group.lastStanza || first;
             try {
               const groupAbc = group.abc;
-              return <section className="score-verse-group" key={`${first}-${index}`} aria-label={`Tune and stanzas ${first} through ${last}`}>
-                <ScoreGroupCanvas
+              return <section className="score-verse-group" key={`${first}-${index}`} aria-label={`Tune and stanzas ${first} through ${last}`} data-preview-score={previewGroups ? true : undefined}>
+                {previewGroups && songId ? <PreviewEngraving sources={layoutSources} groupSize={stanzasPerGroup} canonical={abc} steps={engravingTranspose} mask={partMask} learner={learnerAccidentals} musicOnly={false} copy={index} source={groupAbc} songId={songId} scale={scale}
+                  label={`Tune and stanzas ${first} through ${last}`} registerVisible={registerVisible} onFailure={failPreview}/> : <ScoreGroupCanvas
                   abc={groupAbc}
                   songId={songId}
                   rollGroupingSource={hasRollGroupingSource(songId, abc) && visibleKey === '0,1,2,3' &&
@@ -1957,7 +2025,7 @@ function ReadyScoreRenderer({ abc, songId, sourceTimingContext, accessibleLabel,
                   registerVisible={registerVisible}
                   trackingSupported={trackingSupported}
                   copy={index}
-                />
+                />}
               </section>;
             } catch (error) {
               return <section className="score-verse-group" key={`${first}-${index}`}>
@@ -1966,13 +2034,16 @@ function ReadyScoreRenderer({ abc, songId, sourceTimingContext, accessibleLabel,
             }
           })}
         </div>
+      ) : previewSource && songId ? (
+        <PreviewEngraving sources={layoutSources} groupSize={stanzasPerGroup} canonical={abc} steps={engravingTranspose} mask={partMask} learner={learnerAccidentals} musicOnly={musicOnly} key={previewSource} source={previewSource} songId={songId} scale={scale} label={accessibleLabel ?? 'Score'} registerVisible={registerVisible} onFailure={failPreview}/>
       ) : (
         <div key="single-score" className="score-canvas" ref={hostRef} role={renderError || !visibleVoiceIndexes.length ? undefined : 'img'} aria-label={renderError || !visibleVoiceIndexes.length ? undefined : accessibleLabel} />
       )}
+      {experimentalRenderer && !previewKey && <p className="preview-renderer-note" role="status">Using standard abcjs engraving for this score and its current settings.</p>}
       </div>
       <div className="print-score-canvas" ref={printHostRef} aria-hidden="true" />
       {screenPreparation.error && grouped && <p role="alert">Unable to prepare this score: {screenPreparation.error.message}</p>}
-      {!renderError && visibleVoiceIndexes.length === 0 && <p className="notice" role="status">Select a part to display its notation.</p>}
+      {!renderError && visibleVoiceIndexes.length === 0 && <p className="notice score-no-parts" role="status">Select a part to display its notation.</p>}
       {renderError && <p role="alert">{renderError}</p>}
     </>
   );

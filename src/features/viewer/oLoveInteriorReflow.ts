@@ -1,5 +1,6 @@
 /** Exact O Love screen-only interior/opening transaction. No ABC edits or extra parses. */
 import abcjs from 'abcjs';
+import { clearOLoveReflow, releaseOLoveFrame } from './oLoveSession';
 import type EngraverController from 'abcjs/src/write/engraver-controller';
 import { O_LOVE_OPENING_ID, hasOLoveOpeningSource, oLoveOpeningWrappedNotation, readOLoveOpeningIdentity } from './oLoveOpeningSource';
 import type { CompleteInTheeScreenFit } from './completeInTheeWrap';
@@ -28,10 +29,7 @@ const NATURALS = [[1075,1078,0.25,1,'=D'],[1131,1135,0.25,2,'=E'],[1155,1160,0.7
 const voices = (tune: Pick<Tune, 'lines'>, line: number) => tune.lines[line].staff!.flatMap(staff => staff.voices!);
 const key = (event: Event) => `${event.el_type}:${event.startChar}:${event.endChar}`;
 const close = (a: number, b: number) => Math.abs(a - b) <= EPSILON;
-export function newOLoveSession(): OLoveSession { return {}; }
-export function releaseOLoveFrame(owner: OLoveSession) { delete owner.lease; }
-export function disposeOLoveSession(owner: OLoveSession) { releaseOLoveFrame(owner); delete owner.graph; delete owner.failure; }
-export function clearOLoveReflow(host: HTMLElement | null) { host?.removeAttribute(ATTRIBUTE); }
+
 function graphWitness(text: string) {
   // Complete clean ten-system parser data, independently captured from the
   // exact 1,554-character parser source, including all metadata and headers.

@@ -1,13 +1,17 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { createPortal } from 'react-dom';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { clearViewerUpdateSnapshot, getUpdateBusyReason, prepareUpdateReload, reloadUpdatedApp, setUpdateBusy, subscribeUpdateBusy } from './updateSession';
 import './PwaUpdatePrompt.css';
 
 const UPDATE_CHECK_THROTTLE_MS = 5 * 60 * 1000;
 const UPDATE_TIMEOUT_MS = 45_000;
-type CheckState = 'idle' | 'checking' | 'current' | 'available' | 'offline' | 'error' | 'unavailable';
+type CheckState = 'idle' | 'checking' | 'downloading' | 'stopped' | 'current' | 'available' | 'offline' | 'error' | 'unavailable';
 
-async function checkRegistration(registration: ServiceWorkerRegistration): Promise<'available' | 'current'> {
+class InstallationStopped extends Error {}
+
+async function checkRegistration(registration: ServiceWorkerRegistration, stillDownloading: () => void): Promise<'available' | 'current'> {
+  if (registration.waiting) return 'available';
   let installing = registration.installing;
   const rememberInstallation = () => { installing = registration.installing; };
   registration.addEventListener('updatefound', rememberInstallation);
@@ -25,7 +29,7 @@ async function checkRegistration(registration: ServiceWorkerRegistration): Promi
           await new Promise<void>((resolve, reject) => {
             const checkState = () => {
               if (worker.state === 'installed' || worker.state === 'activated') resolve();
-              else if (worker.state === 'redundant') reject(new Error('The replacement could not install.'));
+              else if (worker.state === 'redundant') reject(new InstallationStopped());
             };
             worker.addEventListener('statechange', checkState);
             removeStateListener = () => worker.removeEventListener('statechange', checkState);
@@ -34,7 +38,13 @@ async function checkRegistration(registration: ServiceWorkerRegistration): Promi
         }
         return registration.waiting ? 'available' as const : 'current' as const;
       })(),
-      new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error('Update check timed out.')), UPDATE_TIMEOUT_MS); }),
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => {
+          // An observed installer will settle on its own statechange.
+          if ((registration.installing ?? installing)?.state === 'installing') stillDownloading();
+          else reject(new Error('Update check timed out.'));
+        }, UPDATE_TIMEOUT_MS);
+      }),
     ]);
   } finally {
     finished = true;
@@ -44,7 +54,7 @@ async function checkRegistration(registration: ServiceWorkerRegistration): Promi
   }
 }
 
-export function PwaUpdatePrompt() {
+export function PwaUpdatePrompt({ footerTarget }: { footerTarget?: HTMLElement | null }) {
   const registrationRef = useRef<ServiceWorkerRegistration | null>(null);
   const lastUpdateCheckAtRef = useRef(0);
   const updateCheckInFlightRef = useRef<Promise<'available' | 'current'> | null>(null);
@@ -122,10 +132,12 @@ export function PwaUpdatePrompt() {
     }
     const now = Date.now();
     if (!manual && now - lastUpdateCheckAtRef.current < UPDATE_CHECK_THROTTLE_MS) return;
-    if (manual) setCheckState('checking');
+    if (manual) setCheckState(state => state === 'downloading' && registration.installing ? state : 'checking');
     if (!updateCheckInFlightRef.current) {
       lastUpdateCheckAtRef.current = now;
-      updateCheckInFlightRef.current = checkRegistration(registration);
+      updateCheckInFlightRef.current = checkRegistration(registration, () => {
+        if (mountedRef.current) setCheckState(state => state === 'checking' ? 'downloading' : state);
+      });
     }
     const check = updateCheckInFlightRef.current;
     try {
@@ -137,10 +149,12 @@ export function PwaUpdatePrompt() {
       const outcome = reloadPendingRef.current ? 'available'
         : checked === 'available' && registration.waiting === baselineWorkerRef.current ? 'current' : checked;
       if (outcome === 'available') showUpdateRef.current();
-      if (manual) setCheckState(outcome);
-    } catch {
-      // Network/precache failure leaves the current worker and score intact.
-      if (manual && mountedRef.current) setCheckState(navigator.onLine ? 'error' : 'offline');
+      setCheckState(state => manual || state === 'downloading' ? outcome : state);
+    } catch (error) {
+      if (mountedRef.current) {
+        const result = !navigator.onLine ? 'offline' : error instanceof InstallationStopped ? 'stopped' : 'error';
+        setCheckState(state => manual || state === 'downloading' ? result : state);
+      }
     } finally {
       if (updateCheckInFlightRef.current === check) updateCheckInFlightRef.current = null;
     }
@@ -271,6 +285,8 @@ export function PwaUpdatePrompt() {
   };
 
   const status = checkState === 'checking' ? 'Checking for updates…'
+    : checkState === 'downloading' ? 'The update is downloading. You can keep using this version.'
+    : checkState === 'stopped' ? 'The update download stopped. Check again to retry.'
     : checkState === 'current' ? 'You’re up to date.'
       : checkState === 'available' ? 'An update is ready. Choose Update now when you’re ready.'
         : checkState === 'offline' ? 'You’re offline. Connect to check for updates.'
@@ -279,8 +295,7 @@ export function PwaUpdatePrompt() {
               ? 'Update checks are not ready yet. Try again in a moment.'
               : 'Update checks are unavailable in this browser or local preview.') : '';
 
-  return (
-    <>
+  const footer = (
       <footer className="app-version-footer" aria-label="App version and updates">
         <span>The Psalter v{__APP_VERSION__} · build {__APP_BUILD__}</span>
         <button type="button" onClick={() => void checkForUpdate(true)} disabled={checkState === 'checking' || isUpdating}>
@@ -288,6 +303,10 @@ export function PwaUpdatePrompt() {
         </button>
         {status && <p role="status">{status}</p>}
       </footer>
+  );
+  return (
+    <>
+      {footerTarget ? createPortal(footer, footerTarget) : footer}
       {(updateError || needRefresh || offlineReady) && <aside className="pwa-prompt" aria-label="Application update">
         {updateError
           ? <p role="alert">We could not install the latest version or preserve your settings. You can keep using this version and try again.</p>

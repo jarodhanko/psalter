@@ -72,7 +72,7 @@ Copyright (c) 2009-2026 Paul Rosen and Gregory Dyke. ABCJS is distributed under 
 
 ## Workbox
 
-The generated service worker includes Workbox code.
+The generated service worker includes Workbox code. This distribution modifies Workbox 7.4.1 to limit concurrent precache requests and wait for their cache writes before completing installation.
 
 Copyright 2018 Google LLC
 
@@ -215,3 +215,5 @@ fully precached instruments.
 Audio source-only distribution and reproduction
 
 This source repository excludes all MP3 binaries. The explicit audio:prepare setup fetches the pinned upstream originals and creates the three documented Db8 extensions. See docs/audio/setup.md and docs/audio/source-manifest.json for exact pins and reproduction requirements. A prepared distribution retains every notice above. The organ Db8 can be reproduced with FFmpeg 7.1.5 plus hash-gated historical encoder-label/length/CRC metadata reconstruction; it has identical audio frames and decoded PCM and retains the historical MP3 bytes. This reconstruction does not mean FFmpeg 4.4 was run. Guitar and harpsichord reproduce directly with the documented FFmpeg 7.1.5 recipe.
+
+The screen renderer includes abc2svg 1.22.1 under LGPL-3.0-or-later and its music font under OFL-1.1. The applicable notices, source download and build instructions are listed in [the bundled notices](public/THIRD_PARTY_NOTICES.txt). The corresponding sources are tracked in [vendor/abc2svg-1.22.1](vendor/abc2svg-1.22.1).

@@ -1,6 +1,7 @@
 import { readFile, readdir, stat } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
+import { validateOfflineRecords } from './validate-offline-records.mjs';
 import { legacyPsalterArrangementCount } from './legacy-psalter-manifest.mjs';
 import { collectJavascriptClosure } from './build-asset-closures.mjs';
 import { readPsalterRecordingPolicy, inspectSpotifyReferences, validatePsalterRecordingEmission } from './psalter-recording-policy.mjs';
@@ -256,14 +257,14 @@ const walkBytes = async (directory) => {
 const initialName = findOne(/^index-[^.]+\.js$/, 'initial application');
 const viewerName = findOne(/^ScoreViewer-[^.]+\.js$/, 'score viewer');
 const searchName = findOne(/^legacyPsalterSearchIndex-[^.]+\.js$/, 'search index');
-const arrangementNames = assetNames.filter((name) => /^psalter.+\.js$/.test(name));
-if (arrangementNames.length !== legacyPsalterArrangementCount) failures.push(`expected ${legacyPsalterArrangementCount} arrangement chunks, found ${arrangementNames.length}`);
-const hymnAbcNames = assetNames.filter((name) => /^hymnAbc-.+\.js$/.test(name));
-const hymnEditionNames = assetNames.filter((name) => /^hymnEdition-.+\.js$/.test(name));
-const hymnSearchNames = assetNames.filter((name) => /^hymnBook[12]Search-.+\.js$/.test(name));
-if (hymnAbcNames.length !== 97 || hymnEditionNames.length !== 97 || hymnSearchNames.length !== 2) {
-  failures.push(`expected 97 hymn notation, 97 edition, and 2 search chunks; found ${hymnAbcNames.length}/${hymnEditionNames.length}/${hymnSearchNames.length}`);
-}
+const arrangementNames = assetNames.filter(name => /^psalter(?:-data-\d+-|[0-9][0-9a-z_]*-).+\.js$/.test(name));
+const hymnAbcNames = assetNames.filter(name => /^(?:hymnAbc-|hymn-notation-\d+-).+\.js$/.test(name));
+const hymnEditionNames = assetNames.filter(name => /^(?:hymnEdition-|hymn-editions-\d+-).+\.js$/.test(name));
+const hymnSearchNames = assetNames.filter(name => /^hymnBook[12]Search-.+\.js$/.test(name));
+const arrangements = await validateOfflineRecords(root, assets, 'psalter', arrangementNames, legacyPsalterArrangementCount);
+const notations = await validateOfflineRecords(root, assets, 'notation', hymnAbcNames, 97);
+const editions = await validateOfflineRecords(root, assets, 'editions', hymnEditionNames, 97);
+if (hymnSearchNames.length !== 2) failures.push('expected two hymn search chunks; found ' + hymnSearchNames.length);
 
 // These are automatic loading phases in App/ScoreViewer/useScorePinch, not
 // arbitrary hash-prefix buckets. Each root must exist in the emitted manifest.
@@ -312,7 +313,7 @@ const [initial, viewer, search, arrangementSizes] = await Promise.all([
   measureFiles(initialFiles),
   measureFiles(viewerFiles),
   measure(searchName),
-  Promise.all(arrangementNames.map(async (name) => ({ name, ...(await measure(name)) }))),
+  Promise.all([...arrangementNames, ...hymnAbcNames].map(async (name) => ({ name, ...(await measure(name)) }))),
 ]);
 enforce('initial application raw size', initial.raw, limits.initialRaw);
 enforce('initial application gzip size', initial.gzip, limits.initialGzip);
@@ -321,8 +322,9 @@ enforce('score viewer gzip size', viewer.gzip, limits.viewerGzip);
 enforce('search index raw size', search.raw, limits.searchRaw);
 enforce('search index gzip size', search.gzip, limits.searchGzip);
 
+for (const name of hymnEditionNames) enforce('hymn edition download ' + name, (await measure(name)).raw, 16_000);
 const largestArrangement = arrangementSizes.sort((left, right) => right.raw - left.raw)[0];
-if (largestArrangement) enforce(`largest arrangement (${largestArrangement.name})`, largestArrangement.raw, limits.arrangementRaw);
+if (largestArrangement) enforce(`largest notation download (${largestArrangement.name})`, largestArrangement.raw, limits.arrangementRaw);
 
 const sampleUrls = [];
 const sampleSets = [
@@ -396,9 +398,9 @@ for (const item of initial.sizes) console.log(`  initial ${item.file}: ${item.ra
 console.log(`Additional viewer closure (including automatic tracking and scorePinch, initial dependencies excluded): ${viewer.raw} bytes (${viewer.gzip} gzip).`);
 for (const item of viewer.sizes) console.log(`  viewer ${item.file}: ${item.raw} raw / ${item.gzip} gzip`);
 console.log(`Search: ${search.raw} bytes (${search.gzip} gzip).`);
-console.log(`Arrangements: ${arrangementNames.length}; largest: ${largestArrangement?.name ?? 'none'} at ${largestArrangement?.raw ?? 0} bytes.`);
-console.log(`Supported hymn assets: ${hymnAbcNames.length} notation, ${hymnEditionNames.length} edition, ${hymnSearchNames.length} search chunks; all emitted JS/CSS precached.`);
-console.log(`Offline assets: ${arrangementNames.length} arrangements, ${sampleUrls.length} piano/concert-grand/organ samples, ${noticeName}, manifest, ${installIcons.length} install icons.`);
+console.log(`Arrangements: ${arrangements} in ${arrangementNames.length} downloads; largest notation download: ${largestArrangement?.name ?? 'none'} at ${largestArrangement?.raw ?? 0} bytes.`);
+console.log(`Supported hymn assets: ${notations} notations in ${hymnAbcNames.length} downloads, ${editions} editions in ${hymnEditionNames.length} downloads, ${hymnSearchNames.length} search chunks; all emitted JS/CSS precached.`);
+console.log(`Offline assets: ${arrangements} arrangements, ${sampleUrls.length} piano/concert-grand/organ samples, ${noticeName}, manifest, ${installIcons.length} install icons.`);
 console.log(`On-demand audio: ${optionalAudio} hosted bytes excluded from initial precache; core distribution: ${totalDist - optionalAudio} bytes.`);
 console.log(`Distribution: ${totalDist} bytes; external service-worker URLs: ${swExternalUrls.length}.`);
 for (const failure of failures) console.error(`FAIL ${failure}`);

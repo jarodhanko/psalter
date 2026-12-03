@@ -13,6 +13,8 @@ const stages = [
   { label: "generate:psalter", script: new URL("generate-legacy-psalter-data.mjs", import.meta.url) },
   { label: "release-safety", script: new URL("validate-release-safety.mjs", import.meta.url) },
   { label: "hosting-config", script: new URL("validate-hosting-config.mjs", import.meta.url) },
+  { label: "public renderer publication", script: new URL("validate-renderer-publication.mjs", import.meta.url) },
+  { label: "abc2svg corresponding source", script: new URL("package-abc2svg-source.mjs", import.meta.url) },
   { label: "TypeScript", script: new URL("typescript/bin/tsc", nodeModules), args: ["-b"] },
   { label: "Vite build", script: new URL("vite/bin/vite.js", nodeModules), args: ["build"] },
   { label: "artifact-integrity", script: new URL("validate-build.mjs", import.meta.url) },

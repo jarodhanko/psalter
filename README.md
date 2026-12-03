@@ -6,13 +6,19 @@ A responsive, installable, local-first React viewer for *The Psalter* (1912), se
 
 **Source-only checkout:** Audio binaries are not tracked. Run the explicit [audio preparation](docs/audio/setup.md) step before playback, offline installation or building a complete app. It fetches 442 hash-pinned upstream samples and reproduces three Db8 extensions locally.
 
+## Version 0.4.0
+
+New installations open in Printed hymnal with abc2svg selected for screen engraving. Settings offers Classic and Standard independently and retains saved choices. Returning readers with evidence of prior use keep the earlier defaults when no choice was recorded. The public build verifies abc2svg against the [published ABC cohort](docs/abc-source-index.md). Other editions and unsupported settings use Standard. Audio and print use abcjs throughout.
+
+Alternate tunes and their credits appear in the song header. A bookmark saves the current arrangement and marks its number in both navigation strips. Below the score, **Show full lyrics** opens the transcript. Words missing from the visible score remain available when the transcript is closed.
+
 ## Current capabilities
 
 - all 450 numbered Psalter selections as 474 distinct arrangements, including 24 alternate settings and the separately photographed later addenda
 - two additional installed books: Traditional Hymns, with 52 selections, and Traditional and Contemporary Hymns, with 97 selections; they share 97 source editions
 - search by number, title, tune, composer, lyrics, and encoded Psalm metadata
 - open the referenced King James Version Psalm from a locally bundled, offline-readable text
-- responsive ABCJS notation without preserving photographed line breaks
+- responsive abc2svg or abcjs notation without preserving photographed line breaks
 - semitone transposition and score scaling
 - concert grand, compact piano, and organ playback for all voices or a selected combination of parts
 - optional soprano emphasis for independently identified SATB scores, with the source mix unchanged by default

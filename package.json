@@ -1,6 +1,6 @@
 {
   "name": "psalter-project",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -8,6 +8,7 @@
   },
   "dependencies": {
     "abcjs": "6.7.0",
+    "fflate": "0.8.3",
     "react": "^19.3.0",
     "react-dom": "^19.3.0"
   },
@@ -45,7 +46,8 @@
     "patch:abcjs": "node tools/patch-abcjs.mjs",
     "check:abcjs-cleanup": "node tools/check-abcjs-measurement-cleanup.mjs",
     "audio:prepare": "node tools/prepare-audio.mjs",
-    "audio:verify": "node tools/prepare-audio.mjs --verify-only"
+    "audio:verify": "node tools/prepare-audio.mjs --verify-only",
+    "prebuild": "node tools/validate-renderer-publication.mjs && node tools/package-abc2svg-source.mjs"
   },
   "devDependencies": {
     "@types/node": "^26.0.0",

@@ -33,7 +33,7 @@ export function prepareSharedFermataAudio(
   songId: string, abc: string, tune: abcjs.TuneObject, sourceTracks: abcjs.AudioTrack[],
   voiceIds: readonly string[], visible: ReadonlySet<number>, midiTranspose: number,
   sourceVoice: (startChar: number | undefined, trackIndex: number) => number | undefined,
-): ((tracks: abcjs.NoteMapTrack[]) => () => void) | undefined {
+): ((tracks: abcjs.NoteMapTrack[]) => () => (writtenTime: number) => number) | undefined {
   const scope = fermataAudioScope[songId] ?? getMightyFortressFermataScope(songId, abc);
   if (!scope) return undefined;
   const fail = (): never => { throw new Error(`Unable to preserve ${songId} shared fermata timing during playback.`); };
@@ -231,6 +231,7 @@ export function prepareSharedFermataAudio(
       // The caller has now validated roles and applied selection/cue muting.
       // Change only times, preserving every pitch, attack, style and volume.
       for (const { note, start, end } of edits) { note.start = start; note.end = end; }
+      return shifted;
     };
   };
 }

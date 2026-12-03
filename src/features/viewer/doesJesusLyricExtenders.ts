@@ -85,6 +85,7 @@ function barPatterns(tune: abcjs.TuneObject) {
 let reference: LocatedNote[][] | undefined;
 let referenceBars: unknown[][] | undefined;
 let learnerReference: LocatedNote[][] | undefined;
+export { targetsFor as verifiedNoExtenderTargets };
 function targetsFor(selectedAbc: string): Target[] | undefined {
   const tunes = abcjs.parseOnly(selectedAbc);
   if (tunes.length !== 1) return undefined;

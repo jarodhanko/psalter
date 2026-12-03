@@ -1,6 +1,6 @@
 import abcjs from 'abcjs';
 import { sourceHeadWitness, withSourceHeads } from './sourceHeadPresentation';
-import { sourceLayerWitness, withSourceLayerHeads, withSelectedSourceLayers } from './sourceTimedLayers';
+import { sourceLayerWitness, performedSourceLayers } from './sourceTimedLayers';
 
 const headFamilies = new Set(['psalter3', 'psalter72', 'psalter302', 'psalter307']);
 const layerFamilies = new Set(['psalter152', 'psalter271', 'psalter294', 'psalter333']);
@@ -33,18 +33,7 @@ export function prepareSourceSupplementAudio(
 
   const addedIds = layers?.layers.map(layer => layer.id) ?? [];
   if (new Set(addedIds).size !== addedIds.length || addedIds.some(id => voiceIds.includes(id))) return fail(songId);
-  let audioAbc = layers
-    ? withSelectedSourceLayers(withSourceLayerHeads(original, layers), layers)
-    : withSourceHeads(original, heads);
-  if (layers) {
-    // ABCJS numbers audio voices by flattening each system's staves. A
-    // display layer may occupy fewer systems than its original owner, so
-    // keep every original staff first and append independent audio staves.
-    const scores = original.match(/^%%score[^\r\n]*$/gm) ?? [];
-    if (scores.length !== 1) return fail(songId);
-    audioAbc = audioAbc.replace(/^%%score[^\r\n]*$/m,
-      `${scores[0]} ${addedIds.map(id => `(${id})`).join(' ')}`);
-  }
+  const audioAbc = layers ? performedSourceLayers(original,layers) : withSourceHeads(original,heads);
   if (audioAbc === original) return fail(songId);
   const audioVoiceIds = [...voiceIds, ...addedIds];
   const audioVisibleVoiceIndexes = [...visibleVoiceIndexes, ...addedIds.map((_, index) => voiceIds.length + index)];

@@ -5,7 +5,7 @@ import { projectHymnLyrics } from '../../domain/hymnLyricPolicy';
 import { restoreSourceEditionUpdateVoices } from '../pwa/sourceEditionVoiceSelection';
 import { hymnLyricTranscriptFromAbc } from '../../data/hymns/lyrics';
 import { originalLyricsPreferenceKey, readOriginalLyricsPreference, saveOriginalLyricsPreference } from './originalLyricsPreference';
-import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import abcjs from 'abcjs';
 import { createPortal } from 'react-dom';
@@ -18,7 +18,9 @@ import { lyricTranscriptFromAbc } from '../../data/legacyPsalterCatalog';
 import type { LyricTranscriptLine } from '../../domain/lyricTranscript';
 import type { SongbookSong } from '../../domain/songbook';
 import type { SongbookPackage } from '../../domain/songbookPackage';
-import { IssueReporter } from '../issues/IssueReporter';
+import { PrintedHymnalContext } from './useInterfaceTheme';
+import { SongReading, EditionCredits } from './SongReading';
+import { readIssueReportingConfig } from '../issues/issueReportingConfig';
 import { issueIdentity } from '../issues/issueIdentity';
 import { extractUnderlayModel, hasGroupedStanzas, ScoreRenderer } from './ScoreRenderer';
 import type { ScreenScoreFit } from './ScoreRenderer';
@@ -34,7 +36,6 @@ import { psalter226DisplayKey } from './keySignatures226';
 import { TURN_YOUR_EYES_AUDIO_SOURCE } from './audioPlaybackIdentity';
 import type { TrackingSchedule } from './playbackTracking';
 import type { PlaybackTrackingControllerValue } from './PlaybackTrackingController';
-import { installOptionalSamples, selectSoundFontCache } from './audioSampleCache';
 import { instruments, isInstrument, isOptionalInstrument } from './instruments';
 import type { Instrument } from './instruments';
 import { useOptionalInstrument } from './useOptionalInstrument';
@@ -58,6 +59,8 @@ const emptyTracking: PlaybackTrackingControllerValue = {
   setNotice: () => {}, setAutoScroll: () => {}, dismissOverlapping: () => {}, chooseHead: () => {}, label: () => '',
 };
 
+const reportingEnabled = Boolean(readIssueReportingConfig());
+const loadIssueReporter = () => import('../issues/IssueReporter').then(module => module.IssueReporter);
 const loadAbcDownload = () => import('../export/AbcDownload').then(module => module.AbcDownload);
 const loadShareSettings = () => import('../sharing/ShareSettingsContent').then(module => module.ShareSettingsContent);
 
@@ -129,6 +132,7 @@ export function ScoreViewer(props: ScoreViewerProps) {
 }
 
 function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSettingsChange, presentationOnly = false, onPrintReady, actionsTarget, collectionActions, drawerSettings }: ScoreViewerProps) {
+  const printed = useContext(PrintedHymnalContext);
   const repeatUnderlay = song.id === 'psalter211' && hasRepeatUnderlaySource(song.abc, psalter211RepeatUnderlay)
     ? psalter211RepeatUnderlay
     : song.id === 'psalter345' && hasRepeatUnderlaySource(song.abc, psalter345RepeatUnderlay)
@@ -355,6 +359,10 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
       song.sourceSha256?.startsWith('08234a9de445fd035a5b')) ||
     (lyrics.length > 0 && lyrics.every(line => completeUnderlaidNumbers.has(Number(lyricTranscriptStanzaNumber(line)))))
   );
+  // Only collapse words proven complete in the visible score. Unnumbered
+  // text and partial voice underlay remain available at the singing position.
+  const visibleReading = allLyricsUnderlaid ? [] : musicOnly || !underlaySourceVisible ? lyrics
+    : lyrics.filter(line => !completeUnderlaidNumbers.has(Number(lyricTranscriptStanzaNumber(line))));
   const printTranscriptLyrics = useMemo(() => {
     // An explicitly empty numbered selection has no shared chorus or echo,
     // including browser printing that does not use the disabled picker button.
@@ -464,7 +472,7 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
       if (playRequestRef.current !== requestId) return;
       const optionalBank = await optionalInstrument.prepare();
       if (playRequestRef.current !== requestId) return;
-      const { prepareAudioPlayback } = await import('./audioPlayback');
+      const { prepareAudioPlayback, installOptionalSamples, selectSoundFontCache } = await import('./audioPlayback');
       if (playRequestRef.current !== requestId) return;
       const synth = new abcjs.synth.CreateSynth();
       synthRef.current = synth;
@@ -507,10 +515,10 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
       if (playRequestRef.current !== requestId) return synth.stop();
       let schedule: TrackingSchedule | undefined;
       try {
-        const adapter = await import('./playbackTracking');
+        const adapter = await import('./playbackSchedule');
         if (playRequestRef.current !== requestId) return synth.stop();
         schedule = adapter.prepareTrackedStart({ synth, capture: audio.trackingSequence(), written,
-          source: song.abc, song: song.id, transpose, selection: startSelection, controller: trackingRef.current });
+          source: song.abc, song: song.id, transpose, qpm:tempo, selection: startSelection, controller: trackingRef.current });
       } catch (error) {
         if (startSelection) throw error;
         trackingRef.current.setNotice('Note following is unavailable. Audio starts at the beginning.');
@@ -551,7 +559,7 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
   }, [audioActive, drawerSettings?.playbackTarget]);
   const inDrawer = (content: ReactNode, target?: HTMLElement | null) => !drawerSettings ? content : target ? createPortal(content, target) : null;
 
-  const reportIdentity = issueIdentity(song, songbook);
+  const reportIdentity = reportingEnabled && !presentationOnly ? issueIdentity(song, songbook) : undefined;
 
   return (
     <div className={`score-viewer${presentationOnly ? ' score-presentation' : ''}`}>
@@ -721,7 +729,7 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
         </div>
       </section>, drawerSettings?.target)}
 
-      {!presentationOnly && <div className="playback-tracking-tools"><DeferredFeature load={loadPlaybackTracking} featureProps={{ song: song.id, abc: song.abc, voices: song.voices, deferred: trackingDeferred, busy: playback === 'loading' || playback === 'playing', onChange: setTracking }} label="note following" /></div>}
+      {!presentationOnly && <div className="playback-tracking-tools"><DeferredFeature load={loadPlaybackTracking} featureProps={{ song: song.id, abc: song.abc, voices: song.voices, allParts: visibleVoices.length === song.voices.length, deferred: trackingDeferred, busy: playback === 'loading' || playback === 'playing', onChange: setTracking }} label="note following" /></div>}
       {!presentationOnly && audioError && <p className="notice error audio-error" role="alert">{audioError}</p>}
       {!presentationOnly && song.id === 'hymn-hc-turn-your-eyes' && song.sourceSha256 === TURN_YOUR_EYES_AUDIO_SOURCE && <p className="notice playback-edition-note">Playback follows fixed dynamic markings for this edition; the printed crescendos and diminuendos remain on the score.</p>}
       {lyricProjection && <aside className="notice hymn-lyric-defaults" aria-label="Lyric selection">
@@ -761,56 +769,40 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
         onPrintReady={onPrintReady ? reportPrintReady : undefined}
       /></div>}
       {!presentationOnly && navigation?.('bottom')}
-      {!presentationOnly && transcriptLyrics.length > 0 && <section className={`lyrics-transcript${allLyricsUnderlaid ? ' print-duplicate-lyrics' : ''}`} aria-label={`Lyrics transcript for ${song.title || `Psalter ${song.number}`}`}>
-        <h2>Lyrics transcript</h2>
-        {allLyricsUnderlaid
-          ? <details className="lyrics-transcript-disclosure">
-            <summary>Show full lyrics</summary>
-            {transcriptLyrics.map((line, index) => <p key={`${index}-${line.kind}-${line.text}`}>{formatLyricTranscriptLine(line)}</p>)}
-          </details>
-          : transcriptLyrics.map((line, index) => <p key={`${index}-${line.kind}-${line.text}`}>{formatLyricTranscriptLine(line)}</p>)}
-      </section>}
+      {!presentationOnly && <SongReading title={song.title || `Psalter ${song.number}`} lyrics={printed ? lyrics : transcriptLyrics}
+        printed={printed} visibleReading={visibleReading} collapsible={!printed && allLyricsUnderlaid} />}
       {!bookletError && printTranscriptLyrics.length > 0 && <section className="lyrics-transcript print-lyrics-transcript print-only" aria-label="Selected verses for printing">
         <h2>Lyrics transcript</h2>
         {printTranscriptLyrics.map((line, index) => <p key={`${index}-${line.kind}-${line.text}`}>{formatLyricTranscriptLine(line)}</p>)}
       </section>}
       {editorialUnderlay && <p className="editorial-underlay-note">{editorialUnderlay.info.note}</p>}
       {publishedVariant && <p className="published-stanza-note">{publishedVariant.info.note} {publishedVariant.info.sharedRefrainNote}</p>}
+      <div className="score-endnotes">
       {rightsNotices.length > 0 && <aside className="source-rights-note" aria-label="Source and rights notices">
         {rightsNotices.map((notice) => <p key={notice}>{notice === 'Retained anthology text: CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/)'
           ? <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noreferrer">Retained anthology text: CC0 1.0</a>
           : notice}</p>)}
         {song.provenance?.licenseUrls.map((url) => <p key={url}><a href={url} target="_blank" rel="noreferrer">License: {url}</a></p>)}
       </aside>}
-      {!presentationOnly && song.provenance && <details className="source-edition-details">
-        <summary>Source edition and attribution</summary>
-        {publishedVariant && <section aria-label="Published verse variant">
-          <p>{publishedVariant.info.credits}</p>
-          <p>{publishedVariant.info.rights}</p>
-          {publishedVariant.info.sourceUrls.map((url, index) => <p key={url}><a href={url} target="_blank" rel="noreferrer">Verse 4 source {index + 1}</a></p>)}
-          <p>The following credits describe the retained Open Hymnal source setting; verse 4 uses the published variant credited above.</p>
-        </section>}
-        {typeof song.provenance.catalogRecord.title === 'string' && song.provenance.catalogRecord.title !== song.title && <p>Original catalog title: {song.provenance.catalogRecord.title}. This catalog wording may describe a different recording or arrangement.</p>}
-        {song.provenance.credits.map((credit, index) => <p key={`credit-${index}`}>{credit}</p>)}
-        {song.provenance.sourceUrls.map((url, index) => <p key={url}><a href={url} target="_blank" rel="noreferrer">Source {index + 1}</a></p>)}
-        <p>{song.provenance.territory}</p>
-        {[...song.provenance.editionNotes, ...song.provenance.changes].map((note, index) => <p key={`edition-${index}`}>{note}</p>)}
-      </details>}
+      {!presentationOnly && song.provenance && (printed && actionsTarget
+        ? createPortal(<EditionCredits song={song} publishedVariant={publishedVariant} />, actionsTarget)
+        : <EditionCredits song={song} publishedVariant={publishedVariant} />)}
       {printNotes.length > 0 && <p className="source-rights-note print-only">Notes: {printNotes.join(' · ')}</p>}
-      {!presentationOnly && songbook && reportIdentity && <IssueReporter key={`issue-report:${songbook.id}:${song.id}`} lyricDisplayNote={[lyricDisplayNote, sopranoVoiceId && sopranoEmphasis ? 'Soprano emphasis: on.' : undefined].filter(Boolean).join('\n') || undefined} context={{
+      {!presentationOnly && songbook && reportIdentity && <DeferredFeature load={loadIssueReporter} label="issue reporting" key={`issue-report:${songbook.id}:${song.id}`} featureProps={{ lyricDisplayNote: [lyricDisplayNote, sopranoVoiceId && sopranoEmphasis ? 'Soprano emphasis: on.' : undefined].filter(Boolean).join('\n') || undefined, context: {
         ...reportIdentity,
         parts: visibleVoices.map((index) => song.voices[index].id), versesPerTune: displayedStanzasPerGroup,
         printVerses: selectedPrintVerses, key: psalter143DisplayKey(song.id, song.abc, transpose) ?? psalter226DisplayKey(song.id, song.abc, transpose) ?? displayKey(song.abc, transpose) ?? 'Unknown',
         transpose, learnerAccidentals, scale, tempo, instrument,
         appVersion: __APP_VERSION__, build: __APP_BUILD__, corpusVersion: songbook.manifest.corpusVersion,
         sourceSha256: song.sourceSha256 ?? '',
-      }} />}
-      {!presentationOnly && songbook && !reportIdentity && <aside className="issue-reporter" aria-label="Hymn issue reporting">
+      } }} />}
+      {reportingEnabled && !presentationOnly && songbook && !reportIdentity && <aside className="issue-reporter" aria-label="Hymn issue reporting">
         <div className="issue-reporter-intro">
           <h2>Hymn issue reporting</h2>
           <p>Issue reporting is unavailable for this score because its book and edition could not be verified.</p>
         </div>
       </aside>}
+      </div>
     </div>
   );
 }

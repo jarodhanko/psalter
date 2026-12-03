@@ -69,6 +69,14 @@ export function withSelectedSourceLayers(abc: string, witness?: SourceLayerWitne
   return learner ? addLearnerAccidentals(result) : result;
 }
 
+export function performedSourceLayers(raw:string,w?:SourceLayerWitness) {
+  if(!w || w.id==='psalter319')return raw;
+  const score=raw.match(/^%%score[^\r\n]*$/gm);
+  if(score?.length!==1)return fail(w);
+  return withSelectedSourceLayers(withSourceLayerHeads(raw,w),w).replace(/^%%score[^\r\n]*$/m,
+    score[0]+w.layers.map(layer=>' ('+layer.id+')').join(''));
+}
+
 type SourcePitch = NonNullable<abcjs.VoiceItemNote['pitches']>[number] & { sourceLayerSmall?: string };
 type SourceNote = Omit<abcjs.VoiceItemNote, 'pitches'> & {
   pitches?: SourcePitch[]; lyric?: unknown[]; gracenotes?: unknown[]; decoration?: unknown[];

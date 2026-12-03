@@ -11,6 +11,7 @@ import { prepareMightyFortressAudioSource } from './mightyFortressAudioSource';
 /** Source-bound exceptions distinguish vocal heads from accompaniment;
  * other synthesized overlays retain their original V: ownership. */
 import { TURN_YOUR_EYES_AUDIO_SOURCE } from './audioPlaybackIdentity';
+export { installOptionalSamples, selectSoundFontCache } from './audioSampleCache';
 export { TURN_YOUR_EYES_AUDIO_SOURCE } from './audioPlaybackIdentity';
 const matchesTurnYourEyesAudioSource = (abc: string) => {
   if (abc.length !== 5256) return false;
@@ -106,9 +107,9 @@ export function prepareAudioPlayback(abc: string, voiceIds: readonly string[], v
         note.volume = Math.max(1, Math.round(note.volume * SOPRANO_BACKING_VOLUME));
       }
     }));
-    applyFermatas?.();
+    const fermataTime = applyFermatas?.();
     const freeze = (value: abcjs.NoteMapTrack[]) => Object.freeze(value.map(track => Object.freeze(track.map(note => Object.freeze({ ...note })))));
-    trackingSequence = Object.freeze({ source: abc, before: freeze(before), after: freeze(tracks) });
+    trackingSequence = Object.freeze({ source: abc, before: freeze(before), after: freeze(tracks), ...(typeof fermataTime === 'function' ? { fermataTime } : {}) });
     return tracks;
   };
   return { tune, voicesOff, sequenceCallback, trackingSequence: () => trackingSequence };

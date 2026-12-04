@@ -172,7 +172,8 @@ const limits = {
   // Source-bound Psalter 47 grouped opening, 2026-10-16: 1,107,645 raw / 327,812 gzip,
   // +7,751 / +2,240 over the prior build. Next100 gzip ceiling retains +13 marker variance;
   // exact source/native guards, raw ceiling, measurement and all other limits stay unchanged.
-  viewerGzip: 367_300,
+  // Reserve 256 gzip bytes for the Print entry hook; its engraver stays lazy.
+  viewerGzip: 367_556,
   // Sixteen photo-reviewed addenda add searchable stanza text; retain the
   // tighter 175 KB transferred-size ceiling while allowing that raw growth.
   searchRaw: 825_000,

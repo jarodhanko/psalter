@@ -17,7 +17,7 @@ import { PrintedHymnalContext, useInterfaceTheme } from './features/viewer/useIn
 import { TuneCredits } from './features/viewer/SongReading';
 import { HymnalComposer, HymnalSongLine, HymnalTuneOptions, sharedStanzaTune, tuneChoiceLabel } from './features/viewer/HymnalSongLine';
 import { BookmarkIcon } from './features/viewer/BookmarkIcon';
-import { selectPreviewRenderer, usePreviewRenderer } from './features/viewer/previewRenderer';
+import { experimentalPrintEnabled, selectPreviewRenderer, usePreviewRenderer } from './features/viewer/previewRenderer';
 import './App.css';
 import './printedHymnal.css';
 
@@ -661,7 +661,7 @@ export default function App({ onUpdateFooterTarget }: { onUpdateFooterTarget?: (
             <select id="preview-renderer" value={experimentalRenderer ? 'abc2svg' : 'abcjs'} onChange={event => selectPreviewRenderer(event.target.value === 'abc2svg')} aria-describedby="preview-renderer-help">
               <option value="abcjs">Standard (abcjs)</option><option value="abc2svg">Experimental (abc2svg)</option>
             </select>
-            <small id="preview-renderer-help">Verified settings use experimental engraving with note selection and playback following. Other scores and settings use Standard. Audio and printing use abcjs. <a href="/preview-renderer/abc2svg-1.22.1-source.zip" download>Renderer source</a></small>
+            <small id="preview-renderer-help">Verified settings use experimental engraving with note selection and playback following. Other scores and settings use Standard. Audio uses abcjs. {experimentalPrintEnabled() ? 'For the app Print command, verified layouts use abc2svg; other layouts use Standard.' : 'Printing uses abcjs.'} <a href="/preview-renderer/abc2svg-1.22.1-source.zip" download>Renderer source</a></small>
           </div>
           <p className="screen-wake-status" aria-live="polite">{{
             starting: 'Screen awake: starting…',

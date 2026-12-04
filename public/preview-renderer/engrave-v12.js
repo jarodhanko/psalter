@@ -409,7 +409,8 @@ function engrave({width, scale, id}) {
     };
   }
   engine.tosvg('display-format', ['%%pagewidth '+width,'%%leftmargin 6','%%rightmargin '+(plan?.lyricEdge&&width>=360&&width<=395?plan.lyricEdge:6),'%%topspace 0',
-    ...(plan?.keyInk?['%%cancelkey 1']:[]),...(plan?.vocalSpace?['%%vocalspace '+plan.vocalSpace]:[]),'%%pagescale '+1.14*scale,'%%vocalfont Times-Bold 13.3','%%writefields TCOW 0','%%breakoneoln 0',''].join('\n'));
+    // #425 has long adjacent whole words even at two verses; reserve natural spacing when breaking systems.
+    ...(plan?.lyricRoom?['%%maxshrink 0','%%font Times-Bold 1.32']:[]),...(plan?.keyInk?['%%cancelkey 1']:[]),...(plan?.vocalSpace?['%%vocalspace '+plan.vocalSpace]:[]),'%%pagescale '+1.14*scale,'%%vocalfont Times-Bold 13.3','%%writefields TCOW 0','%%breakoneoln 0',''].join('\n'));
   // ABC ends the tune header at K:. Some catalog editions put global M: on
   // the following line. Move that adjacent header field for abc2svg so that
   // every staff inherits it. The first written note keeps its exact offset.

@@ -103,6 +103,10 @@ button:disabled { cursor: not-allowed; opacity: 0.45; }
 .stepper { display: grid; grid-template-columns: 2.25rem 1fr 2.25rem; align-items: center; overflow: hidden; border: 1px solid #a9b0ac; border-radius: 0.45rem; background: white; }
 .stepper button { height: 2.35rem; color: var(--forest); border: 0; background: #e4e9e5; font-size: 1.25rem; }
 .stepper output { padding: 0 0.4rem; text-align: center; font-size: 0.85rem; }
+.control-group > [id$="-verses-label"] { font-size: 0.85rem; font-weight: 700; }
+.verse-stepper { color: var(--ink); background: var(--paper); }
+.verse-stepper button:disabled { opacity: .5; }
+.verse-stepper button:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
 .range-control input { width: 100%; accent-color: var(--forest); }
 .instrument-control select { width: 100%; min-height: 2.5rem; border: 1px solid #a9b0ac; border-radius: 0.45rem; padding: 0 0.6rem; color: var(--ink); background: white; }
 .play-button { min-height: 2.5rem; border: 0; border-radius: 0.45rem; padding: 0.6rem 1rem; color: white; background: var(--forest); font-weight: 800; }

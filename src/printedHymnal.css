@@ -225,6 +225,9 @@
      colors on the canvas, not every SVG path: noteheads and rests share
      these glyphs with playing, selected and transparent hit targets. */
   [data-interface-theme="hymnal"] .score-panel { background: var(--cover); }
+  [data-interface-theme="hymnal"] .playback-tracking-status { color: var(--sheet-ink); }
+  [data-interface-theme="hymnal"] .playback-tracking-status .text-button { color: var(--accent-ink); }
+  [data-interface-theme="hymnal"] .playback-overlapping-notes { background: var(--cover); }
   [data-interface-theme="hymnal"] .score-heading { color-scheme: only dark; }
   [data-interface-theme="hymnal"] .score-canvas { color: #29241f; background: #c6baa5; }
   [data-interface-theme="hymnal"] .source-rights-note { color: #d3c6b8; }

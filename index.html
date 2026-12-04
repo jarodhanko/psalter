@@ -3,14 +3,36 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#18352d" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#642a35" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#302825" />
+    <style media="screen">
+      /* Paint the reader's canvas immediately, even on an offline cold start. */
+      html { background: #eee9dd; color: #302821; }
+      html[data-classic-shell] { background: #eee9dc; color: #17231f; }
+      @media (prefers-color-scheme: dark) {
+        html:not([data-classic-shell]) { background: #27231f; color: #f8edda; }
+      }
+    </style>
+    <script>
+      // Inline so the saved appearance is applied before the body and deferred app bundle.
+      (() => {
+        const bars = [...document.querySelectorAll('meta[name="theme-color"]')].map(tag => [tag, tag.content]);
+        function apply(theme) {
+          const classic = theme === 'classic';
+          document.documentElement.toggleAttribute('data-classic-shell', classic);
+          for (const [tag, hymnal] of bars) tag.content = classic ? '#18352d' : hymnal;
+        }
+        window.addEventListener('psalter-shell-theme', event => apply(event.detail));
+        try { if (localStorage.getItem('psalter.interface-theme.v1') === 'classic') apply('classic'); } catch {}
+      })();
+    </script>
     <meta
       name="description"
       content="Browse the 1912 Psalter online. Print metrical psalm sheet music, hear individual harmony parts, transpose scores, and download ABC notation."
     />
     <link rel="canonical" href="https://oldpsalter.com/" />
-    <link rel="icon" href="/psalter-icon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/psalter-icon-192.png" />
+    <link rel="icon" href="/icons/hymnal-v1.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/hymnal-v1-apple-180.png" />
     <title>1912 Psalter Online: Sheet Music &amp; Part Playback | Old Psalter</title>
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Old Psalter" />

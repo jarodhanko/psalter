@@ -74,23 +74,27 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'prompt',
+      includeAssets: ['icons/hymnal-v1-apple-180.png'],
       manifest: {
         name: 'The Psalter',
         short_name: 'Psalter',
         description: 'Search, read, transpose, and hear the complete Psalter.',
-        theme_color: '#18352d',
-        background_color: '#f7f4eb',
+        // The OS splash has one static color; matching the icon's binding makes its tile disappear.
+        theme_color: '#642a35',
+        background_color: '#642a35',
         display: 'standalone',
         start_url: '/',
         icons: [
-          { src: 'psalter-icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
-          { src: 'psalter-icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
-          { src: 'psalter-icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
+          { src: 'icons/hymnal-v1.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
+          { src: 'icons/hymnal-v1-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: 'icons/hymnal-v1-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: 'icons/hymnal-v1-maskable-192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
+          { src: 'icons/hymnal-v1-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,mp3,txt}', 'preview-renderer/packs-v10/*.bin'],
-        globIgnores: ['**/soundfonts/optional-v1/**', '**/psalter-icon.svg', '**/psalter-icon-192.png', '**/psalter-icon-512.png'],
+        globIgnores: ['**/soundfonts/optional-v1/**', '**/psalter-icon.svg', '**/psalter-icon-192.png', '**/psalter-icon-512.png', '**/icons/hymnal-v1*'],
         // Give Workbox the same content digest that the reader checks. This lets
         // it repair a missing proof on reconnect and reject corrupt installations.
         manifestTransforms: [async entries => ({

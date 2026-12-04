@@ -6,9 +6,11 @@ A responsive, installable, local-first React viewer for *The Psalter* (1912), se
 
 **Source-only checkout:** Audio binaries are not tracked. Run the explicit [audio preparation](docs/audio/setup.md) step before playback, offline installation or building a complete app. It fetches 442 hash-pinned upstream samples and reproduces three Db8 extensions locally.
 
-## Version 0.4.3
+## Version 0.4.4
 
 New installations open in Printed hymnal with abc2svg selected for screen engraving. Settings offers Classic and Standard independently and retains saved choices. Returning readers with evidence of prior use keep the earlier defaults when no choice was recorded. The public build verifies abc2svg against the [published ABC cohort](docs/abc-source-index.md). Other editions and unsupported settings use Standard. Audio uses abcjs. The app Print command and service booklets use abc2svg for verified print layouts when Experimental is selected, otherwise Standard is used.
+
+The installed app now uses an ivory hymnal icon on burgundy. The Printed hymnal theme also sets the app window color; Classic keeps its forest-green bar.
 
 Alternate tunes and their credits appear in the song header. A bookmark saves the current arrangement and marks its number in both navigation strips. Below the score, **Show full lyrics** opens the transcript. Words missing from the visible score remain available when the transcript is closed.
 

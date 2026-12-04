@@ -297,7 +297,12 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
   // The renderer keeps ambiguous hymn underlay together for every positive preference.
   const unsplitHymnLyrics = song.id.startsWith('hymn-') && underlayModel.ambiguous;
   const underlaidStanzaCount = repeatUnderlay?.stanzaNumbers.length ?? (underlayModel.ambiguous ? 0 : underlayModel.stanzaNumbers.length);
-  const displayedStanzasPerGroup = allLyricsHidden ? 0 : Math.min(stanzasPerGroup, Math.max(1, underlaidStanzaCount));
+  const maxStanzasPerGroup = allLyricsHidden ? 0 : Math.max(1, underlaidStanzaCount);
+  const displayedStanzasPerGroup = Math.min(stanzasPerGroup, maxStanzasPerGroup);
+  const displayedVerseCount = displayedStanzasPerGroup === 0 ? '0 · Music only'
+    : unsplitHymnLyrics ? 'All lyric rows'
+    : displayedStanzasPerGroup === maxStanzasPerGroup ? 'All (' + displayedStanzasPerGroup + ')'
+    : String(displayedStanzasPerGroup);
   // A fit belongs only to this exact screen request. Keep the reader's size
   // preference intact, and hide late reports from a previous song or setting.
   const currentScreenFit = screenFit
@@ -668,12 +673,13 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
               Repeat sharps and flats beside notes
             </label>
           </div>
-          {(underlayModel.rows.length > 0 || lyrics.length > 0) && <div className="control-group instrument-control">
-            <label htmlFor="verses-per-score">{unsplitHymnLyrics ? 'Lyric display' : 'Verses per repeated tune'}</label>
-            <select id="verses-per-score" aria-describedby={unsplitHymnLyrics ? `${settingsId}-lyric-help` : undefined} value={displayedStanzasPerGroup} onChange={(event) => setStanzasPerGroup(Number(event.target.value))}>
-              <option value={0}>{unsplitHymnLyrics ? 'Music only' : '0 — music only'}</option>
-              {Array.from({ length: Math.max(1, underlaidStanzaCount) }, (_, index) => <option key={index + 1} value={index + 1}>{unsplitHymnLyrics ? lyricFiltered ? 'All enabled lyric rows' : publishedVariant ? 'All current lyric rows' : 'All source lyric rows' : index + 1}</option>)}
-            </select>
+          {(underlayModel.rows.length > 0 || lyrics.length > 0) && <div className="control-group">
+            <span id={settingsId + '-verses-label'}>{unsplitHymnLyrics ? 'Lyric display' : 'Verses per repeated tune'}</span>
+            <div className="stepper verse-stepper" role="group" aria-labelledby={settingsId + '-verses-label'} aria-describedby={unsplitHymnLyrics ? settingsId + '-lyric-help' : undefined}>
+              <button type="button" aria-label="Show one fewer verse per tune" disabled={displayedStanzasPerGroup === 0} onClick={() => setStanzasPerGroup(Math.max(0, displayedStanzasPerGroup - 1))}>−</button>
+              <output aria-label="Verses per repeated tune">{displayedVerseCount}</output>
+              <button type="button" aria-label="Show one more verse per tune" disabled={displayedStanzasPerGroup >= maxStanzasPerGroup} onClick={() => setStanzasPerGroup(Math.min(maxStanzasPerGroup, displayedStanzasPerGroup + 1))}>+</button>
+            </div>
             {unsplitHymnLyrics && <p id={`${settingsId}-lyric-help`} className="print-verse-help">This source’s note-aligned lyrics cannot yet be separated reliably. Music only hides these rows; the lyrics transcript remains available.</p>}
             {sourceReviewedUnderlay?.textOnlyStanzaNumbers && !reviewedUnderlay && !lyricFiltered && <p className="print-verse-help">Verse grouping requires All parts. With fewer parts selected, the current lyrics stay together and the full text remains in the transcript.</p>}
           </div>}

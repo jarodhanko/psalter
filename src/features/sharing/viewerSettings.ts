@@ -60,7 +60,7 @@ export function normalizeViewerSettings(input: unknown, context: ViewerSettingsC
     settings.scale = input.scale;
   }
   if (input.stanzasPerGroup !== undefined) {
-    if (!inRange(input.stanzasPerGroup, 0, 100) || !Number.isInteger(input.stanzasPerGroup)) return undefined;
+    if (typeof input.stanzasPerGroup !== 'number' || !Number.isSafeInteger(input.stanzasPerGroup) || input.stanzasPerGroup < 0) return undefined;
     settings.stanzasPerGroup = input.stanzasPerGroup;
   }
   for (const key of ['learnerAccidentals', 'showOriginalLyrics', 'sopranoEmphasis'] as const) {

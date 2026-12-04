@@ -1,4 +1,4 @@
-import { createContext, useEffect, useState } from 'react';
+import { createContext, useEffect, useLayoutEffect, useState } from 'react';
 
 type InterfaceTheme = 'classic' | 'hymnal';
 const key = 'psalter.interface-theme.v1';
@@ -13,6 +13,10 @@ function readTheme(): InterfaceTheme {
 export function useInterfaceTheme() {
   const [theme, setTheme] = useState(readTheme);
   const [storageNotice, setStorageNotice] = useState('');
+
+  useLayoutEffect(() => {
+    window.dispatchEvent(new CustomEvent('psalter-shell-theme', { detail: theme }));
+  }, [theme]);
 
   useEffect(() => {
     const sync = (event: StorageEvent) => {

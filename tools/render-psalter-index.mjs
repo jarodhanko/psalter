@@ -26,7 +26,7 @@ export function renderPsalterIndex(metadata, approvedAbc = new Map()) {
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="description" content="Find 1912 Psalter numbers 1–434 by title, tune, or Psalm reference. Open the sheet music to hear parts, transpose, or print." />
   <link rel="canonical" href="https://oldpsalter.com/psalter-index.html" />
-  <link rel="icon" href="/psalter-icon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/icons/hymnal-v1.svg" type="image/svg+xml" />
   <title>1912 Psalter Index: Numbers 1–434 | Old Psalter</title>
   <style>
     :root { color: #18352d; background: #f7f4eb; font-family: system-ui, sans-serif; }

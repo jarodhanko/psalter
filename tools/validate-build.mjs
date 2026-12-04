@@ -30,7 +30,8 @@ const limits = {
   // Battle source-update voice witness, measured 2026-10-08: 500,585 / 130,288.
   // Next 100-byte steps include established +2 raw / +13 gzip CI variance.
   initialRaw: 500_600,
-  initialGzip: 130_400,
+  // The narrow early appearance bridge also synchronizes installed-app colors.
+  initialGzip: 130_528,
   // Exact-source Hideth chord/slur opening adapter, measured 2026-10-07:
   // 952,919 raw / 288,375 gzip; next 100-byte steps cover prior CI +2/+13.
   // Faith / He Keeps exact underlay witnesses: measured 954,971 / 288,759;
@@ -351,7 +352,16 @@ const swExternalUrls = serviceWorker.match(/https?:\/\//g) ?? [];
 if (swExternalUrls.length) failures.push(`service worker contains ${swExternalUrls.length} external URL references`);
 
 const noticeName = 'THIRD_PARTY_NOTICES.txt';
-const installIcons = ['psalter-icon.svg', 'psalter-icon-192.png', 'psalter-icon-512.png'];
+const mark = 'icons/hymnal-v1';
+const expectedInstallIcons = [
+  [mark + '.svg', 'any', 'image/svg+xml', 'any'],
+  ...[192, 512].flatMap(px => [
+    [mark + '-' + px + '.png', px + 'x' + px, 'image/png', 'any'],
+    [mark + '-maskable-' + px + '.png', px + 'x' + px, 'image/png', 'maskable'],
+  ]),
+];
+const appleIcon = mark + '-apple-180.png';
+const installIcons = [...expectedInstallIcons.map(([src]) => src), appleIcon];
 const expectedPrecacheUrls = [
   // Every lazy feature and shared dependency, including all hymn assets,
   // must remain available offline. Preserve the production-wide gate.
@@ -374,15 +384,27 @@ const expectedManifestFields = {
   short_name: 'Psalter',
   start_url: '/',
   display: 'standalone',
-  theme_color: '#18352d',
-  background_color: '#f7f4eb',
+  theme_color: '#642a35',
+  background_color: '#642a35',
 };
 for (const [field, value] of Object.entries(expectedManifestFields)) {
   if (manifest[field] !== value) failures.push(`manifest ${field} must be ${JSON.stringify(value)}, found ${JSON.stringify(manifest[field])}`);
 }
-if (!Array.isArray(manifest.icons) || manifest.icons.length < 3) failures.push('manifest must include SVG, 192px, and 512px icons');
-for (const icon of installIcons) {
-  try { await stat(resolve(dist, icon)); } catch { failures.push(`missing install icon ${icon}`); }
+for (const [src, sizes, type, purpose] of expectedInstallIcons) {
+  if (!manifest.icons?.some(icon => icon.src === src && icon.sizes === sizes && icon.type === type && icon.purpose === purpose)) {
+    failures.push(`manifest must declare ${src} as ${sizes} ${type} (${purpose})`);
+  }
+}
+const shellHtml = await readFile(resolve(dist, 'index.html'), 'utf8');
+if (!shellHtml.includes(`href="/${appleIcon}"`)) failures.push('root document must link the current Apple touch icon');
+for (const icon of installIcons.filter(src => src.endsWith('.png'))) {
+  try {
+    const png = await readFile(resolve(dist, icon));
+    const size = Number(icon.match(/-(\d+)\.png$/)[1]);
+    if (png.toString('hex', 0, 8) !== '89504e470d0a1a0a' || png.readUInt32BE(16) !== size || png.readUInt32BE(20) !== size) {
+      failures.push(`install icon ${icon} must be a ${size}-pixel square PNG`);
+    }
+  } catch { failures.push(`unreadable install icon ${icon}`); }
 }
 
 const optionalDirectory = resolve(dist, 'soundfonts/optional-v1');

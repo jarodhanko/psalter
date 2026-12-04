@@ -1,0 +1,48 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Export the Psalter install icons</title>
+<h1>Export the Psalter install icons</h1>
+<p>Select <code>public/icons/hymnal-v1.svg</code>. Save each generated PNG beside the original.
+The maskable art is inset on an opaque, full-bleed binding; the Apple export is square and opaque.
+The browser supplies the device mask, not the artwork.</p>
+<input type="file" accept=".svg,image/svg+xml">
+<ul></ul>
+<script>
+  const prefix = 'hymnal-v1';
+  const binding = '#642a35';
+  const exports = [
+    ['-192', 192, 'any'], ['-512', 512, 'any'],
+    ['-maskable-192', 192, 'maskable'], ['-maskable-512', 512, 'maskable'],
+    ['-apple-180', 180, 'apple']
+  ];
+  async function renderIcons(svgSource) {
+    const image = new Image();
+    image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgSource);
+    await image.decode();
+    return exports.map(([suffix, size, purpose]) => {
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      if (purpose !== 'any') {
+        ctx.fillStyle = binding;
+        ctx.fillRect(0, 0, size, size);
+      }
+      // Max marked radius of master: <.45 of its side. .87 scale keeps the
+      // entire mark inside the guaranteed centered circle of radius .40.
+      const p = purpose === 'maskable' ? .87 : 1;
+      const margin = size * (1 - p) / 2;
+      ctx.drawImage(image, margin, margin, size * p, size * p);
+      return { name: prefix + suffix + '.png', data: canvas.toDataURL('image/png') };
+    });
+  }
+  document.querySelector('input').onchange = async event => {
+    const list = document.querySelector('ul');
+    list.replaceChildren();
+    for (const { name, data } of await renderIcons(await event.target.files[0].text())) {
+      const a = document.createElement('a');
+      a.textContent = a.download = name;
+      a.href = data;
+      list.appendChild(document.createElement('li')).append(a);
+    }
+  };
+</script>

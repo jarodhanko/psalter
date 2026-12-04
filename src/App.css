@@ -185,6 +185,7 @@ button:disabled { cursor: not-allowed; opacity: 0.45; }
   .source-edition-details { display: none !important; }
   :root { color-scheme: only light; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   @page { size: auto; margin: 12mm; }
+  .experimental-print-staging { display: none !important; }
   html, body, #root, .app-shell { min-width: 0; min-height: 0; margin: 0; color: black !important; background: white !important; }
   .viewer-controls, .score-settings, .print-verse-picker, .voice-controls, .variant-picker, .site-footer, .pwa-prompt, .audio-error, .visually-hidden, .psalm-reader, .score-canvas, .playback-edition-note, .playback-tracking-tools { display: none !important; }
   .viewer-layout { display: block; width: 100%; max-width: none; margin: 0; padding: 0; }
@@ -346,3 +347,9 @@ button:disabled { cursor: not-allowed; opacity: 0.45; }
 
 .published-stanza-note { margin: .8rem 1rem; font-size: .85rem; line-height: 1.5; }
 @media print { .published-stanza-note { margin: 2mm 0; font-size: 9pt; break-inside: avoid; } }
+
+.preparing-print { display: none; }
+@media screen {
+  body:has(.print-score-canvas[data-print-pending]) .preparing-print { display: block; }
+  body:has(.print-score-canvas[data-print-pending]) .song-action-panel .print-button { opacity: .5; cursor: wait; }
+}

@@ -86,7 +86,7 @@ import type { PreparedScreenAbc } from '../export/abcExport';
 // Keep distinct lyric words separated even when the available width compresses
 // a system. Apply the same event spacing to screen and print engraving.
 import type { PreviewEngravingProps } from './PreviewEngraving';
-import { usePreviewRenderer } from './previewRenderer';
+import { beginExperimentalPrint, experimentalPrintEnabled, usePreviewRenderer } from './previewRenderer';
 function UnavailablePreview({source,onFailure}: PreviewEngravingProps) {
   useEffect(() => onFailure(source),[source,onFailure]);
   return <p className="preview-renderer-note" role="status">Preparing standard engraving…</p>;
@@ -166,6 +166,7 @@ interface ScoreRendererProps {
   learnerAccidentals?: boolean;
   stanzasPerGroup?: number;
   printStanzaNumbers?: readonly number[];
+  preparePrint?: boolean;
   /** Defined only for source-reviewed hymn lyric defaults. */
   showOriginalLyrics?: boolean;
   visibleVoiceIndexes: readonly number[];
@@ -1334,7 +1335,7 @@ export function ScoreRenderer(props: ScoreRendererProps) {
     : <p className="notice error" role="alert">This score could not be loaded.</p>;
 }
 
-function ReadyScoreRenderer({ abc, songId, sourceTimingContext, accessibleLabel, scale, transpose, learnerAccidentals = false, stanzasPerGroup = 5, printStanzaNumbers, showOriginalLyrics, visibleVoiceIndexes, repeatUnderlay, editorialUnderlay, onRendered, onScreenAbc, onScreenFit, onNoteClick, onPrintReady, registerVisible }: ScoreRendererProps) {
+function ReadyScoreRenderer({ abc, songId, sourceTimingContext, accessibleLabel, scale, transpose, learnerAccidentals = false, stanzasPerGroup = 5, printStanzaNumbers, preparePrint, showOriginalLyrics, visibleVoiceIndexes, repeatUnderlay, editorialUnderlay, onRendered, onScreenAbc, onScreenFit, onNoteClick, onPrintReady, registerVisible }: ScoreRendererProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const measureRef = useRef<HTMLDivElement>(null);
   const experimentalRenderer = usePreviewRenderer();
@@ -1843,6 +1844,7 @@ function ReadyScoreRenderer({ abc, songId, sourceTimingContext, accessibleLabel,
     const host = printHostRef.current;
     if (!host) { onPrintReadyRef.current?.('The printable score container is unavailable.'); return; }
     host.replaceChildren();
+    host.dataset.printRenderer = 'abcjs';
     // The viewer verifies transcript content for a deliberately part-free entry.
     if (visibleVoiceIndexes.length === 0) { onPrintReadyRef.current?.(); return; }
     const preparationError = preparation143.error ?? preparation226.error;
@@ -1920,6 +1922,7 @@ function ReadyScoreRenderer({ abc, songId, sourceTimingContext, accessibleLabel,
         viewportHorizontal: false,
         wrap: { minSpacing: 1.1, maxSpacing: 2.7, preferredMeasuresPerLine: 0 },
       };
+      const printSources: string[] = [];
       if (printGroups.length) {
         for (const group of printGroups) {
           const part = document.createElement('div');
@@ -1937,6 +1940,7 @@ function ReadyScoreRenderer({ abc, songId, sourceTimingContext, accessibleLabel,
             repeatActive && repeatUnderlay ? { model: repeatUnderlay, stanzaNumbers: group.stanzaNumbers } : undefined,
             { carrier: combinedCarrier, underlayIdentity, reviewedUnderlay, duplicateCarriers, carrier31, carrier99, carrier142, carrier226, sharedFermatas, mixedFermata366, sharedFermata411, reviewedFermatas },
           ), sourceLayers, learnerAccidentals);
+          printSources.push(groupAbc);
           keysRecognized143 = false;
           keysRecognized226 = false;
           const rendered = abcjs.renderAbc(part, groupAbc, withDoesJesusLyricExtenders(part, groupAbc, options, lyricExtenders));
@@ -1950,6 +1954,7 @@ function ReadyScoreRenderer({ abc, songId, sourceTimingContext, accessibleLabel,
           keepReviewedPrintEndingWithPrevious(part, rendered[0], reviewedPrintEnding);
         }
       } else {
+        printSources.push(selectedAbc);
         const rendered = abcjs.renderAbc(host, selectedAbc, withDoesJesusLyricExtenders(host, selectedAbc, options, lyricExtenders));
         restoreHymnResponseRows(rendered[0]);
         preserveBlankLyricRows(host);
@@ -1965,13 +1970,19 @@ function ReadyScoreRenderer({ abc, songId, sourceTimingContext, accessibleLabel,
         const box = svg.getAttribute('viewBox')?.trim().split(/\s+/).map(Number);
         return !box || box.length !== 4 || !box.every(Number.isFinite) || box[2] <= 0 || box[3] <= 0;
       }))) throw new Error('The printable score has empty or invalid dimensions.');
+      if (preparePrint && experimentalRenderer && experimentalPrintEnabled() &&
+          songId && transpose === engravingTranspose && !reviewedPrintEnding && !repeatActive) {
+        return beginExperimentalPrint(host, {
+          songId, abc, printSources, stanzasPerGroup, engravingTranspose, partMask, learnerAccidentals, musicOnly,
+        }, () => onPrintReadyRef.current?.());
+      }
       onPrintReadyRef.current?.();
     } catch (error) {
       host.replaceChildren();
       host.textContent = error instanceof Error ? `Unable to render this score for printing: ${error.message}` : 'Unable to render this score for printing.';
       onPrintReadyRef.current?.(host.textContent);
     }
-  }, [abc, songId, musicOnly, hymnAboveResponse, hymnBelowResponse, lyricExtenders, hymnSlurClearance, timingCarrier, sourceTimingContext, sourceHeads, sourceLayers, carrier226, sharedRests133, sharedQuarterRests, keySignatures143, keySignatures226, preparation143.error, preparation226.error, underlayAbc, underlayIdentity, reviewedUnderlay, duplicateCarriers, engravingTranspose, learnerAccidentals, printStanzaKey, repeatActive, repeatUnderlay, stanzasPerGroup, transpose, visibleKey, lyricProjection, lyricFiltered]);
+  }, [abc, songId, musicOnly, hymnAboveResponse, hymnBelowResponse, lyricExtenders, hymnSlurClearance, timingCarrier, sourceTimingContext, sourceHeads, sourceLayers, carrier226, sharedRests133, sharedQuarterRests, keySignatures143, keySignatures226, preparation143.error, preparation226.error, underlayAbc, underlayIdentity, reviewedUnderlay, duplicateCarriers, engravingTranspose, experimentalRenderer, partMask, learnerAccidentals, printStanzaKey, preparePrint, repeatActive, repeatUnderlay, stanzasPerGroup, transpose, visibleKey, lyricProjection, lyricFiltered]);
 
   return (
     <>

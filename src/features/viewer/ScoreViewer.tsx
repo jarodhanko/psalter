@@ -399,6 +399,9 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
       ? 'This selection has no parts or printable words. Choose at least one part or a verse, then save it again.' : undefined);
   useEffect(() => { if (bookletError) printReadyRef.current?.(bookletError); }, [bookletError]);
   const reportPrintReady = useCallback((error?: string) => { printReadyRef.current?.(bookletError ?? error); }, [bookletError]);
+  const printPreparedScore = () => {
+    if (!scorePinchRef.current?.querySelector('[data-print-pending]')) window.print();
+  };
   const rightsNotices = song.rightsNotices ?? [];
   const printNotes = useMemo(() => song.abc.split(/\r?\n/)
     .flatMap((line) => {
@@ -634,10 +637,10 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
             <div className="print-verse-actions">
               <button type="button" className="text-button" onClick={() => setSelectedPrintVerses(availablePrintVerseNumbers)}>Select all</button>
               <button type="button" className="text-button" onClick={() => setSelectedPrintVerses([])}>Clear</button>
-              <button type="button" className="print-button" disabled={selectedPrintVerses.length === 0} onClick={() => window.print()}>Print selected verses</button>
+              <button type="button" className="print-button" disabled={selectedPrintVerses.length === 0} onClick={printPreparedScore}>Print selected verses</button>
             </div>
             {underlayModel.ambiguous && !musicOnly && <p className="notice">This setting’s note-aligned lyrics cannot yet be separated reliably; all currently enabled score lyrics will print, with only the selected transcript verses below.</p>}
-          </section> : <button className="print-button" type="button" onClick={() => window.print()}>Print song</button>}
+          </section> : <button className="print-button" type="button" onClick={printPreparedScore}>Print song</button>}
         </>}
         {actionPanel === 'share' && songbook && <div className="share-settings"><DeferredFeature load={loadShareSettings} featureProps={{ location: { bookId: songbook.id, number: song.number, songId: song.id }, settings: currentSettings }} label="Share link" /></div>}
         {actionPanel === 'export' && <div className="share-settings abc-export"><DeferredFeature load={loadAbcDownload} featureProps={{ song, songbook, prepared: preparedScreenAbc, settings: { transpose, learnerAccidentals, stanzasPerGroup: displayedStanzasPerGroup, visibleVoiceIndexes: visibleVoices, tempo, instrument, chordsOff: song.id.startsWith('hymn-'), ...(lyricProjection ? { showOriginalLyrics } : {}) } }} label="ABC export" /></div>}
@@ -763,6 +766,7 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
         transpose={transpose}
         learnerAccidentals={learnerAccidentals}
         stanzasPerGroup={displayedStanzasPerGroup}
+        preparePrint={presentationOnly || actionPanel === 'print'}
         printStanzaNumbers={lyricProjection && selectedPrintVerses.length === 0 ? [] : underlayModel.ambiguous && !repeatUnderlay ? undefined : selectedPrintVerses}
         showOriginalLyrics={lyricProjection ? showOriginalLyrics : undefined}
         repeatUnderlay={repeatUnderlay}

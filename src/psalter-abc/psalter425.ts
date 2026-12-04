@@ -1,3 +1,5 @@
+// Editorial note: stanza underlay 3-6 aligns the existing W: transcript to the melody.
+// It is not a claim that the print edition set those four rows beneath the notes.
 
 export const psalter425 = `
 T:Unto the Lord Lift Thankful Voices
@@ -17,15 +19,31 @@ V:T1
 D2 | F G | A2 | d2 | c d | B2 | A2 || A2 | d c |
 w:1.~Un- to the Lord lift thank-ful voic-es, Come, wor-ship
 w:2.~In joy-ful song your hearts u-nit-ing, His works most
+w:3.~Seek ye Je-ho-vah and His pow-er, Seek ye His
+w:4.~Ye seed from A-bra-ham de-scend-ed, To whom His
+w:5.~Je-ho-vah's truth will stand for-ev-er, His cov-enant-
+w:6.~The Lord His cov-enant peo-ple plant-ed In lands of
 B2 | A2 | F D | E2 | D2 || G2 | F G | A2 | B2 | A ^G | A2 |
 w:while your soul re-joic-es; Make known His do-ings far and near
 w:mar-vel-ous re-cit-ing, Now glo-ry in His ho-ly Name;
+w:pres-ence ev-ery ho-ur. His works, so mar-vel-ous and great,
+w:fa-vors were ex-tend-ed, And Ja-cob's chil-dren, whom the Lord
+w:bonds He will not sev-er; The word of grace which He com-mands
+w:na-tions which He grant-ed, That they His stat-utes might ob-serve,
 A2 | F G | A2 | B2 | A ^G | A2 || A2 | d c | B A |
 w:That peo-ples all His Name may fear, And tell, in man-y
 w:Let those that seek Him spread His fame, In-cline their hearts to
+w:Re-mem-ber still, and med-i-tate Up-on the won-ders
+w:Has cho-sen, heark-en to His word. He is the Lord, our
+w:To thou-sand gen-er-a-tions stands; The cov-enant made in
+w:Nor from His laws might ev-er swerve. Let songs of praise to
 G2 | F2 | E2 || A2 | F B | A G | F2 | E2 | D2 |]
 w:joy-ful lay, Of all His won-ders day by day.
 w:sing His praise, And un-to Him their an-thems raise.
+w:of His hands, The judg-ments which His mouth com-mands.
+w:Judge di-vine; In all the earth His glo-ries shine.
+w:days of old With A-bra-ham He doth up-hold.
+w:Him as-cend, And hal-le-lu-jahs with-out end.
 V:T2
 D2 | D D | E2 | D2 | E F | (E D) | C2 || E2 | F E |
 D2 | E2 | D D | (B, C) | A,2 || D2 | D D | D2 | F2 | E D | C2 |

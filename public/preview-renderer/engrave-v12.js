@@ -255,6 +255,15 @@ function engrave({width, scale, id}) {
   const engine = new lib.Abc({
     read_file: () => null, errmsg: message => diagnostics.push(message), img_out: svg => pieces.push(svg),
     get_abcmodel(_first, voices) {
+      if (plan?.lyricRoom === 2 && width / scale < 410) {
+        const notes = [];
+        for (let note = voices[0].sym; note; note = note.next) if (note.type === lib.C.NOTE) notes.push(note);
+        requireMatch(notes.length === 28, 'unproved-short-cadence');
+        // Prefer a complete final phrase; on the narrowest systems, break
+        // before its last three notes instead of isolating the closing note.
+        notes[23].soln = true;
+        if (width / scale < 357) notes[25].soln = true;
+      }
       if(plan?.ordinarySlurs){
         const edges=plan.ordinarySlurs, remaining=edges.map(e=>e[5]);
         for(const v of voices)for(let s=v.sym;s;s=s.next)for(const owner of [s,...s.notes||[]])for(const sl of owner.sls||[]){
@@ -409,8 +418,10 @@ function engrave({width, scale, id}) {
     };
   }
   engine.tosvg('display-format', ['%%pagewidth '+width,'%%leftmargin 6','%%rightmargin '+(plan?.lyricEdge&&width>=360&&width<=395?plan.lyricEdge:6),'%%topspace 0',
-    // #425 has long adjacent whole words even at two verses; reserve natural spacing when breaking systems.
-    ...(plan?.lyricRoom?['%%maxshrink 0','%%font Times-Bold 1.32']:[]),...(plan?.keyInk?['%%cancelkey 1']:[]),...(plan?.vocalSpace?['%%vocalspace '+plan.vocalSpace]:[]),'%%pagescale '+1.14*scale,'%%vocalfont Times-Bold 13.3','%%writefields TCOW 0','%%breakoneoln 0',''].join('\n'));
+    // Respect the verified score's lyric density despite the platform's serif metrics.
+    ...(plan?.lyricRoom === 2 ? ['%%font Times-Bold 1.24', '%%breaklimit .44']
+      : plan?.lyricRoom ? ['%%maxshrink 0', '%%font Times-Bold 1.32'] : []),
+    ...(plan?.keyInk?['%%cancelkey 1']:[]),...(plan?.vocalSpace?['%%vocalspace '+plan.vocalSpace]:[]),'%%pagescale '+1.14*scale,'%%vocalfont Times-Bold 13.3','%%writefields TCOW 0','%%breakoneoln 0',''].join('\n'));
   // ABC ends the tune header at K:. Some catalog editions put global M: on
   // the following line. Move that adjacent header field for abc2svg so that
   // every staff inherits it. The first written note keeps its exact offset.

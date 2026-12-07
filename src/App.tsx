@@ -539,7 +539,7 @@ export default function App({ onUpdateFooterTarget }: { onUpdateFooterTarget?: (
         <section className="score-panel" aria-labelledby="score-title" ref={swipeHostRef}>
           <div className="song-frontmatter">
           <div className="score-heading">
-            <p className="print-only">{songbook.shortName} {selectedSong.number}{selectedSong.variant ? ` · ${variantLabel(selectedSong.variant)}` : ''}<span className="print-build-marker">· App v{__APP_VERSION__} · build {__APP_BUILD__}</span></p>
+            <p className="print-only">{songbook.shortName} <span className="print-selection-number">{selectedSong.number}</span>{selectedSong.variant ? ` · ${variantLabel(selectedSong.variant)}` : ''}<span className="print-build-marker">· App v{__APP_VERSION__} · build {__APP_BUILD__}</span></p>
             {theme === 'hymnal'
               ? <HymnalSongLine numberLabel={numberLabel} tune={entry.songs.length === 1 ? tune : sharedStanzaTune(entry.songs)} scripture={readPsalm} />
               : <p className="eyebrow">{numberLabel}</p>}

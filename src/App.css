@@ -195,6 +195,8 @@ button:disabled { cursor: not-allowed; opacity: 0.45; }
   .score-heading p { margin: 2mm 0; color: black; font-size: 10pt; }
   .score-heading > p:last-child { min-height: 0; }
   .print-only { display: block !important; }
+  .score-heading .eyebrow { display: none; }
+  .print-selection-number { font-family: Georgia, "Times New Roman", serif; font-size: 30pt; font-weight: 700; line-height: 1; }
   .print-build-marker { margin-left: 0.35em; font-size: 7.5pt; font-weight: 400; white-space: nowrap; color: black; }
   .print-score-canvas { display: block !important; position: static !important; left: auto !important; width: 100%; color: black; visibility: visible !important; pointer-events: auto; }
   /* ABCJS gives each system its own responsive wrapper; keep the staff and
@@ -203,6 +205,8 @@ button:disabled { cursor: not-allowed; opacity: 0.45; }
   /* Repeated groups may span pages; keep individual systems together
      without leaving a title-only first page for a tall group. */
   .print-score-canvas > .print-score-group { display: block !important; position: static !important; width: 100% !important; overflow: visible !important; break-inside: auto; page-break-inside: auto; }
+  /* Only later verse sets start a new page; allow long sets to continue naturally. */
+  .print-score-canvas > .print-score-group + .print-score-group { page-break-before: always; break-before: page; }
   .print-score-group > div { break-inside: avoid; page-break-inside: avoid; }
   /* Reviewed isolated final chords stay with the preceding musical phrase. */
   .print-score-canvas .print-score-keep-next { break-after: avoid; page-break-after: avoid; }

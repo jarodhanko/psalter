@@ -191,7 +191,7 @@ function BookletDocument({ list, songbooks, onClose }: ServiceBookletProps) {
           .map((voiceId) => song.voices.find((voice) => voice.id === voiceId)?.name || voiceId) : undefined;
         return <article key={`${generation}-${row.entry.id}`} className="service-booklet-entry" aria-labelledby={`${id}-song-${index}`}>
           <header className="service-booklet-song-heading">
-            <p>{index + 1}. {row.songbook?.displayName ?? row.entry.song.bookName} · No. {song?.number ?? row.entry.song.number}</p>
+            <p>{index + 1}. {row.songbook?.displayName ?? row.entry.song.bookName} · No. <span className="print-selection-number">{song?.number ?? row.entry.song.number}</span></p>
             <h3 id={`${id}-song-${index}`}>{title}</h3>
             {row.notice && <p>{row.notice}</p>}
             {song?.tune && <p>Tune: {song.tune}{song.composer ? ` · ${song.composer}` : ''}</p>}

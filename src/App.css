@@ -24,7 +24,8 @@ button:disabled { cursor: not-allowed; opacity: 0.45; }
 .book-picker label { display: block; margin-bottom: 0.4rem; font-size: 0.85rem; font-weight: 700; }
 .book-picker select { width: 100%; border: 1px solid #a9b0ac; border-radius: 0.4rem; padding: 0.65rem 0.75rem; color: var(--ink); background: white; }
 .book-picker select:disabled { cursor: default; color: var(--muted); background: #f0f0eb; opacity: 1; }
-.book-picker small { display: block; margin-top: 0.3rem; color: #d9e2de; font-size: 0.75rem; }
+.book-picker small { display: block; margin-top: 0.3rem; color: var(--ink); font-size: 0.8125rem; line-height: 1.4; }
+.book-picker small a { color: inherit; }
 .hymn-title-picker { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .6rem; min-width: 0; padding: .4rem .65rem; background: var(--paper); border-bottom: 1px solid var(--line); }
 .hymn-title-picker label { margin: 0; font-size: .8rem; font-weight: 700; }
 .hymn-title-picker select:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
@@ -230,7 +231,7 @@ button:disabled { cursor: not-allowed; opacity: 0.45; }
 .instrument-download { max-width: 26rem; font-size: 0.85rem; line-height: 1.4; }
 .instrument-download p { margin: 0.4rem 0; }
 
-.number-error { max-width: 18rem; margin: .5rem 0 0; color: #fff2c9; font-size: .85rem; line-height: 1.4; }
+.number-error { grid-column: 1 / -1; margin: .28rem 0 0; padding: .32rem .5rem; border-inline-start: 3px solid currentColor; color: #772324; background: #fff4ef; font-size: .85rem; line-height: 1.4; }
 .search-context-actions { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin-top: .5rem; }
 .search-context-actions button { min-height: 2.75rem; max-width: 100%; border: 0; padding: .4rem .25rem; color: var(--forest-light); background: transparent; font-weight: 700; text-align: left; overflow-wrap: anywhere; }
 .search-context-actions button:focus-visible, .add-to-list-panel :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
@@ -281,11 +282,12 @@ button:disabled { cursor: not-allowed; opacity: 0.45; }
 .compact-icon-button:active:not(:disabled) { background: #ffffff18; }
 .compact-header :focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
 .compact-navigation { display: flex; gap: .1rem; }
-.compact-search { display: flex; min-width: 0; }
+.compact-search { display: flex; min-width: 0; align-items: start; }
+.compact-search-fields { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; }
 .compact-search input { width: 100%; min-width: 0; min-height: 2.75rem; border: 0; border-radius: .4rem 0 0 .4rem; padding: .5rem .65rem; color: var(--ink); background: white; font-size: 1rem; }
 .compact-search input[aria-invalid='true'] { box-shadow: inset 0 0 0 3px #c44938; }
 .compact-search button { flex: none; min-width: 2.75rem; min-height: 2.75rem; padding: .4rem; border: 0; border-radius: 0 .4rem .4rem 0; color: var(--ink); background: var(--gold); font-weight: 750; }
-.compact-header .number-error { grid-column: 1 / -1; max-width: none; margin: 0; padding: .25rem; }
+
 .viewer-layout { gap: 0; padding-top: .5rem; }
 .search-context[hidden] { display: none; }
 .search-context { min-width: 0; background: var(--paper); }

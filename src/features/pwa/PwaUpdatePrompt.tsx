@@ -54,7 +54,8 @@ async function checkRegistration(registration: ServiceWorkerRegistration, stillD
   }
 }
 
-export function PwaUpdatePrompt({ footerTarget }: { footerTarget?: HTMLElement | null }) {
+export function PwaUpdatePrompt({ footerTarget, promptTarget }: { footerTarget?: HTMLElement | null; promptTarget?: HTMLElement | null }) {
+  const promptRef = useRef<HTMLElement>(null);
   const registrationRef = useRef<ServiceWorkerRegistration | null>(null);
   const lastUpdateCheckAtRef = useRef(0);
   const updateCheckInFlightRef = useRef<Promise<'available' | 'current'> | null>(null);
@@ -205,6 +206,13 @@ export function PwaUpdatePrompt({ footerTarget }: { footerTarget?: HTMLElement |
       }
     },
   });
+  useEffect(() => {
+    if (offlineReady) {
+      const timer = setTimeout(() => setOfflineReady(false), 7000);
+      return () => clearTimeout(timer);
+    }
+  }, [offlineReady, setOfflineReady]);
+
   showUpdateRef.current = () => {
     if (!mountedRef.current) return;
     const candidate = registrationRef.current?.waiting ?? installingWorkerRef.current;
@@ -252,6 +260,7 @@ export function PwaUpdatePrompt({ footerTarget }: { footerTarget?: HTMLElement |
     setOfflineReady(false);
     setNeedRefresh(false);
     setUpdateError(false);
+    setCheckState(state => state === 'available' ? 'idle' : state);
   };
 
   const applyUpdate = async () => {
@@ -298,27 +307,30 @@ export function PwaUpdatePrompt({ footerTarget }: { footerTarget?: HTMLElement |
   const footer = (
       <footer className="app-version-footer" aria-label="App version and updates">
         <span>The Psalter v{__APP_VERSION__} · build {__APP_BUILD__}</span>
-        <button type="button" onClick={() => void checkForUpdate(true)} disabled={checkState === 'checking' || isUpdating}>
-          {checkState === 'checking' ? 'Checking…' : 'Check for updates'}
+        <button type="button" onClick={() => needRefresh || updateError ? promptRef.current?.focus() : void checkForUpdate(true)} disabled={checkState === 'checking' || isUpdating}>
+          {needRefresh || updateError ? 'View update' : checkState === 'checking' ? 'Checking…' : 'Check for updates'}
         </button>
         {status && <p role="status">{status}</p>}
       </footer>
   );
-  return (
-    <>
-      {footerTarget ? createPortal(footer, footerTarget) : footer}
-      {(updateError || needRefresh || offlineReady) && <aside className="pwa-prompt" aria-label="Application update">
+  const prompt = (updateError || needRefresh || offlineReady) && (
+      <aside ref={promptRef} className="pwa-prompt" tabIndex={needRefresh || updateError ? -1 : undefined} aria-label="App updates">
         {updateError
           ? <p role="alert">We could not install the latest version or preserve your settings. You can keep using this version and try again.</p>
           : <p role="status">{needRefresh ? 'A new version of The Psalter is ready.' : 'The Psalter is ready to use offline.'}</p>}
-        {(updateError || needRefresh) && <p className="pwa-update-help">{busyReason || 'Updating reloads the app and keeps your current score and settings.'}</p>}
-        <div className="pwa-prompt-actions">
-          {(updateError || needRefresh) && <button type="button" onClick={() => void applyUpdate()} disabled={isUpdating || !!busyReason}>
+        {(updateError || needRefresh) && <p className="pwa-update-help">{busyReason || 'Reloads the app and keeps your score and settings.'}</p>}
+        {(updateError || needRefresh) && <div className="pwa-prompt-actions">
+          <button type="button" onClick={() => void applyUpdate()} disabled={isUpdating || !!busyReason}>
             {isUpdating ? 'Updating…' : updateError ? 'Try again' : 'Update now'}
-          </button>}
+          </button>
           <button type="button" className="pwa-prompt-dismiss" onClick={dismiss}>{needRefresh && !updateError ? 'Later' : 'Dismiss'}</button>
-        </div>
-      </aside>}
+        </div>}
+      </aside>
+  );
+  return (
+    <>
+      {footerTarget ? createPortal(footer, footerTarget) : footer}
+      {promptTarget ? createPortal(prompt, promptTarget) : prompt}
     </>
   );
 }

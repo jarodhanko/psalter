@@ -9,6 +9,7 @@ const root = ReactDOM.createRoot(
 );
 function ViewerApp() {
   const [footerTarget, setFooterTarget] = React.useState<HTMLDivElement | null>(null);
-  return <><App onUpdateFooterTarget={setFooterTarget}/><PwaUpdatePrompt footerTarget={footerTarget}/></>;
+  const [promptTarget, setPromptTarget] = React.useState<HTMLDivElement | null>(null);
+  return <><App onUpdateFooterTarget={setFooterTarget} onUpdatePromptTarget={setPromptTarget}/><PwaUpdatePrompt footerTarget={footerTarget} promptTarget={promptTarget}/></>;
 }
 root.render(<React.StrictMode><ViewerApp/></React.StrictMode>);

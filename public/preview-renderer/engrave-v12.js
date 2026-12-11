@@ -427,7 +427,12 @@ function engrave({width, scale, id}) {
   // every staff inherits it. The first written note keeps its exact offset.
   const input = source.replace(/^((?:(?:[A-Za-z]:|%|[ \t]*\r?$)[^\n]*\n)*?)(K:[^\n]*\n)(M:[^\n]*\n)/, '$1$3$2');
   engine.tosvg('prepared-score', prefix+engraverInput(input,plan));
-  if (diagnostics.length) throw Object.assign(new Error(String(diagnostics[0])), {code:diagnostics.every(message=>/Error: No end of tuplet in this music line\s*$/.test(message))?'tuplet-system-break':'abc2svg-diagnostic'});
+  if (diagnostics.length) {
+    // The pinned engine emits these two errors when choosing systems at a
+    // particular width/scale. A mixed diagnostic still fails qualification.
+    const layoutOnly = diagnostics.every(message => /Error: (?:No end of tuplet in this music line|Line too much shrunk (?:-?\d+\.\d+ ){2}-?\d+\.\d+)\s*$/.test(message));
+    throw Object.assign(new Error(String(diagnostics[0])), {code:layoutOnly?'abc2svg-layout':'abc2svg-diagnostic'});
+  }
   requireMatch(!lyrics.size && !beams.size,'missing-engraved-annotation');
   requireMatch(pieces.length > 0, 'engraver-empty-svg');
   requireMatch(!current.length, 'unpainted-final-head');
@@ -491,5 +496,5 @@ function engrave({width, scale, id}) {
 }
 self.onmessage = async ({data}) => {
   try { if (data.source) await initialize(data); else engrave(data); }
-  catch (error) { self.postMessage({failed:true,id:data.id,layoutOnly:error?.code==='tuplet-system-break'}); }
+  catch (error) { self.postMessage({failed:true,id:data.id,layoutOnly:error?.code==='abc2svg-layout'}); }
 };

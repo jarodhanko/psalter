@@ -732,9 +732,9 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
         )}
         <div className="score-help">
           <h3>Playing from a note</h3>
-          <p>Tap a note to choose where the next Play starts. Selecting notes or opening this menu does not interrupt the audio already playing.</p>
+          <p>Tap a note to set the next Play start without interrupting playback.</p>
           <details className="playback-keyboard-help"><summary>Keyboard note selection</summary><p>{NOTATION_KEYBOARD_HELP} Changes apply the next time you press Play.</p></details>
-          <p>Follow scrolls with the playing notes. Manual scrolling pauses following; use Resume to continue. Pinch the music or use Score size to zoom.</p>
+          <p>Follow scrolls with playback. If you scroll, tap Resume to rejoin. Pinch or use Score size to zoom.</p>
         </div>
       </section>, drawerSettings?.target)}
 

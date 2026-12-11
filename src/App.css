@@ -209,6 +209,11 @@ button:disabled { cursor: not-allowed; opacity: 0.45; }
   /* Only later verse sets start a new page; allow long sets to continue naturally. */
   .print-score-canvas > .print-score-group + .print-score-group { page-break-before: always; break-before: page; }
   .print-score-group > div { break-inside: avoid; page-break-inside: avoid; }
+  /* Fit the verified six-verse #425 layout on Letter without moving a verse
+     set across its intended page break. Standard needs room on all three pages. */
+  [data-compact-opening-pair][data-print-renderer='abc2svg'] > .print-score-group:not(.print-score-group ~ .print-score-group) { max-width: 92%; margin-inline: auto; }
+  [data-compact-opening-pair][data-print-renderer='abcjs'] > .print-score-group { max-width: 88%; margin-inline: auto; }
+  [data-compact-opening-pair][data-print-renderer='abcjs'] > .print-score-group:first-child { max-width: 81%; }
   /* Reviewed isolated final chords stay with the preceding musical phrase. */
   .print-score-canvas .print-score-keep-next { break-after: avoid; page-break-after: avoid; }
   /* 200mm preserves a bounded portrait A4/Letter system, leaving heading room.

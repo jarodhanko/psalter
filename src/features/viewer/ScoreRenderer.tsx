@@ -1348,6 +1348,8 @@ function ReadyScoreRenderer({ abc, songId, sourceTimingContext, accessibleLabel,
   useEffect(() => () => { onScreenFitRef.current?.(undefined); }, []);
   const fullTuneRef = useRef<{ key: string; tune: abcjs.TuneObject } | null>(null);
   const [width, setWidth] = useState(900);
+  // The standard renderer clamps width; the experimental worker does not.
+  const [previewOuterWidth, setPreviewOuterWidth] = useState(900);
   const [renderError, setRenderError] = useState<string | undefined>();
   const visibleKey = visibleVoiceIndexes.join(',');
   // Exact-source adapters remain optional and arrangement-lazy. A newer song
@@ -1527,7 +1529,7 @@ function ReadyScoreRenderer({ abc, songId, sourceTimingContext, accessibleLabel,
   }, [abc, songId, transpose, learnerAccidentals, stanzasPerGroup, visibleKey, repeatUnderlay, editorialUnderlay, showOriginalLyrics, lyricProjection]);
   useEffect(() => { onScreenAbc?.(screenPreparation.prepared); }, [onScreenAbc, screenPreparation]);
   const variant = [songId, transpose, learnerAccidentals, visibleKey, stanzasPerGroup, showOriginalLyrics].join('/');
-  const geometry = width + '/' + scale;
+  const geometry = previewOuterWidth + '/' + scale;
   const currentGeometry = useRef(geometry);
   currentGeometry.current = geometry;
   const [failedPreview, setFailedPreview] = useState<{ variant: string; source: string; geometry?: string }>();
@@ -1584,7 +1586,10 @@ function ReadyScoreRenderer({ abc, songId, sourceTimingContext, accessibleLabel,
       queued = settleScoreResize ? window.setTimeout(commitLatestWidth, 100)
         : requestAnimationFrame(commitLatestWidth);
     };
-    const observer = new ResizeObserver(([entry]) => schedule(entry.contentRect.width));
+    const observer = new ResizeObserver(([entry]) => {
+      setPreviewOuterWidth(entry.contentRect.width);
+      schedule(entry.contentRect.width);
+    });
     const fonts = () => schedule(host.getBoundingClientRect().width, true);
     const zoom = () => { if (dpr !== window.devicePixelRatio) { dpr = window.devicePixelRatio; fonts(); } };
     observer.observe(host);
@@ -1842,7 +1847,7 @@ function ReadyScoreRenderer({ abc, songId, sourceTimingContext, accessibleLabel,
 
   useEffect(() => {
     const host = printHostRef.current;
-    if (!host) { onPrintReadyRef.current?.('The printable score container is unavailable.'); return; }
+    if (!host) { onPrintReadyRef.current?.('The print area is unavailable.'); return; }
     host.replaceChildren();
     host.dataset.printRenderer = 'abcjs';
     // The viewer verifies transcript content for a deliberately part-free entry.
@@ -1945,7 +1950,7 @@ function ReadyScoreRenderer({ abc, songId, sourceTimingContext, accessibleLabel,
           keysRecognized226 = false;
           const rendered = abcjs.renderAbc(part, groupAbc, withDoesJesusLyricExtenders(part, groupAbc, options, lyricExtenders));
           restoreHymnResponseRows(rendered[0]);
-          if (!rendered[0] || !part.querySelector('svg')) throw new Error('A selected verse group could not be engraved.');
+          if (!rendered[0] || !part.querySelector('svg')) throw new Error('Could not print the selected verses.');
           preserveBlankLyricRows(part);
           presentPsalter81DottedRests(rendered[0], groupAbc, dottedRests81);
           presentSourceHeads(rendered[0], sourceHeads);
@@ -1969,7 +1974,7 @@ function ReadyScoreRenderer({ abc, songId, sourceTimingContext, accessibleLabel,
       if (onPrintReadyRef.current && (printSvgs.length === 0 || printSvgs.some(svg => {
         const box = svg.getAttribute('viewBox')?.trim().split(/\s+/).map(Number);
         return !box || box.length !== 4 || !box.every(Number.isFinite) || box[2] <= 0 || box[3] <= 0;
-      }))) throw new Error('The printable score has empty or invalid dimensions.');
+      }))) throw new Error('Invalid print score dimensions.');
       if (preparePrint && experimentalRenderer && experimentalPrintEnabled() &&
           songId && transpose === engravingTranspose && !reviewedPrintEnding && !repeatActive) {
         return beginExperimentalPrint(host, {
@@ -2052,9 +2057,9 @@ function ReadyScoreRenderer({ abc, songId, sourceTimingContext, accessibleLabel,
       )}
       {experimentalRenderer && !previewKey && <p className="preview-renderer-note" role="status">Using standard abcjs engraving for this score and its current settings.</p>}
       </div>
-      <div className="print-score-canvas" ref={printHostRef} aria-hidden="true" />
-      {screenPreparation.error && grouped && <p role="alert">Unable to prepare this score: {screenPreparation.error.message}</p>}
-      {!renderError && visibleVoiceIndexes.length === 0 && <p className="notice score-no-parts" role="status">Select a part to display its notation.</p>}
+      <div className="print-score-canvas" ref={printHostRef} aria-hidden="true" data-compact-opening-pair={songId === 'psalter425' && stanzasPerGroup === 2 && printStanzaNumbers?.length === 6 && visibleKey === '0,1,2,3' || undefined} />
+      {screenPreparation.error && grouped && <p role="alert">Could not prepare this score: {screenPreparation.error.message}</p>}
+      {!renderError && visibleVoiceIndexes.length === 0 && <p className="notice score-no-parts" role="status">Select a part to show notation.</p>}
       {renderError && <p role="alert">{renderError}</p>}
     </>
   );

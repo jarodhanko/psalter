@@ -84,7 +84,10 @@ export function PreviewEngraving({canonical, sources, groupSize, steps, mask, le
         if (data.failed) {
           if (data.layoutOnly && data.id !== undefined) {
             inFlight = false;
-            if (frame) { cancelAnimationFrame(frame); measure(); }
+            // A worker message may arrive before ResizeObserver or the pinch
+            // animation frame. Re-read the actual geometry before rejecting it.
+            cancelAnimationFrame(frame);
+            measure();
             if (data.id !== revision) { send(); return; }
             fail(true);
           } else fail();

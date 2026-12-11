@@ -1,4 +1,4 @@
-import { FormEvent, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { FormEvent, type KeyboardEvent, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { SongbookCatalogSong, SongbookSearchIndex, SongbookSong, SongVoice } from './domain/songbook';
 import { listedSongbookSongs, type SongbookPackage } from './domain/songbookPackage';
 import { getInstalledSongbook, installedSongbooks } from './songbooks/registry';
@@ -86,7 +86,10 @@ function pushLocation(songbook: SongbookPackage, song: SongbookCatalogSong, sett
   if (url.href !== window.location.href || search) window.history.pushState(searchHistoryState(undefined, search), '', url);
 }
 
-export default function App({ onUpdateFooterTarget }: { onUpdateFooterTarget?: (node: HTMLDivElement | null) => void }) {
+export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
+  onUpdateFooterTarget?: (node: HTMLDivElement | null) => void;
+  onUpdatePromptTarget?: (node: HTMLDivElement | null) => void;
+}) {
   const experimentalRenderer = usePreviewRenderer();
   const linkedNumberTrack = useRef<HTMLDivElement | null>(null);
   const { theme, chooseTheme, storageNotice } = useInterfaceTheme();
@@ -367,11 +370,17 @@ export default function App({ onUpdateFooterTarget }: { onUpdateFooterTarget?: (
     if (next) chooseSong(next);
   };
 
+  const handleSearchKeys = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key !== 'ArrowDown' || event.nativeEvent.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const first = resultsRef.current?.querySelector<HTMLButtonElement>('.result-card');
+    if (first && !numberError) { event.preventDefault(); first.focus(); }
+  };
+
   const submitSearch = (event: FormEvent) => {
     event.preventDefault();
     const text = query.trim();
     if (!text) {
-      setNumberError(isPsalter ? 'Enter a Psalter number from 1 to 450, or search by title, tune, or lyric.' : 'Enter a hymn title, tune, or lyric.');
+      setNumberError(isPsalter ? 'Enter a number or search the Psalter.' : 'Search by title, tune, or lyric.');
       return;
     }
     // Only a whole-number submission navigates. “Psalm 23” and other text
@@ -492,20 +501,26 @@ export default function App({ onUpdateFooterTarget }: { onUpdateFooterTarget?: (
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
         </button>
         <form className="compact-search" role="search" onSubmit={submitSearch} noValidate>
-          {theme === 'hymnal' && <span className="hymnal-masthead" aria-hidden="true"><i>Old</i> Psalter
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" focusable="false"><circle cx="10" cy="10" r="6.5" /><path d="m15 15 6 6" /></svg>
+          {theme === 'hymnal' && <span className="hymnal-masthead" aria-hidden="true">
+            <span><i>Old</i> Psalter</span>
+            <span className="hymnal-search-cue">
+              {isPsalter ? 'Number or search' : 'Search hymns'}
+            </span>
           </span>}
-          <label className="visually-hidden" htmlFor="library-search">Search {isPsalter ? songbook.shortName : 'hymns'}</label>
-          <input id="library-search" ref={searchInputRef} type="search" aria-invalid={!!numberError} aria-describedby={`library-search-help${numberError ? ' number-error' : ''}`} placeholder={isPsalter ? 'Psalter number or search…' : 'Search hymn titles…'} value={query} onChange={event => updateQuery(event.target.value)} />
-          <span id="library-search-help" className="visually-hidden">{isPsalter ? 'Search by number, scripture reference, title, tune, composer, or lyric. Enter a whole Psalter number from 1 to 450 and submit to open it.' : 'Search this hymnbook by title, tune, composer, or lyric.'}</span>
-          <button type="submit" aria-label={isPsalter ? 'Go or search' : 'Search hymns'} title={isPsalter ? 'Go or search' : 'Search hymns'}>Go</button>
+          <div className="compact-search-fields">
+            <label className="visually-hidden" htmlFor="library-search">Search {isPsalter ? songbook.shortName : 'hymns'}</label>
+            <input id="library-search" ref={searchInputRef} type="search" onKeyDown={handleSearchKeys} aria-invalid={!!numberError} aria-describedby={`library-search-help${numberError ? ' number-error' : ''}`} placeholder={isPsalter ? 'Psalter number or search…' : 'Search hymn titles…'} value={query} onChange={event => updateQuery(event.target.value)} />
+            <span id="library-search-help" className="visually-hidden">{isPsalter ? 'Enter 1–450, or search by scripture, title, tune, composer, or lyric.' : 'Search by title, tune, composer, or lyric.'} Down Arrow: first result.</span>
+            <button type="submit" aria-label={isPsalter ? 'Go or search' : 'Search hymns'}>Go</button>
+            {numberError && <p id="number-error" className="number-error" role="alert">{numberError}</p>}
+          </div>
         </form>
         <nav className="compact-navigation" aria-label={isPsalter ? 'Psalter navigation' : 'Hymn navigation'}>
           <button className="compact-icon-button" type="button" aria-label={isPsalter ? 'Previous Psalter number' : previousHymn ? `Previous hymn: ${previousHymn.title}` : 'Previous hymn'} disabled={isPsalter ? selectedSong.number <= songbook.range.first : !previousHymn} onClick={() => isPsalter ? chooseNumber(selectedSong.number - 1) : previousHymn && chooseSong(previousHymn)}><NavigationArrow direction="previous" /></button>
           <button className="compact-icon-button" type="button" aria-label={isPsalter ? 'Next Psalter number' : nextHymn ? `Next hymn: ${nextHymn.title}` : 'Next hymn'} disabled={isPsalter ? selectedSong.number >= songbook.range.last : !nextHymn} onClick={() => isPsalter ? chooseNumber(selectedSong.number + 1) : nextHymn && chooseSong(nextHymn)}><NavigationArrow direction="next" /></button>
         </nav>
-        {numberError && <p id="number-error" className="number-error" role="alert">{numberError}</p>}
       </header>
+      <div ref={onUpdatePromptTarget} />
       <main className="viewer-layout">
         {!isPsalter && <div className="hymn-title-picker">
           <label htmlFor="hymn-title">Choose hymn by title</label>
@@ -514,7 +529,11 @@ export default function App({ onUpdateFooterTarget }: { onUpdateFooterTarget?: (
           </select>
         </div>}
         {isPsalter && <NumberNavigation favorites={numberFavorites} linkedTrack={theme === 'hymnal' ? linkedNumberTrack : undefined} bookName={songbook.shortName} first={songbook.range.first} last={songbook.range.last} selected={selectedSong.number} placement="top" onSelect={chooseNumber} />}
-        <section className="search-context" aria-label={`${songbook.shortName} search`} hidden={!searchSession || !!numberError || (isPsalter && searchSession.view === 'song' && /^\d+$/.test(query.trim()))}>
+        <section className="search-context" aria-label={`${songbook.shortName} search`} onKeyDown={event => {
+          if (event.key !== 'Escape' || event.nativeEvent.isComposing) return;
+          event.preventDefault();
+          searchInputRef.current?.focus();
+        }} hidden={!searchSession || !!numberError || (isPsalter && searchSession.view === 'song' && /^\d+$/.test(query.trim()))}>
           {searchSession && <div className="search-context-actions">
             {searchSession.view === 'song' && <button type="button" onClick={returnToResults}>← Back to results for “{query}”</button>}
             <button type="button" onClick={() => { updateQuery(''); searchInputRef.current?.focus(); }}>Clear search</button>
@@ -661,7 +680,7 @@ export default function App({ onUpdateFooterTarget }: { onUpdateFooterTarget?: (
             <select id="preview-renderer" value={experimentalRenderer ? 'abc2svg' : 'abcjs'} onChange={event => selectPreviewRenderer(event.target.value === 'abc2svg')} aria-describedby="preview-renderer-help">
               <option value="abcjs">Standard (abcjs)</option><option value="abc2svg">Experimental (abc2svg)</option>
             </select>
-            <small id="preview-renderer-help">Verified settings use experimental engraving with note selection and playback following. Other scores and settings use Standard. Audio uses abcjs. {experimentalPrintEnabled() ? 'For the app Print command, verified layouts use abc2svg; other layouts use Standard.' : 'Printing uses abcjs.'} <a href="/preview-renderer/abc2svg-1.22.1-source.zip" download>Renderer source</a></small>
+            <small id="preview-renderer-help">Unsupported layouts use Standard. Audio is unchanged. {experimentalPrintEnabled() ? 'Print uses the new renderer where supported.' : 'Print uses Standard.'} <a href="/preview-renderer/abc2svg-1.22.1-source.zip" download>Renderer source</a></small>
           </div>
           <p className="screen-wake-status" aria-live="polite">{{
             starting: 'Screen awake: starting…',

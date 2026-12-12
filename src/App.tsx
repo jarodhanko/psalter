@@ -36,6 +36,7 @@ const HymnRecordingLink = lazy(() => import('./features/recordings/HymnRecording
 // The irregular printed bar groups in no. 326 still need playback review;
 // the final chord is source-verified as half notes.
 const unusualPlaybackScores = new Set(['psalter326']);
+const printedCodeOrder = new Intl.Collator('en', { numeric: true }).compare;
 
 interface AppSelection {
   songbook: SongbookPackage;
@@ -112,9 +113,19 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
   const settingCode = selection.unavailableCode ?? revisedSettingNumber(songbook.id, selectedSong.id, selectedSong.number);
   const heldNotice = isRevised ? selection.unavailableCode ? 'This setting is not yet in this partial book.' : selectedSong.unavailableReason : undefined;
   const hasNumberLabel = isPsalter || isRevised;
-  const listedSongs = useMemo(() => listedSongbookSongs(songbook), [songbook]);
-  const hymnsByTitle = useMemo(() => isPsalter ? [] : [...listedSongs].sort((left, right) =>
-    (left.title ?? '').localeCompare(right.title ?? '', 'en', { sensitivity: 'base', numeric: true }) || left.id.localeCompare(right.id)), [listedSongs, isPsalter]);
+  const listedSongs = useMemo(() => {
+    const songs = listedSongbookSongs(songbook);
+    return isRevised ? [...songs].sort((left, right) => printedCodeOrder(left.id, right.id)) : songs;
+  }, [songbook, isRevised]);
+  const revisedEntries = useMemo(() => isRevised ? listedSongs.map(song => ({ label: song.id, restricted: !!song.unavailableReason })) : undefined, [isRevised, listedSongs]);
+  const revisedPosition = isRevised ? listedSongs.findIndex(song => printedCodeOrder(song.id, settingCode) >= 0) : -1;
+  const revisedSlot = revisedPosition < 0 ? listedSongs.length : revisedPosition + 1;
+  const revisedNeighbors = isRevised && selection.unavailableCode ? {
+    previous: revisedPosition < 0 ? listedSongs.length : revisedPosition || undefined,
+    next: revisedPosition < 0 ? undefined : revisedPosition + 1,
+  } : undefined;
+  const hymnsByTitle = useMemo(() => hasNumberLabel ? [] : [...listedSongs].sort((left, right) =>
+    (left.title ?? '').localeCompare(right.title ?? '', 'en', { sensitivity: 'base', numeric: true }) || left.id.localeCompare(right.id)), [listedSongs, hasNumberLabel]);
   const hymnIndex = hymnsByTitle.findIndex(song => song.id === selectedSong.id);
   const previousHymn = hymnsByTitle[hymnIndex - 1];
   const nextHymn = hymnsByTitle[hymnIndex + 1];
@@ -413,6 +424,12 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
     const next = songbook.getEntry(songbook.clampNumber(number))?.songs[0];
     if (next) chooseSong(next);
   };
+  const chooseRevisedSlot = (slot?: number) => {
+    const destination = slot && listedSongs[slot - 1];
+    if (destination) chooseSong(destination);
+  };
+  const previousRevised = revisedNeighbors ? revisedNeighbors.previous : revisedSlot > 1 ? revisedSlot - 1 : undefined;
+  const nextRevised = revisedNeighbors ? revisedNeighbors.next : revisedSlot < listedSongs.length ? revisedSlot + 1 : undefined;
 
   const handleSearchKeys = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key !== 'ArrowDown' || event.nativeEvent.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
@@ -481,11 +498,11 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
     return () => cancelAnimationFrame(frame);
   }, [searchSession, songbook.id, query, hasCurrentBookSearchIndex, searchError, results]);
   const numberFavorites = useMemo(() => {
-    if (!isPsalter || theme !== 'hymnal') return undefined;
+    if (!isRevised && (!isPsalter || theme !== 'hymnal')) return undefined;
     const savedIds = new Map<number, Set<string>>();
     for (const saved of collections.collections.favorites) {
       const destination = resolveSavedSong(saved, installedSongbooks);
-      if (!destination || destination.songbook.id !== songbook.id) continue;
+      if (!destination || destination.songbook.id !== songbook.id || destination.song.unavailableReason) continue;
       const { id, number } = destination.song;
       const ids = savedIds.get(number) ?? new Set<string>();
       ids.add(id);
@@ -500,10 +517,11 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
       const names = choices.filter(song => ids.has(song.id)).map(song => tuneChoiceLabel(song, choices, variantLabel)).join(', ');
       const description = choices.length === 1 ? 'Saved to Favorites.'
         : filled ? `Saved to Favorites (${names}).` : `A different ${sharedStanzaTune(choices) ? 'setting' : 'tune'} is saved at this number (${names}).`;
-      marks.set(number, { filled, description });
+      const slot = isRevised ? listedSongs.findIndex(song => song.number === number) + 1 : number;
+      if (slot) marks.set(slot, { filled, description });
     }
     return marks;
-  }, [collections.collections.favorites, isPsalter, selectedSong, songbook, theme]);
+  }, [collections.collections.favorites, isPsalter, isRevised, listedSongs, selectedSong, songbook, theme]);
   const savedFavorites = currentSelection ? collections.collections.favorites.filter(saved => sameResolvedSong(saved, currentSelection, installedSongbooks)) : [];
   const savedFavorite = savedFavorites.find(saved => saved.bookId === currentSelection?.bookId) ?? savedFavorites[0];
   const duplicateFavoriteLabel = savedFavorites.length > 1 ? `Remove favorite saved in ${savedFavorite.bookName}` : undefined;
@@ -530,18 +548,9 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
   const composer = loadedSong?.composer || selectedSong.composer;
   const numberLabel = hasNumberLabel ? `${songbook.shortName} ${settingCode}` : songbook.shortName;
   const scoreTitle = selection.unavailableCode ? 'Setting not yet available' : selectedSong.title || (songbook.shortName + ' ' + settingCode);
-  const revisedPicker = (placement: 'top' | 'bottom') => <div className="hymn-title-picker revised-setting-picker">
-    <label htmlFor={'revised-setting-'+placement}>Revised Psalter setting</label>
-    <select id={'revised-setting-'+placement} value={selection.unavailableCode ? '' : selectedSong.id} onChange={evt => {
-      const song = listedSongs.find(entry => entry.id === evt.target.value);
-      if (song) chooseSong(song);
-    }}>
-      {selection.unavailableCode && <option value="">{settingCode} (not available)</option>}
-      <optgroup label="Reviewed ABC scores">{listedSongs.filter(song => !song.unavailableReason).map(song => <option key={song.id} value={song.id}>{song.id}: {song.title}</option>)}</optgroup>
-      <optgroup label="Rights-restricted settings">{listedSongs.filter(song => song.unavailableReason).map(song => <option key={song.id} value={song.id}>{song.id} (restricted)</option>)}</optgroup>
-    </select>
-    {placement === 'top' && <small>Partial edition. Subscripts mark Scripture verses; the triangle marks a continuation.</small>}
-  </div>;
+  const revisedRail = (placement: 'top' | 'bottom') => <NumberNavigation bookName={songbook.shortName} entries={revisedEntries}
+    unavailable={revisedNeighbors} first={1} last={listedSongs.length} selected={revisedSlot} favorites={numberFavorites}
+    linkedTrack={theme === 'hymnal' ? linkedNumberTrack : undefined} placement={placement} onSelect={chooseRevisedSlot} />;
   const readPsalm = selectedSong.psalmNumber && <button className="psalm-toggle" type="button" aria-expanded={psalmOpen}
     aria-label={`${psalmOpen ? 'Hide' : 'Read'} Psalm ${selectedSong.psalmNumber}`}
     aria-controls={psalmOpen ? 'current-psalm' : undefined} onClick={() => setPsalmOpen(open => !open)}>
@@ -585,10 +594,14 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
           <button className="compact-icon-button" type="button" aria-label={isPsalter ? 'Previous Psalter number' : previousHymn ? `Previous hymn: ${previousHymn.title}` : 'Previous hymn'} disabled={isPsalter ? selectedSong.number <= songbook.range.first : !previousHymn} onClick={() => isPsalter ? chooseNumber(selectedSong.number - 1) : previousHymn && chooseSong(previousHymn)}><NavigationArrow direction="previous" /></button>
           <button className="compact-icon-button" type="button" aria-label={isPsalter ? 'Next Psalter number' : nextHymn ? `Next hymn: ${nextHymn.title}` : 'Next hymn'} disabled={isPsalter ? selectedSong.number >= songbook.range.last : !nextHymn} onClick={() => isPsalter ? chooseNumber(selectedSong.number + 1) : nextHymn && chooseSong(nextHymn)}><NavigationArrow direction="next" /></button>
         </nav>}
+        {isRevised && <nav className="compact-navigation" aria-label="Revised Psalter navigation">
+          <button className="compact-icon-button" type="button" aria-label="Previous revised setting" disabled={previousRevised === undefined} onClick={() => chooseRevisedSlot(previousRevised)}><NavigationArrow direction="previous" /></button>
+          <button className="compact-icon-button" type="button" aria-label="Next revised setting" disabled={nextRevised === undefined} onClick={() => chooseRevisedSlot(nextRevised)}><NavigationArrow direction="next" /></button>
+        </nav>}
       </header>
       <div ref={onUpdatePromptTarget} />
       <main className="viewer-layout">
-        {isRevised && revisedPicker('top')}
+        {isRevised && <>{revisedRail('top')}<small className="revised-rail-hint">Partial edition. Dotted codes open a rights notice. Subscripts mark Scripture verses; the triangle marks a continuation.</small></>}
         {!hasNumberLabel && <div className="hymn-title-picker">
           <label htmlFor="hymn-title">Choose hymn by title</label>
           <select id="hymn-title" value={selectedSong.id} onChange={event => { const hymn = listedSongs.find(song => song.id === event.target.value); if (hymn) chooseSong(hymn); }}>
@@ -693,7 +706,7 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
               }} />
           ) : loadError ? <p className="notice error" role="alert">{loadError}</p> : <p className="score-loading" role="status">Loading score…</p>}
         </section>
-        {isRevised && revisedPicker('bottom')}
+        {isRevised && revisedRail('bottom')}
         {isPsalter && <NumberNavigation favorites={numberFavorites} linkedTrack={theme === 'hymnal' ? linkedNumberTrack : undefined} bookName={songbook.shortName} first={songbook.range.first} last={songbook.range.last} selected={selectedSong.number} placement="bottom" onSelect={chooseNumber} />}
       </main>
 

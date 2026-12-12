@@ -20,18 +20,26 @@ interface NumberNavigationProps {
   first: number;
   last: number;
   selected: number;
+  entries?: readonly { label: string; restricted: boolean }[];
+  unavailable?: { previous?: number; next?: number };
   placement: 'top' | 'bottom';
   linkedTrack?: RefObject<HTMLDivElement | null>;
   onSelect: (number: number) => void;
 }
 
-export function NumberNavigation({ bookName, first, last, selected, placement, linkedTrack, favorites, onSelect }: NumberNavigationProps) {
+export function NumberNavigation({ bookName, first, last, selected, entries, unavailable, placement, linkedTrack, favorites, onSelect }: NumberNavigationProps) {
+  const current = unavailable ? undefined : selected;
+  const previous = unavailable ? unavailable.previous : selected > first ? selected - 1 : undefined;
+  const next = unavailable ? unavailable.next : selected < last ? selected + 1 : undefined;
+  const label = (number: number) => entries?.[number - first]?.label ?? number;
+  const item = entries ? 'setting' : 'number';
   const [target, setTarget] = useState(selected);
+  const canGo = target !== current;
   const [focusedNumber, setFocusedNumber] = useState(selected);
   const trackRef = useRef<HTMLDivElement>(null);
   const activeRef = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => { setTarget(selected); setFocusedNumber(selected); }, [selected]);
+  useEffect(() => { setTarget(selected); setFocusedNumber(selected); }, [selected, current]);
   useEffect(() => {
     const track = trackRef.current;
     const active = activeRef.current;
@@ -71,43 +79,44 @@ export function NumberNavigation({ bookName, first, last, selected, placement, l
     trackRef.current?.querySelector<HTMLButtonElement>(`button[data-number="${next}"]`)?.focus();
   }, [first, last]);
 
-  // Keep both 450-button strips stable during search, settings changes
+  // Keep both strips stable during search, settings changes
   // and every tick of the jump slider. Delegate selection to the track
   // so it always uses the current history and songbook callback.
   const buttons = useMemo(() => Array.from({ length: last - first + 1 }, (_, index) => {
     const number = first + index;
+    const entry = entries?.[index];
     const favorite = favorites?.get(number);
     const descriptionId = favorite ? `favorite-${placement}-${number}` : undefined;
     return <button key={number} ref={number === selected ? activeRef : undefined} type="button" data-number={number}
-      tabIndex={number === focusedNumber ? 0 : -1} aria-label={`${bookName} ${number}`} aria-current={number === selected ? 'page' : undefined}
-      aria-describedby={descriptionId} title={favorite?.description}
+      tabIndex={number === focusedNumber ? 0 : -1} aria-label={`${bookName} ${entry?.label ?? number}${entry?.restricted ? ' (rights restricted)' : ''}`} aria-current={number === current ? 'page' : undefined}
+      data-restricted={entry?.restricted || undefined} aria-describedby={descriptionId} title={entry?.restricted ? 'Rights restricted: open notice' : favorite?.description}
       onFocus={() => setFocusedNumber(number)} onKeyDown={event => moveFocus(event, number)}>
-      {number}{favorite && <><BookmarkIcon filled={favorite.filled} compact /><span className="visually-hidden" id={descriptionId}>{favorite.description}</span></>}
+      {entry?.label ?? number}{favorite && <><BookmarkIcon filled={favorite.filled} compact /><span className="visually-hidden" id={descriptionId}>{favorite.description}</span></>}
     </button>;
-  }), [bookName, favorites, first, focusedNumber, last, moveFocus, placement, selected]);
+  }), [bookName, current, entries, favorites, first, focusedNumber, last, moveFocus, placement, selected]);
 
   return (
-    <nav className={`number-navigation number-navigation--${placement}`} aria-label={`${bookName} number navigation ${placement === 'top' ? 'above' : 'below'} the music`}>
+    <nav className={`number-navigation number-navigation--${placement}`} aria-label={`${bookName} ${item} navigation ${placement === 'top' ? 'above' : 'below'} the music`}>
       <div className="number-navigation__row">
-        {placement === 'bottom' && !linkedTrack && <button className="number-step" type="button" aria-label={`Previous ${bookName} number below the music`} disabled={selected <= first} onClick={() => onSelect(selected - 1)}>← <span>Previous</span></button>}
+        {placement === 'bottom' && !linkedTrack && <button className="number-step" type="button" aria-label={`Previous ${bookName} ${item} below the music`} disabled={previous === undefined} onClick={() => previous !== undefined && onSelect(previous)}>← <span>Previous</span></button>}
         <div className="number-carousel" ref={trackRef} onPointerDown={ownScroll} onWheel={ownScroll} onKeyDownCapture={ownScroll} onScroll={linkedTrack ? mirrorScroll : undefined}
           onClick={event => {
             const button = (event.target as Element).closest<HTMLButtonElement>('button[data-number]');
             if (!button) return;
             const number = Number(button.dataset.number);
-            if (number !== selected) onSelect(number);
-          }} role="group" aria-label={`Swipe or scroll through ${bookName} numbers`}>
+            if (number !== current) onSelect(number);
+          }} role="group" aria-label={`Swipe or scroll through ${bookName} ${item}s`}>
           {buttons}
         </div>
-        {placement === 'bottom' && !linkedTrack && <button className="number-step" type="button" aria-label={`Next ${bookName} number below the music`} disabled={selected >= last} onClick={() => onSelect(selected + 1)}><span>Next</span> →</button>}
+        {placement === 'bottom' && !linkedTrack && <button className="number-step" type="button" aria-label={`Next ${bookName} ${item} below the music`} disabled={next === undefined} onClick={() => next !== undefined && onSelect(next)}><span>Next</span> →</button>}
       </div>
       {placement === 'bottom' && <div className="number-navigation__jump">
         <label htmlFor={jumpId}>Jump farther</label>
-        <input id={jumpId} type="range" min={first} max={last} value={target} aria-valuetext={`${bookName} ${target}`} onChange={(event) => setTarget(Number(event.target.value))} onKeyDown={(event) => { if (event.key === 'Enter' && target !== selected) onSelect(target); }} />
-        <button type="button" disabled={target === selected} onClick={() => onSelect(target)}>Go to {target}</button>
+        <input id={jumpId} type="range" min={first} max={last} value={target} aria-valuetext={`${bookName} ${label(target)}`} onChange={(event) => setTarget(Number(event.target.value))} onKeyDown={(event) => { if (event.key === 'Enter' && canGo) onSelect(target); }} />
+        <button type="button" disabled={!canGo} onClick={() => onSelect(target)}>Go to {label(target)}</button>
         {linkedTrack && <>
-          <button className="compact-icon-button number-step" type="button" aria-label={`Previous ${bookName} number below the music`} disabled={selected <= first} onClick={() => onSelect(selected - 1)}><NavigationArrow direction="previous" /></button>
-          <button className="compact-icon-button number-step" type="button" aria-label={`Next ${bookName} number below the music`} disabled={selected >= last} onClick={() => onSelect(selected + 1)}><NavigationArrow direction="next" /></button>
+          <button className="compact-icon-button number-step" type="button" aria-label={`Previous ${bookName} ${item} below the music`} disabled={previous === undefined} onClick={() => previous !== undefined && onSelect(previous)}><NavigationArrow direction="previous" /></button>
+          <button className="compact-icon-button number-step" type="button" aria-label={`Next ${bookName} ${item} below the music`} disabled={next === undefined} onClick={() => next !== undefined && onSelect(next)}><NavigationArrow direction="next" /></button>
         </>}
       </div>}
     </nav>

@@ -89,7 +89,7 @@
     border-radius: .35rem;
   }
   [data-interface-theme="hymnal"] .number-navigation--bottom { border-top:1px solid var(--rule); }
-  [data-interface-theme="hymnal"] .number-carousel button[aria-describedby] { position: relative; }
+  .number-carousel button[aria-describedby] { position: relative; }
   .number-carousel .number-bookmark {
     position: absolute;
     inset-block-start: 0;
@@ -539,14 +539,22 @@
 }
 
 @media screen {
-  .revised-setting-picker small { grid-column: 1 / -1; }
-  [data-interface-theme="hymnal"] .revised-setting-picker,
-  [data-interface-theme="hymnal"] .revised-setting-picker select {
-    background: var(--sheet);
-    color: var(--sheet-ink);
-    border-color: var(--rule);
+  .revised-rail-hint {
+    display: block;
+    padding: .3rem .6rem;
+    color: var(--muted);
   }
+  [data-interface-theme="hymnal"] .revised-rail-hint {
+    color: var(--accent-ink);
+    background: var(--cover);
+  }
+  .number-carousel button[data-restricted] {
+    text-decoration: underline dotted;
+    text-underline-offset: .18em;
+  }
+  [data-interface-theme="classic"] .number-carousel .number-bookmark { color: currentColor; }
 }
+@media print { .revised-rail-hint { display: none; } }
 
 @media screen {
   .older-psalter-links { padding: .5rem 1rem; color: var(--ink); }
@@ -554,10 +562,6 @@
   .older-psalter-links a { display: inline-flex; min-height: 44px; align-items: center; margin-inline-end: 1rem; color: var(--forest-light); font-weight: 700; }
   [data-interface-theme="hymnal"] .older-psalter-links { color: var(--sheet-ink); }
   [data-interface-theme="hymnal"] .older-psalter-links a { color: var(--accent-ink); }
-}
-
-@media screen and (max-width: 430px) {
-  .revised-setting-picker { grid-template-columns: minmax(0, 1fr); gap: .25rem; }
 }
 
 .revised-coverage { grid-column: 1 / -1; font-size: .85rem; margin: .1rem 0 .4rem; }

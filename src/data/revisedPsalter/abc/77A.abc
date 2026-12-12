@@ -1,0 +1,62 @@
+%abc-2.1
+X:286
+T:To God for Help Will I Repair
+C:Melchior Vulpius, 1609
+R:Psalm 77A; complete; DAS NEUGEBORENE KINDELEIN; 8 8. 8 8. (L. M.)
+M:3/4
+L:1/4
+%%score (S A)(T B)
+V:S clef=treble name="Soprano"
+V:A clef=treble name="Alto"
+V:T clef=bass name="Tenor"
+V:B clef=bass name="Bass"
+K:F
+V:S
+D D D | (A3/2 G/2) F | (A G) F | E3 | A A =B |
+w:1.~₁To God for help * will I * re-pair, To God will
+w:2.~₂In long con-tin- * ued grief * I stand And seek the
+w:3.~₃I think of God * and call * to mind His good-ness,
+w:4.~₄With sleep-less eyes * and speech- * less grief ₅I search the
+w:5.~My con-stant med- * i-ta- * tions bring My heart to
+w:6.~₈Has God for-got- * ten to * be kind? Shall I His
+w:7.~₁₀In weak-ness I * was pressed * with fear, But bet-ter
+w:8.~₁₁fThy deeds, O LORD, * will I * re-late And on Thy
+w:9.~₁₄A-mong the na- * tions Thou * hast shown Thy won-drous
+w:10.~₁₆At sight of Thee * the wa- * ters fled, ₁₇The quak-ing
+w:11.~₁₉Thy way, O God, * was in * the sea, But, though Thy
+c2 =B | A2 ^G | A3 | A G E | (F3/2 G/2) A |
+w:I di-rect my pray’r, And sure-ly He * will
+w:▸~Lord with out-stretched hand; I find no com- * fort
+w:yet no peace I find; I still pour out * my
+w:past to find re-lief, The for-mer years * when
+w:▸~anx-ious ques-tion-ing: ₇Has God cast off, * and
+w:prom-ise faith-less find? ₉For me shall wrath * hence-
+w:hopes my spir-its cheer; Past mer-cies lead * me
+w:won-ders med-i-tate; ₁₃Thy way, O God, * is
+w:▸~pow’r and made it known; ₁₅Thou art the God * that
+w:clouds their tor-rents shed, ₁₈The light-nings flashed, * the
+w:paths mys-te-rious be, ₂₀Thy peo-ple Thou * did
+(G F) E | F3 | c d c | (A3/2 G/2) F | (E D) ^C | D3 |]
+w:an- * swer me, His great sal-va- * tion I * shall see.
+w:▸~for * my soul, The clouds of dark- * ness o’er * me roll.
+w:sad * com-plaints, My bur-dened spir- * it al- * most faints.
+w:days * were bright ₆And songs of glad- * ness cheered * my night.
+w:▸~will * He be No long-er mer- * ci-ful * to me?
+w:forth * re-place His ten-der mer- * cies and * His grace?
+w:to * re-ly Up-on the help * of God * Most High.
+w:just * and right, And none is like * to Thee * in might.
+w:▸~might- * i-ly Re-deemed and set * Thy peo- * ple free.
+w:thun- * der pealed, The trem-bling earth * her fear * re-vealed.
+w:safe- * ly keep As shep-herds lead * their help- * less sheep.
+V:A
+D D D | E2 D | (D ^C) D | ^C3 | D F D |
+E2 F | E2 E | C3 | F D C | C2 F |
+(D C) C | C3 | F F E | E2 D/2C/2 | (B, A,) A, | A,3 |]
+V:T
+F, A, F, | A,2 A, | (F, G,) A, | A,3 | A, D ^G, |
+A,2 D | (C =B,/2A,/2) B, | A,3 | C B, G, | (A,3/2 B,/2) C |
+(B, A,) G, | A,3 | C B, G, | E, A,2 | (G, F,) E, | F,3 |]
+V:B
+D, F, E,/2D,/2 | ^C,2 D, | (F, E,) D, | A,,3 | F, D, =B,, |
+(A,, C,) D, | E,2 E, | A,,3 | F, B,, C, | F,2 F, |
+(B,, C,) C, | F,3 | A,, B,, C, | ^C,2 D, | (G,, A,,) A,, | D,3 |]

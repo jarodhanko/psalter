@@ -1,0 +1,49 @@
+%abc-2.1
+X:301
+T:In Thy Heritage the Heathen
+C:Johannes Thommen, c. 1732
+R:Psalm 79A; complete; O DU LIEBE MEINER LIEBE; 8 7. 8 7. 8 7. 8 7.
+M:4/4
+L:1/4
+%%score (S A)(T B)
+V:S clef=treble name="Soprano"
+V:A clef=treble name="Alto"
+V:T clef=bass name="Tenor"
+V:B clef=bass name="Bass"
+K:G
+V:S
+G A B d | c B A A | B A G A | G F G2 |
+w:1.~₁In Thy her-it-age the hea-then Now, O God, tri-um-phant stand;
+w:2.~₅O how long a-gainst Thy peo-ple Shall Thine an-ger burn, O LORD?
+w:3.~₈O re-mem-ber not a-gainst us E-vil by our fa-thers wrought;
+w:4.~₁₀Let Thy foes no long-er scorn Thee, Now a-venge Thy ser-vants slain;
+G A B d | c B A A | B A G A | G F G2 |
+w:They de-file Thy ho-ly tem-ple, They de-stroy Thy cho-sen land;
+w:₆On Thine en-e-mies, the hea-then, Be Thine in-dig-na-tion poured;
+w:Haste to help us in Thy mer-cy, Near to ru-in we are brought;
+w:₁₁Loose the pris-’ner, save the dy-ing, ₁₂All Thine en-e-mies re-strain;
+F G A A | G F E E | F G A B | c B A2 |
+w:₂f~Ruth-less, they have slain Thy ser-vants, They have caused Thy saints to mourn,
+w:Smite the king-doms that de-fy Thee, Call-ing not up-on Thy name;
+w:₉Help us, God of our sal-va-tion, For the glo-ry of Thy name;
+w:₁₃Then Thy flock, Thy cho-sen peo-ple, Un-to Thee their thanks shall raise,
+G A B d | c B A A | B A G A | G F G2 |]
+w:₄In the sight of all a-bout us We en-dure re-proach and scorn.
+w:₇They have long de-voured Thy peo-ple And have swept Thy land with flame.
+w:For Thy name’s sake come and save us, Take a-way our sin and shame.
+w:And to ev-’ry gen-er-a-tion We will sing Thy glo-rious praise.
+V:A
+D F G G | E/F/ G G F | G F E E | D D D2 |
+D F G G | E/F/ G G F | G F E E | D D D2 |
+D D ^C D | B,/^C/ D D C | D B, D D | E D/E/ F2 |
+D F G G | E/F/ G G F | G F E E | D D D2 |]
+V:T
+B, D D B, | C D D D | D D/C/ B, C | B, A, B,2 |
+B, D D B, | C D D D | D D/C/ B, C | B, A, B,2 |
+A, G, E, F, | G, A, A, A, | A, G, F, G, | G,/A,/ B,/^C/ D2 |
+B, D D B, | C D D D | D D/C/ B, C | B, A, B,2 |]
+V:B
+G, D, G, G,, | A,, B,,/C,/ D, D, | G, D, E, C, | D, D, G,,2 |
+G, D, G, G,, | A,, B,,/C,/ D, D, | G, D, E, C, | D, D, G,,2 |
+D, B,, A,, D, | E, D, A,, A,, | D, E, D, G, | E,/F,/ G, D,2 |
+G, D, G, G,, | A,, B,,/C,/ D, D, | G, D, E, C, | D, D, G,,2 |]

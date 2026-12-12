@@ -1,0 +1,26 @@
+%abc-2.1
+X:341
+T:LORD, Through All the Generations
+C:Brinley Richards (1817–1885)
+R:Psalm 90A; complete; ARMSTRONG; 8 7. 8 7. 8 7. 8 7.
+M:3/2
+L:1/4
+%%score (S A)(T B)
+V:S clef=treble name="Soprano"
+V:A clef=treble name="Alto"
+V:T clef=bass name="Tenor"
+V:B clef=bass name="Bass"
+K:Eb
+V:S
+G A | B3 B c3/2 B/ | B2 G2 G G | B3 F =E F | G4 G A | B3 B c3/2 B/ | B2 G2 G G | B3 F A3/2 G/ | E4 E E | c3 c d3/2 c/ | c2 B2 E E | E3 E D E | (G2 F2) G A | B3 B c3/2 B/ | B2 G2 G G | B3 F A3/2 G/ | E4 |]
+w:1.~₁LORD, through all the gen-er-a-tions Of the chil-dren of our race, In our fears and trib-u-la-tions, Thou hast been our dwell-ing-place. ₂Ere the vast and wide cre-a-tion By Thy word was caused to be, * Or the moun-tains held their sta-tion, Thou art God e-ter-nal-ly.
+w:2.~₃Each suc-ceed-ing gen-er-a-tion At Thy might-y word ap-pears; ₄Thou dost count in time’s du-ra-tion One day as a thou-sand years. ₅Death, with swift and sud-den warn-ing, Calls us from life’s dream a-way, * ₆Like the grass, green in the morn-ing, With-ered ere the close of day.
+w:3.~₇In Thy wrath our spir-its lan-guish, ₈Sin-ful ’neath Thy search-ing eye; ▸~₉All our days are passed in an-guish, In Thy wrath we pine and die. ▸~₁₀Three-score years and ten we tar-ry, Four-score years the strong may stay, * ▸~Long the load of grief to car-ry, Till at last we fly a-way.
+w:4.~₁₁Who can weigh Thy just dis-pleas-ure, Who can fear Thee as he ought? ₁₂Teach us now our days to mea-sure And to wis-dom turn our thought. ₁₃LORD, re-turn, re-gard our sad-ness; With Thy ser-vants now a-bide; * ₁₄Fill our days with joy and glad-ness, With Thy mer-cy sat-is-fied.
+w:5.~₁₅Long the clouds of e-vil low-er; Bless us now with glad-some days; ₁₆Let Thy ser-vants see Thy pow-er, Let their chil-dren learn Thy praise. ₁₇On us let the grace and beau-ty Of the LORD our God re-main, * Strength-en us for no-ble du-ty That our work be not in vain.
+V:A
+E F | E3 E E3/2 D/ | E2 E2 E E | D3 D ^C D | B,4 E D | E3 E E3/2 E/ | E2 E2 E E | D3 D E3/2 D/ | B,4 E E | E3 E F3/2 E/ | E2 E2 B, B, | =A,3 A, B, C | (E2 D2) E D | E3 E E3/2 E/ | E2 E2 E E | D3 D E3/2 D/ | B,4 |]
+V:T
+B, A, | G,3 G, A,3/2 A,/ | G,2 B,2 B, B, | A,3 A, G, A, | G,4 B, A, | G,3 G, A,3/2 G,/ | G,2 B,2 B, B, | B,3 B, C3/2 B,/ | G,4 G, G, | A,3 A, A,3/2 A,/ | G,2 G,2 G, G, | F,3 F, F, =A, | B,4 B, A, | G,3 G, A,3/2 G,/ | G,2 B,2 B, B, | B,3 B, C3/2 B,/ | G,4 |]
+V:B
+E, E, | E,3 E, E,3/2 E,/ | E,2 E,2 E, E, | B,,3 B,, B,, B,, | E,4 E, F, | G,3 E, E,3/2 E,/ | E,2 E,2 E, E, | B,,3 B,, B,,3/2 B,,/ | E,4 E, E, | A,,3 A,, A,,3/2 A,,/ | E,2 E,2 E, E, | F,3 F, F, F, | B,,4 E, F, | G,3 E, E,3/2 E,/ | E,2 E,2 E, E, | B,,3 B,, B,,3/2 B,,/ | E,4 |]

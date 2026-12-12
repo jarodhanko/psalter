@@ -1,0 +1,53 @@
+%abc-2.1
+X:350
+T:How Good It Is to Thank the LORD
+C:Ernest R. Kroeger (1862–1934)
+R:Psalm 92A; complete; CHRISTINE; 8 8. 8 8. 8 8.
+M:6/4
+L:1/4
+%%score (S A)(T B)
+V:S clef=treble name="Soprano"
+V:A clef=treble name="Alto"
+V:T clef=bass name="Tenor"
+V:B clef=bass name="Bass"
+K:Db
+V:S
+F/2G/2 | A2 A d2 B | A2 F A2 A | B2 B
+w:1.~₁How * good it is to thank the LORD, And praise to
+w:2.~₄O * LORD, with joy my heart ex-pands Be-fore the
+w:3.~₇When * as the grass the wick-ed grow, When sin-ners
+w:4.~₁₀Thou, * Lord, hast high ex-alt-ed me With roy-al
+w:5.~₁₂fThe * right-eous man shall flour-ish well, And in the
+e2 d | c2 B A2 F/2_G/2 | A2 A d2 B | A2 F A2
+w:Thee, Most High, ac-cord, ₂To * show Thy love with morn-ing light,
+w:won-ders of Thy hands; ₅Great * works, Je-ho-vah, Thou hast wrought,
+w:▸~flour-ish here be-low, Then * is their end-less ru-in nigh,
+w:strength and dig-ni-ty; With * Thine a-noint-ing I am blest,
+w:house of GOD shall dwell; He * shall be like a good-ly tree,
+A | c2 c d2 c | (B c) B A2 A | e2 e
+w:And tell Thy faith-ful-ness * each night; ₃Yea, good it
+w:Ex-ceed-ing deep Thine ev- * ’ry thought; ₆A fool-ish
+w:▸~₈But Thou, O LORD, art throned * on high; ₉Thy foes shall
+w:Thy grace and fa-vour on * me rest; ₁₁I thus ex-
+w:₁₄And all his life shall fruit- * ful be; ₁₅For right-eous
+B2 c | d2 B A2 A | B2 B (B e) d | c2 c d2 |]
+w:is Thy praise to sing, And all our sweet- * est mu-sic bring.
+w:man knows not his worth, Nor he whose mind * is of the earth.
+w:▸~fall be-fore Thy might, The wick-ed shall * be put to flight.
+w:ult o’er all my foes, O’er all that would * my cause op-pose.
+w:is the LORD and just, He is my rock, * in Him I trust.
+V:A
+D/2E/2 | F2 F G2 G | F2 D F2 A | G2 G
+G2 =G | A2 =G E2 D/2E/2 | F2 F G2 G | F2 D F2
+_F | E2 A A2 A | A2 =G E2 A | G2 G
+G2 G | F2 G F2 F | G2 A G2 =G | A2 G F2 |]
+V:T
+A, | A,2 A, B,2 C | D2 A, D2 D | D2 D
+E2 E | E2 D C2 A, | D2 _C B,2 D | D2 A, D2
+D | (A, C) E F2 E | =D2 _D C2 C | C2 C
+D2 E | D2 D D2 D | D2 =D E2 E | E2 E D2 |]
+V:B
+D, | D,2 D, D,2 D, | D,2 D, D,2 F, | G,2 G,
+E,2 E, | A,2 A, A,2 D, | D,2 D, G,,2 B,, | D,2 D, D,2
+D, | E,2 E, E,2 E, | E,2 E, A,2 A, | A,2 A,
+A,2 A, | B,2 G, D,2 D, | G,2 F, E,2 E, | A,2 A, D,2 |]

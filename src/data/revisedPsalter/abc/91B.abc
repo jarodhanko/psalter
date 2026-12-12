@@ -1,0 +1,27 @@
+%abc-2.1
+X:348
+T:The Man Who Once Has Found Abode
+C:William B. Bradbury (1816–1868)
+R:Psalm 91B; partial (vv. 1–8); ZEPHYR; 8 8. 8 8. (L. M.)
+M:4/4
+L:1/4
+%%score (S A)(T B)
+V:S clef=treble name="Soprano"
+V:A clef=treble name="Alto"
+V:T clef=bass name="Tenor"
+V:B clef=bass name="Bass"
+K:C
+V:S
+G2 G G | A2 (c A) | G2 E2 | D4 | F2 E D | (E G2) F | E2 D2 | E4 | G2 c G | A3 A | d2 c2 | B4 | G2 A B | c2 e2 | d2 (c B) | c4 |]
+w:1.~₁The man who once has * found a-bode With-in the se- * cret place of God Shall with Al-might-y God a-bide, And in His shad-ow safe-ly * hide.
+w:2.~₂I of the LORD my * God will say, He is my ref- * uge and my stay; To Him for safe-ty I will flee, In Him my con-stant trust shall * be.
+w:3.~₃The Lord with His pro- * tect-ing care Shall keep thee from * the hid-den snare; When fear-ful plagues a-round pre-vail Thy life the scourge shall not as- * sail.
+w:4.~₄Thou shalt be-neath His * wings a-bide, And safe with-in * His care con-fide; His faith-ful-ness shall ev-er be A sure pro-tec-tion un-to * thee.
+w:5.~₅No night-ly ter-rors * shall a-larm, No dead-ly shaft * by day shall harm, ₆Nor pes-ti-lence that walks by night, Nor plagues that waste in noon-day * light.
+w:6.~₇At thy right hand, though * thou-sands die, No harm shall un- * to thee come nigh; ₈But thou se-cure, un-harmed, shalt see What wick-ed men’s re-ward shall * be.
+V:A
+E2 E E | F2 (A F) | E2 C2 | B,4 | D2 C B, | (C E2) D | C2 B,2 | C4 | E2 E E | F3 ^F | ^F2 A2 | G4 | G2 F F | E2 G2 | F2 (E D) | E4 |]
+V:T
+C2 C C | C2 C2 | C2 G,2 | G,4 | G,2 G, G, | G,3 A, | G,2 G,2 | G,4 | C2 G, C | C3 D | A,2 D2 | D4 | C2 C G, | G,2 C2 | A,2 G,2 | G,4 |]
+V:B
+C,2 C, C, | C,2 C,2 | C,2 E,2 | G,4 | G,,2 G,, G,, | C,3 F, | G,2 G,,2 | C,4 | C,2 C, C, | F,3 D, | D,2 ^F,2 | G,4 | E,2 F, D, | C,2 C,2 | F,2 G,2 | C,4 |]

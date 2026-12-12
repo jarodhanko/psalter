@@ -1,0 +1,47 @@
+%abc-2.1
+X:320
+T:Bow Down Thine Ear, O LORD, and Hear
+C:John B. Dykes (1823–1876)
+R:Psalm 86A; complete; CALM (Dykes); 8 8. 8 8. (L. M.)
+M:3/4
+L:1/4
+%%score (S A)(T B)
+V:S clef=treble name="Soprano"
+V:A clef=treble name="Alto"
+V:T clef=bass name="Tenor"
+V:B clef=bass name="Bass"
+K:F
+V:S
+A A A | B2 B | A2 G | G3 | G G A | B2 G | D2 E | F3 |
+w:1.~₁Bow down Thine ear, O LORD, and hear, For I am poor and great my need;
+w:2.~₃O Lord, be mer-ci-ful to me, For all the day to Thee I cry;
+w:3.~₅For Thou, O Lord, art good and kind, And read-y to for-give Thou art;
+w:4.~₆O LORD, in-cline Thine ear to me, My voice of sup-pli-ca-tion heed;
+w:5.~₈There is no God but Thee a-lone, Nor works like Thine, O Lord Most High;
+w:6.~₁₀In all Thy deeds how great Thou art! Thou one true God, Thy way make clear;
+w:7.~₁₂O Lord, my God, my joy-ful heart Will give Thee praise for ev-er-more,
+w:8.~₁₄O God, the proud a-gainst me rise, The wick-ed who de-light in strife;
+w:9.~₁₅In Thee, O Lord, all grace is found, Thy peo-ple shall Thy mer-cy know;
+w:10.~₁₆In mer-cy turn and look on me, Thy ser-vant true, Thy cho-sen one;
+w:11.~₁₇Some to-ken of Thy love be-stow, Which they who hate me now may see;
+F F G | A2 d | c2 B | A3 | A A A | A2 F | G2 G | F3 |]
+w:₂Pre-serve my soul, for Thee I fear; O God, Thy trust-ing ser-vant heed.
+w:▸~₄Re-joice Thy ser-vant, for to Thee I lift my soul, O Lord Most High.
+w:A-bun-dant mer-cy they shall find Who call on Thee with all their heart.
+w:₇In trou-ble I will cry to Thee, For Thou wilt an-swer when I plead.
+w:▸~₉All na-tions shall sur-round Thy throne And their Cre-a-tor glo-ri-fy.
+w:₁₁Teach me with un-di-vid-ed heart To trust Thy truth, Thy name to fear.
+w:₁₃For rich in grace to me Thou art, My soul from death Thou didst re-store.
+w:They set not Thee be-fore their eyes, They seek to take a-way my life.
+w:▸~Thy truth and good-ness still a-bound, To wrath and an-ger Thou art slow.
+w:Let me Thy great sal-va-tion see, And strength-en me my course to run.
+w:Let all, O LORD, be brought to know That Thou dost help and com-fort me.
+V:A
+F F F | G2 G | F2 F | E3 | _E E E | D2 D | D2 C | C3 |
+F F C | C2 F | F2 E | F3 | F F F | F2 F | (F D) E | F3 |]
+V:T
+C C C | C2 C | (C D) =B, | C3 | C C C | B,2 B, | B,2 G, | A,3 |
+A, A, C | C2 B, | A,2 G, | F,3 | D C =B, | C2 A, | C2 B, | A,3 |]
+V:B
+F, F, F, | E,2 E, | (F, D,) G, | C,3 | C, C, F, | B,,2 B,, | G,,2 C, | F,3 |
+D, D, E, | F,2 B,, | C,2 ^C, | D,3 | D, D, D, | C,2 C, | C,2 C, | F,3 |]

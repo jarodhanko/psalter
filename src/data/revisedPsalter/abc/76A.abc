@@ -1,0 +1,41 @@
+%abc-2.1
+X:284
+T:God Is Known among His People
+C:F. Pinder, c. 1900
+R:Psalm 76A; complete; TEMPLE BORO; 8 7. 8 7. 8 7.
+M:3/2
+L:1/4
+%%score (S A)(T B)
+V:S clef=treble name="Soprano"
+V:A clef=treble name="Alto"
+V:T clef=bass name="Tenor"
+V:B clef=bass name="Bass"
+K:C
+V:S
+G c | c3 B c A | A2 G2 E G | F3 D E F | E4
+w:1.~₁God is known a-mong His peo-ple, Ev-’ry mouth His prais-es fill.
+w:2.~₄Ex-cel-lent and glo-rious art Thou, With Thy tro-phies from the fray;
+w:3.~₈When from heav’n Thy sen-tence sound-ed, All the earth in fear was still,
+w:4.~₁₁Vow and pay un-to Je-ho-vah, Him your God for-ev-er own;
+G c | c3 A B c | d2 G2 G A | B3 A B A | G4
+w:₂From of old He has es-tab-lished His a-bode on Zi-on’s hill;
+w:₅Thou hast slain the val-iant-heart-ed, ₆Wrapped in sleep of death are they;
+w:₉While to save the meek and low-ly, God in judg-ment worked His will;
+w:All men, bring your gifts be-fore Him, Wor-ship Him, and Him a-lone;
+G e | e3 d c A | A2 G2 A F | E3 C E D | C4 |]
+w:₃There He broke the sword and ar-row, Bade the noise of war be still.
+w:₇When Thine an-ger once is ris-en, Who can stand in that dread day?
+w:₁₀E’en the wrath of man shall praise Thee, Thy de-signs it shall ful-fill.
+w:₁₂He is ter-ri-ble to princ-es, They are judged be-fore His throne.
+V:A
+E E | F3 F F F | F2 E2 C C | B,3 B, C B, | C4
+E E | D3 D ^F F | F2 F2 E _E | D3 ^C D =C | B,4
+E E | E3 E F F | F2 E2 C C | C3 C B, B, | C4 |]
+V:T
+G, G, | A,3 G, A, A, | B,2 C2 G, G, | G,3 G, G, G, | G,4
+G, G, | ^F,3 F, C C | B,2 B,2 C ^F, | G,3 G, ^F, F, | G,4
+G, C | _B,3 B, A, =B, | B,2 (C B,) A, A, | G,3 E, G, F, | E,4 |]
+V:B
+C, C, | C,3 C, C, C, | C,2 C,2 C, E, | D,3 F, E, D, | C,4
+C, C, | D,3 D, D, D, | G,2 G,2 C, C, | G,,3 E, D, D, | G,,4
+C, C, | C,3 C, C, C, | C,2 C,2 F, F, | G,3 G,, G,, G,, | C,4 |]

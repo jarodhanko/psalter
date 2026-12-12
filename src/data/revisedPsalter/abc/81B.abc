@@ -1,0 +1,30 @@
+%abc-2.1
+X:308
+T:Now to God, Our Strength and Saviour
+C:Darius E. Jones, 1851
+R:Psalm 81B; complete; STOCKWELL; 8 7. 8 7.
+M:3/4
+L:1/8
+%%score (S A)(T B)
+V:S clef=treble name="Soprano"
+V:A clef=treble name="Alto"
+V:T clef=bass name="Tenor"
+V:B clef=bass name="Bass"
+K:Bb
+V:S
+B F | F2 B2 A B | c2 BA B d | c3 e d c | B4 B F | F2 d2 c d | e2 A2 B B | B G F2 F2 | F4 |]
+w:1.~₁Now to God, our strength and Sav-iour, * Ren-der praise and loud-ly sing; In our fa-thers’ God re-joic-ing, ₂All your no-blest mu-sic bring.
+w:2.~₃Let the trum-pet, far re-sound-ing, * This our fes-tal day pro-claim, ₄By our fa-thers’ God ap-point-ed, ₅When from bond-age Is-rael came.
+w:3.~₆I, thy God, re-moved thy bur-dens, * ₇When thou call-edst, set thee free, ▸~Proved thee in the thirst-y de-sert, In the thun-der an-swered thee.
+w:4.~₈O My peo-ple, hear My warn-ings; * O that thou wouldst heark-en now; ₉No strange wor-ship shalt thou of-fer, Nor to i-dols shalt thou bow.
+w:5.~₁₀I am God the LORD Who saved thee, * And from cru-el bond-age freed; O-pen wide thy mouth of long-ing; I will sat-is-fy thy need.
+w:6.~₁₁But My peo-ple would not heark-en, * Yea, they would not yield to Me; ₁₂So I left them in their blind-ness Their own coun-se-lors to be.
+w:7.~₁₃If My peo-ple would o-bey Me, * Glad-ly walk-ing in My ways, ₁₄Soon would I, their foes sub-du-ing, All their ad-ver-sar-ies raze.
+w:8.~₁₅All the hat-ers of Je-ho-vah * Shall His clem-en-cy im-plore, But the days of those that love Him Shall en-dure for ev-er-more.
+w:9.~₁₆Yea, with wheat the ver-y fin-est * I their hun-ger will sup-ply, Bid the ver-y rocks yield hon-ey That shall ful-ly sat-is-fy.
+V:A
+D D | D2 F2 F F | F2 F2 F F | F3 F F E | D4 D D | D2 F2 G F | E2 E2 D D | G E CD E2 | D4 |]
+V:T
+B, B, | B,2 D2 C D | E2 DC B, B, | A,3 C B, A, | B,4 B, B, | B,2 B,2 G, =B, | C2 C2 B, B, | B, B, A,B, C2 | B,4 |]
+V:B
+B,, B,, | B,,2 B,,2 F, F, | F,2 F,E, D, B,, | F,3 F, F, F, | B,,4 B,, B,, | B,,2 B,,2 E, D, | C,2 F,2 G, F, | E, E, F,2 F,2 | B,,4 |]

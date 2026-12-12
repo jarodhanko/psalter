@@ -1,0 +1,65 @@
+%abc-2.1
+X:342
+T:LORD, Thou Hast Been Our Dwelling Place
+C:Henri F. Hemy, 1864; arr. James G. Walton (1821–1905)
+R:Psalm 90B; complete; ST. CATHERINE; 8 8. 8 8. 8 8.
+M:3/4
+L:1/8
+%%score (S A)(T B)
+V:S clef=treble name="Soprano"
+V:A clef=treble name="Alto"
+V:T clef=bass name="Tenor"
+V:B clef=bass name="Bass"
+K:Ab
+V:S
+c2 B2 A2 | (A2 G2) A2 | (B2 F2) G2 | A6 | A2 G2 F2 | E4 A2 |
+w:1.~₁LORD, Thou hast been * our dwell- * ing place Through all the ag-es
+w:2.~₃At Thy com-mand * man fades * and dies And new-born gen-er-
+w:3.~₅Man soon yields up * his fleet- * ing breath Be-fore the swell-ing
+w:4.~₇Man in Thine an- * ger is * con-sumed, And un-to grief and
+w:5.~₁₀For three-score years * and ten * we wait, Or four-score years if
+w:6.~₁₂O teach Thou us * to count * our days And set our hearts on
+w:7.~₁₅O send the day * of joy * and light, For long has been our
+w:8.~₁₇So let there be * on us * be-stowed The beau-ty of the
+(A2 G2) A2 | B6 | c2 B2 A2 | (A2 G2) A2 | (B2 F2) G2 | A6 |
+w:of * our race; ₂Be-fore the moun- * tains had * their birth,
+w:a- * tions rise; ₄A thou-sand years * are passed * a-way,
+w:tide * of death; Like tran-sient sleep * his sea- * sons pass,
+w:sor- * row doomed; ₈Be-fore Thy clear * and search- * ing sight
+w:strength * be great; But grief and toil * at-tend * life’s day,
+w:wis- * dom’s ways; ₁₃Turn, LORD, to us * in our * dis-tress,
+w:sor- * row’s night; Af-flict-ed through * the wea- * ry years,
+w:LORD * our God; The work ac-com- * plished by * our hand
+A2 G2 F2 | E4 c2 | (B2 c2) B2 | A6 | d2 d2 d2 | c4 c2 |
+w:Or ev-er Thou hadst formed * the earth, From ev-er-last-ing
+w:And all to Thee are but * a day; Yea, like the watch-es
+w:₆His life is like the ten- * der grass, Lux-u-riant ’neath the
+w:Our se-cret sins are brought * to light; ₉Be-neath Thy wrath we
+w:And soon our spir-its fly * a-way; ₁₁O who with true and
+w:In pit-y now Thy ser- * vants bless; ₁₄Let mer-cy’s dawn dis-
+w:We wait un-til Thy help * ap-pears; ₁₆With us and with our
+w:Es-tab-lish Thou, and make * it stand; Yea, let our hope-ful
+B4 B2 | c6 | c2 B2 A2 | F4 A2 | B4 B2 | A6 |]
+w:Thou art God, To ev-er-last-ing our a-bode.
+w:of the night, With Thee the ag-es wing their flight.
+w:morn-ing sun, And with-ered ere the day is done.
+w:pine and die, Our life ex-pir-ing like a sigh.
+w:rev-’rent thought Can fear Thine an-ger as he ought?
+w:pel our night, And all our days with joy be bright.
+w:sons a-bide, In us let God be glo-ri-fied.
+w:la-bour be Es-tab-lished ev-er-more by Thee.
+V:A
+E2 E2 E2 | E4 E2 | F4 E2 | E6 | F2 E2 D2 | C4 E2 |
+=D4 D2 | E6 | E2 E2 E2 | E4 E2 | F4 E2 | E6 |
+F2 E2 D2 | C4 E2 | =D4 _D2 | C6 | F2 F2 F2 | E4 A2 |
+G4 G2 | A6 | E2 E2 E2 | F4 F2 | G4 G2 | A6 |]
+V:T
+A,2 D2 C2 | (C2 D2) C2 | D4 B,2 | C6 | A,2 A,2 A,2 | A,4 A,2 |
+B,4 A,2 | G,6 | A,2 D2 C2 | (C2 D2) C2 | D4 D2 | C6 |
+A,2 A,2 A,2 | A,4 A,2 | A,4 G,2 | A,6 | A,2 A,2 A,2 | A,4 E2 |
+E4 E2 | E6 | E2 D2 C2 | D4 C2 | (E2 B,2) D2 | C6 |]
+V:B
+A,2 A,2 A,2 | (A,2 B,2) A,2 | D,4 E,2 | A,,6 | D,2 D,2 D,2 | A,,4 C,2 |
+B,,4 B,,2 | E,6 | A,2 A,2 A,2 | (A,2 B,2) A,2 | D,4 E,2 | A,,6 |
+D,2 D,2 D,2 | A,4 F,2 | B,,4 E,2 | A,,6 | D,2 D,2 D,2 | A,4 A,2 |
+E,4 E,2 | A,6 | A,2 A,2 A,2 | D,4 F,2 | E,4 E,2 | A,,6 |]

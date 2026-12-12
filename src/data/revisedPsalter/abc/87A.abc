@@ -1,0 +1,45 @@
+%abc-2.1
+X:323
+T:Zion, Founded on the Mountains
+C:John Goss, 1869
+R:Psalm 87A; complete; LAUDA ANIMA (Goss); 8 7. 8 7. 4 7. w/ repeat
+M:2/4
+L:1/4
+%%score (S A)(T B)
+V:S clef=treble name="Soprano"
+V:A clef=treble name="Alto"
+V:T clef=bass name="Tenor"
+V:B clef=bass name="Bass"
+K:D
+V:S
+A A | A A | d c | B2 | A2 | G F |
+w:1.~₁Zi-on, found-ed on the moun-tains, ₂GOD, thy
+w:2.~₄Hea-then lands and hos-tile peo-ples Soon shall
+w:3.~₆When the LORD shall count the na-tions, Sons and
+B A | F G | E2 | F F | F F | B A | A ^G |
+w:mak-er, loves thee well; He has cho-sen thee, most pre-cious,
+w:come the Lord to know; ₅Na-tions born a-gain in Zi-on
+w:daugh-ters He shall see, Born to end-less life in Zi-on,
+A B | c d | F ^G | A2 | d c | B A |
+w:He de-lights in thee to dwell; ₃God’s own cit-y,
+w:Shall the Lord’s sal-va-tion show, God Al-might-y,
+w:₇And their joy-ful song shall be, Bless-ed Zi-on,
+d c | B A | B A | G E | D C | D2 |]
+w:God’s own cit-y, Who can all thy glo-ry tell?
+w:God Al-might-y Shall on Zi-on strength be-stow.
+w:Bless-ed Zi-on, All our foun-tains are in thee.
+V:A
+D D | C C | D A | (A G) | F2 | D D |
+D D | D E | C2 | C E | D C | B, B, | D D |
+C E | E D | D D | C2 | D3/2 D/2 | D C |
+D E/F/ | G G | F E | D B, | A, A, | A,2 |]
+V:T
+F, F, | G, G, | A, A, | (B, C) | D2 | G, A, |
+G, A, | B, B, | (A, G,) | F, C, | D, E, | F, B, | B, B, |
+A, D | C A, | B, B, | A,2 | A,3/2 A,/2 | G, G, |
+F, E,/D,/ | E, A, | D C | B, G, | F, E,/G,/ | F,2 |]
+V:B
+D, D, | E, E, | F, F, | G,2 | D,2 | B,, D, |
+G, F, | B, E, | A,,2 | ^A,, A,, | B,, C, | D, ^D, | E, ^E, |
+F, ^G, | A, F, | D, E, | A,,2 | F,3/2 F,,/2 | G,, A,, |
+B,,3/2 B,,/2 | C, C, | D, E,/F,/ | G, G,, | A,, A,, | D,2 |]

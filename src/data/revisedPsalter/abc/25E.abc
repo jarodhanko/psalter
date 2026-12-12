@@ -1,0 +1,25 @@
+%abc-2.1
+X:25
+T:My Sins and Faults of Youth
+C:John Baptiste Calkin (1827–1905)
+R:Psalm 25E; partial (vv. 7–11); DEDICATION (Calkin); 6 6. 8 6. (S. M.)
+M:4/4
+L:1/8
+%%score (S A)(T B)
+V:S clef=treble name="Soprano"
+V:A clef=treble name="Alto"
+V:T clef=bass name="Tenor"
+V:B clef=bass name="Bass"
+K:F
+V:S
+A4 G2 F2 | F3 E E4 | B4 A2 G2 | G3 F F2 F2 | d2 d2 d2 d2 | d2 c2 B2 A2 | G3 A B2 G2 | F8 |]
+w:1.~₇My sins and faults of youth, Let them for-got-ten be, And for Thy ten-der mer-cies’ sake, O LORD, re-mem-ber me.
+w:2.~₈The LORD is just and good, In-struct-ing those that stray; ₉The meek He will in judg-ment guide And make them know His way.
+w:3.~₁₀The path-ways of the LORD Are truth and mer-cy sure To such as keep His cov-e-nant And tes-ti-mo-nies pure.
+w:4.~₁₁For Thy name’s sake, O LORD, With Thee I hum-bly plead To par-don my in-iq-ui-ty, For it is great in-deed.
+V:A
+F4 C2 C2 | C3 C C4 | E4 E2 E2 | E3 F F2 F2 | D2 E2 F2 G2 | F2 F2 F2 F2 | F3 F F2 E2 | F8 |]
+V:T
+C4 B,2 A,2 | A,3 G, G,4 | G,4 C2 B,2 | B,3 A, A,2 A,2 | B,2 B,2 B,2 B,2 | B,2 A,2 B,2 C2 | D3 C B,2 B,2 | A,8 |]
+V:B
+F,4 F,2 F,2 | C,3 C, C,4 | C,4 C,2 C,2 | D,3 D, D,2 D,2 | B,,2 C,2 D,2 E,2 | F,2 F,2 D,2 C,2 | B,,3 A,, G,,2 C,2 | F,,8 |]

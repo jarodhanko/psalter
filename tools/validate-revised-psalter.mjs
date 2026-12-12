@@ -8,7 +8,7 @@ const root = resolve(import.meta.dirname, '..');
 const dir = resolve(root, 'src/data/revisedPsalter');
 const read = file => readFile(resolve(dir, file));
 const sha = value => createHash('sha256').update(value).digest('hex');
-const admittedIds = ['1A','1B','4B','4C','11A','13A','16B','16C'];
+const admittedIds = ['1A','1B','4B','4C','11A','13A','16B','16C','16D','19D','23A','23B','23E','25D','25E','32C','39B','42D'];
 const permissions = await read('rights.ts').then(raw=>raw.toString('utf8'));
 const scopes = [...permissions.matchAll(/(?:lyrics|music|harmony): '([^']+)'/g)].flatMap(row=>row[1].split(' '));
 const stanzaRows = [...permissions.matchAll(/'(\d{2,3}[A-Z])':'[1-6–]+'/gu)].map(row=>row[1]);
@@ -84,6 +84,7 @@ for(const id of admittedIds){
  const soprano=tunes[0].lines.flatMap(line=>line.staff?.[0]?.voices?.[0]?.filter(note=>note.el_type==='note')??[]);
  if(item.markerTokens){
    assert.equal(soprano[0]?.lyric?.length,item.stanzaCount,'Printed stanza count drift: '+id);
+   assert.ok(soprano[0].lyric.every((lyric,index)=>lyric.syllable.startsWith(String(index+1)+'.')),'Printed stanza labels moved: '+id);
    const marks=soprano.flatMap((note,i)=>(note.lyric??[]).flatMap((lyric,j)=>/[₀-₉▸]/u.test(lyric.syllable)?[[j+1,i+1,lyric.syllable]]:[]));
    assert.deepEqual(marks,item.markerTokens,'Printed Psalm verse annotations moved: '+id);
  } else {

@@ -1,0 +1,25 @@
+%abc-2.1
+X:42
+T:As Pants the Hart
+C:Felix Mendelssohn-Bartholdy, 1835
+R:Psalm 42D; partial (vv. 1–2, 6–8, 11); CONSOLATION (Mendelssohn); 11 10. 11 10.
+M:4/4
+L:1/4
+%%score (S A)(T B)
+V:S clef=treble name="Soprano"
+V:A clef=treble name="Alto"
+V:T clef=bass name="Tenor"
+V:B clef=bass name="Bass"
+K:Eb
+V:S
+G2 F E | (B A2) G | F E D E | G2 F2 | F2 F G | A3 F | C D G3/2 F/ | E4 | G2 F E | e3 d | c B A G | c2 F2 | F2 F G | A3 F | C D G3/2 F/ | E4 |]
+w:1.~₁As pants the hart * for streams of liv-ing wa-ter, So longs my soul, O liv-ing God, for Thee; ₂I thirst for Thee, for Thee my heart is yearn-ing; When shall I come Thy gra-cious face to see?
+w:2.~₆O Lord my God, * o’er-whelmed in deep af-flic-tion, Far from Thy rest, to Thee I lift my soul; ₇Deep calls to deep and storms of trou-ble thun-der, While o’er my head the waves and bil-lows roll.
+w:3.~₈Thou wilt com-mand * Thy ser-vant’s con-so-la-tion, Thy lov-ing-kind-ness yet shall cheer my day, And in the night Thy song shall be my com-fort; God of my life, to Thee I still will pray.
+w:4.~₁₁Why, O my soul, * art thou cast down with-in me, Why art thou trou-bled and op-pressed with grief? Hope thou in God, the God of thy sal-va-tion, Hope, and thy God will sure-ly send re-lief.
+V:A
+B,2 B, B, | E3 E | F B, B, E | E2 D2 | _D2 C =E | F3 C | C B, D3/2 D/ | E4 | B,2 B, B, | E3 F | E _D C =E | =E2 F2 | F2 F =E | F3 C | C B, D3/2 D/ | E4 |]
+V:T
+B,2 A, G, | A,3 B, | C B, A, G, | B,2 B,2 | B,2 C B, | C3 A, | A, A, A,3/2 A,/ | G,4 | B,2 A, G, | G,3 G, | G, G, A, B, | B,2 C2 | _D2 C B, | C3 A, | A, A, A,3/2 A,/ | G,4 |]
+V:B
+E,2 E, E, | C,3 E, | A, G, F, E, | B,,2 B,,2 | B,2 A, G, | F,3 F, | F, F, B,,3/2 B,,/ | E,4 | E,2 E, E, | C,3 D, | E, =E, F, G, | G,2 A,2 | B,2 A, G, | F,3 F, | F, F, B,,3/2 B,,/ | E,4 |]

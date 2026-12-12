@@ -1,0 +1,45 @@
+%abc-2.1
+X:79
+T:The LORD My Shepherd Holds Me
+C:Alexander Ewing, 1853
+R:Psalm 23E; complete; EWING; 7 6. 7 6. 7 6. 7 6.
+M:4/4
+L:1/8
+%%score (S A)(T B)
+V:S clef=treble name="Soprano"
+V:A clef=treble name="Alto"
+V:T clef=bass name="Tenor"
+V:B clef=bass name="Bass"
+K:Db
+V:S
+D2 | E2 D2 G2 F2 | E4 D2 F2 | A2 d2 c2 =A2 | B6
+w:1.~₁The LORD my Shep-herd holds me With-in His ten-der care,
+w:2.~₃What-ev-er ill be-tides me, He will re-store and bless;
+w:3.~₅My food Thou dost ap-point me, Sup-plied be-fore my foes;
+B2 | A2 F2 F2 E2 | D4 E2 F2 | F2 F2 E2 D2 | E6
+w:And with His flock He folds me, No want shall find me there.
+w:For His name’s sake He guides me In paths of right-eous-ness.
+w:With oil Thou dost a-noint me, My cup of bliss o’er-flows.
+E2 | G2 F2 B2 c2 | d4 e2 A2 | f3 f e2 d2 | c6
+w:₂In pas-tures green He feeds me, With plen-ty I am blest;
+w:₄Thy rod and staff shall cheer me In death’s dark vale and shade,
+w:₆Thy good-ness, LORD, shall guide me, Thy mer-cy cheer my way;
+B2 | A2 F2 F2 E2 | D4 E2 F2 | F2 F2 E3 D | D6 |]
+w:By qui-et streams He leads me And makes me safe-ly rest.
+w:For Thou wilt then be near me: I shall not be a-fraid.
+w:A home Thou wilt pro-vide me With-in Thy house for aye.
+V:A
+A,2 | A,2 A,2 D2 D2 | (D2 C2) D2 D2 | D2 F2 F2 E2 | D6
+G2 | F2 D2 C2 =A,2 | B,4 C2 D2 | D2 D2 B,2 B,2 | C6
+C2 | D2 D2 D2 F2 | F4 A2 A2 | A2 A2 B2 G2 | A6
+C2 | D2 D2 C2 =A,2 | B,4 C2 D2 | D2 D2 C3 D | D6 |]
+V:T
+F,2 | G,2 F,2 B,2 A,2 | G,4 F,2 A,2 | F,2 A,2 =A,2 C2 | B,6
+D2 | D2 A,2 =A,2 F,2 | F,4 A,2 A,2 | A,2 A,2 G,2 F,2 | A,6
+A,2 | B,2 A,2 B,2 =A,2 | B,4 C2 C2 | D2 D2 B,2 D2 | E6
+E2 | A,2 A,2 =A,2 F,2 | F,4 A,2 A,2 | A,2 A,2 G,3 F, | F,6 |]
+V:B
+D,2 | D,2 D,2 D,2 D,2 | A,,4 D,2 D,2 | D,2 D,2 F,2 F,2 | B,,6
+G,,2 | D,2 D,2 F,2 F,,2 | B,,4 A,,2 D,2 | D,2 D,2 G,,2 B,,2 | A,,6
+A,,2 | G,,2 D,2 G,2 F,2 | B,4 A,2 A,2 | D,2 F,2 G,2 B,2 | A,6
+G,2 | F,2 D,2 F,2 F,,2 | B,,4 A,,2 D,2 | D,2 F,,2 A,,3 D, | D,6 |]

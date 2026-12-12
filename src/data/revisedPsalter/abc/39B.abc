@@ -1,0 +1,45 @@
+%abc-2.1
+X:142
+T:With Firm Resolve I Held My Peace
+C:John E. Gould, 1849
+R:Psalm 39B; complete; BERA; 8 8. 8 8. (L. M.)
+M:2/2
+L:1/4
+%%score (S A)(T B)
+V:S clef=treble name="Soprano"
+V:A clef=treble name="Alto"
+V:T clef=bass name="Tenor"
+V:B clef=bass name="Bass"
+K:Eb
+V:S
+G2 G F | E2 B2 | (B F) (G A) | G4 | e2 e c | B2 G2 | (F d) (d c) | B4 |
+w:1.~₁With firm re-solve I held * my * peace And spake not ei-ther bad * or * good,
+w:2.~₂While I was dumb my grief * was * stirred, ₃My heart grew hot with thought * sup- * pressed;
+w:3.~₄Make me, O LORD, to know * my * end, Teach me the mea-sure of * my * days,
+w:4.~₅My time is noth-ing in * Thy * sight, Be-hold, my days are but * a * span;
+w:5.~₆Man’s life is passed in vain * de- * sire If trou-bled years be spent * for * gain;
+w:6.~₇And now, O Lord, what wait * I * for? I have no hope ex-cept * in * Thee;
+w:7.~₉Be-cause Thou didst it I * was * dumb, I spoke no word of rash * com- * plaint;
+w:8.~₁₁When Thou for his in-iq- * ui- * ty Re-buk-est and cor-rect- * est * man,
+w:9.~₁₂LORD, hear my prayer, re-gard * my * cry; I weep, be Thou my com- * fort- * er;
+w:10.~₁₃O spare me, Lord, a-vert * Thy * wrath; Deal gen-tly with me, I * im- * plore,
+B2 B c | A2 (A B) | G2 (G A) | F4 | (G3/2 F/2) E E | E2 E2 | (D A) (A D) | E4 |]
+w:Lest I should ut-ter * sin-ful * thoughts While * wick-ed men be-fore * me * stood.
+w:The while I mused the * fire in- * creased, Then * to the Lord I made * re- * quest.
+w:▸~That I may know how * frail I * am And * turn from pride and sin- * ful * ways.
+w:Yea, tru-ly at his * best es- * tate, A * breath, a fleet-ing breath, * is * man.
+w:He knows not whose his * wealth shall * be, And * all his toil is but * in * vain.
+w:₈Let not un-god-ly * men re- * proach. From * all trans-gres-sion set * me * free.
+w:₁₀Re-move Thy stroke a- * way from * me, Be- * neath Thy chas-tise-ment * I * faint.
+w:▸~His beau-ty is con- * sumed a- * way: How * weak his strength, how vain * his * plan.
+w:I am a stran-ger * here be- * low, A * pil-grim as my fa- * thers * were.
+w:That I may yet re- * cov-er * strength Ere * I go hence and be * no * more.
+V:A
+E2 E B, | B,2 G2 | (F D) (E F) | E4 | G2 A A | G2 E2 | (D F) F2 | F4 |
+G2 G A | F2 (F G) | E2 (E F) | D4 | (E3/2 B,/2) B, B, | C2 B,2 | (B, D) (D B,) | B,4 |]
+V:T
+B,2 B, A, | G,2 E2 | (D B,) B,2 | B,4 | B,2 C E | E2 B,2 | B,2 (=A, E) | D4 |
+B,2 B, B, | B,2 B,2 | B,2 B,2 | B,4 | (B,3/2 A,/2) G, G, | A,2 G,2 | F,2 (F, A,) | G,4 |]
+V:B
+E,2 E, E, | E,2 E,2 | B,,2 B,,2 | E,4 | E,2 E, E, | E,2 E,2 | F,2 F,2 | B,,4 |
+B,,2 B,, B,, | B,,2 B,,2 | B,,2 B,,2 | B,,4 | E,2 E, E, | A,,2 E,2 | B,,2 B,,2 | E,4 |]

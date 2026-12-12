@@ -366,8 +366,607 @@
           "₁₁Life’s"
         ]
       ]
+    },
+    "16D": {
+      "title": "To Thee, O Lord, I Fly",
+      "tune": "MARY",
+      "composer": "Henry A. Lewis",
+      "meter": "6 6. 8 6. 6 6. 8 6. (S. M. D.)",
+      "coverage": "partial (vv. 1–2, 5–8, 11)",
+      "witnesses": [
+        "https://play.google.com/store/apps/details?id=org.prca.psalter"
+      ],
+      "digitalWitness": {
+        "edition": "PRCA Psalter Android 1.3.4",
+        "page": 41,
+        "sha256": "d5d4c01265c6d96d50756ff24c10d09e0bb2006407717985e0b6b0e193e73f46"
+      },
+      "abcSha256": "cedb5fa32af641537b8a12bd03d037a15fa9e5368317a8dac184487bf4cac33b",
+      "timedSha256": "1d6a7f276b9080e51fde7776e2d590457d5b093df0fc5cae862181a0be951c02",
+      "events": 209,
+      "timedEvents": 209,
+      "reviewInputSha256": "752abfa85052d245a923261c2d974ec8b193abc325e899c9c4db5489ff72f7fd",
+      "timedEvidence": "Exact independent SATB pitch/timing and printed-mark review against the revised digital score",
+      "historicalReference": 30,
+      "stanzaCount": 3,
+      "markerTokens": [
+        [
+          1,
+          1,
+          "1. ₁To"
+        ],
+        [
+          2,
+          1,
+          "2. ₆The"
+        ],
+        [
+          3,
+          1,
+          "3. ₈I"
+        ],
+        [
+          1,
+          13,
+          "₂Thou"
+        ],
+        [
+          1,
+          27,
+          "₅A"
+        ],
+        [
+          2,
+          27,
+          "₇I"
+        ],
+        [
+          3,
+          27,
+          "₁₁Life’s"
+        ]
+      ]
+    },
+    "19D": {
+      "title": "Most Perfect Is the Law of GOD",
+      "tune": "MOUNT AUBURN",
+      "composer": "George Kingsley (1811–1884)",
+      "meter": "8 6. 8 6. (C. M.)",
+      "coverage": "partial (vv. 7–9, 11–14)",
+      "witnesses": [
+        "https://play.google.com/store/apps/details?id=org.prca.psalter"
+      ],
+      "digitalWitness": {
+        "edition": "PRCA Psalter Android 1.3.4",
+        "page": 60,
+        "sha256": "2cf999edd8739a4e822e61e98cbc76d848320d97748adf9066f8a7fe81be2a1b"
+      },
+      "abcSha256": "b4b2220aeaaf885e522466539e2f55c70cd4ef0ce2459617896e7e0ac7f50ff2",
+      "timedSha256": "99c562a14791975d6866a08c632dff05f9424061fac35390125853bff24e82d0",
+      "events": 122,
+      "timedEvents": 122,
+      "reviewInputSha256": "d5e38db3dab0c3e83156947035c235c49a736337e0780decc1d3c886ac4e01b7",
+      "timedEvidence": "Exact independent SATB pitch/timing and printed-mark review against the revised digital score",
+      "historicalReference": 41,
+      "stanzaCount": 7,
+      "markerTokens": [
+        [
+          1,
+          1,
+          "1. ₇Most"
+        ],
+        [
+          2,
+          1,
+          "2. ₈The"
+        ],
+        [
+          3,
+          1,
+          "3. ₉The"
+        ],
+        [
+          4,
+          1,
+          "4. ₁₁They"
+        ],
+        [
+          5,
+          1,
+          "5. ₁₂What"
+        ],
+        [
+          6,
+          1,
+          "6. ₁₃From"
+        ],
+        [
+          7,
+          1,
+          "7. ₁₄The"
+        ]
+      ]
+    },
+    "23A": {
+      "title": "Thou, Jehovah, Art My Shepherd",
+      "tune": "CORONAE",
+      "composer": "William H. Monk, 1871",
+      "meter": "8 7. 8 7. 4 7.",
+      "coverage": "complete",
+      "witnesses": [
+        "https://play.google.com/store/apps/details?id=org.prca.psalter"
+      ],
+      "digitalWitness": {
+        "edition": "PRCA Psalter Android 1.3.4",
+        "page": 75,
+        "sha256": "4244e0ca9ef247c4eaafb6389f68352e1b3904ce5969de386a6314dc251bab22"
+      },
+      "abcSha256": "1f52ff0b021badb05b8dd21ccc84af9de36a91d6c3f1cc0fe5c58f290df7ccbb",
+      "timedSha256": "268659850fbe66f9ea197ae5ef2c9c17eb1f73edbf40c388da77c2c56e5e0f17",
+      "events": 166,
+      "timedEvents": 166,
+      "reviewInputSha256": "45aff54f91ea03d653b85c34b3329be2019d8c02dd5d4e8a6ac712278f1c6d2b",
+      "timedEvidence": "Exact independent SATB pitch/timing and printed-mark review against the revised digital score",
+      "historicalReference": 52,
+      "stanzaCount": 4,
+      "markerTokens": [
+        [
+          1,
+          1,
+          "1. ₁Thou,"
+        ],
+        [
+          3,
+          1,
+          "3. ₅Thou"
+        ],
+        [
+          4,
+          1,
+          "4. ₆Sure"
+        ],
+        [
+          1,
+          16,
+          "₂In"
+        ],
+        [
+          2,
+          16,
+          "₄Though"
+        ],
+        [
+          1,
+          31,
+          "₃And,"
+        ]
+      ]
+    },
+    "23B": {
+      "title": "The LORD’s My Shepherd, I’ll Not Want",
+      "tune": "EVAN",
+      "composer": "William H. Havergal, 1846",
+      "meter": "8 6. 8 6. (C. M.)",
+      "coverage": "complete",
+      "witnesses": [
+        "https://play.google.com/store/apps/details?id=org.prca.psalter"
+      ],
+      "digitalWitness": {
+        "edition": "PRCA Psalter Android 1.3.4",
+        "page": 76,
+        "sha256": "e08246f3d8fbc739d326098ea1133bac9578c064d36a70b2163ac67474c25935"
+      },
+      "abcSha256": "a3f4ed8839824e59558e863511ae24577b588bd3dc2f269d47fa148ec6e14800",
+      "timedSha256": "d1c9e5967558baa888d0046749b7ca38056be43caa3eff5aad4f2c1c17047aa5",
+      "events": 112,
+      "timedEvents": 112,
+      "reviewInputSha256": "58a27847c7a897c0d2185e88bdb251d224f4df3991816d6ddaffaa5703fc35ad",
+      "timedEvidence": "Exact independent SATB pitch/timing and printed-mark review against the revised digital score",
+      "historicalReference": 53,
+      "stanzaCount": 5,
+      "markerTokens": [
+        [
+          1,
+          1,
+          "1. ₁The"
+        ],
+        [
+          2,
+          1,
+          "2. ₃My"
+        ],
+        [
+          3,
+          1,
+          "3. ₄Yea,"
+        ],
+        [
+          4,
+          1,
+          "4. ₅A"
+        ],
+        [
+          5,
+          1,
+          "5. ₆Good"
+        ],
+        [
+          1,
+          9,
+          "₂He"
+        ],
+        [
+          3,
+          15,
+          "▸ For"
+        ]
+      ]
+    },
+    "23E": {
+      "title": "The LORD My Shepherd Holds Me",
+      "tune": "EWING",
+      "composer": "Alexander Ewing, 1853",
+      "meter": "7 6. 7 6. 7 6. 7 6.",
+      "coverage": "complete",
+      "witnesses": [
+        "https://play.google.com/store/apps/details?id=org.prca.psalter"
+      ],
+      "digitalWitness": {
+        "edition": "PRCA Psalter Android 1.3.4",
+        "page": 79,
+        "sha256": "1311cfb9dfe3437ada45197630621c955dece87cfbd4ba11808a4aed57556ce1"
+      },
+      "abcSha256": "b4292ce0c3c1dd6748796c7bda0b45933e2570aa38d911b7636a9f50b56ba4ce",
+      "timedSha256": "a7c2350726d11226fe6c57365da995eece9c46520602791cc45dd16bbdc60899",
+      "events": 209,
+      "timedEvents": 209,
+      "reviewInputSha256": "4e82d37204dbdb06d972f32c02864ea24d50f9638dab07c62f48508600d38fba",
+      "timedEvidence": "Exact independent SATB pitch/timing and printed-mark review against the revised digital score",
+      "stanzaCount": 3,
+      "markerTokens": [
+        [
+          1,
+          1,
+          "1. ₁The"
+        ],
+        [
+          2,
+          1,
+          "2. ₃What"
+        ],
+        [
+          3,
+          1,
+          "3. ₅My"
+        ],
+        [
+          1,
+          27,
+          "₂In"
+        ],
+        [
+          2,
+          27,
+          "₄Thy"
+        ],
+        [
+          3,
+          27,
+          "₆Thy"
+        ]
+      ]
+    },
+    "25D": {
+      "title": "To Thee I Lift My Soul",
+      "tune": "DENNIS",
+      "composer": "Hans G. Nägeli (1773–1836); arr. Lowell Mason, 1845",
+      "meter": "6 6. 8 6. (S. M.)",
+      "coverage": "partial (vv. 1–6)",
+      "witnesses": [
+        "https://play.google.com/store/apps/details?id=org.prca.psalter"
+      ],
+      "digitalWitness": {
+        "edition": "PRCA Psalter Android 1.3.4",
+        "page": 90,
+        "sha256": "1b5d9b7816b1758dc3a694022a62710f7468bf71e9245e71980857ca879b04e9"
+      },
+      "abcSha256": "a35942bc71453ab2b381e9aa3b0cd8db70c3e551ea613982bde924b104bf345a",
+      "timedSha256": "4e4a48d3d4067a36889aeb32f1a12a1672a8dd319d5fe626fdc443247f92c2dc",
+      "events": 131,
+      "timedEvents": 131,
+      "reviewInputSha256": "ebe107e4417553047b78b66f0825de998ae3c38e1423ae55576a63d9386d578d",
+      "timedEvidence": "Exact independent SATB pitch/timing and printed-mark review against the revised digital score",
+      "historicalReference": 60,
+      "stanzaCount": 5,
+      "markerTokens": [
+        [
+          1,
+          1,
+          "1. ₁To"
+        ],
+        [
+          2,
+          1,
+          "2. ₃None"
+        ],
+        [
+          3,
+          1,
+          "3. ₄Show"
+        ],
+        [
+          5,
+          1,
+          "5. ₆Re"
+        ],
+        [
+          1,
+          9,
+          "₂In"
+        ],
+        [
+          2,
+          17,
+          "▸ But"
+        ],
+        [
+          3,
+          17,
+          "₅O"
+        ]
+      ]
+    },
+    "25E": {
+      "title": "My Sins and Faults of Youth",
+      "tune": "DEDICATION (Calkin)",
+      "composer": "John Baptiste Calkin (1827–1905)",
+      "meter": "6 6. 8 6. (S. M.)",
+      "coverage": "partial (vv. 7–11)",
+      "witnesses": [
+        "https://play.google.com/store/apps/details?id=org.prca.psalter"
+      ],
+      "digitalWitness": {
+        "edition": "PRCA Psalter Android 1.3.4",
+        "page": 91,
+        "sha256": "9f65beabce47c71e0b021c7adb3910e99fd17bfa3d524e7cdd17953e2fb303c2"
+      },
+      "abcSha256": "b6947ecc3cb80d781fdbc077ee16a20b7821d8cf8f905a508a5aeb1944056df6",
+      "timedSha256": "e6621ef78a4b7c86f1da9dde81b9399a7b9b423efdee141a917768a69118969d",
+      "events": 104,
+      "timedEvents": 104,
+      "reviewInputSha256": "b336958240396c79543aea289f38fe6f4c8cd4b3f164676cf98ee2b07279e9c2",
+      "timedEvidence": "Exact independent SATB pitch/timing and printed-mark review against the revised digital score",
+      "historicalReference": 61,
+      "stanzaCount": 4,
+      "markerTokens": [
+        [
+          1,
+          1,
+          "1. ₇My"
+        ],
+        [
+          2,
+          1,
+          "2. ₈The"
+        ],
+        [
+          3,
+          1,
+          "3. ₁₀The"
+        ],
+        [
+          4,
+          1,
+          "4. ₁₁For"
+        ],
+        [
+          2,
+          13,
+          "₉The"
+        ]
+      ]
+    },
+    "32C": {
+      "title": "I Graciously Will Teach Thee",
+      "tune": "MODENA",
+      "composer": "Isaac B. Woodbury (1819–1858)",
+      "meter": "7 6. 7 6. 7 6. 7 6.",
+      "coverage": "partial (vv. 8–11)",
+      "witnesses": [
+        "https://play.google.com/store/apps/details?id=org.prca.psalter"
+      ],
+      "digitalWitness": {
+        "edition": "PRCA Psalter Android 1.3.4",
+        "page": 113,
+        "sha256": "da52d61d4652670c3ad61897f8b682d5fc9f34d2b65c8b7380d031fbf304d9a2"
+      },
+      "abcSha256": "ff3a639f9355380c378805102fc665b0147c6d098d29ae40ec7ba4be54e1fbcf",
+      "timedSha256": "01ec3470f21bcb05a87679b279b6003000cc61a96608e392accf6ecdd5e2b1c9",
+      "events": 208,
+      "timedEvents": 208,
+      "reviewInputSha256": "b90339ff7214ba4aa8cc679ad5c5bb7a16cdae7853bb47d8c7b025b49a9ac8ab",
+      "timedEvidence": "Exact independent SATB pitch/timing and printed-mark review against the revised digital score",
+      "historicalReference": 84,
+      "stanzaCount": 2,
+      "markerTokens": [
+        [
+          1,
+          1,
+          "1. ₈I"
+        ],
+        [
+          2,
+          1,
+          "2. ₁₀The"
+        ],
+        [
+          1,
+          27,
+          "₉But"
+        ],
+        [
+          2,
+          27,
+          "₁₁Then"
+        ]
+      ]
+    },
+    "39B": {
+      "title": "With Firm Resolve I Held My Peace",
+      "tune": "BERA",
+      "composer": "John E. Gould, 1849",
+      "meter": "8 8. 8 8. (L. M.)",
+      "coverage": "complete",
+      "witnesses": [
+        "https://play.google.com/store/apps/details?id=org.prca.psalter"
+      ],
+      "digitalWitness": {
+        "edition": "PRCA Psalter Android 1.3.4",
+        "page": 142,
+        "sha256": "a256970f1d7a4363439c07866b0f97bd32ddcffa909d41468fedb40200049a82"
+      },
+      "abcSha256": "461292abc97e7de7de93478c67b4989426766f8e9f3683c75db5d8fc62608191",
+      "timedSha256": "fa9a7fb2f5618fdcc4db0143ee9f2a867301b223b4b1878e6d734cdc7bc77248",
+      "events": 149,
+      "timedEvents": 149,
+      "reviewInputSha256": "9e21392573e7803cb0190bd3d18f725200c3292c738830cbf8e828b09c19ec87",
+      "timedEvidence": "Exact independent SATB pitch/timing and printed-mark review against the revised digital score",
+      "historicalReference": 104,
+      "stanzaCount": 10,
+      "markerTokens": [
+        [
+          1,
+          1,
+          "1. ₁With"
+        ],
+        [
+          2,
+          1,
+          "2. ₂While"
+        ],
+        [
+          3,
+          1,
+          "3. ₄Make"
+        ],
+        [
+          4,
+          1,
+          "4. ₅My"
+        ],
+        [
+          5,
+          1,
+          "5. ₆Man’s"
+        ],
+        [
+          6,
+          1,
+          "6. ₇And"
+        ],
+        [
+          7,
+          1,
+          "7. ₉Be"
+        ],
+        [
+          8,
+          1,
+          "8. ₁₁When"
+        ],
+        [
+          9,
+          1,
+          "9. ₁₂LORD,"
+        ],
+        [
+          10,
+          1,
+          "10. ₁₃O"
+        ],
+        [
+          2,
+          11,
+          "₃My"
+        ],
+        [
+          3,
+          21,
+          "▸ That"
+        ],
+        [
+          6,
+          21,
+          "₈Let"
+        ],
+        [
+          7,
+          21,
+          "₁₀Re"
+        ],
+        [
+          8,
+          21,
+          "▸ His"
+        ]
+      ]
+    },
+    "42D": {
+      "title": "As Pants the Hart",
+      "tune": "CONSOLATION (Mendelssohn)",
+      "composer": "Felix Mendelssohn-Bartholdy, 1835",
+      "meter": "11 10. 11 10.",
+      "coverage": "partial (vv. 1–2, 6–8, 11)",
+      "witnesses": [
+        "https://play.google.com/store/apps/details?id=org.prca.psalter"
+      ],
+      "digitalWitness": {
+        "edition": "PRCA Psalter Android 1.3.4",
+        "page": 157,
+        "sha256": "9c8f36cc7575ba87627553922351f375d6e4d1ff002191f0c3cd363747e15252"
+      },
+      "abcSha256": "e0a210bf3a2924b02d1b872adf9b8b064621ce4855e6b0f7712c6b85462918f2",
+      "timedSha256": "d83d50eb5e42d7d22e40a7fa8ee889b55c7cd830e5d6f94de6e7754caf6da0db",
+      "events": 169,
+      "timedEvents": 169,
+      "reviewInputSha256": "ed849f121e6d7b23e147ae565679ddca97b8735a5a01b945dad00bea5a3ab7f8",
+      "timedEvidence": "Exact independent SATB pitch/timing and printed-mark review against the revised digital score",
+      "historicalReference": 117,
+      "stanzaCount": 4,
+      "markerTokens": [
+        [
+          1,
+          1,
+          "1. ₁As"
+        ],
+        [
+          2,
+          1,
+          "2. ₆O"
+        ],
+        [
+          3,
+          1,
+          "3. ₈Thou"
+        ],
+        [
+          4,
+          1,
+          "4. ₁₁Why,"
+        ],
+        [
+          1,
+          23,
+          "₂I"
+        ],
+        [
+          2,
+          23,
+          "₇Deep"
+        ]
+      ]
     }
   },
-  "canonicalAbcSha256": "a6ff134658757187f308e34451bb03241a17daa8b4f68ee551dfefe0ebdee62e",
-  "generatedArtifactsSha256": "9f7811f47b9504d6b2521625489383c42ba20984806eef31c9502e48a832642e"
+  "canonicalAbcSha256": "648292a471b5def99dfbf13f0ec3753c06e5f079d08747cd896c1f9616b75744",
+  "generatedArtifactsSha256": "988eb4ba1031cdaf0a8d39f7be7b430ec63ec08764027fca737f6365a897c0f8"
 }

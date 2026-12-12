@@ -1,9 +1,10 @@
 # Psalter 2025: reviewed partial catalog
 
-OldPsalter's separate revised book currently includes eight reviewed digital settings:
+OldPsalter's separate revised book currently includes eighteen reviewed digital settings:
 **1A, MEDITATION**, **1B, REDEEMER**, **4B, PENITENCE**, **4C, MERRIAL**,
 **11A, FOUNDATION**, **13A, PASSION CHORALE**, **16B, MAITLAND**, and
-**16C, LEOMINSTER**. The original 1912 book is still the default.
+**16C, LEOMINSTER**, **16D**, **19D**, **23A**, **23B**, **23E**, **25D**,
+**25E**, **32C**, **39B**, and **42D**. The original 1912 book is still the default.
 The revised book uses its printed alphanumeric IDs for labels,
 search, URLs, saved songs and print, not a renumbered 1912 index.
 
@@ -18,6 +19,10 @@ search, URLs, saved songs and print, not a renumbered 1912 index.
   confirmed the 16C tenor's dotted-quarter/eighth figure against the digital
   page and the older setting. In 16B, three printed ties mean 134 written
   noteheads but 131 sounding note events.
+  The fourth batch adds ten settings with independent exact note and printed
+  annotation checks against their digital pages. 19D and 39B repeat the
+  same notation across printed stanza groups; the ABC retains every stanza
+  in one setting, including the continuation marks in 39B.
 - The scores preserve the printed stanza numbers and Psalm-verse subscripts,
   and continuation markers where present. Type sizing, line breaks, marker placement
   and capitalization can differ from the book's typesetting. There are no
@@ -27,7 +32,7 @@ search, URLs, saved songs and print, not a renumbered 1912 index.
   ties. Separate printed stanza counts, Scripture
   anchors and Psalm coverage are pinned per setting.
 - The revised edition's *Table of Copyright Permissions* (printed edition,
-  p. 688) does not list these eight settings. The digital comparison used the
+  p. 688) does not list these eighteen settings. The digital comparison used the
   revised digital score pages of [The Psalter](https://play.google.com/store/apps/details?id=org.prca.psalter),
   plus the [committee witness for 1A](https://thepsalter.net/wp-content/uploads/2024/01/Book1-8.pdf#page=1)
   and [PRCA witness for 1B](https://www.prca.org/resources/psalter/psalter-1b).

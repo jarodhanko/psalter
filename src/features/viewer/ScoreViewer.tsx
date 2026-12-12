@@ -740,10 +740,10 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
         appVersion: __APP_VERSION__, build: __APP_BUILD__, corpusVersion: songbook.manifest.corpusVersion,
         sourceSha256: song.sourceSha256 ?? '',
       } }} />}
-      {reportingEnabled && !presentationOnly && songbook && !reportIdentity && <aside className="issue-reporter" aria-label="Hymn issue reporting">
+      {reportingEnabled && !presentationOnly && songbook && !reportIdentity && <aside className="issue-reporter" aria-label="Issue reporting">
         <div className="issue-reporter-intro">
-          <h2>Hymn issue reporting</h2>
-          <p>Issue reporting is unavailable for this score because its book and edition could not be verified.</p>
+          <h2>Issue reporting</h2>
+          <p>Reporting is unavailable for this book or edition.</p>
         </div>
       </aside>}
       </div>

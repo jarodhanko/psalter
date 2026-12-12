@@ -40,6 +40,8 @@ export interface SongbookCatalogSong extends Omit<SongMetadata, "lyrics" | "sear
   /** Original catalog identity, distinct from a generated display number. */
   catalogId?: string;
   sourceEditionId?: string;
+  /** A catalog-only setting with no score, lyrics, audio, or export. */
+  unavailableReason?: string;
   voiceStructure?: "melody" | "independent-parts" | "chordal-staves" | "mixed-parts";
 }
 

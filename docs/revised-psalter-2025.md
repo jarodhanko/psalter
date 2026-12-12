@@ -1,0 +1,32 @@
+# Psalter 2025: reviewed partial catalog
+
+OldPsalter's separate revised book starts with two reviewed digital settings:
+**1A, MEDITATION** and **1B, REDEEMER**. The original 1912 book is still the
+default. The revised book uses its printed alphanumeric IDs for labels,
+search, URLs, saved songs and print, not a renumbered 1912 index.
+
+- The material was engraved independently in ABC. Two readings of the
+  individual digital score pages agreed on 112 and 120 timed SATB pitches,
+  respectively, including the 1A alto's carried natural. The release
+  inventory pins the independent readings and exact reviewed ABC bytes.
+- Both include the usual stanza numbers, printed Psalm-verse subscripts and
+  continuation marker. Type sizing, line breaks, continuation mark placement
+  and capitalization can differ from the book's typesetting. There are no
+  phrase slurs, repeats, or refrains in these two settings.
+- The revised edition's *Table of Copyright Permissions* (printed edition,
+  p. 688) does not list these two settings. The digital comparison used the
+  revised digital score pages of [The Psalter](https://play.google.com/store/apps/details?id=org.prca.psalter),
+  plus the [committee witness for 1A](https://thepsalter.net/wp-content/uploads/2024/01/Book1-8.pdf#page=1)
+  and [PRCA witness for 1B](https://www.prca.org/resources/psalter/psalter-1b).
+  This is a verified digital setting, not a claim that our app is a facsimile
+  of the physically bound printing. No third-party code, engraving images,
+  recordings, or app assets are distributed.
+- Permissions-index settings are metadata-only and list what is withheld.
+  No restricted text, melody, harmony, score assets, or synthesizer input
+  are included. Withhold the entire score until each reusable component
+  can be verified separately. Don't replace a withheld song with another
+  arrangement. Other setting IDs aren't in this partial catalog yet.
+- 19C isn't included. The printed-option arrangement allows its refrain
+  after the last stanza, which is not equivalent to forcing it every time.
+  Future editions require a new exact evidence record and explicit reviewed
+  artifact admission.

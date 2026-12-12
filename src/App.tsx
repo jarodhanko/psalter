@@ -1,7 +1,8 @@
 import { FormEvent, type KeyboardEvent, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { SongbookCatalogSong, SongbookSearchIndex, SongbookSong, SongVoice } from './domain/songbook';
 import { listedSongbookSongs, type SongbookPackage } from './domain/songbookPackage';
-import { getInstalledSongbook, installedSongbooks } from './songbooks/registry';
+import { isRevisedSettingCode, revisedPsalterBookId, revisedSettingNumber } from './domain/revisedPsalterIdentity';
+import { getInstalledSongbook, installedSongbooks, loadRevisedSongbook } from './songbooks/registry';
 import { PsalmReader } from './features/psalms/PsalmReader';
 import { useScreenWakeLock } from './features/pwa/useScreenWakeLock';
 import { ViewerDrawer } from './features/viewer/ViewerDrawer';
@@ -43,6 +44,7 @@ interface AppSelection {
   preferences?: NavigationPreferences;
   warning?: string;
   notice?: string;
+  unavailableCode?: string;
 }
 
 interface NavigationPreferences {
@@ -55,6 +57,7 @@ const selectionFromLocation = (preferences?: NavigationPreferences): AppSelectio
   const fallbackBook = getInstalledSongbook();
   const fallback = { songbook: fallbackBook, song: fallbackBook.select(fallbackBook.range.first)! };
   if (route.status === 'invalid') return { ...fallback, warning: `${route.reason} Showing the first Psalter selection.` };
+  if (route.status === 'unavailable') return { songbook:route.songbook, song:route.songbook.songs[0], unavailableCode:route.code };
   const selection = route.status === 'valid' ? { songbook: route.songbook, song: route.song, notice: route.notice } : fallback;
   const shared = readSharedViewerSettings(window.location.search);
   // The current history entry may contain choices made after its original URL
@@ -87,7 +90,7 @@ function pushLocation(songbook: SongbookPackage, song: SongbookCatalogSong, sett
     { bookId: songbook.id, number: song.number, songId: song.id }, settings)) : new URL(window.location.href);
   if (!settings) clearSharedViewerSettings(url);
   url.searchParams.set('book', songbook.id);
-  url.searchParams.set('number', String(song.number));
+  url.searchParams.set('number', revisedSettingNumber(songbook.id, song.id, song.number));
   url.searchParams.set('tune', song.id);
   if (url.href !== window.location.href || search) window.history.pushState(searchHistoryState(undefined, search), '', url);
 }
@@ -105,6 +108,10 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
   const { songbook, song: selectedSong } = selection;
   const [footerOpen, setFooterOpen] = useState(false);
   const isPsalter = songbook.id === 'psalter-1912';
+  const isRevised = songbook.id === revisedPsalterBookId;
+  const settingCode = selection.unavailableCode ?? revisedSettingNumber(songbook.id, selectedSong.id, selectedSong.number);
+  const heldNotice = isRevised ? selection.unavailableCode ? 'This setting is not yet in this partial book.' : selectedSong.unavailableReason : undefined;
+  const hasNumberLabel = isPsalter || isRevised;
   const listedSongs = useMemo(() => listedSongbookSongs(songbook), [songbook]);
   const hymnsByTitle = useMemo(() => isPsalter ? [] : [...listedSongs].sort((left, right) =>
     (left.title ?? '').localeCompare(right.title ?? '', 'en', { sensitivity: 'base', numeric: true }) || left.id.localeCompare(right.id)), [listedSongs, isPsalter]);
@@ -113,9 +120,11 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
   const nextHymn = hymnsByTitle[hymnIndex + 1];
   const [loadedSelection, setLoadedSelection] = useState<{ songbook: SongbookPackage; song: SongbookSong; ScoreViewer: Viewer }>();
   const ScoreViewer = loadedSelection?.ScoreViewer;
-  const loadedSong = loadedSelection?.songbook === songbook && loadedSelection.song.id === selectedSong.id
+  const loadedSong = !heldNotice && loadedSelection?.songbook === songbook && loadedSelection.song.id === selectedSong.id
     ? loadedSelection.song : undefined;
   const [loadError, setLoadError] = useState('');
+  const [bookError, setBookError] = useState('');
+  const [revisedReady, setRevisedReady] = useState(() => installedSongbooks.some(book => book.id === revisedPsalterBookId));
   const collections = useSongCollections();
   const [viewerRevision, setViewerRevision] = useState(0);
   const [currentSnapshot, setCurrentSnapshot] = useState<{ viewer: string; song: SavedSongSelection }>();
@@ -190,11 +199,18 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
   const [addToListFocusRequest, setAddToListFocusRequest] = useState(0);
   const [collectionNotice, setCollectionNotice] = useState('');
   const swipeHostRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!libraryVisited || revisedReady) return;
+    let active = true;
+    void loadRevisedSongbook().then(() => { if (active) setRevisedReady(true); }).catch(() => {});
+    return () => { active = false; };
+  }, [libraryVisited, revisedReady]);
 
   useEffect(() => {
     let active = true;
     setLoadedSelection(undefined);
     setLoadError('');
+    if (heldNotice) return;
     // Fetch the viewer in parallel with the notation. Mount them together so
     // a second Suspense fallback cannot delay showing an already-ready score.
     void Promise.all([songbook.loadSong(selectedSong.id), nextTask().then(() => import('./features/viewer/ScoreViewer'))])
@@ -208,16 +224,16 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
         if (active) setLoadError('This score could not be loaded. Try again or reinstall the latest app version.');
       });
     return () => { active = false; };
-  }, [selectedSong.id, songbook.id]);
+  }, [selectedSong.id, songbook.id, heldNotice]);
 
   // Warm only the selected score's proof pack. Never wait on this hint:
   // the engraver still verifies it and owns the Standard fallback.
   useEffect(() => {
-    if (!experimentalRenderer) return;
+    if (!experimentalRenderer || heldNotice) return;
     void nextTask().then(() => import('./features/viewer/PreviewEngraving'))
       .then(module => module.readPreviewProof(selectedSong.id))
       .catch(() => {});
-  }, [experimentalRenderer, selectedSong.id]);
+  }, [experimentalRenderer, selectedSong.id, heldNotice]);
 
   useEffect(() => {
     if (!normalize(query) || searchIndex?.songbookId === songbook.id || searchError) return;
@@ -330,9 +346,9 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
     const bookSearchIndex = searchIndex?.songbookId === songbook.id ? searchIndex.index : undefined;
     if (!bookSearchIndex) return [];
     return listedSongs
-      .filter((song) => (Number.isInteger(exactNumber) && exactNumber === song.number) || bookSearchIndex[song.id]?.includes(needle))
+      .filter((song) => (!isRevised && Number.isInteger(exactNumber) && exactNumber === song.number) || bookSearchIndex[song.id]?.includes(needle))
       .slice(0, 30);
-  }, [query, searchIndex, songbook, listedSongs]);
+  }, [query, searchIndex, songbook, listedSongs, isRevised]);
 
   const chooseSong = (song: SongbookCatalogSong, {
     nextSongbook = songbook, settings, fromResults = false, notice, focusHeading = true,
@@ -363,7 +379,11 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
     window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
   };
 
-  const openSavedSong = (saved: SavedSongSelection) => {
+  const openSavedSong = async (saved: SavedSongSelection) => {
+    if (saved.bookId === revisedPsalterBookId) {
+      try { await loadRevisedSongbook(); }
+      catch { setBookError('Psalter 2025 could not load. Check your connection and try again.'); return; }
+    }
     const resolved = resolveSavedSong(saved, installedSongbooks);
     if (resolved) chooseSong(resolved.song, { nextSongbook: resolved.songbook, settings: saved.settings, notice: resolved.notice });
   };
@@ -374,10 +394,16 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
-  const chooseSongbook = (songbookId: string) => {
-    const nextSongbook = installedSongbooks.find((candidate) => candidate.id === songbookId);
-    const firstSong = nextSongbook?.getEntry(nextSongbook.range.first)?.songs[0];
-    if (nextSongbook && firstSong) chooseSong(firstSong, { nextSongbook });
+  const chooseSongbook = async (songbookId: string) => {
+    setBookError('');
+    try {
+      const nextSongbook = songbookId === revisedPsalterBookId ? await loadRevisedSongbook()
+        : installedSongbooks.find(candidate => candidate.id === songbookId);
+      const firstSong = nextSongbook?.getEntry(nextSongbook.range.first)?.songs[0];
+      if (nextSongbook && firstSong) chooseSong(firstSong, { nextSongbook });
+    } catch {
+      setBookError('Psalter 2025 could not load. Check your connection and try again.');
+    }
   };
 
   const chooseNumber = (number: number) => {
@@ -403,7 +429,12 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
     }
     // Only a whole-number submission navigates. “Psalm 23” and other text
     // retain their live results; malformed numeric input never clamps.
-    if (isPsalter && /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(text)) {
+    if (isRevised && isRevisedSettingCode(text.toUpperCase()) && /[A-Z]/i.test(text)) {
+      const code = text.toUpperCase();
+      const found = listedSongs.find(song => song.id === code);
+      if (found) chooseSong(found);
+      else setNumberError('Setting '+code+' is not yet in this partial book.');
+    } else if (isPsalter && /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(text)) {
       const number = parseTypedNumber(text, songbook.range.first, songbook.range.last);
       if (number === undefined) {
         setNumberError(`Enter a whole number from ${songbook.range.first} to ${songbook.range.last}.`);
@@ -421,6 +452,7 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
     // Gesture tracking is independent of rendering and never blocks scrolling.
     void import('./features/viewer/scoreSwipe').then(({ bindScoreSwipe }) => {
       if (!disposed) unbind = bindScoreSwipe(host, direction => {
+        if (isRevised) return;
         if (isPsalter) chooseNumber(selectedSong.number + direction);
         else {
           const next = direction > 0 ? nextHymn : previousHymn;
@@ -496,7 +528,20 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
 
   const tune = loadedSong?.tune || selectedSong.tune || '';
   const composer = loadedSong?.composer || selectedSong.composer;
-  const numberLabel = isPsalter ? `${songbook.shortName} ${selectedSong.number}` : songbook.shortName;
+  const numberLabel = hasNumberLabel ? `${songbook.shortName} ${settingCode}` : songbook.shortName;
+  const scoreTitle = selection.unavailableCode ? 'Setting not yet available' : selectedSong.title || (songbook.shortName + ' ' + settingCode);
+  const revisedPicker = (placement: 'top' | 'bottom') => <div className="hymn-title-picker revised-setting-picker">
+    <label htmlFor={'revised-setting-'+placement}>Revised Psalter setting</label>
+    <select id={'revised-setting-'+placement} value={selection.unavailableCode ? '' : selectedSong.id} onChange={evt => {
+      const song = listedSongs.find(entry => entry.id === evt.target.value);
+      if (song) chooseSong(song);
+    }}>
+      {selection.unavailableCode && <option value="">{settingCode} (not available)</option>}
+      <optgroup label="Reviewed ABC scores">{listedSongs.filter(song => !song.unavailableReason).map(song => <option key={song.id} value={song.id}>{song.id}: {song.title}</option>)}</optgroup>
+      <optgroup label="Rights-restricted settings">{listedSongs.filter(song => song.unavailableReason).map(song => <option key={song.id} value={song.id}>{song.id} (restricted)</option>)}</optgroup>
+    </select>
+    {placement === 'top' && <small>Partial edition. Subscripts mark Scripture verses; the triangle marks a continuation.</small>}
+  </div>;
   const readPsalm = selectedSong.psalmNumber && <button className="psalm-toggle" type="button" aria-expanded={psalmOpen}
     aria-label={`${psalmOpen ? 'Hide' : 'Read'} Psalm ${selectedSong.psalmNumber}`}
     aria-controls={psalmOpen ? 'current-psalm' : undefined} onClick={() => setPsalmOpen(open => !open)}>
@@ -505,8 +550,8 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
         <span>Content from {songbook.displayName}.</span>
         {theme === 'classic' && <a href="/about.html">About &amp; guide</a>}
         {(theme === 'classic' || footerOpen) && <Suspense fallback={null}>
-          {isPsalter ? <PsalterRecordingLink bookId={songbook.id} number={selectedSong.number} />
-            : <HymnRecordingLink bookId={songbook.id} songId={selectedSong.id} />}
+          {!isRevised && (isPsalter ? <PsalterRecordingLink bookId={songbook.id} number={selectedSong.number} />
+            : <HymnRecordingLink bookId={songbook.id} songId={selectedSong.id} />)}
         </Suspense>}
         {songbook.playlistUrl && <a href={songbook.playlistUrl} target="_blank" rel="noopener noreferrer" aria-label={`${songbook.displayName} on Spotify (opens in a new tab)`}>{songbook.displayName} on Spotify</a>}
         <a href={`${import.meta.env.BASE_URL}THIRD_PARTY_NOTICES.txt`}>Third-party notices</a>
@@ -516,7 +561,7 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
     <div className="app-shell" data-interface-theme={theme}>
       <div className="app-page" inert={drawerOpen}>
       <header className="compact-header">
-        <h1 className="visually-hidden">{songbook.shortName}{isPsalter ? ` ${selectedSong.number}` : ''}</h1>
+        <h1 className="visually-hidden">{numberLabel}</h1>
         <button ref={libraryToggleRef} className="compact-icon-button menu-toggle" type="button" aria-label="Open menu" title="Song, library, and settings" aria-haspopup="dialog" aria-expanded={drawerOpen} onClick={event => openDrawer('song', event.currentTarget)}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
         </button>
@@ -525,25 +570,26 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
             <span><i>Old</i> Psalter</span>
             <span className="hymnal-search-cue">
               <svg width="13" height="13" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="8" cy="8" r="6" /><path d="M12 12l6 6" /></svg>
-              {isPsalter ? 'Number or search' : 'Search hymns'}
+              {hasNumberLabel ? 'Number or search' : 'Search hymns'}
             </span>
           </span>}
           <div className="compact-search-fields">
-            <label className="visually-hidden" htmlFor="library-search">Search {isPsalter ? songbook.shortName : 'hymns'}</label>
-            <input id="library-search" ref={searchInputRef} type="search" onKeyDown={handleSearchKeys} aria-invalid={!!numberError} aria-describedby={`library-search-help${numberError ? ' number-error' : ''}`} placeholder={isPsalter ? 'Psalter number or search…' : 'Search hymn titles…'} value={query} onChange={event => updateQuery(event.target.value)} />
-            <span id="library-search-help" className="visually-hidden">{isPsalter ? 'Enter 1–450, or search by scripture, title, tune, composer, or lyric.' : 'Search by title, tune, composer, or lyric.'} Down Arrow: first result.</span>
-            <button type="submit" aria-label={isPsalter ? 'Go or search' : 'Search hymns'}>Go</button>
+            <label className="visually-hidden" htmlFor="library-search">Search {hasNumberLabel ? songbook.shortName : 'hymns'}</label>
+            <input id="library-search" ref={searchInputRef} type="search" onKeyDown={handleSearchKeys} aria-invalid={!!numberError} aria-describedby={`library-search-help${numberError ? ' number-error' : ''}`} placeholder={isRevised ? 'Setting (1A) or search…' : isPsalter ? 'Psalter number or search…' : 'Search hymn titles…'} value={query} onChange={event => updateQuery(event.target.value)} />
+            <span id="library-search-help" className="visually-hidden">{isRevised ? 'Enter a setting like 1A, or search by title, tune, or lyric.' : isPsalter ? 'Enter 1–450, or search by scripture, title, tune, composer, or lyric.' : 'Search by title, tune, composer, or lyric.'} Down Arrow: first result.</span>
+            <button type="submit" aria-label={hasNumberLabel ? 'Go or search' : 'Search hymns'}>Go</button>
             {numberError && <p id="number-error" className="number-error" role="alert">{numberError}</p>}
           </div>
         </form>
-        <nav className="compact-navigation" aria-label={isPsalter ? 'Psalter navigation' : 'Hymn navigation'}>
+        {!isRevised && <nav className="compact-navigation" aria-label={isPsalter ? 'Psalter navigation' : 'Hymn navigation'}>
           <button className="compact-icon-button" type="button" aria-label={isPsalter ? 'Previous Psalter number' : previousHymn ? `Previous hymn: ${previousHymn.title}` : 'Previous hymn'} disabled={isPsalter ? selectedSong.number <= songbook.range.first : !previousHymn} onClick={() => isPsalter ? chooseNumber(selectedSong.number - 1) : previousHymn && chooseSong(previousHymn)}><NavigationArrow direction="previous" /></button>
           <button className="compact-icon-button" type="button" aria-label={isPsalter ? 'Next Psalter number' : nextHymn ? `Next hymn: ${nextHymn.title}` : 'Next hymn'} disabled={isPsalter ? selectedSong.number >= songbook.range.last : !nextHymn} onClick={() => isPsalter ? chooseNumber(selectedSong.number + 1) : nextHymn && chooseSong(nextHymn)}><NavigationArrow direction="next" /></button>
-        </nav>
+        </nav>}
       </header>
       <div ref={onUpdatePromptTarget} />
       <main className="viewer-layout">
-        {!isPsalter && <div className="hymn-title-picker">
+        {isRevised && revisedPicker('top')}
+        {!hasNumberLabel && <div className="hymn-title-picker">
           <label htmlFor="hymn-title">Choose hymn by title</label>
           <select id="hymn-title" value={selectedSong.id} onChange={event => { const hymn = listedSongs.find(song => song.id === event.target.value); if (hymn) chooseSong(hymn); }}>
             {hymnsByTitle.map(hymn => <option key={hymn.id} value={hymn.id}>{hymn.title || 'Untitled hymn'}</option>)}
@@ -563,8 +609,8 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
             <div ref={resultsRef} className="search-results" role="region" aria-label="Search results">
               {!hasCurrentBookSearchIndex && !searchError ? <p className="result-count" role="status">Loading the complete search index…</p> : searchError ? <p className="notice error" role="alert">{searchError}</p> : <p className="result-count" role="status">{results.length === 30 ? 'First 30 matches' : `${results.length} ${results.length === 1 ? 'match' : 'matches'}`}</p>}
               {results.map((song) => (
-                <button className={`result-card${isPsalter ? '' : ' result-card--title'}`} type="button" aria-current={song.id === selectedSong.id ? 'true' : undefined} key={song.id} data-song-id={song.id} onClick={() => chooseSong(song, { fromResults: true })}>
-                  {isPsalter && <span className="result-number">{song.number}</span>}
+                <button className={`result-card${hasNumberLabel ? '' : ' result-card--title'}`} type="button" aria-current={song.id === selectedSong.id ? 'true' : undefined} key={song.id} data-song-id={song.id} onClick={() => chooseSong(song, { fromResults: true })}>
+                  {hasNumberLabel && <span className="result-number">{isRevised ? song.id : song.number}</span>}
                   <span>
                     <strong>{song.title || `${songbook.shortName} ${song.number}`}</strong>
                     <small>{[song.psalmNumber ? `Psalm ${song.psalmNumber}` : '', song.tune, variantLabel(song.variant), !isPsalter ? songbook.shortName : ''].filter(Boolean).join(' · ')}</small>
@@ -579,22 +625,22 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
         <section className="score-panel" aria-labelledby="score-title" ref={swipeHostRef}>
           <div className="song-frontmatter">
           <div className="score-heading">
-            <p className="print-only">{songbook.shortName} <span className="print-selection-number">{selectedSong.number}</span>{selectedSong.variant ? ` · ${variantLabel(selectedSong.variant)}` : ''}<span className="print-build-marker">· App v{__APP_VERSION__} · build {__APP_BUILD__}</span></p>
+            <p className="print-only">{songbook.shortName} <span className="print-selection-number">{settingCode}</span>{selectedSong.variant ? ` · ${variantLabel(selectedSong.variant)}` : ''}<span className="print-build-marker">· App v{__APP_VERSION__} · build {__APP_BUILD__}</span></p>
             {theme === 'hymnal'
-              ? <HymnalSongLine numberLabel={numberLabel} tune={entry.songs.length === 1 ? tune : sharedStanzaTune(entry.songs)} scripture={readPsalm} />
+              ? <HymnalSongLine numberLabel={numberLabel} tune={heldNotice ? undefined : entry.songs.length === 1 ? tune : sharedStanzaTune(entry.songs)} scripture={heldNotice ? undefined : readPsalm} />
               : <p className="eyebrow">{numberLabel}</p>}
             {theme === 'hymnal' ? <div className="hymnal-title-row">
               <div className="hymnal-title-copy">
-                <h2 id="score-title" ref={scoreHeadingRef} tabIndex={-1}>{selectedSong.title || `${songbook.shortName} ${selectedSong.number}`}</h2>
-                <HymnalComposer credit={composer} />
+                <h2 id="score-title" ref={scoreHeadingRef} tabIndex={-1}>{scoreTitle}</h2>
+                {!heldNotice && <HymnalComposer credit={composer} />}
               </div>
-              <button type="button" className="song-bookmark" aria-label={`Favorite ${songbook.shortName} ${selectedSong.number}, ${selectedSong.title}`} title={favorite ? 'Remove from favorites' : 'Add to favorites'} aria-pressed={favorite} disabled={favoriteDisabled} onClick={toggleFavorite}>
+              {!heldNotice && <button type="button" className="song-bookmark" aria-label={`Favorite ${songbook.shortName} ${settingCode}, ${selectedSong.title}`} title={favorite ? 'Remove from favorites' : 'Add to favorites'} aria-pressed={favorite} disabled={favoriteDisabled} onClick={toggleFavorite}>
                 <BookmarkIcon filled={favorite} />
-              </button>
-            </div> : <h2 id="score-title" ref={scoreHeadingRef} tabIndex={-1}>{selectedSong.title || `${songbook.shortName} ${selectedSong.number}`}</h2>}
+              </button>}
+            </div> : <h2 id="score-title" ref={scoreHeadingRef} tabIndex={-1}>{scoreTitle}</h2>}
             {theme === 'hymnal' && entry.songs.length > 1 && <HymnalTuneOptions choices={entry.songs} selectedId={selectedSong.id}
               settingName={variantLabel} choose={song => chooseSong(song, { focusHeading: false })} />}
-            {theme === 'classic' && <div className="song-information">
+            {theme === 'classic' && !heldNotice && <div className="song-information">
               <details className="song-credits">
                 <summary>Tune &amp; credits</summary>
                 <p>{[loadedSong?.tune ?? selectedSong.tune, loadedSong?.composer ?? selectedSong.composer].filter(Boolean).join(' · ')}</p>
@@ -603,7 +649,7 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
               {readPsalm}
             </div>}
             <p className="print-only">{[loadedSong?.tune ?? selectedSong.tune, loadedSong?.composer ?? selectedSong.composer].filter(Boolean).join(' · ')}{selectedSong.catalogId ? ` · Original catalog: ${selectedSong.catalogId}` : ''}</p>
-            <p className="visually-hidden" role="status">Showing {songbook.shortName} {selectedSong.number}: {selectedSong.title || `${songbook.shortName} ${selectedSong.number}`}</p>
+            <p className="visually-hidden" role="status">Showing {numberLabel}: {scoreTitle}</p>
           </div>
           {psalmOpen && selectedSong.psalmNumber && <PsalmReader number={selectedSong.psalmNumber} />}
 
@@ -631,7 +677,7 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
           {selection.warning && <p className="notice" role="alert">{selection.warning}</p>}
           {selection.notice && <p className="notice" role="status">{selection.notice}</p>}
           </div>
-          {loadedSong && ScoreViewer ? (
+          {heldNotice ? <p className="notice" role="status">{heldNotice}</p> : loadedSong && ScoreViewer ? (
               <ScoreViewer key={`${songbook.id}:${loadedSong.id}:${viewerRevision}`} song={loadedSong} songbook={songbook} initialSettings={selection.preferences
                 ? settingsForSongNavigation(selection.preferences.settings, selection.preferences.voices, loadedSong.voices) : selection.settings} onSettingsChange={captureSettings} actionsTarget={actionsTarget} drawerSettings={{ target: settingsTarget, playbackTarget: drawerPlaybackTarget, open: drawerOpen && drawerSection === 'settings', onOpen: opener => openDrawer('settings', opener) }} collectionActions={{
                 favorite, favoriteLabel: duplicateFavoriteLabel, addToListDisabled: !collections.ready || !currentSelection, favoriteDisabled,
@@ -640,6 +686,7 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
               }} />
           ) : loadError ? <p className="notice error" role="alert">{loadError}</p> : <p className="score-loading" role="status">Loading score…</p>}
         </section>
+        {isRevised && revisedPicker('bottom')}
         {isPsalter && <NumberNavigation favorites={numberFavorites} linkedTrack={theme === 'hymnal' ? linkedNumberTrack : undefined} bookName={songbook.shortName} first={songbook.range.first} last={songbook.range.last} selected={selectedSong.number} placement="bottom" onSelect={chooseNumber} />}
       </main>
 
@@ -655,9 +702,9 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
       <ViewerDrawer playbackTargetRef={setDrawerPlaybackTarget} open={drawerOpen} section={drawerSection} onSection={setDrawerSection} onClose={() => closeDrawer()} opener={drawerOpener} restorePosition={restoreDrawerPosition}>
         <section data-drawer-section="song" hidden={drawerSection !== 'song'}>
           <h2 data-drawer-heading tabIndex={-1}>This song</h2>
-          <p className="drawer-song-title">{isPsalter ? `${songbook.shortName} ${selectedSong.number} · ` : ''}{selectedSong.title}</p>
-          {theme === 'hymnal' && <TuneCredits tune={tune} composer={composer} catalog={selectedSong.catalogId} />}
-          <div className="song-actions-target" ref={setActionsTarget}>{!loadedSong && <p role="status">Song actions are available when the score loads.</p>}</div>
+          <p className="drawer-song-title">{hasNumberLabel ? `${numberLabel} · ` : ''}{scoreTitle}</p>
+          {theme === 'hymnal' && !heldNotice && <TuneCredits tune={tune} composer={composer} catalog={selectedSong.catalogId} />}
+          <div className="song-actions-target" ref={setActionsTarget}>{!loadedSong && <p role="status">{heldNotice ?? 'Song actions are available when the score loads.'}</p>}</div>
           {addToListOpen && <Suspense fallback={<p className="notice" role="status">Loading song lists…</p>}>
             <AddToList focusRequest={addToListFocusRequest} controller={collections} currentSelection={currentSelection} onClose={() => {
               setAddToListOpen(false);
@@ -670,17 +717,19 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
           <h2 data-drawer-heading tabIndex={-1}>Books &amp; my library</h2>
           <div className="book-picker">
             <label htmlFor="songbook-select">Current book</label>
-            <select id="songbook-select" aria-label="Select songbook" value={songbook.id} onChange={event => chooseSongbook(event.target.value)}>
+            <select id="songbook-select" aria-label="Select songbook" value={songbook.id} onChange={event => { void chooseSongbook(event.target.value); }}>
               {installedSongbooks.map(installed => <option key={installed.id} value={installed.id}>{installed.displayName}</option>)}
+              {!revisedReady && !installedSongbooks.some(book => book.id === revisedPsalterBookId) && <option value={revisedPsalterBookId}>Psalter 2025 (partial)</option>}
             </select>
+            {bookError && <p role="alert">{bookError}</p>}
           </div>
           {libraryVisited && <Suspense fallback={<p className="notice" role="status">Loading saved library…</p>}>
             <CollectionsPanel showCurrentActions={false} controller={collections} currentSelection={currentSelection} songbooks={installedSongbooks} onOpen={openSavedSong} onPrint={openBooklet} />
           </Suspense>}
           <details className="library-help"><summary>About this book</summary>
-            <p>{songbook.displayName} is available locally: {isPsalter ? songbook.manifest.canonicalCount : listedSongs.length} {isPsalter ? 'numbered selections' : 'hymns'} and {songbook.manifest.arrangementCount - songbook.manifest.canonicalCount} alternate settings.</p>
+            {isRevised ? <p>This partial book has {listedSongs.filter(song => !song.unavailableReason).length} reviewed scores. Listed rights restrictions are shown without notation or lyrics; the rest are not yet transcribed.</p> : <p>{songbook.displayName} is available locally: {isPsalter ? songbook.manifest.canonicalCount : listedSongs.length} {isPsalter ? 'numbered selections' : 'hymns'} and {songbook.manifest.arrangementCount - songbook.manifest.canonicalCount} alternate settings.</p>}
             <p>Search includes every encoded stanza, including hyphenated lyric underlay.</p>
-            {!isPsalter && <p>Original catalog IDs, source credits, and edition notes stay with each hymn. Rights vary by source and territory.</p>}
+            {!hasNumberLabel && <p>Original catalog IDs, source credits, and edition notes stay with each hymn. Rights vary by source and territory.</p>}
             {songbook.playlistUrl && <p><a href={songbook.playlistUrl} target="_blank" rel="noreferrer">{songbook.displayName} on Spotify</a></p>}
           </details>
         </section>

@@ -15,8 +15,10 @@ const stages = [
   { label: "hosting-config", script: new URL("validate-hosting-config.mjs", import.meta.url) },
   { label: "public renderer publication", script: new URL("validate-renderer-publication.mjs", import.meta.url) },
   { label: "abc2svg corresponding source", script: new URL("package-abc2svg-source.mjs", import.meta.url) },
+  { label: "revised Psalter admission", script: new URL("validate-revised-psalter.mjs", import.meta.url) },
   { label: "TypeScript", script: new URL("typescript/bin/tsc", nodeModules), args: ["-b"] },
   { label: "Vite build", script: new URL("vite/bin/vite.js", nodeModules), args: ["build"] },
+  { label: "revised Psalter output", script: new URL("validate-revised-psalter.mjs", import.meta.url), args: ["--built"] },
   { label: "artifact-integrity", script: new URL("validate-build.mjs", import.meta.url) },
 ];
 

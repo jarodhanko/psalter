@@ -537,3 +537,17 @@
   .hymnal-song-line { column-gap:.4rem; }
   [data-interface-theme="hymnal"] .hymnal-identification .eyebrow { letter-spacing:.12em; }
 }
+
+@media screen {
+  .revised-setting-picker small { grid-column: 1 / -1; }
+  [data-interface-theme="hymnal"] .revised-setting-picker,
+  [data-interface-theme="hymnal"] .revised-setting-picker select {
+    background: var(--sheet);
+    color: var(--sheet-ink);
+    border-color: var(--rule);
+  }
+}
+
+@media screen and (max-width: 430px) {
+  .revised-setting-picker { grid-template-columns: minmax(0, 1fr); gap: .25rem; }
+}

@@ -1,0 +1,41 @@
+{
+  "edition": "independently-reviewed-digital-settings",
+  "rightsSource": "Table of Copyright Permissions, p. 688 (printed edition)",
+  "voices": [
+    "S",
+    "A",
+    "T",
+    "B"
+  ],
+  "stanzas": 5,
+  "entries": {
+    "1A": {
+      "title": "That Man Is Blest Who, Fearing God",
+      "tune": "MEDITATION",
+      "composer": "John H. Gower, 1890",
+      "witnesses": [
+        "https://thepsalter.net/wp-content/uploads/2024/01/Book1-8.pdf#page=1",
+        "https://play.google.com/store/apps/details?id=org.prca.psalter"
+      ],
+      "abcSha256": "4b57e477583539ff6e635f1649d049d5955add896febc5c9016eeeba7daa0a13",
+      "timedSha256": "79caaedb58cb1cd8a478545a33eb85be75950b6031b493ce1d41926b94a23aec",
+      "events": 112,
+      "reviewInputSha256": "8d535d37ddbacdb6f419a09b409082456c6a5157fa7e9d9aef8e30e747ea0d7c"
+    },
+    "1B": {
+      "title": "Blest Is He Who Loves God’s Precepts",
+      "tune": "REDEEMER",
+      "composer": "Luther O. Emerson, 1863",
+      "witnesses": [
+        "https://www.prca.org/resources/psalter/psalter-1b",
+        "https://play.google.com/store/apps/details?id=org.prca.psalter"
+      ],
+      "abcSha256": "c472e1c11df2a40e664ad7d92fa87158aa746bf78fcad737c1dc1157fd5a7148",
+      "timedSha256": "bea3bae4bb3100a8913c3d4a0b0ab4b5bec938fb2382f69d6dbd31c58df2da0c",
+      "events": 120,
+      "reviewInputSha256": "432e4a4ca2f18c7e8476d2cf9a15e3f64c6ed40a45cc7a19c553d8a079c4c27c"
+    }
+  },
+  "canonicalAbcSha256": "a1ae46ad0242539d1e869b1b6cd83420ea5a40bb75e2ad2897a7eb4fc5470fc1",
+  "generatedArtifactsSha256": "1d47dd5dd3eea5d27c3df60e9e55d56b8f89563dc03ddf444aabd0b02eb9bb6b"
+}

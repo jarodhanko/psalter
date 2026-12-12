@@ -27,7 +27,7 @@ function SongLabel({ selection, songbooks }: { selection: SavedSongSelection; so
   const title = resolved?.song.title || selection.title || `${selection.bookName} ${selection.number}`;
   return <>
     <strong>{title}</strong>
-    <small>{resolved?.songbook.shortName ?? selection.bookName} {resolved?.song.number ?? selection.number}{resolved?.song.variant ? ` · ${resolved.song.tune || 'Alternate tune'}` : ''}</small>
+    <small>{resolved?.songbook.shortName ?? selection.bookName} {resolved?.songbook.id === "psalter-revised-2025" ? resolved.song.id : resolved?.song.number ?? selection.number}{resolved?.song.variant ? ` · ${resolved.song.tune || 'Alternate tune'}` : ''}</small>
     {resolved?.notice && <small>{resolved.notice}</small>}
   </>;
 }

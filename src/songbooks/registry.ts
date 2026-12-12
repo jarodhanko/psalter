@@ -1,3 +1,4 @@
+import { revisedPsalterBookId } from '../domain/revisedPsalterIdentity';
 import { builtInPsalter } from "./builtinPsalter";
 import { builtInHymnbooks } from "./hymnbooks";
 import { SongbookPackageValidationError, validateSongbookPackage, validateSongbookMoves } from "../domain/songbookPackage";
@@ -25,7 +26,16 @@ export const activateSongbookPackage = (candidate: SongbookPackage | undefined):
 };
 
 /** Validated built-in catalogs; each edition and search index loads separately. */
-export const installedSongbooks: readonly SongbookPackage[] = [knownGoodBuiltInSongbook, ...builtInHymnbooks];
+const bookRegistry = [knownGoodBuiltInSongbook, ...builtInHymnbooks];
+export const installedSongbooks: readonly SongbookPackage[] = bookRegistry;
+let pendingRevised: Promise<SongbookPackage> | undefined;
+export function loadRevisedSongbook(): Promise<SongbookPackage> {
+  return pendingRevised ??= import('./revisedPsalter').then(({ revisedPsalter }) => {
+    if (revisedPsalter.id !== revisedPsalterBookId) throw new Error('Revised Psalter book identity mismatch.');
+    bookRegistry.splice(1, 0, revisedPsalter);
+    return revisedPsalter;
+  }).catch(error => { pendingRevised = undefined; throw error; });
+}
 validateSongbookMoves(installedSongbooks);
 
 /** Resolve a route to an installed book, falling back to the built-in Psalter. */

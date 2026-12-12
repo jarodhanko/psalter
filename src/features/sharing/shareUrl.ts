@@ -1,4 +1,5 @@
 import { resolveSongbookSong, type SongbookPackage, type ResolvedSongbookSong } from '../../domain/songbookPackage';
+import { isRevisedSettingCode, revisedPsalterBookId, revisedSettingNumber } from '../../domain/revisedPsalterIdentity';
 import { normalizeViewerSettings } from './viewerSettings';
 import type { ViewerSettings, ViewerSettingsContext } from './viewerSettings';
 
@@ -33,8 +34,12 @@ export function readSharedViewerSettings(search: string, context: ViewerSettings
   if (!viewerParameters.some(key => params.has(key))) return { status: 'none' };
   if (params.get('view') !== '1') return invalid('This link uses an unsupported viewer settings version.');
   // Settings belong to one explicit setting, never a fallback song selected by the app.
-  if (!identifier(params.get('book')) || !identifier(params.get('tune')) || !/^[1-9]\d*$/.test(params.get('number') ?? '')
-    || !Number.isSafeInteger(Number(params.get('number')))) {
+  const book = params.get('book');
+  const number = params.get('number') ?? '';
+  const tune = params.get('tune');
+  const validNumber = book === revisedPsalterBookId ? isRevisedSettingCode(number) && tune === number
+    : /^[1-9]\d*$/.test(number) && Number.isSafeInteger(Number(number));
+  if (!identifier(book) || !identifier(tune) || !validNumber) {
     return invalid('This settings link is missing its song identity.');
   }
   const input: Record<string, unknown> = {};
@@ -70,6 +75,7 @@ export function readSharedViewerSettings(search: string, context: ViewerSettings
 
 export type SongLocationResult = { status: 'none' }
   | ({ status: 'valid' } & ResolvedSongbookSong)
+  | { status: 'unavailable'; songbook: SongbookPackage; code: string }
   | { status: 'invalid'; reason: string };
 
 /** Legacy number-only links still work; conflicting tune/number pairs never silently switch tunes. */
@@ -81,6 +87,13 @@ export function readSongLocation(search: string, songbooks: readonly SongbookPac
   const songbook = book === null ? songbooks[0] : songbooks.find(candidate => candidate.id === book);
   if (!songbook) return invalid('This songbook is not installed.');
   const numberText = params.get('number');
+  if (songbook.id === revisedPsalterBookId) {
+    const code = numberText?.toUpperCase() ?? songbook.songs[0]?.id;
+    const tune = params.get('tune');
+    if (!code || !isRevisedSettingCode(code) || (tune !== null && tune !== code)) return invalid('This setting is invalid for Psalter 2025.');
+    const song = songbook.songs.find(candidate => candidate.id === code);
+    return song ? { status:'valid', songbook, song } : { status:'unavailable', songbook, code };
+  }
   if (numberText !== null && !/^[1-9]\d*$/.test(numberText)) return invalid('This song number is invalid.');
   const number = numberText === null ? songbook.range.first : Number(numberText);
   const entry = Number.isSafeInteger(number) ? songbook.getEntry(number) : undefined;
@@ -113,7 +126,7 @@ export function createShareUrl(
   url.search = '';
   url.hash = '';
   url.searchParams.set('book', location.bookId);
-  url.searchParams.set('number', String(location.number));
+  url.searchParams.set('number', revisedSettingNumber(location.bookId, location.songId, location.number));
   url.searchParams.set('tune', location.songId);
   url.searchParams.set('view', '1');
   if (settings.transpose !== undefined) url.searchParams.set('transpose', String(settings.transpose));

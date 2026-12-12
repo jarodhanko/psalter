@@ -345,6 +345,10 @@ const serviceWorker = await readFile(resolve(dist, 'sw.js'), 'utf8');
 const precacheUrls = [...serviceWorker.matchAll(/\{url:("(?:[^"\\]|\\.)*"),revision:(?:null|"(?:[^"\\]|\\.)*")\}/g)]
   .map((match) => JSON.parse(match[1]));
 if (!precacheUrls.length) failures.push('service worker contains no recognizable Workbox precache entries');
+if (precacheUrls.some(url => /(?:^|\/)psalter\//.test(url))) failures.push('discovery selection pages must not bloat the PWA precache');
+for (const name of ['psalter/1/index.html', 'psalter/203/index.html', 'psalter/434/index.html', 'sitemap.xml']) {
+  try { await stat(resolve(dist, name)); } catch { failures.push(`static discovery file is missing from dist: ${name}`); }
+}
 if (precacheUrls.some(url => /(?:^|\/)\.vite(?:\/|$)/.test(url))) failures.push('build-only Vite manifest must not be in the service-worker precache');
 const precacheCounts = new Map();
 for (const url of precacheUrls) precacheCounts.set(url, (precacheCounts.get(url) ?? 0) + 1);
@@ -413,8 +417,12 @@ enforce('optional on-demand audio size', optionalAudio, limits.optionalAudio);
 const optionalFiles = await Promise.all((await readdir(optionalDirectory)).map(async name => (await readdir(resolve(optionalDirectory, name))).filter(file => file.endsWith('.mp3')).length));
 if (optionalFiles.length !== 3 || optionalFiles.some(count => count !== 89)) failures.push('expected three optional banks of 89 samples');
 if (precacheUrls.some(url => url.includes('soundfonts/optional-v1/'))) failures.push('optional audio must not be downloaded during initial offline installation');
+/* Dedicated text landing pages are web-only; keep the previous reader budget. */
+const staticDiscovery = await walkBytes(resolve(dist, 'psalter')) + (await stat(resolve(dist, 'sitemap.xml'))).size;
+enforce('static discovery payload size', staticDiscovery, 1.5 * 1024 * 1024);
 const totalDist = await walkBytes(dist);
-enforce('core offline distributable size', totalDist - optionalAudio, limits.totalDist);
+const coreDist = totalDist - optionalAudio - staticDiscovery;
+enforce('core offline distributable size', coreDist, limits.totalDist);
 
 console.log(`Initial app closure (including automatic scoreSwipe): ${initial.raw} bytes (${initial.gzip} gzip).`);
 for (const item of initial.sizes) console.log(`  initial ${item.file}: ${item.raw} raw / ${item.gzip} gzip`);
@@ -424,7 +432,8 @@ console.log(`Search: ${search.raw} bytes (${search.gzip} gzip).`);
 console.log(`Arrangements: ${arrangements} in ${arrangementNames.length} downloads; largest notation download: ${largestArrangement?.name ?? 'none'} at ${largestArrangement?.raw ?? 0} bytes.`);
 console.log(`Supported hymn assets: ${notations} notations in ${hymnAbcNames.length} downloads, ${editions} editions in ${hymnEditionNames.length} downloads, ${hymnSearchNames.length} search chunks; all emitted JS/CSS precached.`);
 console.log(`Offline assets: ${arrangements} arrangements, ${sampleUrls.length} piano/concert-grand/organ samples, ${noticeName}, manifest, ${installIcons.length} install icons.`);
-console.log(`On-demand audio: ${optionalAudio} hosted bytes excluded from initial precache; core distribution: ${totalDist - optionalAudio} bytes.`);
+console.log(`On-demand audio: ${optionalAudio} hosted bytes excluded from initial precache; core distribution: ${coreDist} bytes.`);
+console.log(`Static discovery pages and sitemap: ${staticDiscovery} hosted bytes outside the offline precache.`);
 console.log(`Distribution: ${totalDist} bytes; external service-worker URLs: ${swExternalUrls.length}.`);
 for (const failure of failures) console.error(`FAIL ${failure}`);
 if (failures.length) process.exitCode = 1;

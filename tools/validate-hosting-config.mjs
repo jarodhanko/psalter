@@ -1,3 +1,4 @@
+import { sectionPath } from './render-psalter-pages.mjs';
 import { approvedAbc } from './render-approved-abc.mjs';
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
@@ -25,8 +26,9 @@ for (const [name, config] of Object.entries({ preview, production })) {
   assert.equal(hosting.rewrites?.length, 1);
   assert.equal(hosting.rewrites[0].destination, '/index.html');
   const fallback = new RegExp(hosting.rewrites[0].regex);
-  for (const path of ['/', '/deep/link', '/about.html', '/ab', '/abcde']) assert.ok(fallback.test(path));
-  for (const path of ['/abc', '/abc/', '/abc/psalter-1912/253.abc', '/abc/psalter-1912/foo', '/abc/foo']) assert.ok(!fallback.test(path));
+  for (const path of ['/', '/deep/link', '/about.html', '/ab', '/abcde', '/psalter-old']) assert.ok(fallback.test(path));
+  for (const path of ['/abc', '/abc/', '/abc/psalter-1912/253.abc', '/abc/psalter-1912/foo', '/abc/foo', '/psalter', '/psalter/', '/psalter/203/', '/psalter/999/']) assert.ok(!fallback.test(path));
+  assert.deepEqual(hosting.redirects, [{ source: '/psalter{,/}', destination: '/psalter-index.html', type: 301 }]);
   function header(source, key) {
     return hosting.headers?.flatMap((rule) => rule.source === source ? rule.headers : [])
       .filter((entry) => entry.key.toLowerCase() === key.toLowerCase()).map((entry) => entry.value);
@@ -73,7 +75,10 @@ assert.match(robots, /^Sitemap: https:\/\/oldpsalter\.com\/sitemap\.xml$/m, 'rob
 const sitemap = new JSDOM(await read('public/sitemap.xml'), { contentType: 'application/xml' }).window.document;
 assert.equal(sitemap.documentElement.namespaceURI, 'http://www.sitemaps.org/schemas/sitemap/0.9');
 assert.equal(sitemap.documentElement.localName, 'urlset');
-assert.deepEqual([...sitemap.querySelectorAll('loc')].map((loc) => loc.textContent), landingPages.map((page) => page[1]), 'only the substantive homepage, guide and index are listed, not query-state song URLs');
+assert.deepEqual([...sitemap.querySelectorAll('loc')].map((loc) => loc.textContent), [
+  ...landingPages.map((page) => page[1]),
+  ...Array.from({ length: 434 }, (_, i) => 'https://oldpsalter.com' + sectionPath(i + 1)),
+], 'sitemap lists canonical static pages, not query-state viewer URLs');
 
 const homepage = new JSDOM(await read('index.html')).window.document;
 const discovery = homepage.querySelector('.psalter-discovery');
@@ -89,8 +94,24 @@ assert.equal(index.scripts.length, 0, 'The number index must not need JavaScript
 const scoreLinks = [...index.querySelectorAll('.psalter-entry a:not(.source-abc)')];
 assert.equal(scoreLinks.length, 434);
 for (const [i, link] of scoreLinks.entries()) {
-  assert.equal(link.getAttribute('href'), `/?book=psalter-1912&number=${i + 1}&tune=psalter${i + 1}`);
-  assert.match(link.textContent, new RegExp(`^Psalter ${i + 1}: .+`));
+  const number = i + 1;
+  const path = sectionPath(number);
+  assert.equal(link.getAttribute('href'), path);
+  assert.match(link.textContent, new RegExp(`^Psalter ${number}: .+`));
+  const { window } = new JSDOM(await read(`public${path}index.html`));
+  const page = window.document;
+  assert.equal(page.scripts.length, 0, `#${number}: landing page must work without JavaScript`);
+  assert.equal(page.title, `${link.textContent} | Old Psalter`);
+  assert.equal(page.querySelector('h1').textContent, link.textContent);
+  assert.equal(page.querySelectorAll('link[rel="canonical"]').length, 1);
+  assert.equal(page.querySelector('link[rel="canonical"]').getAttribute('href'), 'https://oldpsalter.com' + path);
+  assert.equal(page.querySelector('meta[property="og:url"]').content, 'https://oldpsalter.com' + path);
+  assert.ok(page.querySelector('meta[name="description"]').content.startsWith(link.textContent));
+  assert.ok(page.querySelector(`a[href="/?book=psalter-1912&number=${number}&tune=psalter${number}"]`), `#${number}: preserve the existing viewer route`);
+  const actual = [...page.querySelectorAll('a.source-abc')].map(a => a.getAttribute('href')).sort();
+  const expected = approvedAbc.filter(row => row.number === number).map(row => `/abc/psalter-1912/${row.slug}.abc`).sort();
+  assert.deepEqual(actual, expected, `#${number}: only reviewed ABC files may be exposed`);
+  window.close();
 }
 assert.equal(scoreLinks[218].textContent, 'Psalter 219: Restoration and Revival');
 assert.match(scoreLinks[432].textContent, /Lord.s Prayer/i);

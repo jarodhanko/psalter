@@ -3,8 +3,11 @@
   "hosting": {
     "public": "dist",
     "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+    "redirects": [
+      { "source": "/psalter{,/}", "destination": "/psalter-index.html", "type": 301 }
+    ],
     "rewrites": [
-      { "regex": "^/(?:|a|ab|[^a].*|a[^b].*|ab[^c].*|abc[^/].*)$", "destination": "/index.html" }
+      { "regex": "^/(?:|a|ab|abc[^/].*|a[^b].*|ab[^c].*|[^ap].*|p|ps|psa|psal|psalt|psalte|p[^s].*|ps[^a].*|psa[^l].*|psal[^t].*|psalt[^e].*|psalte[^r].*|psalter[^/].*)$", "destination": "/index.html" }
     ],
     "headers": [
       {

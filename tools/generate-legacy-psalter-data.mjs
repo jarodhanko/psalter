@@ -1,5 +1,6 @@
 import { renderApprovedAbc } from './render-approved-abc.mjs';
 import { renderPsalterIndex } from './render-psalter-index.mjs';
+import { renderPsalterPages } from './render-psalter-pages.mjs';
 import { readCanonicalPsalterSource } from './read-canonical-psalter-source.mjs';
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -125,4 +126,5 @@ const manifest = {
 await writeFile(resolve(generatedPath, "legacyPsalterManifest.ts"), `// Generated from src/psalter-abc.ts. Do not edit manually.\n\nexport const legacyPsalterManifest = ${JSON.stringify(manifest, null, 2)} as const;\n`);
 const approvedAbc = await renderApprovedAbc(root, songs);
 await writeFile(resolve(root, "public/psalter-index.html"), renderPsalterIndex(metadata, approvedAbc));
-console.log(`Generated static Psalter number index, compact metadata, one lazy search index, and ${songs.length} lazy ABC modules.`);
+await renderPsalterPages(root, metadata, approvedAbc);
+console.log(`Generated static Psalter number index and selection pages, compact metadata, one lazy search index, and ${songs.length} lazy ABC modules.`);

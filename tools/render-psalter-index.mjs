@@ -1,3 +1,5 @@
+import { displayTitle, sectionPath } from './render-psalter-pages.mjs';
+
 /** Only bibliographic metadata for the selected number range, not lyrics,
  * audio, or crawler-specific text. */
 const escape = (value) => String(value).replace(/[&<>"']/g, (ch) =>
@@ -9,7 +11,6 @@ export function renderPsalterIndex(metadata, approvedAbc = new Map()) {
     number !== i + 1 || id !== `psalter${number}` || !title?.trim())) {
     throw new Error('Expected one titled primary setting for each 1912 Psalter number 1–434.');
   }
-  const displayTitle = (number, title) => title.replace(new RegExp(`^${number}[.:]\\s+`), '');
   const abcLinksByNumber = new Map();
   for (const item of approvedAbc.values()) {
     if (!abcLinksByNumber.has(item.number)) abcLinksByNumber.set(item.number, []);
@@ -41,7 +42,7 @@ export function renderPsalterIndex(metadata, approvedAbc = new Map()) {
   <header><a href="/">Old Psalter viewer</a> · <a href="/about.html">Guide and source notes</a></header>
   <main>
     <h1>1912 Psalter index: Numbers 1–434</h1>
-    <p>Browse selections 1–434 in Old Psalter, a collection based on <cite>The Psalter</cite> (1912). Each number links to its main sheet music setting, where you can practice parts, transpose, or print. The collection also includes later material; additional settings and selections are available in the viewer.</p>
+    <p>Browse selections 1–434 in Old Psalter, a collection based on <cite>The Psalter</cite> (1912). Each number opens a page with tune and Psalm details and links to sheet music, practice playback, and printing. The collection also includes later material; additional settings and selections are available in the viewer.</p>
     <p>This index works without JavaScript. The sheet music viewer requires JavaScript.</p>
     ${approvedAbc.size ? '<p><a href="/abc/psalter-1912/index.json">Machine-readable ABC source index</a> for the original-edition transcriptions and verified alternate settings.</p>' : ''}
     <nav aria-label="Jump to a number range"><ul>
@@ -50,7 +51,7 @@ export function renderPsalterIndex(metadata, approvedAbc = new Map()) {
     ${groups.map(group => `<section aria-labelledby="numbers-${group[0].number}">
       <h2 id="numbers-${group[0].number}">Psalter numbers ${heading(group)}</h2>
       <ul>
-        ${group.map(({ number, id, title, psalmNumber, tune }) => `<li class="psalter-entry"><a href="/?book=psalter-1912&amp;number=${number}&amp;tune=${id}">Psalter ${number}: ${escape(displayTitle(number, title))}</a>${psalmNumber ? ` · Psalm ${psalmNumber}` : ''}${tune ? ` · Tune: ${escape(tune)}` : ''}${sourceLinks(number)}</li>`).join('\n        ')}
+        ${group.map(({ number, title, psalmNumber, tune }) => `<li class="psalter-entry"><a href="${sectionPath(number)}">Psalter ${number}: ${escape(displayTitle(number, title))}</a>${psalmNumber ? ` · Psalm ${psalmNumber}` : ''}${tune ? ` · Tune: ${escape(tune)}` : ''}${sourceLinks(number)}</li>`).join('\n        ')}
       </ul>
     </section>`).join('\n    ')}
   </main>

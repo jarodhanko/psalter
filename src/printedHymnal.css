@@ -60,6 +60,15 @@
     font: italic 1.05rem/1.4 Georgia, serif;
   }
   [data-interface-theme="hymnal"] .score-loading { color: var(--accent-ink); }
+  .preview-score-stage { position: relative; }
+  .score-loading--overlay {
+    position: absolute;
+    inset: 1rem 0 auto;
+    min-height: 0;
+    padding: 0;
+    pointer-events: none;
+  }
+
   [data-interface-theme="hymnal"] .viewer-layout { padding-top: 0; }
   /* Long native option text must not enlarge the page in WebKit. */
   [data-interface-theme="hymnal"] .hymn-title-picker { overflow-x: clip; }
@@ -295,6 +304,7 @@
   [data-interface-theme="hymnal"] .playback-overlapping-notes { background: var(--cover); }
   [data-interface-theme="hymnal"] .score-heading { color-scheme: only dark; }
   [data-interface-theme="hymnal"] .score-canvas { color: #29241f; background: #c6baa5; }
+  [data-interface-theme="hymnal"] .score-canvas:empty { background: transparent; }
   [data-interface-theme="hymnal"] .source-rights-note { color: #d3c6b8; }
   [data-interface-theme="hymnal"] .source-rights-note a,
   [data-interface-theme="hymnal"] .number-navigation__jump,

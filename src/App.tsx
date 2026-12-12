@@ -6,6 +6,7 @@ import { getInstalledSongbook, installedSongbooks, loadRevisedSongbook } from '.
 import { PsalmReader } from './features/psalms/PsalmReader';
 import { useScreenWakeLock } from './features/pwa/useScreenWakeLock';
 import { ViewerDrawer } from './features/viewer/ViewerDrawer';
+import { ScorePending } from './features/viewer/ScorePending';
 import { NumberNavigation, NavigationArrow, type NumberFavorite } from './features/viewer/NumberNavigation';
 import type { DrawerSection } from './features/viewer/ViewerDrawer';
 import { useSongCollections } from './features/collections/useSongCollections';
@@ -135,6 +136,7 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
   const loadedSong = !heldNotice && loadedSelection?.songbook === songbook && loadedSelection.song.id === selectedSong.id
     ? loadedSelection.song : undefined;
   const [loadError, setLoadError] = useState('');
+  const lastReadyBook = useRef<string | undefined>(undefined);
   const [bookError, setBookError] = useState('');
   const [revisedReady, setRevisedReady] = useState(() => installedSongbooks.some(book => book.id === revisedPsalterBookId));
   const collections = useSongCollections();
@@ -230,7 +232,8 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
         if (!active) return;
         const matching = song?.id === selectedSong.id ? song : undefined;
         setLoadedSelection(matching ? { songbook, song: matching, ScoreViewer } : undefined);
-        if (!matching) setLoadError('This score could not be found in the installed songbook.');
+        if (matching) lastReadyBook.current = songbook.id;
+        else setLoadError('This score could not be found in the installed songbook.');
       })
       .catch(() => {
         if (active) setLoadError('This score could not be loaded. Try again or reinstall the latest app version.');
@@ -705,7 +708,7 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
                 onFavorite: toggleFavorite,
                 onAddToList: () => { if (collections.ready && currentSelection) { setAddToListOpen(true); setAddToListFocusRequest(value => value + 1); setCollectionNotice(''); } },
               }} />
-          ) : loadError ? <p className="notice error" role="alert">{loadError}</p> : <p className="score-loading" role="status">Loading score…</p>}
+          ) : loadError ? <p className="notice error" role="alert">{loadError}</p> : <ScorePending key={selectedSong.id} quiet={lastReadyBook.current === songbook.id} />}
         </section>
         {isRevised && revisedRail('bottom')}
         {isPsalter && <NumberNavigation favorites={numberFavorites} linkedTrack={theme === 'hymnal' ? linkedNumberTrack : undefined} bookName={songbook.shortName} first={songbook.range.first} last={songbook.range.last} selected={selectedSong.number} placement="bottom" onSelect={chooseNumber} />}

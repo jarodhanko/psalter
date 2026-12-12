@@ -86,6 +86,7 @@ import type { PreparedScreenAbc } from '../export/abcExport';
 // Keep distinct lyric words separated even when the available width compresses
 // a system. Apply the same event spacing to screen and print engraving.
 import type { PreviewEngravingProps } from './PreviewEngraving';
+import { ScorePending } from './ScorePending';
 import { beginExperimentalPrint, experimentalPrintEnabled, usePreviewRenderer } from './previewRenderer';
 function UnavailablePreview({source,onFailure}: PreviewEngravingProps) {
   useEffect(() => onFailure(source),[source,onFailure]);
@@ -102,7 +103,7 @@ function PreviewEngraving(props: PreviewEngravingProps) {
       .then(Component => { if (active) setEngraving(() => Component); });
     return () => { active = false; };
   }, []);
-  return Engraving ? <Engraving {...props}/> : <p className="score-loading" role="status">Loading score…</p>;
+  return Engraving ? <Engraving {...props}/> : <ScorePending quiet />;
 }
 
 const SCORE_MIN_PADDING = 6;

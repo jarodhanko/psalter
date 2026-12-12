@@ -131,6 +131,7 @@ button:disabled { cursor: not-allowed; opacity: 0.45; }
 .notice { margin: 0.8rem 1rem; padding: 0.7rem; border-radius: 0.4rem; }
 .notice.error { color: #7c1f1a; background: #fae8e6; }
 .score-canvas { min-height: 20rem; overflow: hidden; padding: 1rem clamp(0.35rem, 2vw, 1.5rem) 2rem; background: white; }
+@media screen { .score-canvas:empty { background: transparent; } }
 .score-canvas svg { max-width: 100%; }
 /* ABCJS needs a measurable host while preparing the print score. Keep it
    offscreen on the display, rather than display:none (which yields blank PDF). */

@@ -1,0 +1,31 @@
+%abc-2.1
+X:228
+T:Praise Waits in Zion, Lord, for Thee
+C:Cornelius Elven (1791–1873)
+R:Psalm 65A; complete; HOLBORN HILL [PENITENCE]; 8 8. 8 8. (L. M.)
+M:3/4
+L:1/4
+%%score (S A)(T B)
+V:S clef=treble name="Soprano"
+V:A clef=treble name="Alto"
+V:T clef=bass name="Tenor"
+V:B clef=bass name="Bass"
+K:F
+V:S
+A A A | B2 A | A2 G | F3 | F F F | G2 A | =B2 B | c3 | A A A | B2 A | A2 G | F3 | c c d | B2 A | G2 G | F3 |]
+w:1.~₁Praise waits in Zi-on, Lord, for Thee, And un-to Thee shall vows be paid; ₂O Thou that hear-est those who cry, To Thee by all shall pray’r be made.
+w:2.~₃A-gainst us sin has bat-tled hard; For help we look to Thee and pray; Thou our trans-gres-sions wilt for-give, Yea, Thou wilt take them all a-way.
+w:3.~₄How blest are they whom Thou dost choose To come and ▸~in Thy courts a-bide; Com-mun-ing in Thy ▸~ho-ly house, With good we shall be sat-is-fied.
+w:4.~₅By might-y deeds in right-eous-ness Pray’r’s an-swer sure-ly comes from Thee, O God our Sav-iour, God the trust Of all Thy saints on land or sea.
+w:5.~₆Thy pow’r has set the moun-tains firm O God Al-might-y, girt with strength; ₇At Thy com-mand the waves are still, The na-tions cease from war at length.
+w:6.~₈The to-kens of Thy might-y pow’r Lead men in ev-’ry clime to fear; From east to west through all the earth Thou send-est glad-ness far and near.
+w:7.~₉Thou vis-it-est the earth with show’rs, Thy bound-less store sup-plies its need; For fields en-riched and well pre-pared Thou dost pro-vide the sow-er’s seed.
+w:8.~₁₀The fur-rows where the seed is sown Are sof-tened ▸~by Thy gen-tle rain; Thy gra-cious care and ▸~prov-i-dence Sup-ply and bless the spring-ing grain.
+w:9.~₁₁The year with good-ness Thou dost crown, Thy ways o’er-flow with bless-ed-ness; ₁₂The hills and val-leys, clothed with green, Are joy-ful in their fruit-ful-ness.
+w:10.~₁₃The pas-tures teem with flocks and herds, The gold-en grain waves o’er the fields; All na-ture, sing-ing joy-ful-ly, Her trib-ute of thanks-giv-ing yields.
+V:A
+F F F | F2 F | E2 E | F3 | F D C | C2 F | F2 F | E3 | F F F | F2 F | (G F) E | D3 | C G ^F | (D E) F | (F E) E | F3 |]
+V:T
+C C C | D2 C | C2 B, | A,3 | A, B, A, | C2 C | F,2 F, | G,3 | A, C _E | D2 C | (^C D) A, | A,3 | G, G, A, | G,2 C | D (C B,) | A,3 |]
+V:B
+F, F, F, | F,2 F, | C,2 C, | F,3 | D, B,, F, | E,2 F, | D,2 D, | C,3 | F, F, F, | F,2 F, | (E, D,) ^C, | D,3 | E, _E, D, | G,,2 A,, | B,, C,2 | F,3 |]

@@ -1,0 +1,35 @@
+%abc-2.1
+X:276
+T:In Sweet Communion, Lord, with Thee
+C:William U. Butcher, 1860
+R:Psalm 73C; partial (vv. 23–28); PRAYER (Butcher); 8 6. 8 6. (C. M.)
+M:3/4
+L:1/4
+%%score (S A)(T B)
+V:S clef=treble name="Soprano"
+V:A clef=treble name="Alto"
+V:T clef=bass name="Tenor"
+V:B clef=bass name="Bass"
+K:Bb
+V:S
+F | (F D) F | G2 G | (B A) G | F2 F | F2 F | (B F) D | C2
+w:1.~₂₃In sweet * com-mun-ion, Lord, * with Thee I con-stant-ly * a-bide;
+w:2.~₂₄Thy coun- * sel through my earth- * ly way Shall guide me and * con-trol,
+w:3.~₂₅Whom have * I, Lord, in heav’n * but Thee, To Whom my thoughts * as-pire?
+w:4.~₂₆Though flesh * and heart should faint * and fail, The Lord will ev- * er be
+w:5.~₂₇To live * a-part from God * is death, ₂₈’Tis good His face * to seek;
+C | D2 F | B2 F | (G B) G | F2 B | c2 c | (c d) c | B2 |]
+w:My hand Thou hold-est in * Thine own To keep me near * Thy side.
+w:And then to glo-ry af- * ter-ward Thou wilt re-ceive * my soul.
+w:▸~And, hav-ing Thee, on earth * is nought That I can yet * de-sire.
+w:The strength and por-tion of * my heart, My God e-ter- * nal-ly.
+w:My ref-uge is the liv- * ing GOD, His praise I long * to speak.
+V:A
+D | (D B,) D | E2 E | (G F) E | D2 D | D2 D | D2 B, | A,2
+A, | B,2 D | D2 D | (E G) E | D2 F | F2 F | F2 E | D2 |]
+V:T
+F, | F,2 B, | B,2 B, | B,2 B, | B,2 B, | B,2 B, | F,2 F, | F,2
+F, | F,2 F, | F,2 B, | B,2 B, | B,2 B, | A,2 A, | (A, B,) A, | B,2 |]
+V:B
+B,, | B,,2 B,, | E,2 E, | E,2 E, | B,,2 B,, | B,,2 B,, | B,,2 D, | F,2
+F,, | B,,2 B,, | B,,2 B,, | E,2 E, | B,,2 D, | F,2 F, | F,,2 F,, | B,,2 |]

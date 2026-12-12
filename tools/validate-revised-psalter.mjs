@@ -8,7 +8,7 @@ const root = resolve(import.meta.dirname, '..');
 const dir = resolve(root, 'src/data/revisedPsalter');
 const read = file => readFile(resolve(dir, file));
 const sha = value => createHash('sha256').update(value).digest('hex');
-const admittedIds = ['1A','1B','4B','4C','11A','13A','16B','16C','16D','19D','23A','23B','23E','25D','25E','32C','39B','42D','11B','33C','34B','38C','40C','40D','42C','49B','51B','54B'];
+const admittedIds = ['1A','1B','4B','4C','11A','13A','16B','16C','16D','19D','23A','23B','23E','25D','25E','32C','39B','42D','11B','33C','34B','38C','40C','40D','42C','49B','51B','54B','56A','57A','58A','59A','65A','67A','68B','69A','70A','73C'];
 const permissions = await read('rights.ts').then(raw=>raw.toString('utf8'));
 const scopes = [...permissions.matchAll(/(?:lyrics|music|harmony): '([^']+)'/g)].flatMap(row=>row[1].split(' '));
 const stanzaRows = [...permissions.matchAll(/'(\d{2,3}[A-Z])':'[1-6–]+'/gu)].map(row=>row[1]);

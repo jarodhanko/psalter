@@ -1,0 +1,25 @@
+%abc-2.1
+X:248
+T:Let God Arise, and by His Might
+C:Christopher E. Willing, 1868
+R:Psalm 68B; partial (vv. 1–6); ALSTONE; 8 8. 8 8. (L. M.)
+M:4/4
+L:1/4
+%%score (S A)(T B)
+V:S clef=treble name="Soprano"
+V:A clef=treble name="Alto"
+V:T clef=bass name="Tenor"
+V:B clef=bass name="Bass"
+K:C
+V:S
+G | G3/2 A/2 G c | E D C D | E3/2 F/2 G A | G E D G | G3/2 A/2 G c | e d c A | G3/2 A/2 B c | E D C |]
+w:1.~₁Let God a-rise, and by His might Let all His foes be put to flight; ₂As wax is melt-ed by the fire So let His faint-ing foes ex-pire.
+w:2.~₃But, O ye right-eous, glad-ly sing, Ex-ult be-fore your God and King. ₄He rides vic-to-rious through the sky; His name, Je-ho-vah, sound on high.
+w:3.~₅A fa-ther of the fa-ther-less, A judge of wid-ows in dis-tress, Is God, the God of bound-less grace, Who dwells with-in His ho-ly place.
+w:4.~₆God frees the cap-tive and He sends The bless-ed-ness of home and friends, And on-ly those in dark-ness stay Who will not trust Him and o-bey.
+V:A
+C | C3/2 C/2 C C | C B, C B, | C3/2 C/2 C C | C C B, B, | C3/2 C/2 C E | E F E F | G3/2 F/2 F E | C B, C |]
+V:T
+E, | E,3/2 F,/2 E, G, | G, F, E, G, | G,3/2 G,/2 G, F, | G, G, G, G, | G,3/2 F,/2 G, A, | C B, C C | C3/2 C/2 F, G, | G, F, E, |]
+V:B
+C, | C,3/2 C,/2 C, E, | G, G,, A,, G,, | C,3/2 D,/2 E, F, | E, C, G,, G, | E,3/2 F,/2 E, A, | G, G, A, F, | E,3/2 F,/2 D, C, | G, G,, C, |]

@@ -1,0 +1,27 @@
+%abc-2.1
+X:56
+T:O God, Be Merciful
+C:Anonymous
+R:Psalm 56A; complete; CANA; 6 6. 6 6. 6 6. 6 6.
+M:4/4
+L:1/4
+%%score (S A)(T B)
+V:S clef=treble name="Soprano"
+V:A clef=treble name="Alto"
+V:T clef=bass name="Tenor"
+V:B clef=bass name="Bass"
+K:F
+V:S
+A | A A A A | G2 G2 | F F F F | E3 E | D D D D | C2 F2 | G G G G | A3 A | A A B B | G2 A2 | c c B A | G3 c | c c c c | d2 d2 | c c G G | A3 |]
+w:1.~₁O God, be mer-ci-ful, Be mer-ci-ful to me, For man, with con-stant hate, Would fain my ru-in see. ₂My man-y en-e-mies A-gainst me proud-ly fight; To o-ver-whelm my soul They watch from morn to night.
+w:2.~₃What time I am a-fraid I put my trust in Thee; ▸~₄In God I rest, and praise His word, so rich and free; ▸~In God I put my trust, I nei-ther doubt nor fear, ▸~For man can nev-er harm With God my help-er near.
+w:3.~₅All day they wrest my words, Their thoughts are full of hate; ₆They meet, they lurk, they watch, As for my soul they wait; ₇Shall they by wick-ed-ness Es-cape Thy judg-ment right? O God of right-eous-ness, De-stroy them in Thy might.
+w:4.~₈Thou know-est all my woes, O treas-ure Thou my tears; Are they not in Thy book, Where all my life ap-pears? ₉My foes shall back-ward turn When I ap-peal to Thee, For this I sure-ly know, That God is still for me.
+w:5.~₁₀In God the LORD I rest, His word of grace I praise, ▸~His prom-ise stands se-cure, Nor fear nor foe dis-mays; ▸~₁₁In God I put my trust, I nei-ther doubt nor fear, ▸~For man can nev-er harm With God my help-er near.
+w:6.~₁₂Up-on me are Thy vows, O God, in Whom I live; The sac-ri-fice of praise To Thee I now will give; ₁₃For Thou hast saved from death, From fall-ing kept me free, That in the light of life My walk may be with Thee.
+V:A
+F | F F F F | E2 E2 | D D D D | ^C3 =C | B, B, B, B, | A,2 C2 | C C C C | C3 C | C F F F | E2 F2 | F F D C | C3 E | F F F F | F2 F2 | F F E E | F3 |]
+V:T
+C | C C C C | C2 C2 | A, A, A, A, | A,3 A, | F, F, F, F, | F,2 F,2 | E, E, E, E, | F,3 C | C C B, D | C2 C2 | A, F, F, F, | E,3 G, | A, A, C C | B,2 B,2 | A, A, C C | C3 |]
+V:B
+F, | F, F, F, F, | C,2 C,2 | D, D, D, D, | A,,3 A,, | B,, B,, B,, B,, | F,,2 A,,2 | C, C, C, C, | F,3 F, | F, _E, D, B,, | C,2 F,2 | F, A,, B,, F,, | C,3 C, | F, F, A,, A,, | B,,2 B,,2 | C, C, C, C, | F,3 |]

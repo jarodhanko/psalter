@@ -1,0 +1,45 @@
+%abc-2.1
+X:211
+T:Do the Lords of Earth Speak Rightly?
+C:Geistliche Volkslieder, 1850
+R:Psalm 58A; complete; O MEIN JESU, ICH MUSS STERBEN; 8 7. 8 7. 8 7. 8 7.
+M:3/2
+L:1/4
+%%score (S A)(T B)
+V:S clef=treble name="Soprano"
+V:A clef=treble name="Alto"
+V:T clef=bass name="Tenor"
+V:B clef=bass name="Bass"
+K:Gm
+V:S
+G A | B2 B2 c B | A2 A2 B A | G2 A2 G ^F | G4
+w:1.~₁Do the lords of earth speak right-ly? Do they just-ly judge of man?
+w:2.~₆Break their teeth, O GOD, and mute them; From the li-on tear their fangs.
+w:3.~₁₀Oh, the right-eous man will joy then, When the Lord shall rec-om-pense;
+G A | B2 B2 c B | A2 A2 B A | G2 A2 G ^F | G4
+w:₂In their heart is e-vil think-ing, Sin-ful deeds done by their hand.
+w:₇May they van-ish as the wa-ter, May their ar-rows fly in vain.
+w:He will bathe his feet in blood of Wick-ed men at their ex-pense.
+B c | d2 d2 e d | c2 c2 d c | B2 B2 c B | A4
+w:₃Born in e-vil, God de-fy-ing, Speak-ing lies and do-ing harm.
+w:₈As a snail that quick-ly melt-eth, May their jour-ney soon be done.
+w:₁₁Man will say that, for the right-eous, A re-ward the Lord has giv’n;
+G ^F | G2 B2 A G | A2 A2 B A | G2 A2 G ^F | G4 |]
+w:₄Like a ser-pent full of ven-om, ₅They ig-nore the voice of charm.
+w:₉Soon-er than your pots feel heat will Wick-ed men from earth be spun.
+w:Sure-ly judg-ing in the earth is God the Lord Who reigns in heav’n.
+V:A
+D D | D2 E2 E D | D2 D2 D D | B,2 E2 D D | D4
+D D | D2 E2 E D | D2 D2 D D | B,2 E2 D D | D4
+D F | F2 G2 G F | F2 F2 F F | D2 E2 E D | D4
+D D | D2 D2 D B, | D2 D2 D D | E2 E2 D D | D4 |]
+V:T
+B, A, | G,2 G,2 G, G, | G,2 ^F,2 G, F, | G,2 C2 B, A, | B,4
+B, A, | G,2 G,2 G, G, | G,2 ^F,2 G, F, | G,2 C2 B, A, | B,4
+G, A, | B,2 B,2 B, B, | B,2 A,2 B, A, | G,2 G,2 G, G, | ^F,4
+B, A, | B,2 G,2 ^F, G, | G,2 ^F,2 G, A, | B,2 C2 B, A, | B,4 |]
+V:B
+G, ^F, | G,2 E,2 C, G,, | D,2 D,2 G, D, | E,2 C,2 D, D, | G,,4
+G, ^F, | G,2 E,2 C, G,, | D,2 D,2 G, D, | E,2 C,2 D, D, | G,,4
+G, F, | B,2 G,2 E, B,, | F,2 F,2 B, F, | G,2 E,2 C, G,, | D,4
+G,, D, | G,2 G,2 D, E, | D,2 D,2 G, =F, | E,2 C,2 D, D, | G,,4 |]

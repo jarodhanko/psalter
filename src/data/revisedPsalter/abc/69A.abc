@@ -1,0 +1,43 @@
+%abc-2.1
+X:252
+T:Save Me, O God, because the Floods
+C:Isaac B. Woodbury (1819–1858)
+R:Psalm 69A; partial (vv. 1–12); ELLA; 8 6. 8 6. (C. M.)
+M:6/4
+L:1/4
+%%score (S A)(T B)
+V:S clef=treble name="Soprano"
+V:A clef=treble name="Alto"
+V:T clef=bass name="Tenor"
+V:B clef=bass name="Bass"
+K:Eb
+V:S
+E/F/ | G2 G G2 E/G/ | B2 B B2 G/B/ | e2 e d2 c | B3-B2
+w:1.~₁Save * me, O God, be- * cause the floods Come * in up-on my soul; *
+w:2.~₃My * con-stant call-ing * wea-ries me, My * throat is parched and dried; *
+w:3.~₄The * foes who hate me * un-pro-voked Are * strong and still in-crease, *
+w:4.~₅O * God, my fol-ly * and my sin Thy * ho-ly eye can see; *
+w:5.~For- * bid, O God, our * cov-’nant God, That * those who seek Thy face *
+w:6.~₇It * is for Thee I * am re-proached, For * Thee I suf-fer shame, *
+w:7.~₉It * is my zeal for * Thine a-bode That * has con-sumed my life; *
+w:8.~₁₀I * wept, with fast-ing * bowed my soul, Yet * that was made my shame; *
+w:9.~₁₂The * men who sit with- * in the gate With * slan-der do me wrong, *
+B | e2 B c2 B | e2 B c2 B | (B c) B (A G) F | G3-G2 |]
+w:₂I sink in depths where none can stand, Deep wa- * ters o’er * me roll. *
+w:My eyes grow dim while for my God Still wait- * ing I * a-bide. *
+w:▸~Though to dis-arm their en-mi-ty My right * I yield * for peace. *
+w:₆Yet save from shame, Lord GOD of Hosts, Thy saints * that wait * on Thee. *
+w:Should see Thy ser-vant put to shame And share * in my * dis-grace. *
+w:₈Un-til my breth-ren know me not, And hat- * ed is * my name. *
+w:Re-proached by those re-proach-ing Thee, I suf- * fer in * the strife. *
+w:₁₁When I in sack-cloth clothed my-self, Their by- * word I * be-came. *
+w:And they who lin-ger at their cups Make me * their jest * and song. *
+V:A
+E | E2 E E2 E | G2 G G2 E/G/ | G2 G F2 E | D3-D2
+G | G2 G A2 G | G2 G A2 G | (G A) G (F E) D | E3-E2 |]
+V:T
+G, | B,2 B, B,2 G,/B,/ | E2 E E2 B, | B,2 B, B,2 =A, | B,3-B,2
+E | B,2 B, E2 E | B,2 B, E2 E | (B, E) B, B,2 B, | B,3-B,2 |]
+V:B
+E, | E,2 E, E,2 E, | E,2 E, E,2 E, | E,2 E, F,2 F, | B,,3-B,,2
+E, | E,2 E, E,2 E, | E,2 E, E,2 E, | E,2 G, B,2 B,, | E,3-E,2 |]

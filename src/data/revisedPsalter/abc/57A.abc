@@ -1,0 +1,29 @@
+%abc-2.1
+X:57
+T:O God, Be Merciful to Me
+C:Felix Mendelssohn-Bartholdy (1809–1847)
+R:Psalm 57A; complete; SELWYN; 8 8. 8 8. (L. M.)
+M:3/4
+L:1/8
+%%score (S A)(T B)
+V:S clef=treble name="Soprano"
+V:A clef=treble name="Alto"
+V:T clef=bass name="Tenor"
+V:B clef=bass name="Bass"
+K:Ab
+V:S
+E2 A2 B2 | c4 B2 | d4 c2 | (c4 B2) | A2 A2 A2 | (A2 G2) B2 | (BAG2) F2 | E6 | E2 A2 B2 | c4 B2 | d4 c2 | (c4 B2) | A2 A2 A2 | (A2 d2) c2 | (cBA2) G2 | A6 |]
+w:1.~₁O God, be mer-ci-ful to me, * My soul for ref- * uge comes * * to Thee; Be-neath Thy wings I safe will stay * Un-til these trou- * bles pass * * a-way.
+w:2.~₂To God Most High shall rise my pray’r, * To God Who makes * my wants * * His care; ₃From heav’n He will sal-va-tion send, * And me from ev- * ’ry foe * * de-fend.
+w:3.~₄Great foes and fierce my soul a-larm, * In-flamed with rage * and strong * * to harm, But God, from heav’n His dwell-ing-place, * Will res-cue me * with truth * * and grace.
+w:4.~₅Be Thou, O God, ex-alt-ed high, * Yea, far a-bove * the star- * * ry sky, And let Thy glo-ry be dis-played * O’er all the earth * Thy hands * * have made.
+w:5.~₆My soul is grieved be-cause my foes * With treach-’rous plans * my way * * in-close; But from the snares that they de-vise * Their own un-do- * ing shall * * a-rise.
+w:6.~₇My heart is stead-fast, O my King, * My heart is tuned * Thy praise * * to sing; ₈A-wake, my soul, and swell the song, * Let vi-brant harp * the notes * * pro-long.
+w:7.~Yea, I will ear-ly wake and sing, * ₉A thank-ful hymn * to Thee * * will bring, ₁₀For un-to heav’n Thy mer-cies rise, * Thy truth is loft- * y as * * the skies.
+w:8.~₁₁Be Thou, O God, ex-alt-ed high, * Yea, far a-bove * the star- * * ry sky, And let Thy glo-ry be dis-played * O’er all the earth * Thy hands * * have made.
+V:A
+C2 E2 E2 | E4 E2 | (F2 E2) E2 | E6 | C2 F2 =D2 | E4 E2 | (F2 E2) =D2 | E6 | E2 E2 G2 | A4 E2 | (A2 B2) A2 | (A4 G2) | F2 _G2 G2 | (F2 G2) A2 | (F2 E2) D2 | C6 |]
+V:T
+A,2 A,2 G,2 | A,4 B,2 | (A,2 B,2) A,2 | (A,4 G,2) | A,2 B,2 B,2 | B,4 D2 | (C2 B,2) A,2 | G,6 | C2 E2 D2 | (C2 =D2) E2 | (F2 E2) E2 | (E2 =D2 _D2) | C2 E2 C2 | D4 E2 | (EDC2) B,2 | A,6 |]
+V:B
+A,,2 C,2 E,2 | A,4 G,2 | (F,2 G,2) A,2 | E,6 | F,2 =D,2 B,,2 | E,4 G,,2 | (A,,2 B,,2) B,,2 | E,6 | A,,2 C,2 E,2 | A,4 G,2 | (F,2 G,2) A,2 | E,6 | F,2 C,2 A,,2 | (D,2 B,,2) C,2 | (D,2 E,2) E,2 | A,,6 |]

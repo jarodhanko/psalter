@@ -1,0 +1,41 @@
+%abc-2.1
+X:258
+T:Make Haste, O My God, to Deliver, I Pray
+C:Hart P. Danks (1834–1903)
+R:Psalm 70A; complete; DELPHINE; 11 8. 11 8.
+M:2/2
+L:1/4
+%%score (S A)(T B)
+V:S clef=treble name="Soprano"
+V:A clef=treble name="Alto"
+V:T clef=bass name="Tenor"
+V:B clef=bass name="Bass"
+K:Ab
+V:S
+A | c2 B A | c2 B A | A2 G F | E3
+w:1.~₁Make haste, O my God, to de-liv-er, I pray,
+w:2.~Let them be turned back in con-fu-sion, O Lord,
+w:3.~₄Let all them that seek Thee be glad and re-joice,
+w:4.~₅I cry in deep need and Thy help I im-plore;
+E | F2 F F | E A2 c | B3 B | c2 d c | B2
+w:O LORD, to my res-cue make haste; ₂Let those who would harm
+w:Who in my de-struc-tion would joy; ₃Let shame and de-feat
+w:And who Thy sal-va-tion would see; In an-thems of praise
+w:Make haste to the res-cue, I pray; My Sav-iour Thou art,
+A A | A2 G F | E3 E | A2 A B | c2 B3/2 A/2 | A3 |]
+w:me be filled with dis-may, And in their own fol-ly dis-graced.
+w:be their on-ly re-ward Who sneers and de-ri-sion em-ploy.
+w:let them lift up their voice, And con-stant-ly mag-ni-fy Thee.
+w:and my strength ev-er-more, No long-er Thy com-ing de-lay.
+V:A
+C | E2 D C | E2 D C | F2 E D | C3
+C | D2 D D | C C2 E | E3 E | E2 E E | D2
+C E | F2 E D | C3 C | C2 C D | E2 D3/2 C/2 | C3 |]
+V:T
+A, | A,2 A, A, | A,2 A, A, | A,2 A, A, | A,3
+A, | A,2 A, A, | A, A,2 A, | G,3 G, | A,2 B, A, | G,2
+A, A, | A,2 A, A, | A,3 A, | A,2 A, A, | A,2 G,3/2 A,/2 | A,3 |]
+V:B
+A,, | A,,2 A,, A,, | A,,2 A,, A,, | D,2 D, D, | A,,3
+A,, | D,2 D, D, | A,, A,,2 A,, | E,3 E, | A,2 G, A, | E,2
+F, C, | D,2 D, D, | A,,3 A,, | F,2 F, _F, | E,2 E,3/2 E,/2 | A,,3 |]

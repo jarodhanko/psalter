@@ -1614,8 +1614,827 @@
           "▸ ₅He"
         ]
       ]
+    },
+    "56A": {
+      "title": "O God, Be Merciful",
+      "tune": "CANA",
+      "composer": "Anonymous",
+      "meter": "6 6. 6 6. 6 6. 6 6.",
+      "coverage": "complete",
+      "witnesses": [
+        "https://play.google.com/store/apps/details?id=org.prca.psalter"
+      ],
+      "digitalWitness": {
+        "edition": "PRCA Psalter Android 1.3.4",
+        "page": 205,
+        "sha256": "39a65cb4366852dae64e1be04fbcbdb22c757bb46240be2793e7f4c33fe7a297"
+      },
+      "abcSha256": "099576afddd7effed69def857e21907231f7525c4c256b5fbce80de7b7c1264e",
+      "timedSha256": "89082d4e2b496c45b60fcaec9817d5d1fbd4d0d17cd188cd80dc87bb4334b64d",
+      "events": 192,
+      "timedEvents": 192,
+      "reviewInputSha256": "a2342c6eb240db06864a1e2a3e2e1558eebd4ef8e59caa718b29bc891ed3afa0",
+      "timedEvidence": "Exact independent SATB pitch/timing and printed-mark review against the revised digital score",
+      "stanzaCount": 6,
+      "markerTokens": [
+        [
+          1,
+          1,
+          "1. ₁O"
+        ],
+        [
+          2,
+          1,
+          "2. ₃What"
+        ],
+        [
+          3,
+          1,
+          "3. ₅All"
+        ],
+        [
+          4,
+          1,
+          "4. ₈Thou"
+        ],
+        [
+          5,
+          1,
+          "5. ₁₀In"
+        ],
+        [
+          6,
+          1,
+          "6. ₁₂Up"
+        ],
+        [
+          2,
+          13,
+          "▸ ₄In"
+        ],
+        [
+          3,
+          13,
+          "₆They"
+        ],
+        [
+          5,
+          13,
+          "▸ His"
+        ],
+        [
+          1,
+          25,
+          "₂My"
+        ],
+        [
+          2,
+          25,
+          "▸ In"
+        ],
+        [
+          3,
+          25,
+          "₇Shall"
+        ],
+        [
+          4,
+          25,
+          "₉My"
+        ],
+        [
+          5,
+          25,
+          "▸ ₁₁In"
+        ],
+        [
+          6,
+          25,
+          "₁₃For"
+        ],
+        [
+          2,
+          37,
+          "▸ For"
+        ],
+        [
+          5,
+          37,
+          "▸ For"
+        ]
+      ]
+    },
+    "57A": {
+      "title": "O God, Be Merciful to Me",
+      "tune": "SELWYN",
+      "composer": "Felix Mendelssohn-Bartholdy (1809–1847)",
+      "meter": "8 8. 8 8. (L. M.)",
+      "coverage": "complete",
+      "witnesses": [
+        "https://play.google.com/store/apps/details?id=org.prca.psalter"
+      ],
+      "digitalWitness": {
+        "edition": "PRCA Psalter Android 1.3.4",
+        "page": 208,
+        "sha256": "bbd9fdb5973b3e0d097d58395be95ddb2a9e1caae2fe326496fbf17cfd62d050"
+      },
+      "digitalWitnesses": [
+        {
+          "edition": "PRCA Psalter Android 1.3.4",
+          "page": 208,
+          "sha256": "bbd9fdb5973b3e0d097d58395be95ddb2a9e1caae2fe326496fbf17cfd62d050"
+        },
+        {
+          "edition": "PRCA Psalter Android 1.3.4",
+          "page": 209,
+          "sha256": "7c779c19525f2d53b6ec9c466a42a68f66015e3f3b7a20457ab27355a5cfb867"
+        }
+      ],
+      "abcSha256": "2f6fe24336471ae976ec77b3bbe33c08a0f62a4994522c323e2f6eea1048f2e9",
+      "timedSha256": "741fa0b9d9288e7fc4f236b3c431a67cf66815a66e2343191a562cc51b490bb0",
+      "events": 156,
+      "timedEvents": 156,
+      "reviewInputSha256": "f139487a487b31655f2df6b6b2949f29b8106c334e5d1af5296e2b14ec085e6b",
+      "timedEvidence": "Exact independent SATB pitch/timing and printed-mark review against the revised digital score",
+      "stanzaCount": 8,
+      "markerTokens": [
+        [
+          1,
+          1,
+          "1. ₁O"
+        ],
+        [
+          2,
+          1,
+          "2. ₂To"
+        ],
+        [
+          3,
+          1,
+          "3. ₄Great"
+        ],
+        [
+          4,
+          1,
+          "4. ₅Be"
+        ],
+        [
+          5,
+          1,
+          "5. ₆My"
+        ],
+        [
+          6,
+          1,
+          "6. ₇My"
+        ],
+        [
+          8,
+          1,
+          "8. ₁₁Be"
+        ],
+        [
+          7,
+          10,
+          "₉A"
+        ],
+        [
+          2,
+          21,
+          "₃From"
+        ],
+        [
+          6,
+          21,
+          "₈A"
+        ],
+        [
+          7,
+          21,
+          "₁₀For"
+        ]
+      ]
+    },
+    "58A": {
+      "title": "Do the Lords of Earth Speak Rightly?",
+      "tune": "O MEIN JESU, ICH MUSS STERBEN",
+      "composer": "Geistliche Volkslieder, 1850",
+      "meter": "8 7. 8 7. 8 7. 8 7.",
+      "coverage": "complete",
+      "witnesses": [
+        "https://play.google.com/store/apps/details?id=org.prca.psalter"
+      ],
+      "digitalWitness": {
+        "edition": "PRCA Psalter Android 1.3.4",
+        "page": 211,
+        "sha256": "51088c36889aad2998400379c40a16e5a23f455c6047e353dfd84dc424c106b2"
+      },
+      "abcSha256": "48f21f731c24bc284b4e79aba26d82371f80cecb7c8ed1ff8d6c196335dcac29",
+      "timedSha256": "e113d97e17c44a2f3dc789036e28464590466650452d81be12362118c521cac3",
+      "events": 240,
+      "timedEvents": 240,
+      "reviewInputSha256": "1a26b1a32fc7079d9ab59a3f0002c8fb645b973ebf730b5e3fbba744a1127be9",
+      "timedEvidence": "Exact independent SATB pitch/timing and printed-mark review against the revised digital score",
+      "stanzaCount": 3,
+      "markerTokens": [
+        [
+          1,
+          1,
+          "1. ₁Do"
+        ],
+        [
+          2,
+          1,
+          "2. ₆Break"
+        ],
+        [
+          3,
+          1,
+          "3. ₁₀Oh,"
+        ],
+        [
+          1,
+          16,
+          "₂In"
+        ],
+        [
+          2,
+          16,
+          "₇May"
+        ],
+        [
+          1,
+          31,
+          "₃Born"
+        ],
+        [
+          2,
+          31,
+          "₈As"
+        ],
+        [
+          3,
+          31,
+          "₁₁Man"
+        ],
+        [
+          1,
+          46,
+          "₄Like"
+        ],
+        [
+          2,
+          46,
+          "₉Soon"
+        ],
+        [
+          1,
+          54,
+          "₅They"
+        ]
+      ]
+    },
+    "59A": {
+      "title": "Protect and Save Me, O My God",
+      "tune": "EAGLEY",
+      "composer": "James Walch (1837–1901)",
+      "meter": "8 6. 8 6. (C. M.)",
+      "coverage": "complete",
+      "witnesses": [
+        "https://play.google.com/store/apps/details?id=org.prca.psalter"
+      ],
+      "digitalWitness": {
+        "edition": "PRCA Psalter Android 1.3.4",
+        "page": 213,
+        "sha256": "27d4a715b196a333b14272713697af85c377e62fb498957a64872afd1070437c"
+      },
+      "abcSha256": "57576ef777133b515523a835a543378e5f1864750809a9e80855eddb708f7a09",
+      "timedSha256": "5abaecff06c856012970762f3691d2ee5b914d1a9b261a94e7b107a086b67afb",
+      "events": 122,
+      "timedEvents": 122,
+      "reviewInputSha256": "5a047022800d85d9b096114bb1686813401d4fca018b39d1914f86a81c6c4220",
+      "timedEvidence": "Exact independent SATB pitch/timing and printed-mark review against the revised digital score",
+      "stanzaCount": 9,
+      "markerTokens": [
+        [
+          1,
+          1,
+          "1. ₁Pro"
+        ],
+        [
+          2,
+          1,
+          "2. ₂The"
+        ],
+        [
+          3,
+          1,
+          "3. ₄Be"
+        ],
+        [
+          4,
+          1,
+          "4. ₆My"
+        ],
+        [
+          5,
+          1,
+          "5. ₉O"
+        ],
+        [
+          6,
+          1,
+          "6. ₁₁O"
+        ],
+        [
+          7,
+          1,
+          "7. ₁₄Let"
+        ],
+        [
+          9,
+          1,
+          "9. ₁₇To"
+        ],
+        [
+          6,
+          10,
+          "₁₂And"
+        ],
+        [
+          7,
+          10,
+          "₁₅Now"
+        ],
+        [
+          2,
+          16,
+          "₃Though"
+        ],
+        [
+          3,
+          16,
+          "▸ ₅LORD"
+        ],
+        [
+          4,
+          16,
+          "₇They"
+        ],
+        [
+          5,
+          16,
+          "₁₀My"
+        ],
+        [
+          6,
+          16,
+          "₁₃Till"
+        ],
+        [
+          7,
+          16,
+          "₁₆But"
+        ],
+        [
+          4,
+          25,
+          "₈But"
+        ]
+      ]
+    },
+    "65A": {
+      "title": "Praise Waits in Zion, Lord, for Thee",
+      "tune": "HOLBORN HILL [PENITENCE]",
+      "composer": "Cornelius Elven (1791–1873)",
+      "meter": "8 8. 8 8. (L. M.)",
+      "coverage": "complete",
+      "witnesses": [
+        "https://play.google.com/store/apps/details?id=org.prca.psalter"
+      ],
+      "digitalWitness": {
+        "edition": "PRCA Psalter Android 1.3.4",
+        "page": 228,
+        "sha256": "a1881a5ba9767912c013c32ae192c85786abf61d9aaf43b79310b749904dc727"
+      },
+      "digitalWitnesses": [
+        {
+          "edition": "PRCA Psalter Android 1.3.4",
+          "page": 228,
+          "sha256": "a1881a5ba9767912c013c32ae192c85786abf61d9aaf43b79310b749904dc727"
+        },
+        {
+          "edition": "PRCA Psalter Android 1.3.4",
+          "page": 229,
+          "sha256": "172652a71bdb8e592ac7e189a47bd6abde917286cf7be58a2e55176b9b8aca42"
+        }
+      ],
+      "abcSha256": "5ae82f6950489d772c77e623e4c1c611d121d99833fc1ac0404270f8e81ee2a2",
+      "timedSha256": "498118f828888e0bfae56c294f8a067a2525d49e1b2bb76bb0b018fbf528963a",
+      "events": 134,
+      "timedEvents": 134,
+      "reviewInputSha256": "13d1dcd2d8dea15c2d36d084d5beb961fe64f35cc8a403a40889d0be4bdd9855",
+      "timedEvidence": "Exact independent SATB pitch/timing and printed-mark review against the revised digital score",
+      "stanzaCount": 10,
+      "markerTokens": [
+        [
+          1,
+          1,
+          "1. ₁Praise"
+        ],
+        [
+          2,
+          1,
+          "2. ₃A"
+        ],
+        [
+          3,
+          1,
+          "3. ₄How"
+        ],
+        [
+          4,
+          1,
+          "4. ₅By"
+        ],
+        [
+          5,
+          1,
+          "5. ₆Thy"
+        ],
+        [
+          6,
+          1,
+          "6. ₈The"
+        ],
+        [
+          7,
+          1,
+          "7. ₉Thou"
+        ],
+        [
+          8,
+          1,
+          "8. ₁₀The"
+        ],
+        [
+          9,
+          1,
+          "9. ₁₁The"
+        ],
+        [
+          10,
+          1,
+          "10. ₁₃The"
+        ],
+        [
+          3,
+          12,
+          "▸ in"
+        ],
+        [
+          8,
+          12,
+          "▸ by"
+        ],
+        [
+          1,
+          17,
+          "₂O"
+        ],
+        [
+          5,
+          17,
+          "₇At"
+        ],
+        [
+          9,
+          17,
+          "₁₂The"
+        ],
+        [
+          3,
+          22,
+          "▸ ho"
+        ],
+        [
+          8,
+          22,
+          "▸ prov"
+        ]
+      ]
+    },
+    "67A": {
+      "title": "O God, to Us Show Mercy",
+      "tune": "AURELIA",
+      "composer": "Samuel S. Wesley, 1864",
+      "meter": "7 6. 7 6. 7 6. 7 6.",
+      "coverage": "complete",
+      "witnesses": [
+        "https://play.google.com/store/apps/details?id=org.prca.psalter"
+      ],
+      "digitalWitness": {
+        "edition": "PRCA Psalter Android 1.3.4",
+        "page": 241,
+        "sha256": "fc20f58ae3916cd5bb101b54b4b41134ba750d69c9e24fe0cf6bd677e4797269"
+      },
+      "abcSha256": "d1995d5869e1a35b0513ca3264a447f747719618cc78416a278c1c9da9c8054c",
+      "timedSha256": "fb8bef938ee3d8a3975b9fd1589a2cee899e176a9af2b49297ef43987d296f3d",
+      "events": 208,
+      "timedEvents": 208,
+      "reviewInputSha256": "4cfbe8c4abcc3ac1b7436e791358770024ff5e32851e4a636e3a7858925f58f1",
+      "timedEvidence": "Exact independent SATB pitch/timing and printed-mark review against the revised digital score",
+      "stanzaCount": 3,
+      "markerTokens": [
+        [
+          1,
+          1,
+          "1. ₁O"
+        ],
+        [
+          2,
+          1,
+          "2. ₃O"
+        ],
+        [
+          3,
+          1,
+          "3. ₅O"
+        ],
+        [
+          2,
+          14,
+          "₄In"
+        ],
+        [
+          3,
+          14,
+          "₆For"
+        ],
+        [
+          1,
+          27,
+          "₂That"
+        ],
+        [
+          3,
+          34,
+          "₇Our"
+        ]
+      ]
+    },
+    "68B": {
+      "title": "Let God Arise, and by His Might",
+      "tune": "ALSTONE",
+      "composer": "Christopher E. Willing, 1868",
+      "meter": "8 8. 8 8. (L. M.)",
+      "coverage": "partial (vv. 1–6)",
+      "witnesses": [
+        "https://play.google.com/store/apps/details?id=org.prca.psalter"
+      ],
+      "digitalWitness": {
+        "edition": "PRCA Psalter Android 1.3.4",
+        "page": 248,
+        "sha256": "dde0d807cea7dca0b53f20f1aa1a93357fdbae009403b0fb7cc5c32274fab5ab"
+      },
+      "abcSha256": "5433aa76e8b5792cffaee7b1c2eb558ccfd764f69fd8b2789b41917b0e56300e",
+      "timedSha256": "5660e1685cbacbd0a70d276f4ea8d6d0ea4f049e5fd5f208022119feb10f3677",
+      "events": 128,
+      "timedEvents": 128,
+      "reviewInputSha256": "5fcc7b03b75e06591a3bb028e5554c985eecaf92f671d19594732cab40c8bd8c",
+      "timedEvidence": "Exact independent SATB pitch/timing and printed-mark review against the revised digital score",
+      "stanzaCount": 4,
+      "markerTokens": [
+        [
+          1,
+          1,
+          "1. ₁Let"
+        ],
+        [
+          2,
+          1,
+          "2. ₃But,"
+        ],
+        [
+          3,
+          1,
+          "3. ₅A"
+        ],
+        [
+          4,
+          1,
+          "4. ₆God"
+        ],
+        [
+          1,
+          17,
+          "₂As"
+        ],
+        [
+          2,
+          17,
+          "₄He"
+        ]
+      ]
+    },
+    "69A": {
+      "title": "Save Me, O God, because the Floods",
+      "tune": "ELLA",
+      "composer": "Isaac B. Woodbury (1819–1858)",
+      "meter": "8 6. 8 6. (C. M.)",
+      "coverage": "partial (vv. 1–12)",
+      "witnesses": [
+        "https://play.google.com/store/apps/details?id=org.prca.psalter"
+      ],
+      "digitalWitness": {
+        "edition": "PRCA Psalter Android 1.3.4",
+        "page": 252,
+        "sha256": "68100dc172facaeac939f8cb30f1f488e33b105ec341a806c01290c35f4345e3"
+      },
+      "abcSha256": "9b3f0853988d9a9b3f2bdf16274633221803c5d52697b20399421824e02ef832",
+      "timedSha256": "3e274fce1349b287ea4c5a325ef290911f44cee2ee46e20fb409eeaaf2691240",
+      "events": 130,
+      "timedEvents": 122,
+      "reviewInputSha256": "4d93dcf8ff4ad8550955698d716eac1f90ce269f20c786a3907729c4e4378307",
+      "timedEvidence": "Exact independent SATB pitch/timing and printed-mark review against the revised digital score",
+      "stanzaCount": 9,
+      "markerTokens": [
+        [
+          1,
+          1,
+          "1. ₁Save"
+        ],
+        [
+          2,
+          1,
+          "2. ₃My"
+        ],
+        [
+          3,
+          1,
+          "3. ₄The"
+        ],
+        [
+          4,
+          1,
+          "4. ₅O"
+        ],
+        [
+          6,
+          1,
+          "6. ₇It"
+        ],
+        [
+          7,
+          1,
+          "7. ₉It"
+        ],
+        [
+          8,
+          1,
+          "8. ₁₀I"
+        ],
+        [
+          9,
+          1,
+          "9. ₁₂The"
+        ],
+        [
+          1,
+          19,
+          "₂I"
+        ],
+        [
+          3,
+          19,
+          "▸ Though"
+        ],
+        [
+          4,
+          19,
+          "₆Yet"
+        ],
+        [
+          6,
+          19,
+          "₈Un"
+        ],
+        [
+          8,
+          19,
+          "₁₁When"
+        ]
+      ]
+    },
+    "70A": {
+      "title": "Make Haste, O My God, to Deliver, I Pray",
+      "tune": "DELPHINE",
+      "composer": "Hart P. Danks (1834–1903)",
+      "meter": "11 8. 11 8.",
+      "coverage": "complete",
+      "witnesses": [
+        "https://play.google.com/store/apps/details?id=org.prca.psalter"
+      ],
+      "digitalWitness": {
+        "edition": "PRCA Psalter Android 1.3.4",
+        "page": 258,
+        "sha256": "ac431741a671383655acddf5112f932fb71a96066cdea35e68de2b1396eadad0"
+      },
+      "abcSha256": "30ee75077595744a4b89e7a6b87ba7f18ec543e222912563cd1b3a168c5e2534",
+      "timedSha256": "3c6f6d8c922ca2f7c70e23c8e31e53ace69adee01195547a23195cf6bcb48b88",
+      "events": 152,
+      "timedEvents": 152,
+      "reviewInputSha256": "ffb9c24cf5474c81f4f081b5737d98ebb3790002331e44909f409a43165c799b",
+      "timedEvidence": "Exact independent SATB pitch/timing and printed-mark review against the revised digital score",
+      "stanzaCount": 4,
+      "markerTokens": [
+        [
+          1,
+          1,
+          "1. ₁Make"
+        ],
+        [
+          3,
+          1,
+          "3. ₄Let"
+        ],
+        [
+          4,
+          1,
+          "4. ₅I"
+        ],
+        [
+          1,
+          20,
+          "₂Let"
+        ],
+        [
+          2,
+          20,
+          "₃Let"
+        ]
+      ]
+    },
+    "73C": {
+      "title": "In Sweet Communion, Lord, with Thee",
+      "tune": "PRAYER (Butcher)",
+      "composer": "William U. Butcher, 1860",
+      "meter": "8 6. 8 6. (C. M.)",
+      "coverage": "partial (vv. 23–28)",
+      "witnesses": [
+        "https://play.google.com/store/apps/details?id=org.prca.psalter"
+      ],
+      "digitalWitness": {
+        "edition": "PRCA Psalter Android 1.3.4",
+        "page": 276,
+        "sha256": "184028e2350bd58bbe83c5ec0b1615206fb597b47eccfb338a41e617558e25ef"
+      },
+      "abcSha256": "d791930d6ea082678b13354cb3c00aa50e63bb2603a233a24e95f333ca5b42b2",
+      "timedSha256": "e7c2e5151138d42f238a8adba4fb9d3ee6c08ec4afb227fbdf9fa15bc07bddd9",
+      "events": 121,
+      "timedEvents": 121,
+      "reviewInputSha256": "faf20dec7bd631dd3880008f58afdab4a624bfe330e1d50a1f7250ebd6e5baf5",
+      "timedEvidence": "Exact independent SATB pitch/timing and printed-mark review against the revised digital score",
+      "stanzaCount": 5,
+      "markerTokens": [
+        [
+          1,
+          1,
+          "1. ₂₃In"
+        ],
+        [
+          2,
+          1,
+          "2. ₂₄Thy"
+        ],
+        [
+          3,
+          1,
+          "3. ₂₅Whom"
+        ],
+        [
+          4,
+          1,
+          "4. ₂₆Though"
+        ],
+        [
+          5,
+          1,
+          "5. ₂₇To"
+        ],
+        [
+          5,
+          11,
+          "₂₈’Tis"
+        ],
+        [
+          3,
+          18,
+          "▸ And,"
+        ]
+      ]
     }
   },
-  "canonicalAbcSha256": "72a7015abc4b5d551929b6f1e4d79ecfb8ac18f03f12118e24f4cbdd2fbca4b7",
-  "generatedArtifactsSha256": "b98bf9d704ffb38dfa72fa8199f4d2dd3e0804d327fbfc811c0ddfce1c94c177"
+  "canonicalAbcSha256": "8b24b9e3984f359f36cdbaed06be0096a4bbb8e02f57d70b03c1339ef783b012",
+  "generatedArtifactsSha256": "61dbf7c1a47854c76c8aca7f5b184386234706178bd4a1b6b21498e568af6cf1"
 }

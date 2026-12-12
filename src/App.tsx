@@ -23,6 +23,7 @@ import './printedHymnal.css';
 
 const AddToList = lazy(() => import('./features/collections/AddToList').then(module => ({ default: module.AddToList })));
 const CollectionsPanel = lazy(() => import('./features/collections/CollectionsPanel').then(module => ({ default: module.CollectionsPanel })));
+const BookShelf = lazy(() => import('./features/viewer/BookShelf'));
 const ServiceBooklet = lazy(() => import('./features/booklet/ServiceBooklet').then(module => ({ default: module.ServiceBooklet })));
 type Viewer = typeof import('./features/viewer/ScoreViewer').ScoreViewer;
 // Give the small notation index first place on connection-limited browsers.
@@ -735,14 +736,9 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
         </section>
         <section data-drawer-section="library" hidden={drawerSection !== 'library'}>
           <h2 data-drawer-heading tabIndex={-1}>Books &amp; my library</h2>
-          <div className="book-picker">
-            <label htmlFor="songbook-select">Current book</label>
-            <select id="songbook-select" aria-label="Select songbook" value={songbook.id} onChange={event => { void chooseSongbook(event.target.value); }}>
-              {installedSongbooks.map(installed => <option key={installed.id} value={installed.id}>{installed.displayName}</option>)}
-              {!revisedReady && !installedSongbooks.some(book => book.id === revisedPsalterBookId) && <option value={revisedPsalterBookId}>Psalter 2025 (partial)</option>}
-            </select>
-            {bookError && <p role="alert">{bookError}</p>}
-          </div>
+          {drawerOpen && drawerSection === 'library' && <Suspense fallback={<p className="notice" role="status">Loading songbooks.</p>}>
+            <BookShelf books={installedSongbooks} currentId={songbook.id} onSelect={chooseSongbook} error={bookError} />
+          </Suspense>}
           {libraryVisited && <Suspense fallback={<p className="notice" role="status">Loading saved library…</p>}>
             <CollectionsPanel showCurrentActions={false} controller={collections} currentSelection={currentSelection} songbooks={installedSongbooks} onOpen={openSavedSong} onPrint={openBooklet} />
           </Suspense>}

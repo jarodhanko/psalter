@@ -1,0 +1,97 @@
+.book-shelf {
+  --shelf-paper: var(--paper);
+  --shelf-ink: var(--ink);
+  --shelf-edge: var(--line);
+  --shelf-accent: var(--forest-light);
+  --shelf-active: color-mix(in srgb, var(--shelf-paper) 90%, var(--shelf-accent));
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-inline-size: 0;
+}
+.book-shelf legend {
+  padding: 0;
+  margin-bottom: .45rem;
+  font-size: .85rem;
+  font-weight: 750;
+}
+.book-shelf__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .5rem;
+}
+.book-shelf__choice {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  align-items: center;
+  justify-items: center;
+  min-height: 6.7rem;
+  min-width: 0;
+  gap: .24rem;
+  padding: .5rem .38rem .36rem;
+  border: 1px solid var(--shelf-edge);
+  border-radius: .4rem;
+  background: var(--shelf-paper);
+  color: var(--shelf-ink);
+  line-height: 1.2;
+  text-align: center;
+}
+.book-shelf__choice[aria-current] {
+  background: var(--shelf-active);
+  border-color: var(--shelf-accent);
+  box-shadow: inset 0 0 0 1px var(--shelf-accent);
+}
+.book-shelf__choice:focus-visible {
+  outline: 3px solid var(--shelf-accent);
+  outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .book-shelf__choice:hover { border-color: var(--shelf-accent); }
+}
+.book-shelf__title {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-size: .86rem;
+  font-weight: 750;
+}
+.book-shelf__state {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: .16rem .32rem;
+  min-height: 1rem;
+  color: var(--shelf-accent);
+  font-size: .72rem;
+  font-weight: 700;
+}
+.book-shelf__state span + span::before {
+  content: '\00b7';
+  margin-inline-end: .32rem;
+}
+.book-shelf__cover {
+  --leather: #6a2c3c;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: .15rem;
+  width: 2.24rem;
+  height: 2.84rem;
+  padding: .18rem 0 .2rem .16rem;
+  border: 1px solid #f6dfaf59;
+  border-left-width: 3px;
+  border-bottom: 3px solid #d8c7a5;
+  border-radius: .16rem .3rem .25rem .14rem;
+  color: #fff3d5;
+  background: var(--leather);
+  box-shadow: inset 0 0 0 2px #26211d29, 0 1px 2px #0004;
+  font: 700 .53rem/1 Georgia, 'Times New Roman', serif;
+  letter-spacing: .04em;
+}
+.book-shelf__cover[data-cover="indigo"] { --leather: #34446a; }
+.book-shelf__cover[data-cover="forest"] { --leather: #31574c; }
+.book-shelf__cover[data-cover="sienna"] { --leather: #7b452f; }
+.book-shelf__cover svg { width: 1.15rem; height: 1.15rem; }
+@media (forced-colors: active) {
+  .book-shelf__choice[aria-current] { border: 2px solid Highlight; }
+  .book-shelf__choice:focus-visible { outline-color: Highlight; }
+}

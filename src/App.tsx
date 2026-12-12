@@ -206,7 +206,7 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
   const libraryToggleRef = useRef<HTMLButtonElement>(null);
   const [settingsTarget, setSettingsTarget] = useState<HTMLDivElement | null>(null);
   const [drawerPlaybackTarget, setDrawerPlaybackTarget] = useState<HTMLDivElement | null>(null);
-  const [focusScoreHeading, setFocusScoreHeading] = useState(false);
+  const [focusScoreHeading, setFocusScoreHeading] = useState<'normal' | 'swipe'>();
   const scoreHeadingRef = useRef<HTMLHeadingElement>(null);
   const [actionsTarget, setActionsTarget] = useState<HTMLDivElement | null>(null);
   const [addToListOpen, setAddToListOpen] = useState(false);
@@ -282,7 +282,7 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
       setSearchError('');
       setPsalmOpen(false);
       closeDrawer(false);
-      setFocusScoreHeading(restoredSearch?.view !== 'results');
+      setFocusScoreHeading(restoredSearch?.view !== 'results' ? 'normal' : undefined);
     };
     window.addEventListener('popstate', restoreLocation);
     return () => {
@@ -293,8 +293,8 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
 
   useEffect(() => {
     if (!focusScoreHeading) return;
-    scoreHeadingRef.current?.focus();
-    setFocusScoreHeading(false);
+    scoreHeadingRef.current?.focus({ preventScroll: focusScoreHeading === 'swipe' });
+    setFocusScoreHeading(undefined);
   }, [focusScoreHeading, selectedSong.id]);
 
   useEffect(() => {
@@ -366,8 +366,8 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
   }, [query, searchIndex, songbook, listedSongs, isRevised]);
 
   const chooseSong = (song: SongbookCatalogSong, {
-    nextSongbook = songbook, settings, fromResults = false, notice, focusHeading = true,
-  }: { nextSongbook?: SongbookPackage; settings?: ViewerSettings; fromResults?: boolean; notice?: string; focusHeading?: boolean } = {}) => {
+    nextSongbook = songbook, settings, fromResults = false, notice, focusHeading = true, swipe = false,
+  }: { nextSongbook?: SongbookPackage; settings?: ViewerSettings; fromResults?: boolean; notice?: string; focusHeading?: boolean; swipe?: boolean } = {}) => {
     const previousSearch = snapshotSearch(fromResults ? song.id : undefined);
     if (previousSearch) searchSnapshots.current.set(previousSearch.key, previousSearch);
     replaceSearchSession(previousSearch);
@@ -389,9 +389,10 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
     setPsalmOpen(false);
     closeDrawer(false);
     pushLocation(nextSongbook, song, settings, nextSearch);
-    setFocusScoreHeading(focusHeading);
+    setFocusScoreHeading(focusHeading ? swipe ? 'swipe' : 'normal' : undefined);
     const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-    window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+    // A swipe must finish moving the page before the next stroke can start.
+    window.scrollTo({ top: 0, behavior: swipe ? 'instant' : prefersReducedMotion ? 'auto' : 'smooth' });
   };
 
   const openSavedSong = async (saved: SavedSongSelection) => {
@@ -421,12 +422,12 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
     }
   };
 
-  const chooseNumber = (number: number) => {
+  const chooseNumber = (number: number, swipe = false) => {
     if (!Number.isSafeInteger(number)) {
       return;
     }
     const next = songbook.getEntry(songbook.clampNumber(number))?.songs[0];
-    if (next) chooseSong(next);
+    if (next) chooseSong(next, { swipe });
   };
   const chooseRevisedSlot = (slot?: number) => {
     const destination = slot && listedSongs[slot - 1];
@@ -474,7 +475,7 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
     void import('./features/viewer/scoreSwipe').then(({ bindScoreSwipe }) => {
       if (!disposed) unbind = bindScoreSwipe(host, direction => {
         if (isRevised) return;
-        if (isPsalter) chooseNumber(selectedSong.number + direction);
+        if (isPsalter) chooseNumber(selectedSong.number + direction, true);
         else {
           const next = direction > 0 ? nextHymn : previousHymn;
           if (next) chooseSong(next);
@@ -543,7 +544,7 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
   if (booklet) return <div className="app-shell booklet-shell">
     <Suspense fallback={<p className="notice" role="status">Loading booklet preview…</p>}>
       <ServiceBooklet list={booklet} songbooks={installedSongbooks} onClose={() => {
-        setBooklet(undefined); setViewerRevision(value => value + 1); setCurrentSnapshot(undefined); setFocusScoreHeading(true);
+        setBooklet(undefined); setViewerRevision(value => value + 1); setCurrentSnapshot(undefined); setFocusScoreHeading('normal');
       }} />
     </Suspense>
   </div>;
@@ -639,7 +640,8 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
           ) : null}
         </section>
 
-        <section className="score-panel" aria-labelledby="score-title" ref={swipeHostRef}>
+        <section className="score-panel" aria-labelledby="score-title" ref={swipeHostRef}
+          data-score-swipe-pending={isPsalter && lastReadyBook.current === songbook.id ? '' : undefined}>
           <div className="song-frontmatter">
           <div className="score-heading">
             <p className="print-only">{songbook.shortName} <span className="print-selection-number">{settingCode}</span>{selectedSong.variant ? ` · ${variantLabel(selectedSong.variant)}` : ''}<span className="print-build-marker">· App v{__APP_VERSION__} · build {__APP_BUILD__}</span></p>

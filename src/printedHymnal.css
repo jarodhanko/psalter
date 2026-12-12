@@ -59,6 +59,7 @@
     text-align: center;
     font: italic 1.05rem/1.4 Georgia, serif;
   }
+  .score-panel[data-score-swipe-pending] .score-loading:not(.score-loading--overlay) { pointer-events: none; }
   [data-interface-theme="hymnal"] .score-loading { color: var(--accent-ink); }
   .preview-score-stage { position: relative; }
   .score-loading--overlay {

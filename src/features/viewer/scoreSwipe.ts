@@ -37,12 +37,22 @@ export function bindScoreSwipe(host: HTMLElement, onSwipe: (direction: number) =
     cancel();
     if (direction && dx !== undefined && Math.abs(dx) >= 80 && !hasSelection()) onSwipe(-direction);
   }
+  const onPendingSurface = (target: Element, touch: Touch) => {
+    // Source loading and renderer startup can both show a notice. Touches
+    // pass to that notice's parent, which survives when notation mounts.
+    if (!host.hasAttribute('data-score-swipe-pending')) return false;
+    return [...target.children].some(child => {
+      if (!child.matches('.score-loading:not(.score-loading--overlay)')) return false;
+      const b = child.getBoundingClientRect();
+      return touch.clientX >= b.left && touch.clientX <= b.right && touch.clientY >= b.top && touch.clientY <= b.bottom;
+    });
+  };
   const onStart = (event: TouchEvent) => {
     cancel();
     const touch = event.touches[0];
     const target = event.target;
     if (event.touches.length !== 1 || !touch || event.defaultPrevented || hasSelection()
-      || !(target instanceof Element) || !target.closest('.score-canvas, .lyrics-transcript')
+      || !(target instanceof Element) || (!target.closest('.score-canvas, .lyrics-transcript') && !onPendingSurface(target, touch))
       || target.closest('a, button, input, select, textarea, summary, [contenteditable], [role="button"]:not(.playback-selectable-head)')) return;
     gesture = { id: touch.identifier, x: touch.clientX, y: touch.clientY, direction: 0 };
     window.addEventListener('touchstart', cancel, options);

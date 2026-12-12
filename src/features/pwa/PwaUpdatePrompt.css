@@ -19,7 +19,7 @@
 }
 
 .pwa-prompt button {
-  min-height: 2.5rem;
+  min-height: 2.75rem;
   padding: 0.4rem 0.75rem;
   font: inherit;
   font-weight: 700;
@@ -31,8 +31,11 @@
 }
 
 .pwa-prompt button:disabled {
-  cursor: wait;
-  opacity: 0.75;
+  cursor: not-allowed;
+  color: #f7f4eb;
+  background: transparent;
+  border: 1px dashed currentColor;
+  opacity: 1;
 }
 
 .pwa-prompt .pwa-prompt-dismiss {
@@ -72,6 +75,12 @@
   font-weight: 700;
 }
 
+.app-version-footer button:disabled {
+  color: inherit;
+  border-style: dashed;
+  opacity: 1;
+}
+
 .app-version-footer p {
   flex-basis: 100%;
   margin: 0.25rem 0 0;
@@ -82,6 +91,67 @@
   margin-top: 0.5rem;
   font-size: 0.85rem;
   line-height: 1.4;
+}
+
+@media screen {
+  [data-interface-theme="hymnal"] .app-version-footer {
+    color: var(--sheet-ink);
+    background: transparent;
+    text-align: start;
+  }
+
+  [data-interface-theme="hymnal"] .app-version-footer button {
+    color: var(--accent-ink);
+    border-color: var(--accent-ink);
+  }
+}
+
+@media screen and (prefers-color-scheme: dark) {
+  [data-interface-theme="hymnal"] .pwa-prompt {
+    color: var(--sheet-ink);
+    background: #37302c;
+    border-color: var(--rule);
+    color-scheme: dark;
+  }
+
+  [data-interface-theme="hymnal"] .pwa-prompt .pwa-update-help {
+    color: #d3c6b8;
+  }
+
+  [data-interface-theme="hymnal"] .pwa-prompt button {
+    color: var(--cover);
+    background: var(--gilt);
+  }
+
+  [data-interface-theme="hymnal"] :is(.pwa-prompt .pwa-prompt-dismiss, .app-version-footer button) {
+    color: var(--accent-ink);
+    background: transparent;
+    border-color: #a9947f;
+  }
+
+  [data-interface-theme="hymnal"] :is(.pwa-prompt, .app-version-footer) button:disabled {
+    color: #d3c6b8;
+    background: transparent;
+    border: 1px dashed #a9947f;
+    opacity: 1;
+  }
+
+  [data-interface-theme="hymnal"] :is(.pwa-prompt, .pwa-prompt button, .app-version-footer button):focus-visible {
+    outline: 3px solid var(--accent-ink);
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+
+  /* Focus sent here by the footer should stay inside the full-width banner. */
+  [data-interface-theme="hymnal"] .pwa-prompt:focus-visible {
+    outline-offset: -4px;
+  }
+}
+
+@media screen and (forced-colors: active) {
+  [data-interface-theme="hymnal"] :is(.pwa-prompt, .pwa-prompt button, .app-version-footer button):focus-visible {
+    outline-color: Highlight;
+  }
 }
 
 @media print {

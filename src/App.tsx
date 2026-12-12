@@ -1,4 +1,4 @@
-import { FormEvent, type KeyboardEvent, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { FormEvent, type KeyboardEvent, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { SongbookCatalogSong, SongbookSearchIndex, SongbookSong, SongVoice } from './domain/songbook';
 import { listedSongbookSongs, type SongbookPackage } from './domain/songbookPackage';
 import { isRevisedSettingCode, revisedPsalterBookId, revisedSettingNumber } from './domain/revisedPsalterIdentity';
@@ -212,7 +212,8 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
   const [addToListOpen, setAddToListOpen] = useState(false);
   const [addToListFocusRequest, setAddToListFocusRequest] = useState(0);
   const [collectionNotice, setCollectionNotice] = useState('');
-  const swipeHostRef = useRef<HTMLElement>(null);
+  const [swipeHost, setSwipeHost] = useState<HTMLElement | null>(null);
+  const swipeAction = useRef<(direction: number) => void>(() => undefined);
   useEffect(() => {
     if (!libraryVisited || revisedReady) return;
     let active = true;
@@ -466,24 +467,29 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
     } else if (searchSessionRef.current?.view === 'song') returnToResults();
   };
 
+  // Keep the 1912 listener on the panel while its selected score changes.
+  // A stroke on the newly committed DOM must see the corresponding number.
+  useLayoutEffect(() => {
+    swipeAction.current = direction => {
+      if (booklet || isRevised) return;
+      if (isPsalter) chooseNumber(selectedSong.number + direction, true);
+      else {
+        const next = direction > 0 ? nextHymn : previousHymn;
+        if (next) chooseSong(next);
+      }
+    };
+  });
+  const swipeSelection = isPsalter ? undefined : viewerIdentity;
   useEffect(() => {
-    const host = swipeHostRef.current;
-    if (!host || booklet) return;
+    if (!swipeHost || booklet) return;
     let disposed = false;
     let unbind: (() => void) | undefined;
     // Gesture tracking is independent of rendering and never blocks scrolling.
     void import('./features/viewer/scoreSwipe').then(({ bindScoreSwipe }) => {
-      if (!disposed) unbind = bindScoreSwipe(host, direction => {
-        if (isRevised) return;
-        if (isPsalter) chooseNumber(selectedSong.number + direction, true);
-        else {
-          const next = direction > 0 ? nextHymn : previousHymn;
-          if (next) chooseSong(next);
-        }
-      });
+      if (!disposed) unbind = bindScoreSwipe(swipeHost, direction => swipeAction.current(direction));
     }).catch(() => undefined);
     return () => { disposed = true; unbind?.(); };
-  }, [viewerIdentity, booklet]);
+  }, [swipeHost, swipeSelection, booklet]);
 
   const entry = songbook.getEntry(selectedSong.number)!;
   const hasCurrentBookSearchIndex = !normalize(query) || searchIndex?.songbookId === songbook.id;
@@ -640,7 +646,7 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
           ) : null}
         </section>
 
-        <section className="score-panel" aria-labelledby="score-title" ref={swipeHostRef}
+        <section className="score-panel" aria-labelledby="score-title" ref={setSwipeHost}
           data-score-swipe-pending={isPsalter && lastReadyBook.current === songbook.id ? '' : undefined}>
           <div className="song-frontmatter">
           <div className="score-heading">

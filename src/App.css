@@ -147,6 +147,7 @@ button:disabled { cursor: not-allowed; opacity: 0.45; }
 .source-edition-details { margin: 0 1rem 1rem; padding: 0.7rem; border: 1px solid var(--line); border-radius: 0.45rem; font-size: 0.85rem; line-height: 1.5; }
 .source-edition-details summary { cursor: pointer; font-weight: 750; color: var(--forest-light); }
 .source-edition-details p { margin: 0.5rem 0; overflow-wrap: anywhere; }
+.source-edition-links > a { display: block; margin: .5rem 0; }
 .voice-structure-note { width: 100%; margin: 0 0 0.5rem; font-size: 0.85rem; color: var(--muted); font-weight: 400; }
 .catalog-reference { font-size: 0.8rem; color: var(--muted); }
 .visually-hidden { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
@@ -331,6 +332,13 @@ button:disabled { cursor: not-allowed; opacity: 0.45; }
 .viewer-drawer h2 { margin: 0 0 .65rem; font-size: 1.15rem; }
 .drawer-song-title { margin: 0 0 .8rem; font-family: Georgia, 'Times New Roman', serif; line-height: 1.4; overflow-wrap: anywhere; }
 .viewer-drawer .song-actions-target { display: block; margin: 0; }
+.viewer-drawer .song-actions-target > .source-edition-details { margin: .7rem 0 0; padding: 0; line-height: 1.4; }
+.viewer-drawer .source-edition-details > summary { min-height: 44px; align-content: center; padding: .35rem .75rem; }
+.viewer-drawer .source-edition-details[open] > summary { border-bottom: 1px solid var(--line); }
+.viewer-drawer .source-edition-content { padding: .3rem .75rem .55rem; }
+.viewer-drawer .source-edition-content p { margin: .35rem 0; }
+.viewer-drawer .source-edition-links { display: flex; flex-wrap: wrap; gap: 0 .85rem; }
+.viewer-drawer .source-edition-links > a { display: inline-flex; align-items: center; min-height: 44px; margin: 0; }
 .viewer-drawer .song-action-panel { padding: .85rem 0; }
 .viewer-drawer .add-to-list-panel { margin: .75rem 0; }
 .viewer-drawer .book-picker { max-width: none; }

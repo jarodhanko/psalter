@@ -729,7 +729,7 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
         {song.provenance?.licenseUrls.map((url) => <p key={url}><a href={url} target="_blank" rel="noreferrer">License: {url}</a></p>)}
       </aside>}
       {!presentationOnly && song.provenance && (printed && actionsTarget
-        ? createPortal(<EditionCredits song={song} publishedVariant={publishedVariant} />, actionsTarget)
+        ? createPortal(<EditionCredits song={song} publishedVariant={publishedVariant} inSongMenu />, actionsTarget)
         : <EditionCredits song={song} publishedVariant={publishedVariant} />)}
       {printNotes.length > 0 && <p className="source-rights-note print-only">Notes: {printNotes.join(' · ')}</p>}
       {!presentationOnly && songbook && reportIdentity && <DeferredFeature load={loadIssueReporter} label="issue reporting" key={`issue-report:${songbook.id}:${song.id}`} featureProps={{ lyricDisplayNote: [lyricDisplayNote, sopranoVoiceId && sopranoEmphasis ? 'Soprano emphasis: on.' : undefined].filter(Boolean).join('\n') || undefined, context: {

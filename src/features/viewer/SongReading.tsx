@@ -13,21 +13,27 @@ export function TuneCredits({tune, composer, catalog}: {tune: string; composer?:
   </section>;
 }
 
-export function EditionCredits({song, publishedVariant}: {song: SongbookSong; publishedVariant?: PublishedStanzaVariant}) {
-  if (!song.provenance) return null;
+export function EditionCredits({song, publishedVariant, inSongMenu}: {song: SongbookSong; publishedVariant?: PublishedStanzaVariant; inSongMenu?: boolean}) {
+  const provenance = song.provenance;
+  if (!provenance) return null;
+  const credits = provenance.credits.filter(credit => !inSongMenu || (credit.trim() !== song.tune?.trim() && credit.trim() !== song.composer?.trim()));
   return <details className="source-edition-details">
         <summary>Source edition and attribution</summary>
+        <div className="source-edition-content">
         {publishedVariant && <section aria-label="Published verse variant">
           <p>{publishedVariant.info.credits}</p>
           <p>{publishedVariant.info.rights}</p>
           {publishedVariant.info.sourceUrls.map((url, index) => <p key={url}><a href={url} target="_blank" rel="noreferrer">Verse 4 source {index + 1}</a></p>)}
           <p>The following credits describe the retained Open Hymnal source setting; verse 4 uses the published variant credited above.</p>
         </section>}
-        {typeof song.provenance.catalogRecord.title === 'string' && song.provenance.catalogRecord.title !== song.title && <p>Original catalog title: {song.provenance.catalogRecord.title}. This catalog wording may describe a different recording or arrangement.</p>}
-        {song.provenance.credits.map((credit, index) => <p key={`credit-${index}`}>{credit}</p>)}
-        {song.provenance.sourceUrls.map((url, index) => <p key={url}><a href={url} target="_blank" rel="noreferrer">Source {index + 1}</a></p>)}
-        <p>{song.provenance.territory}</p>
-        {[...song.provenance.editionNotes, ...song.provenance.changes].map((note, index) => <p key={`edition-${index}`}>{note}</p>)}
+        {typeof provenance.catalogRecord.title === 'string' && provenance.catalogRecord.title !== song.title && <p>Original catalog title: {provenance.catalogRecord.title}. This catalog wording may describe a different recording or arrangement.</p>}
+        {credits.map((credit, index) => <p key={'credit-'+index}>{credit}</p>)}
+        {provenance.sourceUrls.length > 0 && <div className="source-edition-links">
+          {provenance.sourceUrls.map((url, index) => <a key={url} href={url} target="_blank" rel="noreferrer">Source {index + 1}</a>)}
+        </div>}
+        <p>{provenance.territory}</p>
+        {[...provenance.editionNotes, ...provenance.changes].map((note, index) => <p key={'edition-'+index}>{note}</p>)}
+        </div>
       </details>;
 }
 

@@ -14,6 +14,21 @@ const scopes = [...permissions.matchAll(/(?:lyrics|music|harmony): '([^']+)'/g)]
 const stanzaRows = [...permissions.matchAll(/'(\d{2,3}[A-Z])':'[1-6–]+'/gu)].map(row=>row[1]);
 const held = new Set([...scopes,...stanzaRows]);
 assert.equal(held.size,57,'Printed rights index scope changed; rerun independent review');
+const predecessorMap = JSON.parse(await read('predecessors.json'));
+assert.equal(Object.keys(predecessorMap).length,20,'Only independently evidenced historical rows may be linked.');
+assert.equal(Object.values(predecessorMap).flat().length,21,'Historical link inventory changed');
+const legacySource = await readFile(resolve(root,'src/data/generated/legacyPsalterMetadata.ts'),'utf8');
+const legacyRows = JSON.parse(legacySource.split('SongbookCatalogSong[] = ')[1].trim().replace(/;$/,''));
+for (const [id, numbers] of Object.entries(predecessorMap)) {
+  assert.ok(held.has(id) && Array.isArray(numbers) && numbers.length > 0 && new Set(numbers).size === numbers.length,
+    'Only held rows with explicit historical entries may link.');
+  for (const number of numbers) {
+    const old = legacyRows.find(row => row.number === number && row.variant === '');
+    assert.ok(Number.isSafeInteger(number) && old?.id === 'psalter'+number &&
+      old.psalmNumber === Number(id.match(/^\d+/)?.[0]), 'Historical target is not the published primary same-Psalm setting.');
+  }
+}
+
 const manifest = JSON.parse(await read('admission.json'));
 assert.equal(manifest.edition,'independently-reviewed-digital-settings');
 assert.equal(manifest.rightsSource,'Table of Copyright Permissions, p. 688 (printed edition)');

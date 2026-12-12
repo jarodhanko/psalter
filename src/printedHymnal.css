@@ -548,6 +548,14 @@
   }
 }
 
+@media screen {
+  .older-psalter-links { padding: .5rem 1rem; color: var(--ink); }
+  .older-psalter-links p { margin: 0; font-size: .9rem; }
+  .older-psalter-links a { display: inline-flex; min-height: 44px; align-items: center; margin-inline-end: 1rem; color: var(--forest-light); font-weight: 700; }
+  [data-interface-theme="hymnal"] .older-psalter-links { color: var(--sheet-ink); }
+  [data-interface-theme="hymnal"] .older-psalter-links a { color: var(--accent-ink); }
+}
+
 @media screen and (max-width: 430px) {
   .revised-setting-picker { grid-template-columns: minmax(0, 1fr); gap: .25rem; }
 }

@@ -42,6 +42,8 @@ export interface SongbookCatalogSong extends Omit<SongMetadata, "lyrics" | "sear
   sourceEditionId?: string;
   /** A catalog-only setting with no score, lyrics, audio, or export. */
   unavailableReason?: string;
+  /** Source-listed historical links for a withheld edition, not equivalent arrangements. */
+  olderPsalterNumbers?: readonly number[];
   voiceStructure?: "melody" | "independent-parts" | "chordal-staves" | "mixed-parts";
 }
 

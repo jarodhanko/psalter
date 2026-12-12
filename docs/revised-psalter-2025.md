@@ -25,7 +25,13 @@ search, URLs, saved songs and print, not a renumbered 1912 index.
   No restricted text, melody, harmony, score assets, or synthesizer input
   are included. Withhold the entire score until each reusable component
   can be verified separately. Don't replace a withheld song with another
-  arrangement. Other setting IDs aren't in this partial catalog yet.
+  arrangement. Twenty withheld settings provide explicit references to older
+  settings in the existing book. The revised digital catalog cross-reference
+  and a second catalog source independently agree, and each destination
+  resolves to the same Psalm in OldPsalter. These older settings can have
+  different words or music; no original notation is added to the revised
+  book or newly opened for raw ABC download. Other setting IDs aren't in
+  this partial catalog yet.
 - 19C isn't included. The printed-option arrangement allows its refrain
   after the last stanza, which is not equivalent to forcing it every time.
   Future editions require a new exact evidence record and explicit reviewed

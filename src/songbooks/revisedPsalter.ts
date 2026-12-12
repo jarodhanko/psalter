@@ -1,8 +1,9 @@
-import { lyricTranscriptFromAbc } from '../data/legacyPsalterCatalog';
+import { legacyPsalterById, lyricTranscriptFromAbc } from '../data/legacyPsalterCatalog';
 import type { SongbookCatalogSong } from '../domain/songbook';
 import { validateSongbookPackage } from '../domain/songbookPackage';
 import { revisedPsalterBookId } from '../domain/revisedPsalterIdentity';
 import { restrictedRevisedSettings, revisedRightsNotice } from '../data/revisedPsalter/rights';
+import predecessors from '../data/revisedPsalter/predecessors.json';
 import { reviewedEntries, reviewedManifest } from '../data/revisedPsalter/admission';
 
 const verifiedIds = Object.keys(reviewedEntries);
@@ -16,10 +17,17 @@ const sources = import.meta.glob<string>('../data/revisedPsalter/abc/*.abc', { q
 const ids = [...verifiedIds, ...restrictedRevisedSettings];
 const songs: readonly SongbookCatalogSong[] = ids.map((id, index) => {
   const item = reviewedEntries[id];
-  return { id, number: index + 1, variant: '', catalogId: id, psalmNumber: Number(id.match(/^\d+/)?.[0]) || undefined,
+  const psalm = Number(id.match(/^\d+/)?.[0]);
+  const mapped: readonly number[] | undefined = (predecessors as Partial<Record<string, number[]>>)[id];
+  const unavailableReason = item ? undefined : revisedRightsNotice(id);
+  const olderPsalterNumbers = unavailableReason && mapped?.filter(number => {
+    const old = legacyPsalterById['psalter'+number];
+    return old?.number === number && old.variant === '' && old.psalmNumber === psalm;
+  });
+  return { id, number: index + 1, variant: '', catalogId: id, psalmNumber: psalm || undefined,
     title: item?.title ?? 'Rights-restricted setting', tune: item?.tune, composer: item?.composer,
     sourceEditionId: item ? 'revised-2025-' + id : undefined, voices: item ? voices : [],
-    ...(item ? { voiceStructure: 'independent-parts' } : { unavailableReason: revisedRightsNotice(id) }) };
+    ...(item ? { voiceStructure: 'independent-parts' } : { unavailableReason, olderPsalterNumbers: olderPsalterNumbers || undefined }) };
 });
 const catalog = songs.map(song => ({ number:song.number, songs:[song] }));
 if (sources && Object.keys(sources).sort().join() !== verifiedIds.map(id=>'../data/revisedPsalter/abc/'+id+'.abc').sort().join()) {

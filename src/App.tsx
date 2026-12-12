@@ -677,7 +677,13 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
           {selection.warning && <p className="notice" role="alert">{selection.warning}</p>}
           {selection.notice && <p className="notice" role="status">{selection.notice}</p>}
           </div>
-          {heldNotice ? <p className="notice" role="status">{heldNotice}</p> : loadedSong && ScoreViewer ? (
+          {heldNotice ? <>
+            <p className="notice" role="status">{heldNotice}</p>
+            {!selection.unavailableCode && !!selectedSong.olderPsalterNumbers?.length && <nav className="older-psalter-links screen-only" aria-label="Older Psalter settings">
+              <p>These are older settings. Their music or lyrics may differ.</p>
+              {selectedSong.olderPsalterNumbers.map(number => <a key={number} href={'/?book=psalter-1912&number='+number+'&tune=psalter'+number}>Open older Psalter #{number}</a>)}
+            </nav>}
+          </> : loadedSong && ScoreViewer ? (
               <ScoreViewer key={`${songbook.id}:${loadedSong.id}:${viewerRevision}`} song={loadedSong} songbook={songbook} initialSettings={selection.preferences
                 ? settingsForSongNavigation(selection.preferences.settings, selection.preferences.voices, loadedSong.voices) : selection.settings} onSettingsChange={captureSettings} actionsTarget={actionsTarget} drawerSettings={{ target: settingsTarget, playbackTarget: drawerPlaybackTarget, open: drawerOpen && drawerSection === 'settings', onOpen: opener => openDrawer('settings', opener) }} collectionActions={{
                 favorite, favoriteLabel: duplicateFavoriteLabel, addToListDisabled: !collections.ready || !currentSelection, favoriteDisabled,

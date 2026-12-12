@@ -1,0 +1,45 @@
+%abc-2.1
+X:121
+T:The LORD I Will at All Times Bless
+C:Benjamin C. Unseld (1843–1923)
+R:Psalm 34B; partial (vv. 1–10); EUPHEMIA; 8 6. 8 6. 8 6. 8 6. (C. M. D.)
+M:3/4
+L:1/4
+%%score (S A)(T B)
+V:S clef=treble name="Soprano"
+V:A clef=treble name="Alto"
+V:T clef=bass name="Tenor"
+V:B clef=bass name="Bass"
+K:Ab
+V:S
+c B A | E2 F | F2 E | E2 E | (F G) A | B2 c | B3 |
+w:1.~₁The LORD I will at all times bless, In praise * my mouth em-ploy;
+w:2.~₅We looked to Him and light re-ceived, A-shamed * we shall not be;
+w:3.~₈O taste and see that GOD is good To all * that seek His face;
+c B A | E2 F | F2 E | E2 E | (F A) d | c2 B | A3 |
+w:₂My soul shall in Je-ho-vah boast, The meek * shall hear with joy.
+w:₆Our hum-ble cry Je-ho-vah heard, From trou- * ble set us free.
+w:Yea, blest the man that trusts in Him, Con-fid- * ing in His grace.
+A G F | c2 c | (d G) d | c2 B | (A G) F | A2 B | c3- | c3 |
+w:₃O mag-ni-fy the LORD * with me, Let us * ex-alt His name; *
+w:₇The an-gel of the LORD * en-camps A-round * a-bout His own, *
+w:₉O fear the LORD, all ye * His saints; No want * shall bring dis-tress; *
+c B A | E2 F | F2 E | E2 E | (F A) d | c2 B | A3 |]
+w:₄When in dis-tress on Him I called, He to * my res-cue came.
+w:De-liv-ers them from all their foes, Lest they * be o-ver-thrown.
+w:₁₀The li-ons young may pine for food, The saints * all good pos-sess.
+V:A
+E D C | C2 D | D2 D | C2 E | D2 D | =D2 D | E3 |
+E D C | C2 D | D2 D | C2 E | (D F) F | E2 D | C3 |
+F F F | F2 _G | F2 F | =E2 E | F2 F | F2 F | (F3 | =E3) |
+E D C | C2 D | D2 D | C2 E | (D F) F | E2 D | C3 |]
+V:T
+A, A, A, | A,2 A, | G,2 B, | A,2 A, | (A, G,) F, | F,2 A, | G,3 |
+A, A, A, | A,2 A, | G,2 B, | A,2 A, | A,2 A, | A,2 G, | A,3 |
+C B, A, | A,2 =A, | B,2 B, | G,2 C | (C B,) A, | A,2 A, | (A,3 | G,3) |
+A, A, A, | A,2 A, | G,2 B, | A,2 A, | A,2 A, | A,2 G, | A,3 |]
+V:B
+A,, A,, A,, | A,,2 A,, | B,,2 G,, | A,,2 C, | D,2 D, | B,,2 B,, | E,3 |
+A,, A,, A,, | A,,2 A,, | B,,2 G,, | A,,2 C, | D,2 D, | E,2 E, | A,,3 |
+F, F, F, | F,2 E, | D,2 B,, | C,2 C, | F,2 F, | F,2 D, | C,3- | C,3 |
+A,, A,, A,, | A,,2 A,, | B,,2 G,, | A,,2 C, | D,2 D, | E,2 E, | A,,3 |]

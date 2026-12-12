@@ -1,0 +1,24 @@
+%abc-2.1
+X:33
+T:Jehovah from His Throne on High
+C:Matthäus Greiter’s Strassburger Kirchenamt, 1525
+R:Psalm 33C; partial (vv. 13–22); OLD 113TH; 8 8 6. 8 8 6.
+M:2/4
+L:1/8
+%%score (S A)(T B)
+V:S clef=treble name="Soprano"
+V:A clef=treble name="Alto"
+V:T clef=bass name="Tenor"
+V:B clef=bass name="Bass"
+K:Eb
+V:S
+E4 | E2 F2 | G2 E2 | G2 A2 | B4 | B4 | A2 G2 | F2 E2 | G2 A2 | B4 | c4 | B2 A2 | G2 E2 | (F4 | E4) | e4 | e2 e2 | d2 B2 | c2 c2 | B4 | e4 | e2 e2 | d2 B2 | c2 c2 | B4 | E4 | F2 G2 | A2 G2 | (F4 | E4) |]
+w:1.~₁₃fJe-ho-vah from His throne on high Looks down with clear and search-ing eye On all that dwell be-low; * ₁₅And He that fash-ioned heart and mind Looks ev-er down on all man-kind, The works of men to know. *
+w:2.~₁₆Not hu-man strength or might-y hosts, ₁₇Not charg-ing steeds or war-like boasts Can save from o-ver-throw; * ₁₈fBut GOD will save from death and shame All those who fear and trust His name, And they no want shall know. *
+w:3.~₂₀fOur hope is on Je-ho-vah stayed, In Him our hearts are joy-ful made, Our help and shield is He; * Our trust is in His ho-ly name, ₂₂Thy mer-cy, LORD, in faith we claim, As we have hoped in Thee. *
+V:A
+B,4 | C2 D2 | E2 B,2 | E2 E2 | D4 | E4 | E2 E2 | D2 E2 | B,2 E2 | D4 | E4 | D2 C2 | B,2 E2 | (E2 D2 | E4) | G4 | G2 E2 | F2 F2 | G2 F2 | D4 | E4 | G2 E2 | F2 G2 | G2 FE | D4 | C4 | D2 E2 | E2 E2 | (E2 D2 | E4) |]
+V:T
+G,4 | G,2 B,2 | B,2 B,2 | B,2 E,2 | F,4 | G,4 | A,2 B,2 | A,2 B,2 | G,2 E,2 | F,4 | A,4 | F,2 E,2 | E,2 G,2 | (B,4 | G,4) | B,4 | B,2 B,2 | B,2 B,2 | B,2 =A,2 | B,4 | B,4 | B,2 B,2 | B,2 D2 | CB, =A,2 | B,4 | G,4 | B,2 B,2 | C2 B,2 | (B,4 | G,4) |]
+V:B
+E,4 | C,2 B,,2 | E,2 G,2 | E,2 C,2 | B,,4 | E,4 | C,2 E,2 | F,2 G,2 | E,2 C,2 | B,,4 | A,,4 | B,,2 C,2 | E,2 C,2 | (B,,4 | E,4) | E,4 | E,2 G,2 | B,2 D,2 | E,2 F,2 | B,4 | G,4 | E,2 G,2 | B,2 G,2 | E,2 F,2 | B,,4 | C,4 | B,,2 E,2 | A,,2 E,2 | (B,,4 | E,4) |]

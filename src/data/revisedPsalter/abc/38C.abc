@@ -1,0 +1,33 @@
+%abc-2.1
+X:139
+T:LORD, in Thee Am I Confiding
+C:Lowell Mason, 1833
+R:Psalm 38C; partial (vv. 15–22); MOUNT VERNON; 8 7. 8 7.
+M:4/4
+L:1/4
+%%score (S A)(T B)
+V:S clef=treble name="Soprano"
+V:A clef=treble name="Alto"
+V:T clef=bass name="Tenor"
+V:B clef=bass name="Bass"
+K:C
+V:S
+E E G E | F A A G | c E E D/2E/2 | F E D2 |
+w:1.~₁₅LORD, in Thee am I con-fid-ing; Thou wilt an-swer * when I call,
+w:2.~₁₇I am prone to halt and stum-ble, Grief and sor-row * dwell with-in,
+w:3.~₁₉Foes a-bout my soul are clos-ing, Full of ha-tred, * false and strong;
+w:4.~₂₁LORD, my God, do not for-sake me, Let me know that * Thou art near,
+G G e c | A c A G | G e d c | A G E2 |]
+w:₁₆Lest my foes, the good de-rid-ing, Tri-umph in Thy ser-vant’s fall.
+w:₁₈Shame and guilt my spir-it hum-ble, I am sor-ry for my sin.
+w:₂₀Choos-ing good, I find op-pos-ing All who love and do the wrong.
+w:₂₂Un-der Thy pro-tec-tion take me, As my Sav-iour now ap-pear.
+V:A
+C C E C | C F F E | E C C B,/2C/2 | D C B,2 |
+E E G E | F A F E | E G F E | F D/2B,/2 C2 |]
+V:T
+G, G, C G, | A, C C C | G, G, G, G, | G, G, G,2 |
+G, C C C | C C C C | C G, B, C | C B,/2G,/2 G,2 |]
+V:B
+C, C, C, C, | C, C, C, C, | C, E, G, G, | G, G, G,2 |
+C, C, C, C, | F, F, C, C, | C, C, G,, A,, | F,, G,, C,2 |]

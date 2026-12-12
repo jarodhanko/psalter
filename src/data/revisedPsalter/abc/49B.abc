@@ -1,0 +1,26 @@
+%abc-2.1
+X:180
+T:Hear This, All Ye People, Hear
+C:Calvin S. Harrington (1826–1886)
+R:Psalm 49B; partial (vv. 1–9); FISK; 7 7. 7 7.
+M:3/4
+L:1/4
+%%score (S A)(T B)
+V:S clef=treble name="Soprano"
+V:A clef=treble name="Alto"
+V:T clef=bass name="Tenor"
+V:B clef=bass name="Bass"
+K:Eb
+V:S
+(B c) B | (G A) G | (F E) F | G3 | (B c) B | (G A) G | (F C) D | E3 | (F B) A | (G e) d | (c B) =A | B3 | (B c) B | (G A) G | (F C) D | E3 |]
+w:1.~₁Hear * this, all * ye peo- * ple, hear, Earth’s * in-hab- * it-ants, * give ear; ₂All * of high * and low * de-gree, Rich * and poor, * give heed * to me.
+w:2.~₃Truth * with all * my heart * I seek, And * my mouth * shall wis- * dom speak; ₄Heark- * en while * in lyr- * ic strain I * make hid- * den wis- * dom plain.
+w:3.~₅Why * should I * to fear * give way When * I ▸~see * the e- * vil day, When * with wick- * ed-▸~ness * my foes Shall * sur-round * me and * op-pose?
+w:4.~₆They * that trust * in treas- * ured gold, Though * they boast * of wealth * un-told, ₇None * can bid * his broth- * er live, None * to God * a ran- * som give.
+w:5.~₉If * from death * one would * be free And * cor-rup- * tion nev- * er see, ₈Cost- * ly is * life’s ran- * som price, Far * be-yond * all sac- * ri-fice.
+V:A
+E2 E | E2 E | (D C) D | E3 | E2 E | E2 E | C2 B, | B,3 | D2 F | (E G) F | (E D) E | D3 | E2 E | E2 E | C2 B, | B,3 |]
+V:T
+(G, A,) G, | (B, C) B, | B,2 B, | B,3 | (G, A,) G, | (B, C) B, | A,2 A, | G,3 | F,2 B, | (B, C) =B, | (C D) C | (B,2 A,) | (G, A,) G, | (B, C) B, | A,2 A, | G,3 |]
+V:B
+E,2 E, | E,2 E, | B,,2 B,, | E,3 | E,2 E, | E,2 E, | A,,2 B,, | E,3 | B,,2 D, | (E, C,) D, | (E, F,) F, | B,,3 | E,2 E, | E,2 E, | A,,2 B,, | E,3 |]

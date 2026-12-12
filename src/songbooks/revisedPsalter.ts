@@ -38,7 +38,7 @@ export const revisedPsalter = validateSongbookPackage({
   id: revisedPsalterBookId,
   displayName: 'Psalter 2025 (partial)',
   shortName: 'Psalter 2025',
-  manifest: { packageId: revisedPsalterBookId, schemaVersion: 1, corpusVersion: 'revised-2025-reviewed-4',
+  manifest: { packageId: revisedPsalterBookId, schemaVersion: 1, corpusVersion: 'revised-2025-reviewed-5',
     releaseVersion: __APP_VERSION__, canonicalCount: ids.length, arrangementCount: ids.length, ...reviewedManifest },
   catalog, songs, range: { first:1, last:ids.length },
   getEntry: number => catalog[number-1],

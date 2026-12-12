@@ -1,0 +1,24 @@
+%abc-2.1
+X:145
+T:Thy Tender Mercies, O My LORD
+C:W. Irving Hartshorn
+R:Psalm 40C; partial (vv. 11–17); RUTH; 8 6. 8 6. 8 6. 8 6. (C. M. D.)
+M:6/8
+L:1/8
+%%score (S A)(T B)
+V:S clef=treble name="Soprano"
+V:A clef=treble name="Alto"
+V:T clef=bass name="Tenor"
+V:B clef=bass name="Bass"
+K:Ab
+V:S
+E | c=B c d2 c | c2 B A2 A | AG F E2 c | B3-B2 E | c=B c d2 c | c2 B A2 F | E2 E EF G | A3-A2 A | A2 A G2 G | F2 =E F2 F | E2 E A2 c | B3-B2 d | c=B c d2 c | c2 B A2 F | E2 E EF G | A3-A2 |]
+w:1.~₁₁Thy ten- * der mer-cies, O my LORD, With-hold * not, I im-plore; * But let * Thy kind-ness and Thy truth Pre-serve me ev- * er-more. * ₁₂For count-less ills have com-passed me, My sin-ful deeds a-rise; * Yea, they * have o-ver-tak-en me; I dare not raise * my eyes. *
+w:2.~My sins * are more than I can count, My heart * has failed for grief; * ₁₃Be pleased, * O LORD, to res-cue me, O haste to my * re-lief. * ₁₄Be those who seek to hurt my soul Dis-mayed and put to flight, * ₁₅And they * them-selves be put to shame Who in my woe * de-light. *
+w:3.~₁₆Let all * who seek Thee now re-joice, Yea, glad * in Thee a-bide, * And, lov- * ing Thy sal-va-tion, say, The LORD be mag- * ni-fied. * ₁₇My low-ly state and bit-ter need The Lord has not for-got; * Thou art * my Sav-iour and my help, Come, Lord, and tar- * ry not. *
+V:A
+C | E=D E F2 E | E2 D C2 E | FE D E2 E | E3-E2 E | E=D E F2 E | E2 D C2 D | CB, C D2 D | C3-C2 E | F2 F =E2 E | F2 D D2 D | C2 C E2 E | E3-E2 E | E=D E F2 E | E2 D C2 D | CB, C D2 D | C3-C2 |]
+V:T
+A, | A,2 A, A,2 A, | A,2 G, A,2 A, | A,2 A, A,2 A, | G,3-G,2 G, | A,2 A, A,2 A, | A,2 G, A,2 A, | A,G, A, B,2 B, | A,3-A,2 C | C2 C C2 B, | A,2 A, A,2 A, | A,2 A, C2 A, | G,3-G,2 G, | A,2 A, A,2 A, | A,2 G, A,2 A, | A,G, A, B,2 B, | A,3-A,2 |]
+V:B
+A,, | A,,2 A,, A,,2 A,, | E,2 E, F,2 C, | D,2 D, C,2 A,, | E,3-E,2 E, | A,,2 A,, A,,2 A,, | E,2 E, F,2 D, | E,2 E, E,2 E, | A,,3-A,,2 A, | F,2 F, C,2 C, | D,2 D, D,2 D, | A,,2 A,, A,,2 A,, | E,3-E,2 E, | A,,2 A,, A,,2 A,, | E,2 E, F,2 D, | E,2 E, E,2 E, | A,,3-A,,2 |]

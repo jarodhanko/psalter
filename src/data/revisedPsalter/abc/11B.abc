@@ -1,0 +1,39 @@
+%abc-2.1
+X:30
+T:My Trust Is in the LORD
+C:William Daman, 1579
+R:Psalm 11B; complete; SOUTHWELL; 6 6. 8 6. (S. M.)
+M:none
+L:1/4
+%%score (S A)(T B)
+V:S clef=treble name="Soprano"
+V:A clef=treble name="Alto"
+V:T clef=bass name="Tenor"
+V:B clef=bass name="Bass"
+K:Em
+V:S
+E2 G G F F E2 | E2 G G A A B2 |
+w:1.~₁My trust is in the LORD; How can you say to me,
+w:2.~₂Lo, sin-ners bend the bow; On string they fit the dart,
+w:3.~₃What can the right-eous do? What can for them a-vail,
+w:4.~₄The LORD in heav-en dwells. His tem-ple is on high:
+w:5.~₅The LORD the right-eous tries: But those that wick-ed be,
+w:6.~₆Fire, brim-stone, snares, and storms On sin-ners He shall rain;
+w:7.~₇For the most right-eous LORD De-lights in right-eous-ness;
+B2 d d c c B B A2 | B2 A G F F E2 |]
+w:A-way with speed and like a bird To your high moun-tain flee?
+w:That they un-seen may shoot at those Who up-right are in heart.
+w:If the foun-da-tions be de-stroyed And all they built on fail?
+w:His eyes be-hold the sons of men; Yea, them His eye-lids try.
+w:And him who lov-eth vi-o-lence, His soul ab-hor-reth He.
+w:This is the por-tion of their cup, The cup which they shall drain.
+w:And with His gra-cious coun-te-nance The up-right He will bless.
+V:A
+B,2 B, E E ^D B,2 | B,2 B, D E D D2 |
+G2 G F E D D D D2 | G2 E E E ^D B,2 |]
+V:T
+G,2 G, G, C B, G,2 | G,2 G, G, G, F, G,2 |
+G,2 A, A, G, A, G, G, F,2 | D2 C B, B, B,/A,/ G,2 |]
+V:B
+E,2 E, C, A,, B,, E,2 | E,2 E, B,, C, D, G,,2 |
+E,2 D, D, E, F, G, B,, D,2 | G,,2 A,, E, B,, B,, E,2 |]

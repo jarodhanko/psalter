@@ -965,8 +965,657 @@
           "₇Deep"
         ]
       ]
+    },
+    "11B": {
+      "title": "My Trust Is in the LORD",
+      "tune": "SOUTHWELL",
+      "composer": "William Daman, 1579",
+      "meter": "6 6. 8 6. (S. M.)",
+      "coverage": "complete",
+      "witnesses": [
+        "https://play.google.com/store/apps/details?id=org.prca.psalter"
+      ],
+      "digitalWitness": {
+        "edition": "PRCA Psalter Android 1.3.4",
+        "page": 30,
+        "sha256": "4add2fd1d40a80a3ea7eb5d69b85103bd0fcdd8e7c5528eb9bdd6993dd50b796"
+      },
+      "abcSha256": "0b68b7c9fdfcf15003e08022d8eb81dcb53f0762da1f348bf1b6ce3f69fc424e",
+      "timedSha256": "6d5dae21bcfa1cbd25379cd091ed5777c1efa879fc53ede14f51a6a6aa82e06b",
+      "events": 105,
+      "timedEvents": 105,
+      "reviewInputSha256": "df4b09e59fe523a3cc769d0cffcfaf12a1c2715fbb935dd79f83072165a5bd42",
+      "timedEvidence": "Exact reviewed SATB pitch/timing and printed-mark check against the revised digital score",
+      "stanzaCount": 7,
+      "markerTokens": [
+        [
+          1,
+          1,
+          "1. ₁My"
+        ],
+        [
+          2,
+          1,
+          "2. ₂Lo,"
+        ],
+        [
+          3,
+          1,
+          "3. ₃What"
+        ],
+        [
+          4,
+          1,
+          "4. ₄The"
+        ],
+        [
+          5,
+          1,
+          "5. ₅The"
+        ],
+        [
+          6,
+          1,
+          "6. ₆Fire,"
+        ],
+        [
+          7,
+          1,
+          "7. ₇For"
+        ]
+      ]
+    },
+    "33C": {
+      "title": "Jehovah from His Throne on High",
+      "tune": "OLD 113TH",
+      "composer": "Matthäus Greiter’s Strassburger Kirchenamt, 1525",
+      "meter": "8 8 6. 8 8 6.",
+      "coverage": "partial (vv. 13–22)",
+      "witnesses": [
+        "https://play.google.com/store/apps/details?id=org.prca.psalter"
+      ],
+      "digitalWitness": {
+        "edition": "PRCA Psalter Android 1.3.4",
+        "page": 118,
+        "sha256": "c9678112408eb429337169aa8c3384dbd77c2a50180409a934f4faad6d856b12"
+      },
+      "abcSha256": "a0a3de928f77d0d949b5a2cba1056811d41720c1f2e40c7f194cf927732a89ef",
+      "timedSha256": "b2565360bab710f30b8c430014492098a0964074a2ed222ace879c45ce9c3061",
+      "events": 188,
+      "timedEvents": 188,
+      "reviewInputSha256": "aa460a95785049470594129d14445781a9330660058816f020c06864706ecaad",
+      "timedEvidence": "Exact reviewed SATB pitch/timing and printed-mark check against the revised digital score",
+      "historicalReference": 87,
+      "stanzaCount": 3,
+      "markerTokens": [
+        [
+          1,
+          1,
+          "1. ₁₃fJe"
+        ],
+        [
+          2,
+          1,
+          "2. ₁₆Not"
+        ],
+        [
+          3,
+          1,
+          "3. ₂₀fOur"
+        ],
+        [
+          2,
+          9,
+          "₁₇Not"
+        ],
+        [
+          1,
+          24,
+          "₁₅And"
+        ],
+        [
+          2,
+          24,
+          "₁₈fBut"
+        ],
+        [
+          3,
+          32,
+          "₂₂Thy"
+        ]
+      ]
+    },
+    "34B": {
+      "title": "The LORD I Will at All Times Bless",
+      "tune": "EUPHEMIA",
+      "composer": "Benjamin C. Unseld (1843–1923)",
+      "meter": "8 6. 8 6. 8 6. 8 6. (C. M. D.)",
+      "coverage": "partial (vv. 1–10)",
+      "witnesses": [
+        "https://play.google.com/store/apps/details?id=org.prca.psalter"
+      ],
+      "digitalWitness": {
+        "edition": "PRCA Psalter Android 1.3.4",
+        "page": 121,
+        "sha256": "aea8cc4f338bff51ea1e375283541683ed2a0c5fd49dc9d3246b2bcc0021c857"
+      },
+      "abcSha256": "782110bd20564a4bca2a6353a9d8bf7575284cd9c501b8e815916414bcead47e",
+      "timedSha256": "c7608e2a60f4c46a0105a5016f927bfa7c52421bc0a5dd1f0644e0f3ea3f5c6a",
+      "events": 237,
+      "timedEvents": 235,
+      "reviewInputSha256": "17a038ba69f88545266a38329427ad8c257ce2afcf407cd9f157c03ac9901fbf",
+      "timedEvidence": "Exact reviewed SATB pitch/timing and printed-mark check against the revised digital score",
+      "historicalReference": 88,
+      "stanzaCount": 3,
+      "markerTokens": [
+        [
+          1,
+          1,
+          "1. ₁The"
+        ],
+        [
+          2,
+          1,
+          "2. ₅We"
+        ],
+        [
+          3,
+          1,
+          "3. ₈O"
+        ],
+        [
+          1,
+          16,
+          "₂My"
+        ],
+        [
+          2,
+          16,
+          "₆Our"
+        ],
+        [
+          1,
+          31,
+          "₃O"
+        ],
+        [
+          2,
+          31,
+          "₇The"
+        ],
+        [
+          3,
+          31,
+          "₉O"
+        ],
+        [
+          1,
+          48,
+          "₄When"
+        ],
+        [
+          3,
+          48,
+          "₁₀The"
+        ]
+      ]
+    },
+    "38C": {
+      "title": "LORD, in Thee Am I Confiding",
+      "tune": "MOUNT VERNON",
+      "composer": "Lowell Mason, 1833",
+      "meter": "8 7. 8 7.",
+      "coverage": "partial (vv. 15–22)",
+      "witnesses": [
+        "https://play.google.com/store/apps/details?id=org.prca.psalter"
+      ],
+      "digitalWitness": {
+        "edition": "PRCA Psalter Android 1.3.4",
+        "page": 139,
+        "sha256": "b8654c7ab16f8ccb59b7f22923c86e1d2687da23cb93e82bfdc21b2ca0316043"
+      },
+      "abcSha256": "654c5d6804c47c468f76eb8bce1de833bba1cb523c7a9e9191d308dc851619ec",
+      "timedSha256": "54c6463fd5f635ff23baa16b2dfccd812eb763d7a0b77fc53ff9cc9027265a17",
+      "events": 124,
+      "timedEvents": 124,
+      "reviewInputSha256": "66308ba2b6c6ba3ea0d3c976729238ca9505bc46ea40eff6ff2058d97a154b78",
+      "timedEvidence": "Exact reviewed SATB pitch/timing and printed-mark check against the revised digital score",
+      "stanzaCount": 4,
+      "markerTokens": [
+        [
+          1,
+          1,
+          "1. ₁₅LORD,"
+        ],
+        [
+          2,
+          1,
+          "2. ₁₇I"
+        ],
+        [
+          3,
+          1,
+          "3. ₁₉Foes"
+        ],
+        [
+          4,
+          1,
+          "4. ₂₁LORD,"
+        ],
+        [
+          1,
+          17,
+          "₁₆Lest"
+        ],
+        [
+          2,
+          17,
+          "₁₈Shame"
+        ],
+        [
+          3,
+          17,
+          "₂₀Choos"
+        ],
+        [
+          4,
+          17,
+          "₂₂Un"
+        ]
+      ]
+    },
+    "40C": {
+      "title": "Thy Tender Mercies, O My LORD",
+      "tune": "RUTH",
+      "composer": "W. Irving Hartshorn",
+      "meter": "8 6. 8 6. 8 6. 8 6. (C. M. D.)",
+      "coverage": "partial (vv. 11–17)",
+      "witnesses": [
+        "https://play.google.com/store/apps/details?id=org.prca.psalter"
+      ],
+      "digitalWitness": {
+        "edition": "PRCA Psalter Android 1.3.4",
+        "page": 145,
+        "sha256": "66c7d3c258b04b5bfb03cddb55d297ccc50976e83b329cbb49ad4b1a8f166705"
+      },
+      "abcSha256": "aa0d34f618b98bff3be8167df1891f2bf8da4ea4e04a953b71c181c46e986456",
+      "timedSha256": "9e2f6513cd31cd66d40fde647f50eca2088e37047a02c402b5c3446ed1ffa0c9",
+      "events": 254,
+      "timedEvents": 238,
+      "reviewInputSha256": "49b9a9ee87043e9c083fbcd2f646b3a924f88eca99e9c424563aa4400760b8c6",
+      "timedEvidence": "Exact reviewed SATB pitch/timing and printed-mark check against the revised digital score",
+      "historicalReference": 110,
+      "stanzaCount": 3,
+      "markerTokens": [
+        [
+          1,
+          1,
+          "1. ₁₁Thy"
+        ],
+        [
+          3,
+          1,
+          "3. ₁₆Let"
+        ],
+        [
+          2,
+          18,
+          "₁₃Be"
+        ],
+        [
+          1,
+          35,
+          "₁₂For"
+        ],
+        [
+          2,
+          35,
+          "₁₄Be"
+        ],
+        [
+          3,
+          35,
+          "₁₇My"
+        ],
+        [
+          2,
+          50,
+          "₁₅And"
+        ]
+      ]
+    },
+    "40D": {
+      "title": "I Waited for the LORD Most High",
+      "tune": "DUNSTAN",
+      "composer": "Joseph Barnby, 1883",
+      "meter": "8 8. 8 6. 8 6.",
+      "coverage": "partial (vv. 1–9)",
+      "witnesses": [
+        "https://play.google.com/store/apps/details?id=org.prca.psalter"
+      ],
+      "digitalWitness": {
+        "edition": "PRCA Psalter Android 1.3.4",
+        "page": 146,
+        "sha256": "ff5d76db84071f343675aa4f69ac34d7765f36715c24f3f2d1c11fe72d445ff5"
+      },
+      "abcSha256": "f933b4f5542f4628368628327d70fc7d4e30a6d0d6fc8a366ac3ce1fab1776d7",
+      "timedSha256": "886763cb6b1b8f88ad29c8c05b64d5e9bb56c36becf77884c7287e486c656df3",
+      "events": 179,
+      "timedEvents": 179,
+      "reviewInputSha256": "a945fdb994a8fdc82ce3888c7b2fedfee86bf892c9d535903e09fa17be5120a0",
+      "timedEvidence": "Exact reviewed SATB pitch/timing and printed-mark check against the revised digital score",
+      "stanzaCount": 4,
+      "markerTokens": [
+        [
+          1,
+          1,
+          "1. ₁I"
+        ],
+        [
+          2,
+          1,
+          "2. ₃A"
+        ],
+        [
+          3,
+          1,
+          "3. ₅O"
+        ],
+        [
+          4,
+          1,
+          "4. ₆Not"
+        ],
+        [
+          1,
+          17,
+          "₂He"
+        ],
+        [
+          4,
+          25,
+          "₈Thy"
+        ],
+        [
+          2,
+          31,
+          "₄And"
+        ],
+        [
+          4,
+          31,
+          "₇I"
+        ],
+        [
+          4,
+          39,
+          "₉Glad"
+        ]
+      ]
+    },
+    "42C": {
+      "title": "As Pants the Hart",
+      "tune": "SANDRINGHAM [O PERFECT LOVE]",
+      "composer": "Joseph Barnby, 1889",
+      "meter": "11 10. 11 10.",
+      "coverage": "partial (vv. 1–2, 6–8, 11)",
+      "witnesses": [
+        "https://play.google.com/store/apps/details?id=org.prca.psalter"
+      ],
+      "digitalWitness": {
+        "edition": "PRCA Psalter Android 1.3.4",
+        "page": 156,
+        "sha256": "22c2ee24fa4524492146f1459e96fe62ce5562647e84a3d890f0ba51a9910fef"
+      },
+      "abcSha256": "0d667511817c8711131a5b7787b7169af41b326980c701a692f9c1ac6ae9e518",
+      "timedSha256": "8b48519958ed1853619bccdf43a00275354d371c2ded2eb6fc346060cab55d8a",
+      "events": 168,
+      "timedEvents": 168,
+      "reviewInputSha256": "a4f59029c0fe7e5d9e203ceacd67b0500f96c03697dfa15c62a8cdf718c28e4e",
+      "timedEvidence": "Exact reviewed SATB pitch/timing and printed-mark check against the revised digital score",
+      "stanzaCount": 4,
+      "markerTokens": [
+        [
+          1,
+          1,
+          "1. ₁As"
+        ],
+        [
+          2,
+          1,
+          "2. ₆O"
+        ],
+        [
+          3,
+          1,
+          "3. ₈Thou"
+        ],
+        [
+          4,
+          1,
+          "4. ₁₁Why,"
+        ],
+        [
+          1,
+          22,
+          "₂I"
+        ],
+        [
+          2,
+          22,
+          "₇Deep"
+        ]
+      ]
+    },
+    "49B": {
+      "title": "Hear This, All Ye People, Hear",
+      "tune": "FISK",
+      "composer": "Calvin S. Harrington (1826–1886)",
+      "meter": "7 7. 7 7.",
+      "coverage": "partial (vv. 1–9)",
+      "witnesses": [
+        "https://play.google.com/store/apps/details?id=org.prca.psalter"
+      ],
+      "digitalWitness": {
+        "edition": "PRCA Psalter Android 1.3.4",
+        "page": 180,
+        "sha256": "1a6e5699e96e3c05fcb82e4e5c6fea820819587fc80cdc379485ebec90640ce9"
+      },
+      "abcSha256": "f0f92e2fd436aa2dfbd35bbaa6d91d72b1414f7f6e81720ab2921c436667fc3d",
+      "timedSha256": "4e69a54a6d869722decdfa5af2c5a1f9a7d65a3400be1212d4ffb775de339f8c",
+      "events": 138,
+      "timedEvents": 138,
+      "reviewInputSha256": "b6227ed55d5ecef94b2e866da2ad4b5ae64e83e0ea566d17875aa0c989ffeb0f",
+      "timedEvidence": "Exact reviewed SATB pitch/timing and printed-mark check against the revised digital score",
+      "historicalReference": 135,
+      "stanzaCount": 5,
+      "markerTokens": [
+        [
+          1,
+          1,
+          "1. ₁Hear"
+        ],
+        [
+          2,
+          1,
+          "2. ₃Truth"
+        ],
+        [
+          3,
+          1,
+          "3. ₅Why"
+        ],
+        [
+          4,
+          1,
+          "4. ₆They"
+        ],
+        [
+          5,
+          1,
+          "5. ₉If"
+        ],
+        [
+          3,
+          14,
+          "▸ see"
+        ],
+        [
+          1,
+          21,
+          "₂All"
+        ],
+        [
+          2,
+          21,
+          "₄Heark"
+        ],
+        [
+          4,
+          21,
+          "₇None"
+        ],
+        [
+          5,
+          21,
+          "₈Cost"
+        ],
+        [
+          3,
+          27,
+          "▸ ness"
+        ]
+      ]
+    },
+    "51B": {
+      "title": "God Be Merciful to Me",
+      "tune": "AJALON",
+      "composer": "Richard Redhead, 1853",
+      "meter": "7 7. 7 7. 7 7.",
+      "coverage": "partial (vv. 1–9)",
+      "witnesses": [
+        "https://play.google.com/store/apps/details?id=org.prca.psalter"
+      ],
+      "digitalWitness": {
+        "edition": "PRCA Psalter Android 1.3.4",
+        "page": 190,
+        "sha256": "f55444ec355c408addcb92cee6a41ae183533e73fdb0af0fffc1c2f0f9117d24"
+      },
+      "abcSha256": "b9e7c92911b9f8347e4de9d54c39a0ca5a9aedf131008ced50e68337b130caed",
+      "timedSha256": "a1fa2f51681bc09e1587d3afb8ed86c8bb958b91c0f409cc251ff331c00800b9",
+      "events": 169,
+      "timedEvents": 169,
+      "reviewInputSha256": "94f7a053349483a3c61fb41c8f2893305493511436d23d46e7c0615a58a0627f",
+      "timedEvidence": "Exact reviewed SATB pitch/timing and printed-mark check against the revised digital score",
+      "stanzaCount": 4,
+      "markerTokens": [
+        [
+          1,
+          1,
+          "1. ₁God"
+        ],
+        [
+          2,
+          1,
+          "2. ₃My"
+        ],
+        [
+          3,
+          1,
+          "3. ₅I"
+        ],
+        [
+          4,
+          1,
+          "4. ₈Bro"
+        ],
+        [
+          2,
+          15,
+          "₄I"
+        ],
+        [
+          3,
+          22,
+          "₆Teach"
+        ],
+        [
+          1,
+          29,
+          "₂Wash"
+        ],
+        [
+          3,
+          29,
+          "₇Make"
+        ],
+        [
+          4,
+          29,
+          "₉From"
+        ]
+      ]
+    },
+    "54B": {
+      "title": "O Save Me by Thy Name",
+      "tune": "CAPELLO",
+      "composer": "Lowell Mason (1792–1872)",
+      "meter": "6 6. 8 6. (S. M.)",
+      "coverage": "complete",
+      "witnesses": [
+        "https://play.google.com/store/apps/details?id=org.prca.psalter"
+      ],
+      "digitalWitness": {
+        "edition": "PRCA Psalter Android 1.3.4",
+        "page": 198,
+        "sha256": "eed0ea04a30beff93ae4b8c05f8c17ce40c981908ec14e51b88d5982a722f167"
+      },
+      "abcSha256": "46feca7804d7dbe1c9dbb3ffe5a18af2751033c68ba874b0a64717041801bafb",
+      "timedSha256": "cfda4088e813fc6a61d9d13f28704bbecc49ad48e7fbbaeaa7f3d98bedd05552",
+      "events": 104,
+      "timedEvents": 104,
+      "reviewInputSha256": "d1ce03b33fc9a52b4cba6cd891844c88a9fc633f3d871b27d9bfaa893d16470f",
+      "timedEvidence": "Exact reviewed SATB pitch/timing and printed-mark check against the revised digital score",
+      "stanzaCount": 5,
+      "markerTokens": [
+        [
+          1,
+          1,
+          "1. ₁O"
+        ],
+        [
+          2,
+          1,
+          "2. ₃Strong"
+        ],
+        [
+          3,
+          1,
+          "3. ₄Lo,"
+        ],
+        [
+          4,
+          1,
+          "4. ₆My"
+        ],
+        [
+          5,
+          1,
+          "5. ₇From"
+        ],
+        [
+          1,
+          13,
+          "₂O"
+        ],
+        [
+          3,
+          13,
+          "▸ ₅He"
+        ]
+      ]
     }
   },
-  "canonicalAbcSha256": "648292a471b5def99dfbf13f0ec3753c06e5f079d08747cd896c1f9616b75744",
-  "generatedArtifactsSha256": "988eb4ba1031cdaf0a8d39f7be7b430ec63ec08764027fca737f6365a897c0f8"
+  "canonicalAbcSha256": "72a7015abc4b5d551929b6f1e4d79ecfb8ac18f03f12118e24f4cbdd2fbca4b7",
+  "generatedArtifactsSha256": "b98bf9d704ffb38dfa72fa8199f4d2dd3e0804d327fbfc811c0ddfce1c94c177"
 }

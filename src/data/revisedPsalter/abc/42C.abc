@@ -1,0 +1,49 @@
+%abc-2.1
+X:156
+T:As Pants the Hart
+C:Joseph Barnby, 1889
+R:Psalm 42C; partial (vv. 1–2, 6–8, 11); SANDRINGHAM [O PERFECT LOVE]; 11 10. 11 10.
+M:4/4
+L:1/4
+%%score (S A)(T B)
+V:S clef=treble name="Soprano"
+V:A clef=treble name="Alto"
+V:T clef=bass name="Tenor"
+V:B clef=bass name="Bass"
+K:Eb
+V:S
+E2 G B | B3 B | B B e d | d2 c2 |
+w:1.~₁As pants the hart for streams of liv-ing wa-ter,
+w:2.~₆O Lord my God, o’er-whelmed in deep af-flic-tion,
+w:3.~₈Thou wilt com-mand Thy ser-vant’s con-so-la-tion,
+w:4.~₁₁Why, O my soul, art thou cast down with-in me,
+F2 G A | B2 G2 | E E G F | D4 |
+w:So longs my soul, O liv-ing God, for Thee;
+w:Far from Thy rest, to Thee I lift my soul;
+w:Thy lov-ing-kind-ness yet shall cheer my day,
+w:Why art thou trou-bled and op-pressed with grief?
+E2 G B | B2 B2 | B B e d | d2 c2 |
+w:₂I thirst for Thee, for Thee my heart is yearn-ing;
+w:₇Deep calls to deep and storms of trou-ble thun-der,
+w:And in the night Thy song shall be my com-fort;
+w:Hope thou in God, the God of thy sal-va-tion,
+c2 B A | G B A F | C2 D2 | E4 |]
+w:When shall I come Thy gra-cious face to see?
+w:While o’er my head the waves and bil-lows roll.
+w:God of my life, to Thee I still will pray.
+w:Hope, and thy God will sure-ly send re-lief.
+V:A
+B,2 E E | D2 D2 | E E E E | E2 E2 |
+C2 D D | E2 D2 | C C C C | B,4 |
+B,2 E E | D2 D2 | E E G F | F2 E2 |
+A2 G F | E =E F C | C2 B,2 | B,4 |]
+V:T
+G,2 B, B, | A,2 A,2 | B, G, A, B, | B,2 A,2 |
+C2 B, B, | B,2 =B,2 | C G, B, A, | F,4 |
+G,2 B, B, | A,2 B,2 | B, B, =B, B, | =B,2 C2 |
+C2 D D | E _D C A, | A,2 A,2 | G,4 |]
+V:B
+E,2 E, G, | F,2 F,2 | G, E, F, G, | A,2 A,2 |
+A,2 A, A, | G,2 G,2 | C, C, F,, F,, | B,,4 |
+E,2 E, G, | F,3 A, | G, G, G, G, | A,2 A,2 |
+A,,2 B,, B,, | C, G,, A,, A,, | B,,2 B,,2 | E,4 |]

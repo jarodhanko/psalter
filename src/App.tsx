@@ -629,6 +629,7 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
             {theme === 'hymnal'
               ? <HymnalSongLine numberLabel={numberLabel} tune={heldNotice ? undefined : entry.songs.length === 1 ? tune : sharedStanzaTune(entry.songs)} scripture={heldNotice ? undefined : readPsalm} />
               : <p className="eyebrow">{numberLabel}</p>}
+            {isRevised && !heldNotice && selectedSong.note && <p className="revised-coverage">Psalm coverage: {selectedSong.note}</p>}
             {theme === 'hymnal' ? <div className="hymnal-title-row">
               <div className="hymnal-title-copy">
                 <h2 id="score-title" ref={scoreHeadingRef} tabIndex={-1}>{scoreTitle}</h2>

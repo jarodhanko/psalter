@@ -559,3 +559,5 @@
 @media screen and (max-width: 430px) {
   .revised-setting-picker { grid-template-columns: minmax(0, 1fr); gap: .25rem; }
 }
+
+.revised-coverage { grid-column: 1 / -1; font-size: .85rem; margin: .1rem 0 .4rem; }

@@ -1,0 +1,45 @@
+%abc-2.1
+X:10
+T:On the Good and Faithful
+C:Spencer Lane, 1875
+R:Psalm 4B; partial (vv. 3–8); PENITENCE (Lane); 6 5. 6 5. 6 5. 6 5.
+M:4/4
+L:1/4
+%%score (S A)(T B)
+V:S clef=treble name="Soprano"
+V:A clef=treble name="Alto"
+V:T clef=bass name="Tenor"
+V:B clef=bass name="Bass"
+K:Bb
+V:S
+D D E D | G2 F2 | B D F C | D4 |
+w:1.~₃On the good and faith-ful GOD has set His love;
+w:2.~₅Lay up-on GOD’s al-tar Good and lov-ing deeds,
+w:3.~₇In God’s love a-bid-ing, I have joy and peace
+D D E D | A2 F2 | =E A G E | F4 |
+w:When they call He sends them Bless-ings from a-bove.
+w:And in all things trust Him To sup-ply your needs.
+w:More than all the wick-ed, Though their wealth in-crease.
+F A G F | (B D) F2 | F A G F | (B G F2) |
+w:₄Stand in awe and sin * not, Bid your heart be still; * *
+w:₆Anx-ious and de-spair- * ing, Man-y walk in night; * *
+w:₈In His care con-fid- * ing, I will sweet-ly sleep, * *
+F d c B | B2 G2 | F F F F | F4 |]
+w:Through the si-lent watch-es Think up-on His will.
+w:But to those that fear Him GOD will send His light.
+w:For the LORD, my Sav-iour, Will in safe-ty keep.
+V:A
+B, B, B, B, | ^C2 D2 | D B, A, A, | B,4 |
+B, B, B, B, | D2 D2 | ^C C C C | (D2 E2) |
+E E E E | (D B,) D2 | E E E E | (D ^C D2) |
+D F F F | E2 E2 | D C D E | D4 |]
+V:T
+F, F, G, F, | =E,2 F,2 | F, F, F, F, | F,4 |
+F, F, G, F, | F,2 A,2 | A, A, A, A, | A,4 |
+A, C B, A, | F,2 B,2 | A, C B, A, | (F, =E, F,2) |
+B, B, A, _A, | G,2 B,2 | B, A, B, C | B,4 |]
+V:B
+B,, B,, B,, B,, | B,,2 B,,2 | B,, B,, F,, F,, | B,,4 |
+B,, B,, B,, B,, | A,,2 A,,2 | A,, A,, A,, A,, | (D,2 F,2) |
+F, F, F, F, | B,,2 B,,2 | F, F, F, F, | B,,4 |
+B,, B,, C, D, | E,2 E,2 | F, F, F, F, | B,,4 |]

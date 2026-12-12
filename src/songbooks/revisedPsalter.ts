@@ -25,7 +25,7 @@ const songs: readonly SongbookCatalogSong[] = ids.map((id, index) => {
     return old?.number === number && old.variant === '' && old.psalmNumber === psalm;
   });
   return { id, number: index + 1, variant: '', catalogId: id, psalmNumber: psalm || undefined,
-    title: item?.title ?? 'Rights-restricted setting', tune: item?.tune, composer: item?.composer,
+    title: item?.title ?? 'Rights-restricted setting', tune: item?.tune, composer: item?.composer, meter:item?.meter, note:item?.coverage,
     sourceEditionId: item ? 'revised-2025-' + id : undefined, voices: item ? voices : [],
     ...(item ? { voiceStructure: 'independent-parts' } : { unavailableReason, olderPsalterNumbers: olderPsalterNumbers || undefined }) };
 });
@@ -38,7 +38,7 @@ export const revisedPsalter = validateSongbookPackage({
   id: revisedPsalterBookId,
   displayName: 'Psalter 2025 (partial)',
   shortName: 'Psalter 2025',
-  manifest: { packageId: revisedPsalterBookId, schemaVersion: 1, corpusVersion: 'revised-2025-reviewed-1',
+  manifest: { packageId: revisedPsalterBookId, schemaVersion: 1, corpusVersion: 'revised-2025-reviewed-2',
     releaseVersion: __APP_VERSION__, canonicalCount: ids.length, arrangementCount: ids.length, ...reviewedManifest },
   catalog, songs, range: { first:1, last:ids.length },
   getEntry: number => catalog[number-1],

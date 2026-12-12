@@ -34,8 +34,170 @@
       "timedSha256": "bea3bae4bb3100a8913c3d4a0b0ab4b5bec938fb2382f69d6dbd31c58df2da0c",
       "events": 120,
       "reviewInputSha256": "432e4a4ca2f18c7e8476d2cf9a15e3f64c6ed40a45cc7a19c553d8a079c4c27c"
+    },
+    "4B": {
+      "title": "On the Good and Faithful",
+      "tune": "PENITENCE (Lane)",
+      "composer": "Spencer Lane, 1875",
+      "meter": "6 5. 6 5. 6 5. 6 5.",
+      "coverage": "partial (vv. 3–8)",
+      "witnesses": [
+        "https://play.google.com/store/apps/details?id=org.prca.psalter"
+      ],
+      "digitalWitness": {
+        "edition": "PRCA Psalter Android 1.3.4",
+        "page": 10,
+        "sha256": "4ff3d2125839e1315a32361d7b94a47326b40c460db87394285699a7f11c49cd"
+      },
+      "abcSha256": "fe009de54bf593644163b7e98df9621b53b7eb2441aca792a53f2fd1ab591b65",
+      "timedSha256": "18cb147e687cc14f896322789c04b03044f882e91d5f2edaf00b3a5d48068b88",
+      "events": 186,
+      "reviewInputSha256": "2a4558c7e5fcbbf7a8b8613b154102a948643b2867d6376ffa2359754f8e0466",
+      "timedEvidence": "Independent digitized-score witness, with printed slur overlaps checked",
+      "historicalReference": 7,
+      "stanzaCount": 3,
+      "markerTokens": [
+        [
+          1,
+          1,
+          "1. ₃On"
+        ],
+        [
+          2,
+          1,
+          "2. ₅Lay"
+        ],
+        [
+          3,
+          1,
+          "3. ₇In"
+        ],
+        [
+          1,
+          23,
+          "₄Stand"
+        ],
+        [
+          2,
+          23,
+          "₆Anx"
+        ],
+        [
+          3,
+          23,
+          "₈In"
+        ]
+      ]
+    },
+    "4C": {
+      "title": "On the Good and Faithful",
+      "tune": "MERRIAL",
+      "composer": "Joseph Barnby, 1868",
+      "meter": "6 5. 6 5.",
+      "coverage": "partial (vv. 3–4, 6, 8)",
+      "witnesses": [
+        "https://play.google.com/store/apps/details?id=org.prca.psalter"
+      ],
+      "digitalWitness": {
+        "edition": "PRCA Psalter Android 1.3.4",
+        "page": 11,
+        "sha256": "61fad012d084423841f91425235d78b4d32fe22948cf87c24331d6719dff85a8"
+      },
+      "abcSha256": "68a5c9aecf3bb412e3317221c490b6c30849ef479f7280b8084f8ee9d8f116ee",
+      "timedSha256": "f9e2dbac58b976d3cb305e137706ee863d9e5b5f0821219daa13378f2ebe9129",
+      "events": 98,
+      "reviewInputSha256": "16c5692527850583c3694418a1df59e9531687a2ca0b9591e2c6ff49ded71124",
+      "timedEvidence": "Independent digital score transcription; timed events also match the named 1912 witness",
+      "historicalReference": 8,
+      "stanzaCount": 4,
+      "markerTokens": [
+        [
+          1,
+          1,
+          "1. ₃On"
+        ],
+        [
+          2,
+          1,
+          "2. ₄Stand"
+        ],
+        [
+          3,
+          1,
+          "3. ₆Anx"
+        ],
+        [
+          4,
+          1,
+          "4. ₈In"
+        ]
+      ]
+    },
+    "11A": {
+      "title": "In GOD Will I Trust",
+      "tune": "FOUNDATION [PROTECTION]",
+      "composer": "A Compilation of Genuine Church Music, 1832",
+      "meter": "11 11. 11 11.",
+      "coverage": "complete",
+      "witnesses": [
+        "https://play.google.com/store/apps/details?id=org.prca.psalter"
+      ],
+      "digitalWitness": {
+        "edition": "PRCA Psalter Android 1.3.4",
+        "page": 29,
+        "sha256": "fd952be5caecf40277dcbe7b4104eec6e507fcafdd87e3fc7f9e9343d10ab4a5"
+      },
+      "abcSha256": "e8d49661e90f8387f8f3dc4dd377624f3e1f9f9f9b3d6d98eb263ef4bb1b688a",
+      "timedSha256": "cc9ac36efb831703ee480f715566d3ac8031e7f8ba7d7cc6ebc6ea821d4eddc4",
+      "events": 177,
+      "reviewInputSha256": "7efde90dbf8741c7d97bbdc191151cc5b6d5edfccc94748d3a87494d40c02e91",
+      "timedEvidence": "Independent digital score transcription; timed events also match the named 1912 witness",
+      "historicalReference": 20,
+      "stanzaCount": 3,
+      "markerTokens": [
+        [
+          1,
+          1,
+          "1. ₁In"
+        ],
+        [
+          2,
+          1,
+          "2. ₄The"
+        ],
+        [
+          3,
+          1,
+          "3. ₇The"
+        ],
+        [
+          3,
+          12,
+          "₆The"
+        ],
+        [
+          1,
+          23,
+          "₂The"
+        ],
+        [
+          1,
+          34,
+          "₃Foun"
+        ],
+        [
+          2,
+          34,
+          "₅The"
+        ],
+        [
+          3,
+          34,
+          "₇The"
+        ]
+      ]
     }
   },
-  "canonicalAbcSha256": "a1ae46ad0242539d1e869b1b6cd83420ea5a40bb75e2ad2897a7eb4fc5470fc1",
-  "generatedArtifactsSha256": "1d47dd5dd3eea5d27c3df60e9e55d56b8f89563dc03ddf444aabd0b02eb9bb6b"
+  "canonicalAbcSha256": "a5ef785d2ef2a7b68b0328cebd5f0311e7e83f34822ba269f8728ca65890c5db",
+  "generatedArtifactsSha256": "33a36717a138cce681e8f091681b8ea5a4a8118773e6581d3d3de218b753c265"
 }

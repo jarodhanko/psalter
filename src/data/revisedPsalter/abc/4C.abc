@@ -1,0 +1,33 @@
+%abc-2.1
+X:11
+T:On the Good and Faithful
+C:Joseph Barnby, 1868
+R:Psalm 4C; partial (vv. 3–4, 6, 8); MERRIAL; 6 5. 6 5.
+M:4/4
+L:1/4
+%%score (S A)(T B)
+V:S clef=treble name="Soprano"
+V:A clef=treble name="Alto"
+V:T clef=bass name="Tenor"
+V:B clef=bass name="Bass"
+K:Ab
+V:S
+E E E E | E2 E2 | F F =E F/2G/2 | (F2 A2) |
+w:1.~₃On the good and faith-ful GOD has set His * love; *
+w:2.~₄Stand in awe and sin not, Bid your heart be * still; *
+w:3.~₆Anx-ious and de-spair-ing, Man-y walk in * night; *
+w:4.~₈In His care con-fid-ing, I will sweet-ly * sleep, *
+A3/2 A/2 G F | E2 E2 | E3/2 E/2 E E | E4 |]
+w:When they call He sends them Bless-ings from a-bove.
+w:Through the si-lent watch-es Think up-on His will.
+w:But to those that fear Him GOD will send His light.
+w:For the LORD, my Sav-iour, Will in safe-ty keep.
+V:A
+C C B, C/2D/2 | C2 C2 | C C C C | C4 |
+C3/2 C/2 =D D | E2 E2 | D3/2 D/2 D D | C4 |]
+V:T
+A, A, G, G, | A,2 A,2 | A, A, G, B, | (A, C F E) |
+=D F, B, A, | G,2 A,2 | A, G, F, G, | A,4 |]
+V:B
+A, E, G, E, | (A, E,) (C, A,,) | G,, A,, C, C, | F,4 |
+B,,3/2 B,,/2 B,, B,, | (E, _D,) (C, _C,) | B,, B,, B,, B,, | A,,4 |]

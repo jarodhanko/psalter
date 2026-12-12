@@ -8,7 +8,7 @@ const root = resolve(import.meta.dirname, '..');
 const dir = resolve(root, 'src/data/revisedPsalter');
 const read = file => readFile(resolve(dir, file));
 const sha = value => createHash('sha256').update(value).digest('hex');
-const admittedIds = ['1A','1B'];
+const admittedIds = ['1A','1B','4B','4C','11A'];
 const permissions = await read('rights.ts').then(raw=>raw.toString('utf8'));
 const scopes = [...permissions.matchAll(/(?:lyrics|music|harmony): '([^']+)'/g)].flatMap(row=>row[1].split(' '));
 const stanzaRows = [...permissions.matchAll(/'(\d{2,3}[A-Z])':'[1-6–]+'/gu)].map(row=>row[1]);
@@ -37,8 +37,30 @@ assert.equal(manifest.stanzas,5);
 assert.deepEqual(Object.keys(manifest.entries),admittedIds,'New scores require a reviewed allowlist change');
 assert.deepEqual((await readdir(resolve(dir,'abc'), { withFileTypes:true })).map(entry=>{
   assert.ok(entry.isFile() && !entry.isSymbolicLink(),'Score inventory must not contain linked or nested assets');return entry.name;
-}).sort(),admittedIds.map(id=>id+'.abc'));
-const { parseOnly } = createRequire(import.meta.url)('abcjs');
+}).sort(),admittedIds.map(id=>id+'.abc').sort());
+const { parseOnly, synth } = createRequire(import.meta.url)('abcjs');
+function timedMidi(abc) {
+ const uri=synth.getMidiFile(abc,{midiOutputType:'encoded'})[0];
+ const b=Buffer.from(uri.slice(uri.indexOf(',')+1).replace(/%([\da-f]{2})/gi,(_,n)=>String.fromCharCode(parseInt(n,16))),'latin1');
+ assert.equal(b.toString('ascii',0,4),'MThd');
+ const divisions=b.readUInt16BE(12), traces=[];
+ let pos=14;
+ const vlq=()=>{let n=0,x;do{x=b[pos++];n=n*128+(x&127)}while(x&128);return n};
+ while(pos<b.length){
+  assert.equal(b.toString('ascii',pos,pos+4),'MTrk');const end=pos+8+b.readUInt32BE(pos+4);pos+=8;
+  let time=0,running;const open=new Map(),trace=[];
+  while(pos<end){
+   time+=vlq();let flag=b[pos];if(flag&128){pos++;running=flag}else flag=running;
+   if(flag===255){pos++;const size=vlq();pos+=size;continue}
+   if(flag===240||flag===247){const size=vlq();pos+=size;continue}
+   const kind=flag&240,x=b[pos++]; const y=(kind===192||kind===208)?undefined:b[pos++];
+   if(kind===144&&y){assert.ok(!open.has(x));open.set(x,time)}
+   else if(kind===128||(kind===144&&!y)){const start=open.get(x);assert.ok(Number.isFinite(start));trace.push([x,start/divisions,(time-start)/divisions]);open.delete(x)}
+  }
+  if(trace.length)traces.push(trace.sort((a,b)=>a[1]-b[1]||a[0]-b[0]));
+ }
+ return traces;
+}
 const minLyrics = /\b[1-5]\.~[₁₂₃₄₆]/u;
 const corpus=[];
 for(const id of admittedIds){
@@ -51,14 +73,23 @@ for(const id of admittedIds){
  assert.ok(item.witnesses.every(url=>/^https:\/\/(?:www\.prca\.org|thepsalter\.net|play\.google\.com)\//.test(url)),'Witness link not independent issuer');
  assert.equal((text.match(/^\s*X:\d+\s*$/gm)??[]).length,1);
  const rows=text.match(/^w:.*$/gm);
- assert.ok(rows?.length===5 && rows.every(row=>minLyrics.test(row)),'Printed stanza numbers and Psalm verse subscripts must stay');
- assert.match(rows[2],/▸~/u);
- assert.match(rows[3],/₅/u);
- assert.match(rows[4],/₆/u);
+ assert.ok(rows?.length>0,'Review must include all printed stanza text');
  assert.deepEqual([...text.matchAll(/^V:([SATB]) clef=/gm)].map(row=>row[1]),manifest.voices);
  const tunes=parseOnly(text);
  assert.equal(tunes.length,1);
  assert.ok(!tunes[0].warnings?.length,'ABC parser warnings need review');
+ assert.equal(sha(JSON.stringify(timedMidi(text))),item.timedSha256,'Reviewed timed note graph drift: '+id);
+ const soprano=tunes[0].lines.flatMap(line=>line.staff?.[0]?.voices?.[0]?.filter(note=>note.el_type==='note')??[]);
+ if(item.markerTokens){
+   assert.equal(soprano[0]?.lyric?.length,item.stanzaCount,'Printed stanza count drift: '+id);
+   const marks=soprano.flatMap((note,i)=>(note.lyric??[]).flatMap((lyric,j)=>/[₀-₉▸]/u.test(lyric.syllable)?[[j+1,i+1,lyric.syllable]]:[]));
+   assert.deepEqual(marks,item.markerTokens,'Printed Psalm verse annotations moved: '+id);
+ } else {
+   assert.ok(rows.length===5 && rows.every(row=>minLyrics.test(row)),'Printed stanza numbers and Psalm verse subscripts must stay');
+   assert.match(rows[2],/▸~/u);
+   assert.match(rows[3],/₅/u);
+   assert.match(rows[4],/₆/u);
+ }
  const notes=tunes[0].lines.reduce((n,line)=>n+(line.staff??[]).reduce((sum,staff)=>sum+(staff.voices??[]).reduce((m,voice)=>m+voice.reduce((k,e)=>k+(e.pitches?.length??0),0),0),0),0);
  assert.equal(notes,item.events,'Reviewed note count changed');
 }
@@ -68,7 +99,7 @@ assert.equal(sha(JSON.stringify(manifest.entries)),manifest.generatedArtifactsSh
 if(process.argv.includes('--built')){
  const built = JSON.parse(await readFile(resolve(root,'dist/.vite/manifest.json'),'utf8'));
  const scoreChunks = Object.entries(built).filter(([key,entry])=> /\/revisedPsalter\/abc\//.test(key+' '+(entry.src??'')));
- assert.deepEqual(scoreChunks.map(([key])=>key.match(/\/([^/?]+)\.abc/)?.[1]).sort(),admittedIds,'Built app score set drift');
+ assert.deepEqual(scoreChunks.map(([key])=>key.match(/\/([^/?]+)\.abc/)?.[1]).sort(),[...admittedIds].sort(),'Built app score set drift');
  const index=await readFile(resolve(root,'dist/index.html'),'utf8');
  for(const [,item] of scoreChunks){
    assert.ok(!index.includes(item.file),'Revised scores must stay lazy-loaded');
@@ -76,4 +107,4 @@ if(process.argv.includes('--built')){
    assert.match(resource, /%abc-2\.1/);
  }
 }
-console.log('Revised Psalter gate: exactly 2 independently reviewed ABC files and 57 metadata-only restricted IDs; no other score assets.');
+console.log('Revised Psalter gate: exactly 5 independently reviewed ABC files and 57 metadata-only restricted IDs; no other score assets.');

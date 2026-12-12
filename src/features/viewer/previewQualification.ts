@@ -1,7 +1,7 @@
 import { unzlibSync } from 'fflate';
 import { permitsRevisedPrint, readPreviewProof } from './previewProofPack';
 
-type Plan = { lyricEdge?:number; layers?:{id:string}; guardInk?: 1; l?: number[][]; h?: number[][]; b?: number[][]; o?: 1; c?: 1 };
+type Plan = { lyricEdge?:number; layers?:{id:string}; guardInk?: 1; minWordGap?: number; l?: number[][]; h?: number[][]; b?: number[][]; o?: 1; c?: 1 };
 type Edition = [string, number[], boolean?, Plan?];
 type Group = [input: number, output: number, voiceCounts: number, printed?: number, plan?: number];
 type Packed = [number[][], Group[], number[][], Plan[]];

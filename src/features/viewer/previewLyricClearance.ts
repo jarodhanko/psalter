@@ -30,3 +30,34 @@ export function clearSungInk(host: HTMLElement): boolean {
   return true;
 }
 
+
+/** Verify actual interword space on the browser's serif metrics, not the
+ * engraver's estimated glyph widths. Scope this to proof-marked editions. */
+export function hasSungWordClearance(host: HTMLElement, minimum: number): boolean {
+  type Word = { index: number; bounds: DOMRect; joinsNext: boolean };
+  let checked = false;
+  for (const svg of host.querySelectorAll('svg')) {
+    const viewport = svg.getBoundingClientRect();
+    const lines = new Map<string, Word[]>();
+    for (const token of svg.querySelectorAll<SVGGElement>('g[data-p9-word]')) {
+      const match = token.dataset.p9Word?.match(/^(\d+)\/(\d+)\/(\d+)$/);
+      const bounds = token.getBoundingClientRect();
+      if (!match || !(bounds.width > 0 && bounds.height > 0) ||
+          bounds.left < viewport.left - 1 || bounds.right > viewport.right + 1) return false;
+      const row = match[1] + '/' + match[3];
+      const words = lines.get(row) ?? [];
+      words.push({ index: Number(match[2]), bounds, joinsNext: token.dataset.p9Join === '1' });
+      lines.set(row, words);
+    }
+    for (const words of lines.values()) {
+      words.sort((a, b) => a.index - b.index);
+      for (let i = 1; i < words.length; i++) {
+        const previous = words[i - 1];
+        if (previous.joinsNext) continue; // An intentionally hyphenated syllable is not a word break.
+        checked = true;
+        if (words[i].bounds.left - previous.bounds.right < minimum) return false;
+      }
+    }
+  }
+  return checked;
+}

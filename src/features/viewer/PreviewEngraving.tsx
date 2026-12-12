@@ -1,6 +1,6 @@
 import { ScorePending } from './ScorePending';
 import { bindDirectHeads } from './previewHeadBinding';
-import { clearSungInk } from './previewLyricClearance';
+import { clearSungInk, hasSungWordClearance } from './previewLyricClearance';
 import { fitOpeningSystems } from './previewOpeningFit';
 import { prepareQualifiedProjection } from './previewQualification';
 export { readPreviewProof } from './previewProofPack';
@@ -111,6 +111,7 @@ export function PreviewEngraving({canonical, sources, groupSize, steps, mask, le
           host.replaceChildren(template.content);
           if (checkOpening && (!fitOpeningSystems(host) || edition[3]?.guardInk && !clearSungInk(host))) { fail(true); return; }
           if (edition[3]?.lyricEdge && !sungWordsFit(host)) { fail(true); return; }
+          if (edition[3]?.minWordGap && !hasSungWordClearance(host, edition[3].minWordGap)) { fail(true); return; }
           if (!model) { fail(); return; }
           rebind();
           if (focusedHead !== undefined) host.querySelector<SVGElement>(`[data-p5-head="${focusedHead}"]`)?.focus({preventScroll:true});

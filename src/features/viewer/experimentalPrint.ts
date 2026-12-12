@@ -1,5 +1,5 @@
 import { fitOpeningSystems } from './previewOpeningFit';
-import { clearSungInk } from './previewLyricClearance';
+import { clearSungInk, hasSungWordClearance } from './previewLyricClearance';
 import { prepareQualifiedProjection } from './previewQualification';
 
 let printSequence = 0;
@@ -62,6 +62,9 @@ export async function prepareExperimentalPrint(host: HTMLElement, settings: {
       stage.append(group);
       if (checkOpening && (!fitOpeningSystems(group) || edition[3]?.guardInk && !clearSungInk(group))) {
         throw new Error('Experimental print lyrics did not fit.');
+      }
+      if (edition[3]?.minWordGap && !hasSungWordClearance(group, edition[3].minWordGap)) {
+        throw new Error('Experimental print words would be too close together.');
       }
       const systems = [...group.children];
       if (!systems.length || !systems.every((svg): svg is SVGSVGElement => svg instanceof SVGSVGElement)) {

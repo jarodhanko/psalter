@@ -8,7 +8,7 @@ M:C
 L:1/4
 K:F
 Q:1/4=88
-%%staves {S A} {T B}
+%%score (S A)(T B)
 V:S clef=treble name="Soprano"
 V:A clef=treble name="Alto"
 V:T clef=bass name="Tenor"

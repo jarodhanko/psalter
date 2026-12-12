@@ -7,7 +7,7 @@ M:6/4
 L:1/4
 K:C
 Q:1/4=88
-%%staves {S A} {T B}
+%%score (S A)(T B)
 % validator: allow-photographed-partial-bars
 V:S clef=treble name="Soprano"
 V:A clef=treble name="Alto"

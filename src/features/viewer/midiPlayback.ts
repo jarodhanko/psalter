@@ -12,6 +12,8 @@ type Transition = { at: number; pitch: number; velocity: number };
 // ignores slurs on chord elements. Retain written spans by staff and voice
 // so a nested mark or another staff's matching label cannot close a slur.
 const legatoWhole = 0.001;
+
+const MIDI_INTER_VERSE_PAUSE_SECONDS = 0.5;
 function writtenSlurSpans(tune: abcjs.TuneObject) {
   const chord = new Set<number>(), straight = new Set<number>(), detached = new Set<number>();
   const lanes = new Map<string, Map<number, boolean>>();
@@ -196,7 +198,7 @@ export function prepareMidiPlayback(output: MIDIOutput, audio: ReturnType<typeof
           pass++;
           events = fullPass;
           next = 0;
-          origin = readyAt = nextOrigin();
+          origin = readyAt = nextOrigin() + MIDI_INTER_VERSE_PAUSE_SECONDS;
           repeat.onRepeat();
         }
         const delay = (origin + events[next].at) * 1000 - performance.now();

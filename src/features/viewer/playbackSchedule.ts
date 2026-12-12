@@ -99,8 +99,9 @@ export function buildTrackingSchedule(canonical: WrittenScore, capture: Captured
 }
 
 /** Read the conversion used by this installed ABCJS release, not a guessed beat size. */
-export function synthSecondsPerWhole(synth: abcjs.MidiBuffer): number {
-  const runtime = synth as abcjs.MidiBuffer & { millisecondsPerMeasure?: number; meterSize?: number };
+type PlaybackBuffer = Pick<abcjs.MidiBuffer, 'getIsRunning' | 'seek'>;
+export function synthSecondsPerWhole(synth: PlaybackBuffer): number {
+  const runtime = synth as PlaybackBuffer & { millisecondsPerMeasure?: number; meterSize?: number };
   const seconds = (runtime.millisecondsPerMeasure ?? NaN) / 1000 / (runtime.meterSize ?? NaN);
   if (!Number.isFinite(seconds) || seconds <= 0) return fail();
   return seconds;
@@ -108,7 +109,7 @@ export function synthSecondsPerWhole(synth: abcjs.MidiBuffer): number {
 
 /** Called only by Play, after prime, with the pre-loading selection snapshot. */
 export function prepareTrackedStart({ synth, capture, written, source, song, transpose, qpm, selection, controller }: {
-  synth: abcjs.MidiBuffer; capture?: CapturedTrackingSequence; written?: WrittenScore;
+  synth: PlaybackBuffer; capture?: CapturedTrackingSequence; written?: WrittenScore;
   source: string; song: string; transpose: number; qpm?: number; selection?: TrackingSelection;
   controller: { setNotice: (message: string) => void; clearSelection: (message?: string) => void };
 }): TrackingSchedule | undefined {

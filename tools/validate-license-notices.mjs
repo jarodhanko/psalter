@@ -48,6 +48,7 @@ for (const [label, notices] of [['repository', repositoryNotices], ['runtime', r
   assert.ok(notices.includes('Salamander Grand Piano by Alexander Holm'), `${label}: Salamander creator attribution is required`);
   assert.ok(notices.includes('https://rytmenpinne.wordpress.com/sounds-and-such/salamander-grandpiano/'), `${label}: Salamander creator source link is required`);
   assert.ok(notices.includes('pitch-shifted intervening notes with SoundStretch'), `${label}: upstream Salamander adaptations must be identified`);
+  assert.ok(notices.includes('Warm grand') && notices.includes('Salamander Grand Piano V3') && notices.includes('https://archive.org/details/SalamanderGrandPianoV3') && notices.includes('3382bf9496bba2486f5ab0de55a264d1dfc38404') && notices.includes('third touch layer'), `${label}: separate Warm grand attribution, source pin and adaptation notice are required`);
   assert.ok(!notices.includes('2022-04-03'), `${label}: do not convert the creator's ambiguous 4.3.2022 date to an unverified ISO date`);
 }
 

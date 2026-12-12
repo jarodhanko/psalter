@@ -2,7 +2,6 @@ import { FormEvent, type KeyboardEvent, lazy, Suspense, useCallback, useEffect, 
 import type { SongbookCatalogSong, SongbookSearchIndex, SongbookSong, SongVoice } from './domain/songbook';
 import { listedSongbookSongs, type SongbookPackage } from './domain/songbookPackage';
 import { getInstalledSongbook, installedSongbooks } from './songbooks/registry';
-import { getPsalterRecordingUrl } from './data/psalterRecordings';
 import { PsalmReader } from './features/psalms/PsalmReader';
 import { useScreenWakeLock } from './features/pwa/useScreenWakeLock';
 import { ViewerDrawer } from './features/viewer/ViewerDrawer';
@@ -24,8 +23,15 @@ import './printedHymnal.css';
 const AddToList = lazy(() => import('./features/collections/AddToList').then(module => ({ default: module.AddToList })));
 const CollectionsPanel = lazy(() => import('./features/collections/CollectionsPanel').then(module => ({ default: module.CollectionsPanel })));
 const ServiceBooklet = lazy(() => import('./features/booklet/ServiceBooklet').then(module => ({ default: module.ServiceBooklet })));
-const ScoreViewer = lazy(() => import('./features/viewer/ScoreViewer').then((module) => ({ default: module.ScoreViewer })));
-const HymnRecordingLink = lazy(() => import('./features/recordings/HymnRecordingLink').then(module => ({ default: module.HymnRecordingLink })));
+type Viewer = typeof import('./features/viewer/ScoreViewer').ScoreViewer;
+// Give the small notation index first place on connection-limited browsers.
+// The viewer can then transfer while the index discovers the actual score.
+const nextTask = () => new Promise<void>(resolve => setTimeout(resolve, 0));
+// Recording catalogs are only needed when the footer is visible. A missing
+// optional link chunk must not take the score offline with it.
+const missingLink = () => ({ default: () => null });
+const PsalterRecordingLink = lazy(() => import('./features/recordings/PsalterRecordingLink').catch(missingLink));
+const HymnRecordingLink = lazy(() => import('./features/recordings/HymnRecordingLink').then(module => ({ default: module.HymnRecordingLink })).catch(missingLink));
 // The irregular printed bar groups in no. 326 still need playback review;
 // the final chord is source-verified as half notes.
 const unusualPlaybackScores = new Set(['psalter326']);
@@ -97,7 +103,7 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
   const [selection, setSelection] = useState<AppSelection>(() => selectionFromLocation());
   const navigationPreferences = useRef<NavigationPreferences | undefined>(undefined);
   const { songbook, song: selectedSong } = selection;
-  const recordingUrl = getPsalterRecordingUrl(songbook.id, selectedSong.number);
+  const [footerOpen, setFooterOpen] = useState(false);
   const isPsalter = songbook.id === 'psalter-1912';
   const listedSongs = useMemo(() => listedSongbookSongs(songbook), [songbook]);
   const hymnsByTitle = useMemo(() => isPsalter ? [] : [...listedSongs].sort((left, right) =>
@@ -105,7 +111,8 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
   const hymnIndex = hymnsByTitle.findIndex(song => song.id === selectedSong.id);
   const previousHymn = hymnsByTitle[hymnIndex - 1];
   const nextHymn = hymnsByTitle[hymnIndex + 1];
-  const [loadedSelection, setLoadedSelection] = useState<{ songbook: SongbookPackage; song: SongbookSong }>();
+  const [loadedSelection, setLoadedSelection] = useState<{ songbook: SongbookPackage; song: SongbookSong; ScoreViewer: Viewer }>();
+  const ScoreViewer = loadedSelection?.ScoreViewer;
   const loadedSong = loadedSelection?.songbook === songbook && loadedSelection.song.id === selectedSong.id
     ? loadedSelection.song : undefined;
   const [loadError, setLoadError] = useState('');
@@ -188,11 +195,13 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
     let active = true;
     setLoadedSelection(undefined);
     setLoadError('');
-    void songbook.loadSong(selectedSong.id)
-      .then((song) => {
+    // Fetch the viewer in parallel with the notation. Mount them together so
+    // a second Suspense fallback cannot delay showing an already-ready score.
+    void Promise.all([songbook.loadSong(selectedSong.id), nextTask().then(() => import('./features/viewer/ScoreViewer'))])
+      .then(([song, { ScoreViewer }]) => {
         if (!active) return;
         const matching = song?.id === selectedSong.id ? song : undefined;
-        setLoadedSelection(matching ? { songbook, song: matching } : undefined);
+        setLoadedSelection(matching ? { songbook, song: matching, ScoreViewer } : undefined);
         if (!matching) setLoadError('This score could not be found in the installed songbook.');
       })
       .catch(() => {
@@ -200,6 +209,15 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
       });
     return () => { active = false; };
   }, [selectedSong.id, songbook.id]);
+
+  // Warm only the selected score's proof pack. Never wait on this hint:
+  // the engraver still verifies it and owns the Standard fallback.
+  useEffect(() => {
+    if (!experimentalRenderer) return;
+    void nextTask().then(() => import('./features/viewer/PreviewEngraving'))
+      .then(module => module.readPreviewProof(selectedSong.id))
+      .catch(() => {});
+  }, [experimentalRenderer, selectedSong.id]);
 
   useEffect(() => {
     if (!normalize(query) || searchIndex?.songbookId === songbook.id || searchError) return;
@@ -486,8 +504,10 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
   const footerLinks = <>
         <span>Content from {songbook.displayName}.</span>
         {theme === 'classic' && <a href="/about.html">About &amp; guide</a>}
-        {recordingUrl && <a href={recordingUrl} target="_blank" rel="noopener noreferrer" aria-label="Maria Van Dyke piano arrangement on Spotify (opens in a new tab)">Maria Van Dyke piano arrangement on Spotify</a>}
-        {!isPsalter && <Suspense fallback={null}><HymnRecordingLink bookId={songbook.id} songId={selectedSong.id} /></Suspense>}
+        {(theme === 'classic' || footerOpen) && <Suspense fallback={null}>
+          {isPsalter ? <PsalterRecordingLink bookId={songbook.id} number={selectedSong.number} />
+            : <HymnRecordingLink bookId={songbook.id} songId={selectedSong.id} />}
+        </Suspense>}
         {songbook.playlistUrl && <a href={songbook.playlistUrl} target="_blank" rel="noopener noreferrer" aria-label={`${songbook.displayName} on Spotify (opens in a new tab)`}>{songbook.displayName} on Spotify</a>}
         <a href={`${import.meta.env.BASE_URL}THIRD_PARTY_NOTICES.txt`}>Third-party notices</a>
       </>;
@@ -504,6 +524,7 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
           {theme === 'hymnal' && <span className="hymnal-masthead" aria-hidden="true">
             <span><i>Old</i> Psalter</span>
             <span className="hymnal-search-cue">
+              <svg width="13" height="13" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="8" cy="8" r="6" /><path d="M12 12l6 6" /></svg>
               {isPsalter ? 'Number or search' : 'Search hymns'}
             </span>
           </span>}
@@ -610,16 +631,14 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
           {selection.warning && <p className="notice" role="alert">{selection.warning}</p>}
           {selection.notice && <p className="notice" role="status">{selection.notice}</p>}
           </div>
-          {loadedSong ? (
-            <Suspense fallback={<p className="notice" role="status">Loading score viewer…</p>}>
+          {loadedSong && ScoreViewer ? (
               <ScoreViewer key={`${songbook.id}:${loadedSong.id}:${viewerRevision}`} song={loadedSong} songbook={songbook} initialSettings={selection.preferences
                 ? settingsForSongNavigation(selection.preferences.settings, selection.preferences.voices, loadedSong.voices) : selection.settings} onSettingsChange={captureSettings} actionsTarget={actionsTarget} drawerSettings={{ target: settingsTarget, playbackTarget: drawerPlaybackTarget, open: drawerOpen && drawerSection === 'settings', onOpen: opener => openDrawer('settings', opener) }} collectionActions={{
                 favorite, favoriteLabel: duplicateFavoriteLabel, addToListDisabled: !collections.ready || !currentSelection, favoriteDisabled,
                 onFavorite: toggleFavorite,
                 onAddToList: () => { if (collections.ready && currentSelection) { setAddToListOpen(true); setAddToListFocusRequest(value => value + 1); setCollectionNotice(''); } },
               }} />
-            </Suspense>
-          ) : loadError ? <p className="notice error" role="alert">{loadError}</p> : <p className="notice" role="status">Loading score…</p>}
+          ) : loadError ? <p className="notice error" role="alert">{loadError}</p> : <p className="score-loading" role="status">Loading score…</p>}
         </section>
         {isPsalter && <NumberNavigation favorites={numberFavorites} linkedTrack={theme === 'hymnal' ? linkedNumberTrack : undefined} bookName={songbook.shortName} first={songbook.range.first} last={songbook.range.last} selected={selectedSong.number} placement="bottom" onSelect={chooseNumber} />}
       </main>
@@ -627,7 +646,7 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
       <footer className="site-footer">
         {theme === 'hymnal' ? <>
           <nav className="hymnal-guide-links" aria-label="Psalter guides"><a href="/about.html">Guide</a><a href="/psalter-index.html">Number index</a></nav>
-          <details className="hymnal-footer-details">
+          <details className="hymnal-footer-details" onToggle={event => setFooterOpen(event.currentTarget.open)}>
           <summary>More &amp; updates</summary>
           <div className="hymnal-footer-links">{footerLinks}<div ref={onUpdateFooterTarget}/></div>
         </details></> : footerLinks}

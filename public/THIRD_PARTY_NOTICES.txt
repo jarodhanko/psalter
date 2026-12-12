@@ -255,6 +255,16 @@ Audio source-only distribution and reproduction
 
 This source repository excludes all MP3 binaries. The explicit audio:prepare setup fetches the pinned upstream originals and creates the three documented Db8 extensions. See docs/audio/setup.md and docs/audio/source-manifest.json for exact pins and reproduction requirements. A prepared distribution retains every notice above. The organ Db8 can be reproduced with FFmpeg 7.1.5 plus hash-gated historical encoder-label/length/CRC metadata reconstruction; it has identical audio frames and decoded PCM and retains the historical MP3 bytes. This reconstruction does not mean FFmpeg 4.4 was run. Guitar and harpsichord reproduce directly with the documented FFmpeg 7.1.5 recipe.
 
+Warm grand optional piano
+"Salamander Grand Piano V3", recordings by Alexander Holm, licensed under
+Creative Commons Attribution 3.0 Unported: https://creativecommons.org/licenses/by/3.0/
+Original samples: https://archive.org/details/SalamanderGrandPianoV3
+Pinned FLAC edition: https://github.com/sfzinstruments/SalamanderGrandPiano/tree/3382bf9496bba2486f5ab0de55a264d1dfc38404
+OldPsalter adapts the third touch layer into 89 MP3s: mono conversion, nearest
+sample transposition, gain matching, trimming, and tail fades. Downloads only
+on selection; independent of the existing Concert grand's samples.
+The samples retain CC BY 3.0; the application MIT license does not cover them.
+
 Screen engraving with abc2svg 1.22.1
 The separately loaded engraving core includes a December 3, 2026 Old Psalter change for ordinary slurs that cross a system break. The downloadable corresponding source includes this change.
 Copyright (C) 2014–2022 Jean-François Moine. GNU LGPL v3 or later.

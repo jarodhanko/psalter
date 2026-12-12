@@ -17,7 +17,7 @@ export default function IssueStatusPanel({receipt, description, pendingId, close
         <div className="issue-actions"><button type="button" onClick={close}>Close</button><button type="button" className="text-button" onClick={another}>Report another issue</button></div>
       </div> : <div role="status">
         <h2>Issue reporting temporarily unavailable</h2>
-        <p>The report queue accepts score sizes from 50% to 175% and the Piano, Concert grand, Organ, Nylon guitar, or Harpsichord instruments. This report’s settings are not supported.</p>
+        <p>The report queue accepts score sizes from 50% to 175% and the Piano, Concert grand, Warm grand, Organ, Nylon guitar, or Harpsichord instruments. This report’s settings are not supported.</p>
         {description || pendingId ? <>
           <p>Keep this page open to preserve your draft and its original settings.</p>
           <label>Saved description<textarea readOnly rows={5} value={description} /></label>

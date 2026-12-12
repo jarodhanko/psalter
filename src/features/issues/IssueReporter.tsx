@@ -12,7 +12,7 @@ const IssueContextDetails = lazy(() => import('./IssueStatusPanel').then(module 
 // snapshots stay unchanged so a saved draft or retry is never rewritten.
 function supportsDeployedReportContext(context: IssueContext) {
   return Number.isFinite(context.scale) && context.scale >= 0.5 && context.scale <= 1.75
-    && ['piano', 'concertGrand', 'organ', 'guitar', 'harpsichord'].includes(context.instrument);
+    && ['piano', 'concertGrand', 'warmGrand', 'organ', 'guitar', 'harpsichord'].includes(context.instrument);
 }
 
 interface Props { context: IssueContext; lyricDisplayNote?: string; }

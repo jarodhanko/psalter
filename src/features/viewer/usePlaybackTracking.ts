@@ -14,7 +14,7 @@ const EMPTY_VOICES: readonly { id: string; name?: string }[] = [];
 
 const defaultVoiceNames: Record<string, string> = { s: 'Soprano', t1: 'Soprano', a: 'Alto', t2: 'Alto', t: 'Tenor', b1: 'Tenor', b: 'Bass', b2: 'Bass', default: 'Melody' };
 
-type Run = { schedule: TrackingSchedule; context: AudioContext; origin: number; copy: number };
+type Run = { schedule: TrackingSchedule; context: Pick<AudioContext, 'currentTime'>; origin: number; copy: number };
 type Binding = { heads: VisibleHead[]; unsupported: boolean; dispose: () => void };
 
 /** Selection and display-only state never receive a synth capable of seeking.
@@ -284,9 +284,9 @@ export function usePlaybackTracking(song: string, abc: string, enabled: boolean,
     // Only a new explicit Play (or Resume following) begins a fresh follow session.
     busyRef.current = true; suspendedRef.current = false; setSuspended(false); scrollTarget.current = undefined; paint();
   };
-  const start = (schedule: TrackingSchedule, context: AudioContext, synth: abcjs.MidiBuffer, selection?: TrackingSelection) => {
+  const start = (schedule: TrackingSchedule, context: Pick<AudioContext, 'currentTime'>, synth: abcjs.MidiBuffer | { startTimeSec: number }, selection?: TrackingSelection) => {
     if (!enabled) return;
-    const origin = (synth as abcjs.MidiBuffer & { startTimeSec?: number }).startTimeSec;
+    const origin = (synth as { startTimeSec?: number }).startTimeSec;
     if (!Number.isFinite(origin)) { setNotice(TRACKING_UNSUPPORTED); return; }
     run.current = { schedule, context, origin: origin!, copy: selection?.copy ?? allHeads()[0]?.copy ?? 0 };
     // Preserve manual movement/focus interruptions made while samples were loading.

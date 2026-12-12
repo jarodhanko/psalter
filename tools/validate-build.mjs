@@ -184,7 +184,7 @@ const limits = {
   arrangementRaw: 8_000,
   totalDist: 30 * 1024 * 1024,
   // Separate hosted packs, excluded from the complete core offline precache.
-  optionalAudio: 3_153_044,
+  optionalAudio: 5_214_828,
 };
 
 const failures = [];
@@ -411,7 +411,7 @@ const optionalDirectory = resolve(dist, 'soundfonts/optional-v1');
 const optionalAudio = await walkBytes(optionalDirectory);
 enforce('optional on-demand audio size', optionalAudio, limits.optionalAudio);
 const optionalFiles = await Promise.all((await readdir(optionalDirectory)).map(async name => (await readdir(resolve(optionalDirectory, name))).filter(file => file.endsWith('.mp3')).length));
-if (optionalFiles.length !== 2 || optionalFiles.some(count => count !== 89)) failures.push('expected two optional banks of 89 samples');
+if (optionalFiles.length !== 3 || optionalFiles.some(count => count !== 89)) failures.push('expected three optional banks of 89 samples');
 if (precacheUrls.some(url => url.includes('soundfonts/optional-v1/'))) failures.push('optional audio must not be downloaded during initial offline installation');
 const totalDist = await walkBytes(dist);
 enforce('core offline distributable size', totalDist - optionalAudio, limits.totalDist);

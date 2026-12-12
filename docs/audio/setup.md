@@ -1,6 +1,6 @@
 # Prepare the separately licensed audio
 
-This Git repository contains code, scores, logos, notices and provenance, but **no MP3 files or embedded audio payloads**. A clone is not a complete playable/offline build until this explicit preparation step succeeds. The script downloads only the 442 reviewed MP3 files from two pinned upstream repositories, verifies every byte count, SHA-256 and Git blob SHA-1, and derives three missing Db8 notes locally. It does not fetch or execute upstream JavaScript, install software, use credentials, upload anything, or deploy a site.
+This Git repository contains code, scores, logos, notices and provenance, but **no MP3 files or embedded audio payloads**. A clone is not a complete playable/offline build until this explicit preparation step succeeds. The script downloads the 442 reviewed MP3 files from two pinned upstream repositories and the 89 separately licensed Warm grand adaptations from their fixed OldPsalter path, verifies every byte count, SHA-256 and Git blob SHA-1, and derives three missing Db8 notes locally. It does not fetch or execute upstream JavaScript, install software, use credentials, upload anything, or deploy a site.
 
 ## Clone to playable build
 
@@ -15,7 +15,7 @@ npm run build:release
 npm run preview
 ```
 
-For normal development after preparation, use `npm run dev`. `npm ci` downloads the locked npm dependencies and runs the existing local patch/data generators; it does **not** download audio. `audio:prepare` is the separate, explicit network step. Expect about 26.8 MB of original MP3 downloads. The prepared five banks contain 445 samples and total 26,853,753 bytes. Downloads use HTTPS URLs at `raw.githubusercontent.com`, with no authentication and no redirects. A failed network request or wrong response fails clearly; retrying reuses files that have already passed verification.
+For normal development after preparation, use `npm run dev`. `npm ci` downloads the locked npm dependencies and runs the existing local patch/data generators; it does **not** download audio. `audio:prepare` is the separate, explicit network step. Expect about 29 MB of MP3 downloads. The prepared six banks contain 534 samples and total 28,915,537 bytes. Downloads use fixed HTTPS URLs at `raw.githubusercontent.com` and `oldpsalter.com`, with no authentication and no redirects. A failed network request or wrong response fails clearly; retrying reuses files that have already passed verification.
 
 `public/soundfonts/` and `.audio-cache/` are ignored by Git. The former is copied into `dist/` by a build; the latter stores content-addressed, verified files for repeated preparation. Do not commit either directory. The source-only release guard rejects tracked audio and these directories. The browser app does not contact upstream repositories: its normal and optional instrument samples are served from the built site's own origin.
 
@@ -33,7 +33,7 @@ npm run audio:prepare -- --replace-mismatched
 - `--offline` never requests a network resource. It uses matching existing assets or `.audio-cache/sha256/<SHA-256>.mp3` objects; FFmpeg is needed only for derivatives not already present in either place. An incomplete cache produces a clear failure.
 - Normal preparation is idempotent. Correct existing assets are left unchanged, including their modification times. Every cached object is checked again before use.
 - A mismatching existing asset or cache object stops preparation and is preserved. Inspect local edits first. Only the explicit `--replace-mismatched` flag permits replacement, and only with bytes that pass all three checks. It does not relax any integrity requirement.
-- Destinations are fixed to the five manifest banks and repository-local cache. Absolute paths, traversal, unexpected banks and symlinks are rejected. Temporary files are installed atomically after verification; failed operations do not install partial downloads.
+- Destinations are fixed to the six manifest banks and repository-local cache. Absolute paths, traversal, unexpected banks and symlinks are rejected. Temporary files are installed atomically after verification; failed operations do not install partial downloads.
 - A matching FFmpeg version is not enough by itself: generated files must also match the exact output and decoded PCM pins. A different result is a reproducibility failure, not permission to update hashes casually.
 
 ## Pinned originals and source licenses
@@ -42,6 +42,8 @@ Every source URL can be constructed from the repository, commit and path in [`so
 
 - [Paul Rosen / MIDI.js FluidR3 exports at cbd6b6f6d1af89ebfb69402860741288f08ff8b7](https://github.com/paulrosen/midi-js-soundfonts/tree/cbd6b6f6d1af89ebfb69402860741288f08ff8b7): 353 unchanged files, plus the C8 sources used for the three local extensions. Immediate MP3 exports are labeled [CC BY 3.0 US](https://creativecommons.org/licenses/by/3.0/us/); the original FluidR3 soundfont by Frank Wen has the separate MIT notice preserved in this repository.
 - [Educandu / Salamander exports at ebd5724f5d334b5b6347562b0044f75e16df90b7](https://github.com/educandu/abcjs-soundfonts/tree/ebd5724f5d334b5b6347562b0044f75e16df90b7/FluidR3_Salamander_GM/acoustic_grand_piano-mp3): 89 unchanged files. Salamander Grand Piano by Alexander Holm, [CC BY 3.0 Unported](https://creativecommons.org/licenses/by/3.0/), with Educandu's documented upstream adaptations.
+
+- [Warm grand](warm-grand.md): 89 adapted MP3s (2,061,784 bytes), listed in [the Warm grand pack manifest](warm-grand-pack.json), downloaded only while explicitly preparing audio. Their license remains CC BY 3.0 Unported and is separate from the app. See the local-derivation recipe if exact installed assets or a verified offline cache are unavailable.
 
 Preserve the complete [`THIRD_PARTY_NOTICES.md`](../../THIRD_PARTY_NOTICES.md), runtime [`THIRD_PARTY_NOTICES.txt`](../../public/THIRD_PARTY_NOTICES.txt), source links, creator attributions and modification notices. The script validates these notices before preparation. The application's own MIT license does not relicense the samples or the musical corpus. See [license scope](../../LICENSE-SCOPE.md) and [content qualifications](../licensing.md).
 

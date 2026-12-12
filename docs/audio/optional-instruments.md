@@ -5,7 +5,9 @@ The source-only repository does not track any MP3s. Run the [explicit audio setu
 ## Scope and behavior
 
 Nylon guitar (MIDI program 24) and harpsichord (6) use versioned same-origin
-assets under `soundfonts/optional-v1/`. The existing concert grand, compact
+assets under `soundfonts/optional-v1/`. The separate [Warm grand](warm-grand.md)
+shares the same download and cache behavior, with its own recording source.
+The existing concert grand, compact
 piano, and organ retain their unchanged assets and precache behavior. No account,
 external audio host, or storage-persistence permission is added.
 
@@ -19,7 +21,7 @@ in-memory bytes can still play, explicitly labeled session-only. A disconnected
 first download fails with a reconnect-and-retry message. Browser storage can be
 cleared after readiness, and the UI says so.
 
-One versioned cache contains at most the two fixed banks (178 samples). Old
+One versioned cache contains at most three fixed banks (267 samples). Old
 versions with the feature-specific prefix are removed; core offline caches are
 untouched. Only the selected bank is retained in JavaScript memory. ABCJS's
 existing isolated internal cache receives lazy Promise getters, decoding only
@@ -27,7 +29,7 @@ notes requested by the score. This supports offline playback without requiring
 a service worker to control the current tab. Revisit that internal contract
 when upgrading ABCJS.
 
-## Asset validation and range
+## Guitar and harpsichord asset validation and range
 
 Original source metadata pins all 176 Git blob SHA-1s; those source files remain
 unchanged. Two missing Db8 samples were added. The final 178 samples span
@@ -49,7 +51,7 @@ device-speaker balance remain manual release checks.
 
 ## Budget and publishing
 
-The optional hosted assets have their own measured ceiling, 3,153,044 bytes.
+The optional hosted assets have their own measured ceiling, 5,214,828 bytes.
 They do not raise the 30 MiB core offline distribution budget and are expressly
 rejected from the initial SW precache by build validation. Each existing bank
 still must contribute all 89 samples to that precache.

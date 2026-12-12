@@ -2,6 +2,7 @@ import { bindDirectHeads } from './previewHeadBinding';
 import { clearSungInk } from './previewLyricClearance';
 import { fitOpeningSystems } from './previewOpeningFit';
 import { prepareQualifiedProjection } from './previewQualification';
+export { readPreviewProof } from './previewProofPack';
 import type { DirectScoreModel, RegisterVisibleScore } from './playbackTracking';
 import { PrintedHymnalContext } from './useInterfaceTheme';
 import { useContext, useId, useLayoutEffect, useRef, useState } from 'react';
@@ -141,6 +142,6 @@ export function PreviewEngraving({canonical, sources, groupSize, steps, mask, le
   }, [registerVisible]);
   useLayoutEffect(() => scheduleRef.current(), [scale]);
 
-  return <><style ref={faceRef}/><p className="preview-renderer-note" role="status">{ready ? 'Experimental abc2svg engraving. Select a note to choose the next Play start.' : 'Preparing experimental engraving…'}</p>
+  return <><style ref={faceRef}/><p className="preview-renderer-note" role="status">{ready ? 'Experimental abc2svg engraving. Select a note to choose the next Play start.' : 'Loading score…'}</p>
     <div ref={hostRef} className="score-canvas" data-pinch-candidate="abc2svg" role="group" aria-label={label}/></>;
 }

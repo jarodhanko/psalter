@@ -14,10 +14,10 @@ const allowed = new Set(['--offline', '--verify-only', '--replace-mismatched', '
 for (const option of options) if (!allowed.has(option)) throw new Error(`Unknown option: ${option}. Use --help.`);
 if (options.has('--help')) {
   console.log(`Usage: npm run audio:prepare -- [--offline] [--verify-only] [--replace-mismatched]
-Fetch 442 pinned upstream MP3s and derive three Db8 notes with installed FFmpeg 7.1.5.
+Fetch 442 pinned upstream MP3s and 89 pinned Warm grand MP3s; derive three Db8 notes with installed FFmpeg 7.1.5.
 Verify every file's exact size, SHA-256, and Git blob SHA-1 before use.
 --offline             Use only already verified assets or .audio-cache objects; never fetch.
---verify-only         Check all 445 existing assets and notices; never write, fetch, or run FFmpeg.
+--verify-only         Check all 534 existing assets and notices; never write, fetch, or run FFmpeg.
 --replace-mismatched  Explicitly allow replacing mismatching regular files, only after verification.
 Existing correct assets are reused. Symlinks are always refused. See docs/audio/setup.md.`);
   process.exit(0);
@@ -35,6 +35,7 @@ const banks = new Set([
   'FluidR3_Salamander_GM/acoustic_grand_piano-mp3',
   'optional-v1/acoustic_guitar_nylon-mp3',
   'optional-v1/harpsichord-mp3',
+  'optional-v1/warm_grand_piano-mp3',
 ]);
 const digest = (algorithm, bytes) => createHash(algorithm).update(bytes).digest('hex');
 const blobDigest = bytes => createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex');
@@ -104,6 +105,7 @@ async function install(path, bytes, asset) {
 }
 function cachePath(asset) { return `.audio-cache/sha256/${asset.sha256}.mp3`; }
 function sourceUrl(asset) {
+  if (asset.preparedPack === 'warm-grand-v1') return 'https://oldpsalter.com/' + asset.path.slice('public/'.length);
   return `https://raw.githubusercontent.com/${asset.repository}/${asset.commit}/${asset.upstreamPath}`;
 }
 async function fetchAsset(asset) {
@@ -111,7 +113,7 @@ async function fetchAsset(asset) {
   const url = sourceUrl(asset);
   let response;
   try { response = await fetch(url, { redirect: 'error', credentials: 'omit', signal: AbortSignal.timeout(45000) }); }
-  catch (error) { throw new Error(`Download failed for ${asset.path}: ${error.message}. Check network access to raw.githubusercontent.com and retry; completed verified files can be reused.`); }
+  catch (error) { throw new Error(`Download failed for ${asset.path}: ${error.message}. Check access to the audio source host and retry; completed verified files can be reused.`); }
   if (!response.ok) throw new Error(`Download failed (${response.status}) for ${url}. No unverified file was installed.`);
   const chunks = [];
   let count = 0;
@@ -158,9 +160,15 @@ async function main() {
   const manifest = JSON.parse(await readFile(await safePath('docs/audio/source-manifest.json'), 'utf8'));
   assert.equal(manifest.version, 1);
   assert.equal(manifest.assets.length, 445, 'Expected all 445 audio samples');
+  const warm = JSON.parse(await readFile(await safePath('docs/audio/warm-grand-pack.json'), 'utf8'));
+  assert.equal(warm.version, 1);
+  assert.equal(warm.assets.length, 89, 'Expected all 89 Warm grand samples');
+  assert.ok(manifest.assets.every(asset => asset.preparedPack === undefined));
+  assert.ok(warm.assets.every(asset => asset.preparedPack === 'warm-grand-v1' && /^public\/soundfonts\/optional-v1\/warm_grand_piano-mp3\/[A-G]b?[0-8]\.mp3$/.test(asset.path) && !asset.repository && !asset.commit && !asset.upstreamPath && !asset.derivedFrom));
+  const assets = [...manifest.assets, ...warm.assets];
   const byPath = new Map();
   const bankCounts = new Map();
-  for (const asset of manifest.assets) {
+  for (const asset of assets) {
     assert.match(asset.path, /^public\/soundfonts\/[A-Za-z0-9_/-]+\/[A-G]b?[0-8]\.mp3$/);
     const bank = dirname(asset.path).replace('public/soundfonts/', '');
     assert.ok(banks.has(bank), `Unrecognized bank: ${bank}`);
@@ -171,16 +179,16 @@ async function main() {
     assert.match(asset.gitBlobSha1, /^[a-f0-9]{40}$/);
     byPath.set(asset.path, asset);
     bankCounts.set(bank, (bankCounts.get(bank) ?? 0) + 1);
-    if (!asset.derivedFrom) {
+    if (!asset.derivedFrom && !asset.preparedPack) {
       assert.equal(asset.commit, pins[asset.repository], `Unreviewed upstream repository/commit: ${asset.path}`);
       assert.ok(Object.hasOwn(pins, asset.repository), 'Unknown upstream repository');
       assert.match(asset.upstreamPath, /^FluidR3_(?:Salamander_)?GM\/(?:acoustic_grand_piano|church_organ|acoustic_guitar_nylon|harpsichord)-mp3\/[A-G]b?[0-8]\.mp3$/);
     }
   }
   for (const bank of banks) assert.equal(bankCounts.get(bank), 89, `Incomplete bank: ${bank}`);
-  const originals = manifest.assets.filter(asset => !asset.derivedFrom);
-  const derivatives = manifest.assets.filter(asset => asset.derivedFrom);
-  assert.equal(originals.length, 442);
+  const originals = assets.filter(asset => !asset.derivedFrom);
+  const derivatives = assets.filter(asset => asset.derivedFrom);
+  assert.equal(originals.length, 531);
   assert.equal(derivatives.length, 3);
   for (const asset of derivatives) {
     assert.ok(asset.path.endsWith('/Db8.mp3'));
@@ -193,14 +201,14 @@ async function main() {
   if (notices.error || notices.status !== 0) throw new Error('Required license notices failed validation; audio preparation stopped.');
   // Check every existing destination/cache before any download or mutation.
   const ready = new Set();
-  for (const asset of manifest.assets) {
+  for (const asset of assets) {
     if (await existing(asset.path, asset)) ready.add(asset.path);
     if (!verifyOnly) await existing(cachePath(asset), asset);
   }
   if (verifyOnly) {
-    const absent = manifest.assets.filter(asset => !ready.has(asset.path));
-    if (absent.length) throw new Error(`Audio not prepared: ${absent.length} of 445 samples missing (first: ${absent[0].path}). Run npm run audio:prepare before building. No network request was made.`);
-    console.log('Audio verified: all 445 samples match pinned size, SHA-256 and Git blob SHA-1.');
+    const absent = assets.filter(asset => !ready.has(asset.path));
+    if (absent.length) throw new Error(`Audio not prepared: ${absent.length} of 534 samples missing (first: ${absent[0].path}). Run npm run audio:prepare before building. No network request was made.`);
+    console.log('Audio verified: all 534 samples match pinned size, SHA-256 and Git blob SHA-1.');
     return;
   }
   const needDerivation = [];
@@ -234,7 +242,7 @@ async function main() {
       await install(asset.path, bytes, asset);
     }
   }
-  for (const asset of manifest.assets) assert.ok(await existing(asset.path, asset), `Missing prepared asset: ${asset.path}`);
-  console.log('Audio ready: 442 pinned upstream originals and 3 reproducible derivatives, all exact hashes verified. Audio and cache files remain ignored by Git.');
+  for (const asset of assets) assert.ok(await existing(asset.path, asset), `Missing prepared asset: ${asset.path}`);
+  console.log('Audio ready: 442 pinned upstream originals, 89 pinned Warm grand samples and 3 reproducible Db8 derivatives, all exact hashes verified. Audio and cache files remain ignored by Git.');
 }
 main().catch(error => { console.error(`Audio preparation failed: ${error.message}`); process.exitCode = 1; });

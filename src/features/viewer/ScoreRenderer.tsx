@@ -30,7 +30,7 @@ import type { ReportedDuplicateCarriers } from '../../domain/reportedDuplicateCa
 import type { ReviewedUnderlay } from '../../domain/reviewedUnderlay';
 export { extractUnderlayModel } from '../../domain/underlayIdentity';
 export type { UnderlayModel, UnderlaySourceRow } from '../../domain/underlayIdentity';
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import abcjs from 'abcjs';
 import { renderScreenScore } from './isolatedChordWrap';
 import { clearPsalter46OpeningWrap } from './psalter46OpeningWrap';
@@ -91,13 +91,18 @@ function UnavailablePreview({source,onFailure}: PreviewEngravingProps) {
   useEffect(() => onFailure(source),[source,onFailure]);
   return <p className="preview-renderer-note" role="status">Preparing standard engraving…</p>;
 }
-const DirectEngraving = lazy(() => import('./PreviewEngraving')
-  .then(module => ({default:module.PreviewEngraving})).catch(() => ({default:UnavailablePreview})));
-
+// The application is already warming this module. Mount its resolved
+// component directly instead of waiting on a second Suspense reveal.
 function PreviewEngraving(props: PreviewEngravingProps) {
-  return <Suspense fallback={<p className="preview-renderer-note" role="status">Preparing experimental engraving…</p>}>
-    <DirectEngraving {...props}/>
-  </Suspense>;
+  const [Engraving, setEngraving] = useState<typeof import('./PreviewEngraving').PreviewEngraving>();
+  useEffect(() => {
+    let active = true;
+    void import('./PreviewEngraving')
+      .then(module => module.PreviewEngraving, () => UnavailablePreview)
+      .then(Component => { if (active) setEngraving(() => Component); });
+    return () => { active = false; };
+  }, []);
+  return Engraving ? <Engraving {...props}/> : <p className="score-loading" role="status">Loading score…</p>;
 }
 
 const SCORE_MIN_PADDING = 6;

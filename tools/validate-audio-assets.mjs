@@ -3,11 +3,13 @@ import { readdir, readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
 const optionalProvenance = JSON.parse(await readFile(resolve('docs/audio/optional-instruments-provenance.json'), 'utf8'));
+const warmGrandProvenance = JSON.parse(await readFile(resolve('docs/audio/warm-grand-provenance.json'), 'utf8'));
 const optionalManifest = JSON.parse(await readFile(resolve('src/features/viewer/optionalInstrumentManifest.json'), 'utf8'));
 const instruments = [
   { soundFont: 'FluidR3_GM', name: 'acoustic_grand_piano', expectedBytes: 1_983_629, expectedDigest: '257e78e57118ad7ad264b1cdb079e818e2ee6ff630576a037f9e0b490f5ece86' },
   { soundFont: 'FluidR3_GM', name: 'church_organ', expectedBytes: 2_110_917, expectedDigest: '96d3228e7d20f7a67476c3367765dddc66e27a842f90b8bd41a4aff9d767ddce' },
   { soundFont: 'FluidR3_Salamander_GM', name: 'acoustic_grand_piano', expectedBytes: 19_606_163, expectedDigest: '9dceb650f39190528eb940097e64c9badd6ecc5e77d43cf51175139f5fc37741' },
+  { soundFont: 'optional-v1', name: warmGrandProvenance.bank, expectedBytes: warmGrandProvenance.bytes, expectedDigest: warmGrandProvenance.sha256 },
   ...Object.entries(optionalProvenance.banks).map(([name, bank]) => ({ soundFont: 'optional-v1', name, expectedBytes: bank.bytes, expectedDigest: bank.sha256 })),
 ];
 

@@ -2,7 +2,7 @@ import manifest from './optionalInstrumentManifest.json';
 import { instruments } from './instruments';
 import type { OptionalInstrument } from './instruments';
 
-// Two immutable, app-owned banks, 178 files / 3,153,044 bytes in total.
+// Immutable, same-origin banks; the manifest pins every optional sample.
 // Do not use the precache: these are fetched only when their instrument is chosen.
 export const optionalInstrumentCache = 'psalter-optional-instruments-v1';
 export type OptionalBank = { samples: ReadonlyMap<string, ArrayBuffer>; offlineReady: boolean };
@@ -12,8 +12,9 @@ const aborted = (signal: AbortSignal) => { if (signal.aborted) throw new DOMExce
 export async function loadOptionalBank(instrument: OptionalInstrument, signal: AbortSignal,
   progress: (value: BankProgress) => void, fallback?: OptionalBank): Promise<OptionalBank> {
   const config = instruments[instrument];
-  const files = manifest[config.sample];
-  const base = new URL(`${import.meta.env.BASE_URL}soundfonts/${config.bank}/${config.sample}-mp3/`, location.href);
+  const asset = 'asset' in config ? config.asset : config.sample;
+  const files = manifest[asset];
+  const base = new URL(`${import.meta.env.BASE_URL}soundfonts/${config.bank}/${asset}-mp3/`, location.href);
   const samples = new Map<string, ArrayBuffer>();
   let cache: Cache | undefined;
   let storageFailed = false;

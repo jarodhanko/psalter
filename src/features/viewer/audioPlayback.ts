@@ -1,4 +1,6 @@
 import abcjs from 'abcjs';
+import { sustainWarmGrand } from './warmGrandSustain';
+import { warmGrandPedalEnabled } from './warmGrandPedalPreference';
 import { SOPRANO_BACKING_VOLUME } from './sopranoEmphasis';
 import type { CapturedTrackingSequence } from './playbackTracking';
 import { preparePsalter319CueMask } from './psalter319Audio';
@@ -112,5 +114,10 @@ export function prepareAudioPlayback(abc: string, voiceIds: readonly string[], v
     trackingSequence = Object.freeze({ source: abc, before: freeze(before), after: freeze(tracks), ...(typeof fermataTime === 'function' ? { fermataTime } : {}) });
     return tracks;
   };
-  return { tune, voicesOff, sequenceCallback, trackingSequence: () => trackingSequence };
+  const withPedal = (measureMs?: number) => (tracks: abcjs.NoteMapTrack[]) => {
+    sequenceCallback(tracks);
+    if (warmGrandPedalEnabled()) sustainWarmGrand(tracks, tune, measureMs);
+    return tracks;
+  };
+  return { tune, voicesOff, sequenceCallback, withPedal, trackingSequence: () => trackingSequence };
 }

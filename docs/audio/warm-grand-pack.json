@@ -1,0 +1,628 @@
+{
+  "version": 1,
+  "assets": [
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/A0.mp3",
+      "bytes": 25748,
+      "sha256": "6a13df73d9323c49d33a16ca39393c955497794c8e2fb272c863d5e014436621",
+      "gitBlobSha1": "deba74c01d4f4b1726ea63115745ae651bbb81fd",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/A1.mp3",
+      "bytes": 25388,
+      "sha256": "8bbdf13c3e17332d3a3ff2ac17d3972e4f43f518fd5814523509890a9fdc0ba3",
+      "gitBlobSha1": "552a7ffe25653f1fab06d90f69e90fb2a60ac1ff",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/A2.mp3",
+      "bytes": 25676,
+      "sha256": "b7c6411bf1ad0b6884e2d7bc742af658a8e3deeffead2e3bff125be3d9347b27",
+      "gitBlobSha1": "2bf394fd907375523701a53bf7084f16d6c16f7f",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/A3.mp3",
+      "bytes": 26684,
+      "sha256": "a63636d4d03411e98999b04c0ee2f566847cafc5fbe32969745bea1aca45fcc1",
+      "gitBlobSha1": "183a6130dad0fbb5cb9b04ad099faa4269aa9b3f",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/A4.mp3",
+      "bytes": 22616,
+      "sha256": "a46a1b05ba86b88a084dad4093c2061e92eba4083de355b2d512b5edd0175fb5",
+      "gitBlobSha1": "b9c20090c2f4f672eb002cff3a5dc92709f3820a",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/A5.mp3",
+      "bytes": 22436,
+      "sha256": "0328a96691340020bb81b54aa439f8a0aef7a60ecb8c956e4a29eafc318b9bb7",
+      "gitBlobSha1": "53a87602e048a708effd609048d0129f90bd909a",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/A6.mp3",
+      "bytes": 22112,
+      "sha256": "3006057e537bbb7f6d4f2b1a68ee656dbe73b3e979354ec85953e1322cd5dd52",
+      "gitBlobSha1": "f33061b6c6dbfb7c51108b76aa79bf282a28b198",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/A7.mp3",
+      "bytes": 17180,
+      "sha256": "211bbe56c3b3d6b45114b261a92c896dfc225b18bb72c71169e5ae66c8e000f3",
+      "gitBlobSha1": "1b32ea0ed47a3c2ff275021900469fd5a96cc8ff",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/Ab1.mp3",
+      "bytes": 24812,
+      "sha256": "1c73529e67a5ce4d24b72e6bc26433d3ae8ef90c05dee1cc1a88206dae7e7cb9",
+      "gitBlobSha1": "74367e87e880c61ad19cd785ae32661caa48f8eb",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/Ab2.mp3",
+      "bytes": 25928,
+      "sha256": "79fc801b36dc6afb87fe9803408cf2a7303fcc9fc5be1af2726ffedc37eeb1af",
+      "gitBlobSha1": "c166d7203610e63128c1d61a0f1cbbfd91b8fc76",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/Ab3.mp3",
+      "bytes": 26756,
+      "sha256": "da0d10a89d6ce3a43a277dc35ff80d380a7bcf78ff65898017838c0c684a35c3",
+      "gitBlobSha1": "4814053f6d8b1b75cae1e266a5b638e56eae2d58",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/Ab4.mp3",
+      "bytes": 22292,
+      "sha256": "08a35768cb65b805199b1f6515333ce8b9e4de4dbb81a71ec5ecbb3938334867",
+      "gitBlobSha1": "93c4f61ed9c03cbba4fc74df2e16a0e2f6d35ad6",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/Ab5.mp3",
+      "bytes": 22076,
+      "sha256": "8e05e32f430b630620d7bbff886414aef2d4bac3865fa382ca949288893f630d",
+      "gitBlobSha1": "de088c1d0a0f4ce904ddbd72bec358b88df607ad",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/Ab6.mp3",
+      "bytes": 22184,
+      "sha256": "9267e0795c470cc3800a82f41aacb319bc89a74a694a255871084c0405248e5d",
+      "gitBlobSha1": "fb48eb329b41c7ba3ca3b0a66255c8f3df9a2e76",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/Ab7.mp3",
+      "bytes": 18152,
+      "sha256": "66488492b159a4dce29f737159c84b23034bd8184f50871471a747b9480bcacf",
+      "gitBlobSha1": "0c2919ddbda896160f4a2acef4e785941a619f58",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/B0.mp3",
+      "bytes": 23840,
+      "sha256": "04a001763122846194659cd0acda88f3e88a760bf827f7c2c63d13109cee3e32",
+      "gitBlobSha1": "017dcb9780a8b2c2726c4b97961b326788371f3e",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/B1.mp3",
+      "bytes": 24416,
+      "sha256": "5208cb5ae71b78f19c5c289ea1776bf17dfb6ba6b5a81e332adbd87c2d6846c2",
+      "gitBlobSha1": "1c2221f655cb8ca1fb38d6775f0f9ec9a11be5e9",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/B2.mp3",
+      "bytes": 22472,
+      "sha256": "c7dd90a35782aba0dba42286e27668f250d72b5fa3c74bfaefe15af29b8c1e41",
+      "gitBlobSha1": "7bd10066ca566b0432c43b7a54d7fb3b0b55510b",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/B3.mp3",
+      "bytes": 25532,
+      "sha256": "0bb1d0c63ee301c2e8f3fcca7a3d0a5156c49134f242dbcc9b15e9ac6c8ed6d7",
+      "gitBlobSha1": "1bd008c2056e697e5ed94c0da1575f8166abea61",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/B4.mp3",
+      "bytes": 22076,
+      "sha256": "cc8527d798228583f124938ec93e64e3bcd4a4b83a14b84ae9a951ba7a2fe3a6",
+      "gitBlobSha1": "d68961cbffca9d3c1c92b2ab0e807f4bd86a1316",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/B5.mp3",
+      "bytes": 22616,
+      "sha256": "3fe15273127d136a9ff79628dce13bf89a60861ce101cc0a234d917a24e3c00b",
+      "gitBlobSha1": "4a351a49d50d174d35cf774de2324d6829bca2a1",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/B6.mp3",
+      "bytes": 19664,
+      "sha256": "8f0f7a5206ceef9acefe1b53907cd68c57daf6b906c4f9295c1d57f44093fc27",
+      "gitBlobSha1": "e5e5a15746c9df40785451c717e8013511b3c637",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/B7.mp3",
+      "bytes": 13580,
+      "sha256": "462795e3f5ee20ed14e029ee18afc8a433f71606ab117d70dbdd477da9874a61",
+      "gitBlobSha1": "99fc6a1fb36d09cbbb7c68524a235a8561a345ae",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/Bb0.mp3",
+      "bytes": 26288,
+      "sha256": "6187559d6bef6af5467096c3964bde09031b844b2ebc2752335293d99f59cdd9",
+      "gitBlobSha1": "f80657a51613080a633b29eda3b09916f76b06a5",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/Bb1.mp3",
+      "bytes": 25388,
+      "sha256": "9b818c41b5975c6a6c151ff400681196313a121747af0a1e9e32dadb6a778b8a",
+      "gitBlobSha1": "632e6fd3750fa21138876ba4290419a76a0e9c81",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/Bb2.mp3",
+      "bytes": 25928,
+      "sha256": "9aba8d924b8fe92f0b6b7fe2be14efcc3d859e8cebcd6e9bebc9241d7a28f289",
+      "gitBlobSha1": "50b560fe55fc4df0c3dbd8ed15787d64d8d1aa84",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/Bb3.mp3",
+      "bytes": 26468,
+      "sha256": "9a948d9bbd36e2924e742459b9b1477d844963af47b5738403362108095c45b8",
+      "gitBlobSha1": "cd2956b6068f3af3c7d6bc4c3dc1b2e40a9b4e0e",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/Bb4.mp3",
+      "bytes": 23300,
+      "sha256": "8038dd10833bb1b84f87b755cdf2647e63f20c0feee8bf6ad0a1d9d991c2b039",
+      "gitBlobSha1": "5d93c6582bbdce0f4517757f05d54dc4da698ea6",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/Bb5.mp3",
+      "bytes": 22544,
+      "sha256": "14556ec99c793d0fb28ac4b248c11b193cfa416aed8937173b1c771f1fcbc1d6",
+      "gitBlobSha1": "98b9903c0c111100c471774c4cd6d3ced93d67ea",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/Bb6.mp3",
+      "bytes": 21968,
+      "sha256": "2e6f386253845a18cc22ed341404b66d48584842b871a0c3913dc536fe991776",
+      "gitBlobSha1": "2360d124497951c70dfb68fbca40c9044d672157",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/Bb7.mp3",
+      "bytes": 16352,
+      "sha256": "80df12d78ab74e695c732c2c4a261dc8fd02ac1d0257b8dadfcf3ab12175f79a",
+      "gitBlobSha1": "adb9dbf6e3b9319d89af0bd2b2c5b79d425c9c95",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/C1.mp3",
+      "bytes": 24632,
+      "sha256": "28cb54755649f15ee48c71945617631279789b3d5a057a3356352eb8373886fc",
+      "gitBlobSha1": "a807fe12f36eb77c12d5ad68e0c2dbafd26ddb14",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/C2.mp3",
+      "bytes": 24992,
+      "sha256": "f415c093d9cbbf0712f02857f793419424388c7c595951a5b128b4f3a5c7e829",
+      "gitBlobSha1": "f4da9f732751cf061710faf137de011a5c63f2fe",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/C3.mp3",
+      "bytes": 22328,
+      "sha256": "8a285aff531530a459a7838bad4c733ea0abe75c9935e7e8a0b9b02510b5cb89",
+      "gitBlobSha1": "d971437cfc99bf34b93892a4a128519310947304",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/C4.mp3",
+      "bytes": 25604,
+      "sha256": "9012be748675f127baae98d0eea7d7e6e179ecaba7fe0a7a4fd4b61f9e281aee",
+      "gitBlobSha1": "28b74b07cb0a0566771c4b2e30c8858fef99b221",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/C5.mp3",
+      "bytes": 22004,
+      "sha256": "0d160aef71e342b423ac124091011f00fd1d21458a59f8a968df3da8eec9ab18",
+      "gitBlobSha1": "9730a218547c73d4ec5e6b9790af3e606043485f",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/C6.mp3",
+      "bytes": 21716,
+      "sha256": "2a3706b2e9f49b1ead9406b53c37037b7d064676bea203bebb141313946999e9",
+      "gitBlobSha1": "87c943bd7b5d4b16ef9c9e66f0dbd003fbb1cf0e",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/C7.mp3",
+      "bytes": 18764,
+      "sha256": "eb9ea485d31b8a2daba470eec96da9e2dfd39d0a789c4bd55450839450113628",
+      "gitBlobSha1": "c9ff264ff4c425daf6fa15d743e3ad7668024817",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/C8.mp3",
+      "bytes": 12716,
+      "sha256": "9596e6ba827aa67ee0a2fd5e238ccfa2848bb13393e48ec8a3ec44053f928938",
+      "gitBlobSha1": "5e20d32c04c899d91ea0fe8c6605ef4b4fd9928f",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/D1.mp3",
+      "bytes": 27440,
+      "sha256": "6813dc04214e26437800019afded69b74ec9fdb726ed289c85a3593432e35fbf",
+      "gitBlobSha1": "7cac47658fe12e2a4ddb0e1f63822f11f66588f2",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/D2.mp3",
+      "bytes": 26576,
+      "sha256": "82ddcdcc29f737c6731e66eac8897c18856fc468e1be4fa935c106dad0d325f0",
+      "gitBlobSha1": "f8ccd00b8eeabce4d113c28cc500e555e7849dda",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/D3.mp3",
+      "bytes": 23588,
+      "sha256": "e2d79eca568b90792bcb77a4fc2818bf380671ba698e0e97dd3af7a5ed0af77a",
+      "gitBlobSha1": "5418887cab50b35e37f1f87be4ba65e885150574",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/D4.mp3",
+      "bytes": 23048,
+      "sha256": "330cc9f2fd60c6f465da248db0f3db957c1fdb13266fd894a686eb9bfae6554d",
+      "gitBlobSha1": "550a343fa379f334a6d9bb8bc833412fd2ad1af2",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/D5.mp3",
+      "bytes": 22292,
+      "sha256": "756416d961aaf7504879775bfae44f0669ca81889baced2d8d585a66988ba00c",
+      "gitBlobSha1": "ebaaad54d63d9a3409b701dcd7373c44ed662639",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/D6.mp3",
+      "bytes": 28664,
+      "sha256": "70213db334c5bbdb3b6c45ca5e429a2b3174c45d3a9e30983acd94f1a72d035e",
+      "gitBlobSha1": "e12499a4b0b600c2d58e065f8f3f358ae45a34ef",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/D7.mp3",
+      "bytes": 21896,
+      "sha256": "bf329fc32ae300d0323aeedf44a8858b872336a758b277463316eb45a4b81be0",
+      "gitBlobSha1": "93add1e78f48db91d99a92c53de7764b72683edc",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/Db1.mp3",
+      "bytes": 24668,
+      "sha256": "408dfcc82fd2e7b8c412e533c628fbe91089eb47e675e6b7a698b6ca5e23e3c1",
+      "gitBlobSha1": "f6cb7b6f7d354e7736fd2564e9660e3006e5cb7e",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/Db2.mp3",
+      "bytes": 25136,
+      "sha256": "e3e649a4ac284273a300aaf53b75be0f779cb25f96a5badd001f0400a5e0002b",
+      "gitBlobSha1": "5779baf82a02138be59fc153ac1f60694db4fe4a",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/Db3.mp3",
+      "bytes": 22724,
+      "sha256": "d380108f2f34d4eb0d381d19d508def1b9228c506471c635d76114f6c56e59a5",
+      "gitBlobSha1": "1f80ec89138949c3bd1eb2e97fe7c44f845f03ef",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/Db4.mp3",
+      "bytes": 23984,
+      "sha256": "1e4fa2fe672e0b578435f9c895844544f19bc8d643b195116f979f3706197589",
+      "gitBlobSha1": "00aadf1fe7926420a32838ab8df037a1979a1d95",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/Db5.mp3",
+      "bytes": 22148,
+      "sha256": "88875917bedbba513b3aa0eced59e658bf5d96ba0192b95eadba2a1ee30efd28",
+      "gitBlobSha1": "99eeadc00297469294f90bb3b5abe7edf01bb288",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/Db6.mp3",
+      "bytes": 20780,
+      "sha256": "da56194d54cd3e0e2737cc203458e7e1fa2bca964b16b54ac5a87d690cb912a4",
+      "gitBlobSha1": "1160fd654c11dcd4afd7d1d0db383d0994b4df6c",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/Db7.mp3",
+      "bytes": 17792,
+      "sha256": "2160f8cf3b8e1f9eca7e61965c550bf534f73c9c858bc66d0defed63cf7be4a0",
+      "gitBlobSha1": "cf2f43a45bf7ae43f3f0a16728cdd35257f4ec5e",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/Db8.mp3",
+      "bytes": 12140,
+      "sha256": "85c4c349b8d57b37a933c077ba5059c4bfe6139823155ec23d2641680a011e81",
+      "gitBlobSha1": "2148ce12449076a3d6bb2aff8b6efa7dd159ddea",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/E1.mp3",
+      "bytes": 27872,
+      "sha256": "779a19a91cd72fdd748ed9a0af356ef98c89b9a808c1119db8524cec57400ca3",
+      "gitBlobSha1": "b6d89e1e0c4f245514098debb13fda68e23138c2",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/E2.mp3",
+      "bytes": 26864,
+      "sha256": "226ce15c07bd8d37e899c346d562b6cd7224612b53322fbc2cd7874c5a939e91",
+      "gitBlobSha1": "0451f87de44a7f1f5f8898ced802424b09c2b7cf",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/E3.mp3",
+      "bytes": 25172,
+      "sha256": "f94434aa0dbf73b4bb264d28e136196a13132a457ae43f6e55c2a4e2569d6078",
+      "gitBlobSha1": "8e26cbb5d7423d041ac330a847226bbf40fe9c9e",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/E4.mp3",
+      "bytes": 22400,
+      "sha256": "670e847d09f48a4d0d98ff0c31eef5432a9a0f103afa92af96ec16e7ccb03ad3",
+      "gitBlobSha1": "2448249614319a654013b315b8c6bf4a728d7fae",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/E5.mp3",
+      "bytes": 22436,
+      "sha256": "0566a2dcfc19475e3c94435e261bba6b09ec5fdd15ac7fb088304d340cca25b3",
+      "gitBlobSha1": "b79d56ad1eeb3afe71c35ff5740bc540a3a26f00",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/E6.mp3",
+      "bytes": 28052,
+      "sha256": "fcc5606c81d6752bd361f472187d44d5cc5b8f06fe4453ef4d0be46f61d6dd98",
+      "gitBlobSha1": "4aa54d5326d7e8cd3d8a4557dd72b39a9ab57f06",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/E7.mp3",
+      "bytes": 19952,
+      "sha256": "30048ae9aa32e7698f7f350acc8fd44728f32cbdcbd3e738819cd93e1f30497f",
+      "gitBlobSha1": "79e94be2466108f98f44d0a40b4c10bf9089f78f",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/Eb1.mp3",
+      "bytes": 27584,
+      "sha256": "db651f76bd85b0139bff993da1bfe128548d8535fbc1eb94b159fd1a6062fcb2",
+      "gitBlobSha1": "8462c3ba461e289266822cfb1bb7964b6b668630",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/Eb2.mp3",
+      "bytes": 26432,
+      "sha256": "bb58d27ae9126f4b0d62dbacd542207a79e34b212b915db531c4a6c8e1ae0d44",
+      "gitBlobSha1": "c52594bc3c00ea8514e2f4fef744e18a6003646d",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/Eb3.mp3",
+      "bytes": 24560,
+      "sha256": "7771f94a072cf4d874253b55ffd6b76a61afc50d430a64c1ee053c23348929f6",
+      "gitBlobSha1": "ca04fa42d583f924f4222d50ba2ab690292efd66",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/Eb4.mp3",
+      "bytes": 23372,
+      "sha256": "09ce35c0fed70ad0d0fd5122feaded9e333d321e0f071328bedaed24b9aa0f35",
+      "gitBlobSha1": "abad41fc45b75df6a619fda9f2d21044f92fbcf5",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/Eb5.mp3",
+      "bytes": 22328,
+      "sha256": "0dcd867e11cae24510821fc28be4377d79d66af7d306a80944ab85fe137c0d0a",
+      "gitBlobSha1": "d0d0f1d97e80b2b66fd9408eb6e57c54446e95ee",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/Eb6.mp3",
+      "bytes": 28520,
+      "sha256": "b9bf69801551d8ea1fbb3a2e3612bfe6f64ea22bd25f7877a2f1e91871e492c6",
+      "gitBlobSha1": "83bbff3f7128a3f3e388e81dacacf99f71d59e7b",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/Eb7.mp3",
+      "bytes": 21140,
+      "sha256": "f441fc24c8377426eabb375762816e3c6c6bde9bfd970586bd74b20b81adcd3c",
+      "gitBlobSha1": "08a0710d4cb815c57e6b152eb5d602090e6a5887",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/F1.mp3",
+      "bytes": 24956,
+      "sha256": "50946a15f0b8156288ba254941890ad2dff2817b980d918a99b4603f708e4b33",
+      "gitBlobSha1": "9cfcaeab98a42e14cc86d43583f55f5ba4a347d2",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/F2.mp3",
+      "bytes": 23840,
+      "sha256": "d0db36e0751e7221cb938ee1b5828039d7b5685c1af614397753b003dcb6b7ce",
+      "gitBlobSha1": "9513e4337b37a4d6ba2e9b75bfc0287c7b92b792",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/F3.mp3",
+      "bytes": 23768,
+      "sha256": "d84380503d845122b76837b4bbddaaaeb740f43a7ea920255740b036b435871e",
+      "gitBlobSha1": "a1128ba102e1f9cf746dfe81970abd96cba07d18",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/F4.mp3",
+      "bytes": 22004,
+      "sha256": "e51e731e39db1e25d6db88381d592880e091239a23b2ef741c21e2cf01e25f9a",
+      "gitBlobSha1": "dc647ca66987e9ce230987bf68c0354de1f0606f",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/F5.mp3",
+      "bytes": 22076,
+      "sha256": "d317f68485f9ecb1e170a2da4c136c2cce170c9b87e148f1dbd7137c5d3f8f9a",
+      "gitBlobSha1": "79b043ca02524b7f45886163525607e5a6a9740d",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/F6.mp3",
+      "bytes": 22364,
+      "sha256": "2d503d9e7ab99f0e9b42ba7f6c5afc2dc2a46a3881ab37ed16051bb9cce4dd7e",
+      "gitBlobSha1": "f362957fea4a4f3da37c8fbfb3e55a8840cb16db",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/F7.mp3",
+      "bytes": 22544,
+      "sha256": "ea273e38f0e72ad5ac8c73cc604ad7969c74d4e37cd2f0bda520c24620f0ab93",
+      "gitBlobSha1": "918b85ff7e941baa7476b5b580313694fbdf73ca",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/G1.mp3",
+      "bytes": 26072,
+      "sha256": "0a287bbd8ab06f3bc001380c023cdaa6a09ae35460fcaac954e36b2d7828c383",
+      "gitBlobSha1": "d5ca2318c42c47d3c70f18cad88a8abe5cc9d7ae",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/G2.mp3",
+      "bytes": 24632,
+      "sha256": "14d69980aec61a46a96d9de0805e3624c6b60e4304584a5de6f192d03153c745",
+      "gitBlobSha1": "cf416c5e45ff6644441b36a8563ffc58220da40d",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/G3.mp3",
+      "bytes": 25028,
+      "sha256": "dd80d543d4d1f517a6ce1b9b46f432ec9cd6baeb55571950ed6b914678420564",
+      "gitBlobSha1": "68757d8d1025f7d847fceeb969f3aaf08ac402a2",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/G4.mp3",
+      "bytes": 22580,
+      "sha256": "c2c9b0c2ffb3a1d2fff4e0a436ed399c01e367825db5f683dcf2138ca349e393",
+      "gitBlobSha1": "22a25e404ba2e8326169c54f153920f14bc6c4d4",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/G5.mp3",
+      "bytes": 22076,
+      "sha256": "40f7b66c315e06f14da8a6517b53310a116a8f8055eff175da7c78ec01716767",
+      "gitBlobSha1": "312dd2f9a710a3ee82417a5e1a2b8060af0135a9",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/G6.mp3",
+      "bytes": 21896,
+      "sha256": "83059cfb273abc6f6acb892890c22ff146eac3b390495446d5b5d52d04cbba63",
+      "gitBlobSha1": "d29a2fa3c2fae7c191556ed1e125392624cf6fa4",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/G7.mp3",
+      "bytes": 20492,
+      "sha256": "e170f6f6696531f65806bb875de6d9af6e536efc0d2a0e2c80f8a394ba7d6e2b",
+      "gitBlobSha1": "73921ab3abe4de505524405e7ac0513ad11fce4d",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/Gb1.mp3",
+      "bytes": 25460,
+      "sha256": "c4c2f52e8bb8c55f29f57a39d4bf5274a3c20b533f12ed74a9df348068414a34",
+      "gitBlobSha1": "97c21ac8a6ce0f1f8bc7c15f9ccc0a1c3d58abfd",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/Gb2.mp3",
+      "bytes": 24344,
+      "sha256": "cc25b428862756a32132fe998f9d654aa46fecb0e75807ba0c881e3cb8f29eb6",
+      "gitBlobSha1": "88e62dd186b6e91b07037a51452fe9eaa94d21be",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/Gb3.mp3",
+      "bytes": 24668,
+      "sha256": "65423050231ad711fdcef4cb96e5f1aa9a038a7395008bd6621cf3d628f40606",
+      "gitBlobSha1": "25887fa489a39bb402e423527d8fa9f030413d80",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/Gb4.mp3",
+      "bytes": 22148,
+      "sha256": "571a0ebca8b41e8a13cf9f9b25f1e18b0d7e793048aa949a43c775ef6776a76b",
+      "gitBlobSha1": "9d01cbc9b3c5d6ea975fe742122c07b969c8ab16",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/Gb5.mp3",
+      "bytes": 22148,
+      "sha256": "9cd88888100cbd805c254acccab760a261008220133cffc1418ad3c556023da9",
+      "gitBlobSha1": "bc7f48be794c39647dba8b49d4bc3fff14a5671a",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/Gb6.mp3",
+      "bytes": 22148,
+      "sha256": "ab38f1cf6f27b2c7272ca025eda13e349a72b7ed987610ad3fa569edea5a7c6a",
+      "gitBlobSha1": "30731a35d45bb87848642d7a2f17cb7d627c9b44",
+      "preparedPack": "warm-grand-v1"
+    },
+    {
+      "path": "public/soundfonts/optional-v1/warm_grand_piano-mp3/Gb7.mp3",
+      "bytes": 21752,
+      "sha256": "0d090f0428a99d8482cc55f42dd001f85d2dd84a4578b5f2bd2ef43beb299b58",
+      "gitBlobSha1": "682ba9ba9a1cde4a99803acf8dc57a25b222be08",
+      "preparedPack": "warm-grand-v1"
+    }
+  ]
+}

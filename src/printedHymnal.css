@@ -50,6 +50,16 @@
     background: var(--binding);
     color: #fff8ec;
   }
+  /* Reserve room for the score instead of briefly showing a second row of
+     numbers directly under the title while the viewer chunk loads. */
+  .score-loading {
+    margin: 0;
+    min-height: 20rem;
+    padding-block-start: 2rem;
+    text-align: center;
+    font: italic 1.05rem/1.4 Georgia, serif;
+  }
+  [data-interface-theme="hymnal"] .score-loading { color: var(--accent-ink); }
   [data-interface-theme="hymnal"] .viewer-layout { padding-top: 0; }
   /* Long native option text must not enlarge the page in WebKit. */
   [data-interface-theme="hymnal"] .hymn-title-picker { overflow-x: clip; }
@@ -68,6 +78,16 @@
     font: 1.25rem/1.15 Georgia, 'Times New Roman', serif;
   }
   [data-interface-theme="hymnal"] .number-navigation__jump .number-step { color:var(--accent-ink); min-width:2.75rem; padding:0; }
+  [data-interface-theme="hymnal"] .number-navigation__jump {
+    gap: .25rem;
+    border-top: 1px solid var(--rule);
+    margin-top: 0;
+  }
+  [data-interface-theme="hymnal"] .number-navigation__jump button:not(.number-step):enabled {
+    background: var(--binding);
+    color: #fff8ec;
+    border-radius: .35rem;
+  }
   [data-interface-theme="hymnal"] .number-navigation--bottom { border-top:1px solid var(--rule); }
   [data-interface-theme="hymnal"] .number-carousel button[aria-describedby] { position: relative; }
   .number-carousel .number-bookmark {
@@ -148,6 +168,7 @@
     color: var(--sheet-ink);
     background: var(--sheet);
     color-scheme: only light;
+    padding-block: .25rem .75rem;
   }
   [data-interface-theme="hymnal"] .viewer-controls {
     order: 1;
@@ -160,12 +181,46 @@
     background: var(--cover);
     border-color: var(--rule);
   }
-  [data-interface-theme="hymnal"] .viewer-controls :is(.play-button, .follow-toggle, .settings-toggle) { border-radius: .18rem; }
+  [data-interface-theme="hymnal"] .viewer-controls :is(.play-button, .follow-toggle, .settings-toggle) { border-radius: .35rem; }
+  [data-interface-theme="hymnal"] .viewer-controls .play-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .45rem;
+    padding-inline: .25rem;
+  }
+  [data-interface-theme="hymnal"] .play-button::before {
+    content: '';
+    width: .68em;
+    height: .78em;
+    background: currentColor;
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+  [data-interface-theme="hymnal"] .play-button[aria-pressed="true"]::before {
+    clip-path: none;
+    height: .68em;
+  }
+  [data-interface-theme="hymnal"] .viewer-controls :is(.follow-toggle, .settings-toggle) { border-color: var(--rule); }
+  [data-interface-theme="hymnal"] .lyrics-transcript-disclosure summary {
+    min-height: 44px;
+    align-content: center;
+    color: var(--accent-ink);
+  }
   [data-interface-theme="hymnal"] .viewer-controls :is(label, .playback-follow-unavailable) { color: var(--sheet-ink); }
   html:has([data-interface-theme="hymnal"]) { scroll-padding-bottom: 7rem; }
 }
 
 @media screen and (max-width: 700px) {
+  /* Keep its accessible name while giving roughly half the phone width
+     to the range instead of squeezing 450 numbers into a 60px track. */
+  [data-interface-theme="hymnal"] .number-navigation__jump label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    white-space: nowrap;
+    clip-path: inset(50%);
+  }
   [data-interface-theme="hymnal"] .compact-search { position: relative; }
   [data-interface-theme="hymnal"] .compact-search-fields { max-width: none; }
   .hymnal-masthead { display: none; }
@@ -178,10 +233,17 @@
       justify-content: center;
       flex-direction: column;
       padding-inline: .25rem;
-      font-size: clamp(1.3rem, 6vw, 1.8rem);
+      gap: .08rem;
+      font-size: clamp(1.22rem, 5.4vw, 1.45rem);
     }
-    .hymnal-search-cue { display: block; font: 600 .7rem/1.15 system-ui, sans-serif; letter-spacing: 0; }
-    input { border-color: transparent; background: transparent; }
+    .hymnal-search-cue {
+      display: inline-flex;
+      gap: .25rem;
+      align-items: center;
+      font: 600 .72rem/1.15 system-ui, sans-serif;
+      letter-spacing: 0;
+    }
+    input { border-radius: .4rem; border-color: var(--rule); background: var(--sheet); }
     input::placeholder { color: transparent; }
     button { display: none; }
   }
@@ -307,8 +369,8 @@
   .song-bookmark[aria-pressed="true"] { color:var(--gilt); }
   .song-bookmark:focus-visible { outline:3px solid #fff9ea; outline-offset:3px; }
   [data-interface-theme="hymnal"] .lyrics-transcript:not(.print-only) {
-    margin: .5rem 1rem;
-    padding: .6rem 0 0;
+    margin: .25rem 1rem;
+    padding: 0;
     border-color: var(--rule);
     background: var(--sheet);
     color: var(--sheet-ink);
@@ -427,15 +489,28 @@
     grid-column: 1 / -1;
     grid-row: 2;
     justify-self: start;
+    border: 0;
+    padding: .4rem 0 0;
   }
   [data-interface-theme="hymnal"] .hymnal-title-row h2 {
     grid-column: 1 / -1;
     grid-row: 3;
     margin-block: .65rem;
-    font-size: clamp(2.05rem, 3vw, 2.55rem);
+    font-size: clamp(1.85rem, 2.45vw, 2.2rem);
+    line-height: 1.1;
   }
   [data-interface-theme="hymnal"] .hymnal-title-copy:has(.hymnal-composer) h2 { margin-block-end: .2rem; }
-  .hymnal-composer { grid-column: 1 / -1; grid-row: 4; }
+  .hymnal-composer { grid-column: 1 / -1; grid-row: 4; margin-block-start: .55rem; }
+  [data-interface-theme="hymnal"] .score-heading:has(.song-bookmark)::after {
+    content: '';
+    display: block;
+    grid-column: 1 / -1;
+    grid-row: 6;
+    pointer-events: none;
+    width: 5.5rem;
+    height: 5.5rem;
+    margin: 1.75rem auto;
+  }
   .hymnal-tune-options { grid-column: 1 / -1; grid-row: 5; }
 }
 @media print {

@@ -217,3 +217,14 @@ Audio source-only distribution and reproduction
 This source repository excludes all MP3 binaries. The explicit audio:prepare setup fetches the pinned upstream originals and creates the three documented Db8 extensions. See docs/audio/setup.md and docs/audio/source-manifest.json for exact pins and reproduction requirements. A prepared distribution retains every notice above. The organ Db8 can be reproduced with FFmpeg 7.1.5 plus hash-gated historical encoder-label/length/CRC metadata reconstruction; it has identical audio frames and decoded PCM and retains the historical MP3 bytes. This reconstruction does not mean FFmpeg 4.4 was run. Guitar and harpsichord reproduce directly with the documented FFmpeg 7.1.5 recipe.
 
 The screen renderer includes abc2svg 1.22.1 under LGPL-3.0-or-later and its music font under OFL-1.1. The applicable notices, source download and build instructions are listed in [the bundled notices](public/THIRD_PARTY_NOTICES.txt). The corresponding sources are tracked in [vendor/abc2svg-1.22.1](vendor/abc2svg-1.22.1).
+
+## Warm grand (separately licensed optional piano)
+
+*Salamander Grand Piano V3*, recordings by Alexander Holm,
+[CC BY 3.0 Unported](https://creativecommons.org/licenses/by/3.0/).
+[Original collection](https://archive.org/details/SalamanderGrandPianoV3);
+[pinned FLAC edition](https://github.com/sfzinstruments/SalamanderGrandPiano/tree/3382bf9496bba2486f5ab0de55a264d1dfc38404).
+OldPsalter adapts the third touch layer into 89 MP3s, converting to mono,
+transposing nearest samples, matching gain, trimming and fading the tails.
+The project's MIT grant does not cover these samples. See [auditable audio
+provenance and preparation](docs/audio/warm-grand.md).

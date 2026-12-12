@@ -8,8 +8,8 @@ import { originalLyricsPreferenceKey, readOriginalLyricsPreference, saveOriginal
 import { useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import abcjs from 'abcjs';
+import { useMidiOutput } from './useMidiOutput';
 import { createPortal } from 'react-dom';
-import { NOTATION_KEYBOARD_HELP } from './playbackNotationControls';
 import { formatLyricTranscriptLine, lyricTranscriptStanzaNumber } from '../../domain/lyricTranscript';
 import { getReviewedUnderlay, qualifyAllCreaturesUnderlayParts, reconstructReviewedUnderlayTranscript } from '../../domain/reviewedUnderlay';
 import { getEditorialStanzaUnderlay } from '../../domain/editorialStanzaUnderlay';
@@ -51,6 +51,7 @@ import '../sharing/ShareSettings.css';
 import type { PreparedScreenAbc } from '../export/abcExport';
 import './playbackTracking.css';
 
+const loadScoreSettingsControls = () => import('./ScoreSettingsControls').then(module => module.ScoreSettingsControls);
 const loadPlaybackTracking = () => import('./PlaybackTrackingController').then(module => module.PlaybackTrackingController);
 const emptyTracking: PlaybackTrackingControllerValue = {
   written: undefined, pending: undefined, notice: '', available: false, overlapping: [], follow: false, suspended: false,
@@ -107,19 +108,6 @@ const playbackStatus = (state: PlaybackState, instrument: Instrument, download: 
 
 const playButtonLabel = (instrument: Instrument) => `Play ${instrument === 'piano' ? 'piano' : instrument === 'organ' ? 'organ' : instruments[instrument].label.toLowerCase()}`;
 
-const voiceName = (id: string, name: string | undefined, index: number) => {
-  if (name) return name;
-  const normalized = id.toLowerCase();
-  if (normalized === 's' || normalized === 't1') return 'Soprano';
-  if (normalized === 'a' || normalized === 't2') return 'Alto';
-  if (normalized === 't' || normalized === 'b1') return 'Tenor';
-  if (normalized === 'b' || normalized === 'b2') return 'Bass';
-  if (normalized === 't3') return 'Treble voice 3';
-  if (normalized === 'b3') return 'Bass voice 3';
-  if (normalized === 't12') return 'Treble voices';
-  if (normalized === 'b12') return 'Bass voices';
-  return `Voice ${index + 1} (${id})`;
-};
 
 /** Alternate callers must meet the same readiness boundary as the async song loader. */
 export function ScoreViewer(props: ScoreViewerProps) {
@@ -239,7 +227,10 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
   const sopranoVoiceId = useMemo(() => sopranoEmphasisVoiceId(song), [song.voices, song.voiceStructure, song.abc]);
   const [sopranoEmphasis, setSopranoEmphasis] = useState(restoredSettings.sopranoEmphasis ?? false);
   const sopranoEmphasisHelpId = useId();
-  const optionalInstrument = useOptionalInstrument(instrument, !presentationOnly);
+  const stopRef = useRef<() => void>(() => {});
+  const midi = useMidiOutput(useCallback(() => stopRef.current(), []), !!presentationOnly);
+  const midiOutput = midi.output;
+  const optionalInstrument = useOptionalInstrument(instrument, !presentationOnly && !midiOutput);
   const [renderedTune, setRenderedTune] = useState<abcjs.TuneObject>();
   const [playback, setPlaybackState] = useState<PlaybackState>('idle');
   const playbackActiveRef = useRef(false);
@@ -299,10 +290,6 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
   const underlaidStanzaCount = repeatUnderlay?.stanzaNumbers.length ?? (underlayModel.ambiguous ? 0 : underlayModel.stanzaNumbers.length);
   const maxStanzasPerGroup = allLyricsHidden ? 0 : Math.max(1, underlaidStanzaCount);
   const displayedStanzasPerGroup = Math.min(stanzasPerGroup, maxStanzasPerGroup);
-  const displayedVerseCount = displayedStanzasPerGroup === 0 ? '0 · Music only'
-    : unsplitHymnLyrics ? 'All lyric rows'
-    : displayedStanzasPerGroup === maxStanzasPerGroup ? 'All (' + displayedStanzasPerGroup + ')'
-    : String(displayedStanzasPerGroup);
   // A fit belongs only to this exact screen request. Keep the reader's size
   // preference intact, and hide late reports from a previous song or setting.
   const currentScreenFit = screenFit
@@ -413,7 +400,7 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
   const followToggleRef = useRef<HTMLButtonElement>(null);
   const trackingRef = useRef(tracking);
   trackingRef.current = tracking;
-  const synthRef = useRef<abcjs.MidiBuffer | null>(null);
+  const synthRef = useRef<{ stop(): void } | null>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
   const playRequestRef = useRef(0);
 
@@ -450,6 +437,7 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
     synthRef.current = null;
     if (hadActiveSynth || playbackActiveRef.current) setPlayback('stopped');
   }, [optionalInstrument.cancel]);
+  stopRef.current = stop;
 
   useEffect(() => () => {
     playRequestRef.current += 1;
@@ -462,7 +450,7 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
     // and playback only update the later Play request.
     const startSelection = trackingRef.current.snapshot();
     const written = trackingRef.current.written;
-    if (!renderedTune || !abcjs.synth.supportsAudio()) {
+    if (!renderedTune || (!midiOutput && !abcjs.synth.supportsAudio())) {
       setAudioError('Audio synthesis is not supported by this browser.');
       setPlayback('error');
       return;
@@ -474,54 +462,69 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
       setPlayback('loading');
       setTrackingDeferred(false);
       trackingRef.current.loading();
-      const audioContext = audioContextRef.current ?? new window.AudioContext();
-      audioContextRef.current = audioContext;
-      await audioContext.resume();
-      if (playRequestRef.current !== requestId) return;
-      const optionalBank = await optionalInstrument.prepare();
+      let context: Pick<AudioContext, 'currentTime'>;
+      let synth: abcjs.MidiBuffer | ReturnType<typeof import('./midiPlayback').prepareMidiPlayback>;
+      let schedule: TrackingSchedule | undefined;
+      const onEnded = () => {
+        if (playRequestRef.current !== requestId) return;
+        synthRef.current = null;
+        trackingRef.current.clearActive();
+        setPlayback('finished');
+      };
+      // Unlock only the selected output from the user's Play gesture.
+      const audioContext = midiOutput ? null : (audioContextRef.current ??= new window.AudioContext());
+      if (audioContext) await audioContext.resume();
+      else await midiOutput!.open();
       if (playRequestRef.current !== requestId) return;
       const { prepareAudioPlayback, installOptionalSamples, selectSoundFontCache } = await import('./audioPlayback');
       if (playRequestRef.current !== requestId) return;
-      const synth = new abcjs.synth.CreateSynth();
-      synthRef.current = synth;
       const audio = prepareAudioPlayback(song.abc, song.voices.map((voice) => voice.id), visibleVoices, song.id, transpose, song.sourceSha256, sopranoEmphasis ? sopranoVoiceId : undefined);
-      const config = instruments[instrument];
-      const soundFontUrl = `${import.meta.env.BASE_URL}soundfonts/${config.bank}/`;
-      if (optionalBank) installOptionalSamples(soundFontUrl, config.sample, optionalBank.samples, audioContext);
-      else selectSoundFontCache(soundFontUrl);
-      await synth.init({
-        audioContext,
-        // Playback uses canonical notation plus source-bound full-score
-        // accompaniment, independently of selected or grouped display underlay.
-        visualObj: audio.tune,
-        // ABCJS's sequencer integer-parses qpm. The outer buffer-time override
-        // preserves odd quarter-note controls (105 => 52.5 half-note beats).
-        // Tracking reads this actual synth timing after prime; do not rescale it.
-        ...(tempoPolicy ? { millisecondsPerMeasure: audio.tune.millisecondsPerMeasure(tempo * tempoPolicy.engineBeatsPerControlBeat) } : {}),
-        options: {
-          onEnded: () => {
-            if (playRequestRef.current !== requestId) return;
-            synthRef.current = null;
-            trackingRef.current.clearActive();
-            setPlayback('finished');
-          },
-          // Keep playback available after installation or loss of network.
-          // ABCJS otherwise fetches these samples from a third-party host.
-          soundFontUrl,
-          // The Salamander concert-grand samples peak about 10 dB above the compact piano set.
-          soundFontVolumeMultiplier: config.volume,
-          program: config.program,
-          midiTranspose: transpose,
-          qpm: tempo,
-          chordsOff: song.id.startsWith('hymn-'),
-          voicesOff: audio.voicesOff,
-          sequenceCallback: audio.sequenceCallback,
-        },
-      });
-      if (playRequestRef.current !== requestId) return synth.stop();
-      await synth.prime();
-      if (playRequestRef.current !== requestId) return synth.stop();
-      let schedule: TrackingSchedule | undefined;
+      let config = instruments[instrument];
+      // ABCJS integer-parses qpm; preserve fractional beats (105 => 52.5)
+      // in both transports, with identical source, part, and timing rules.
+      const measure = tempoPolicy ? audio.tune.millisecondsPerMeasure(tempo * tempoPolicy.engineBeatsPerControlBeat) : undefined;
+      const options = { program: config.program, midiTranspose: transpose, qpm: tempo,
+        chordsOff: song.id.startsWith('hymn-'), voicesOff: audio.voicesOff };
+      if (midiOutput) {
+        const { prepareMidiPlayback } = await import('./midiPlayback');
+        if (playRequestRef.current !== requestId) return;
+        synth = prepareMidiPlayback(midiOutput, audio, options, measure, onEnded, () => {
+          if (playRequestRef.current !== requestId) return;
+          stop();
+          setAudioError('MIDI playback stopped. Reconnect in Score settings.');
+          setPlayback('error');
+        }, { count: midi.count, tone: midi.tone, onRepeat: () => {
+          if (schedule && playRequestRef.current === requestId) {
+            const tracking = trackingRef.current;
+            tracking.clearActive();
+            tracking.start(schedule, context, synth);
+          }
+        } });
+        context = synth;
+        synthRef.current = synth;
+      } else {
+        context = audioContext!;
+        const optionalBank = await optionalInstrument.prepare().catch(error => {
+          if (instrument !== 'warmGrand' || playRequestRef.current !== requestId || error?.name === 'AbortError') throw error;
+          config = instruments.concertGrand;
+          setInstrument('concertGrand');
+          setAudioError('Warm grand download failed. Using Concert grand.');
+        });
+        if (playRequestRef.current !== requestId) return;
+        synth = new abcjs.synth.CreateSynth();
+        synthRef.current = synth;
+        const soundFontUrl = `${import.meta.env.BASE_URL}soundfonts/${config.bank}/`;
+        if (optionalBank) installOptionalSamples(soundFontUrl, config.sample, optionalBank.samples, audioContext!);
+        else selectSoundFontCache(soundFontUrl);
+        await synth.init({
+          audioContext: audioContext!, visualObj: audio.tune, millisecondsPerMeasure: measure,
+          options: { ...options, onEnded, soundFontUrl, soundFontVolumeMultiplier: config.volume,
+            sequenceCallback: config === instruments.warmGrand ? audio.withPedal(measure) : audio.sequenceCallback },
+        });
+        if (playRequestRef.current !== requestId) return synth.stop();
+        await synth.prime();
+        if (playRequestRef.current !== requestId) return synth.stop();
+      }
       try {
         const adapter = await import('./playbackSchedule');
         if (playRequestRef.current !== requestId) return synth.stop();
@@ -529,11 +532,11 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
           source: song.abc, song: song.id, transpose, qpm:tempo, selection: startSelection, controller: trackingRef.current });
       } catch (error) {
         if (startSelection) throw error;
-        trackingRef.current.setNotice('Note following is unavailable. Audio starts at the beginning.');
+        trackingRef.current.setNotice('Note following unavailable. Starting at the beginning.');
       }
       if (playRequestRef.current !== requestId) return synth.stop();
       synth.start();
-      if (schedule && trackingRef.current !== emptyTracking) trackingRef.current.start(schedule, audioContext, synth, startSelection);
+      if (schedule && trackingRef.current !== emptyTracking) trackingRef.current.start(schedule, context, synth, startSelection);
       else if (trackingRef.current === emptyTracking) setTrackingDeferred(true);
       setPlayback('playing');
     } catch (error) {
@@ -544,7 +547,7 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
       setAudioError(error instanceof Error ? error.message : 'Unable to synthesize this score.');
       setPlayback('error');
     }
-  }, [instrument, optionalInstrument.prepare, renderedTune, song.abc, song.id, song.sourceSha256, song.voices, tempo, tempoPolicy, transpose, visibleVoices, sopranoVoiceId, sopranoEmphasis]);
+  }, [midiOutput, midi.count, midi.tone, stop, instrument, optionalInstrument.prepare, renderedTune, song.abc, song.id, song.sourceSha256, song.voices, tempo, tempoPolicy, transpose, visibleVoices, sopranoVoiceId, sopranoEmphasis]);
 
   const play = () => {
     if (playback === 'playing' || playback === 'loading') return stop();
@@ -579,15 +582,15 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
           <button
             className="play-button"
             type="button"
-            aria-label={playback === 'loading' ? 'Stop loading' : playback === 'playing' ? 'Stop' : playButtonLabel(instrument)}
+            aria-label={playback === 'loading' ? 'Stop loading' : playback === 'playing' ? 'Stop' : midiOutput ? 'Play on MIDI keyboard' : playButtonLabel(instrument)}
             aria-pressed={playback === 'loading' || playback === 'playing'}
-            disabled={!renderedTune || visibleVoices.length === 0}
+            disabled={midi.pending || !renderedTune || visibleVoices.length === 0}
             onClick={play}
           >
-            {playback === 'loading' || playback === 'playing' ? 'Stop' : 'Play'}
+            {playback === 'loading' || playback === 'playing' ? 'Stop' : midiOutput ? 'MIDI ▶' : 'Play'}
           </button>
-          <p className="visually-hidden" role="status" aria-live="polite">{playbackStatus(playback, instrument, optionalInstrument)}</p>
-          <span className="playback-caption" aria-hidden="true">{playback === 'loading' ? 'Loading audio…' : playback === 'playing' ? `Playing · ${tempo} ${tempoUnit}` : instruments[instrument].label}</span>
+          <p className="visually-hidden" role="status" aria-live="polite">{midiOutput ? 'MIDI: ' + playback : playbackStatus(playback, instrument, optionalInstrument)}</p>
+          <span className="playback-caption" aria-hidden="true">{playback === 'loading' ? 'Loading audio…' : playback === 'playing' ? `Playing · ${tempo} ${tempoUnit}` : midiOutput ? 'MIDI' : instruments[instrument].label}</span>
         </div>
         <div className={`control-group range-control score-size-control${currentScreenFit ? ' score-size-control--limited' : ''}`}>
           <label htmlFor="score-size">Score size <span aria-hidden="true">{requestedSize}{currentScreenFit ? ' requested' : ''}</span></label>
@@ -624,7 +627,7 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
           <button type="button" className="text-button" aria-label={`Close ${actionPanel === 'print' ? 'print options' : actionPanel === 'share' ? 'share options' : 'ABC export'}`} onClick={closeActionPanel}>Close</button>
         </div>
         {actionPanel === 'print' && <>
-          <p>Print the current key and displayed parts, or save a PDF from your browser’s print dialog.</p>
+          <p>Print or save a PDF with the current key and parts.</p>
           {availablePrintVerseNumbers.length > 0 ? <section className="print-verse-picker" aria-label="Choose verses to print">
             <p>Choose verses to print</p>
             <p className="print-verse-help">Refrains and other unnumbered text are included with the selected verses.</p>
@@ -653,89 +656,19 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
           settingsToggleRef.current?.focus();
         }
       }}>
-        <div className="score-settings-grid">
-          <div className="control-group displayed-key" aria-live="polite">
-            <span>Displayed key</span>
-            <output>{psalter143DisplayKey(song.id, song.abc, transpose) ?? psalter226DisplayKey(song.id, song.abc, transpose) ?? displayKey(song.abc, transpose) ?? 'Unknown'}</output>
-          </div>
-          <div className="control-group">
-            <label htmlFor="transpose">Transpose</label>
-            <div className="stepper">
-              <button type="button" aria-label="Transpose down one semitone" disabled={transpose === MIN_TRANSPOSE} onClick={() => { stop(); setTranspose((value) => Math.max(MIN_TRANSPOSE, value - 1)); }}>−</button>
-              <output id="transpose">{transpose > 0 ? `+${transpose}` : transpose} semitones</output>
-              <button type="button" aria-label="Transpose up one semitone" disabled={transpose === MAX_TRANSPOSE} onClick={() => { stop(); setTranspose((value) => Math.min(MAX_TRANSPOSE, value + 1)); }}>+</button>
-            </div>
-          </div>
-          <div className="learner-accidentals-control">
-            <label>
-              <input
-                type="checkbox"
-                checked={learnerAccidentals}
-                onChange={(event) => { stop(); setLearnerAccidentals(event.target.checked); }}
-              />
-              Repeat sharps and flats beside notes
-            </label>
-          </div>
-          {(underlayModel.rows.length > 0 || lyrics.length > 0) && <div className="control-group">
-            <span id={settingsId + '-verses-label'}>{unsplitHymnLyrics ? 'Lyric display' : 'Verses per repeated tune'}</span>
-            <div className="stepper verse-stepper" role="group" aria-labelledby={settingsId + '-verses-label'} aria-describedby={unsplitHymnLyrics ? settingsId + '-lyric-help' : undefined}>
-              <button type="button" aria-label="Show one fewer verse per tune" disabled={displayedStanzasPerGroup === 0} onClick={() => setStanzasPerGroup(Math.max(0, displayedStanzasPerGroup - 1))}>−</button>
-              <output aria-label="Verses per repeated tune">{displayedVerseCount}</output>
-              <button type="button" aria-label="Show one more verse per tune" disabled={displayedStanzasPerGroup >= maxStanzasPerGroup} onClick={() => setStanzasPerGroup(Math.min(maxStanzasPerGroup, displayedStanzasPerGroup + 1))}>+</button>
-            </div>
-            {unsplitHymnLyrics && <p id={`${settingsId}-lyric-help`} className="print-verse-help">This source’s note-aligned lyrics cannot yet be separated reliably. Music only hides these rows; the lyrics transcript remains available.</p>}
-            {sourceReviewedUnderlay?.textOnlyStanzaNumbers && !reviewedUnderlay && !lyricFiltered && <p className="print-verse-help">Verse grouping requires All parts. With fewer parts selected, the current lyrics stay together and the full text remains in the transcript.</p>}
-          </div>}
-          <div className="control-group range-control">
-            <label htmlFor="tempo">Tempo: {tempo} {tempoUnit}</label>
-            <input id="tempo" type="range" min="40" max="180" step="5" value={tempo} aria-valuetext={`${tempo} ${tempoPolicy?.accessibleUnit ?? 'beats per minute'}`} onChange={(event) => { stop(); setTempo(Number(event.target.value)); }} />
-          </div>
-          {sopranoVoiceId && <div className="soprano-emphasis-control">
-            <label><input type="checkbox" checked={sopranoEmphasis} aria-describedby={sopranoEmphasisHelpId} onChange={event => { stop(); setSopranoEmphasis(event.target.checked); }} />Emphasize soprano</label>
-            <small id={sopranoEmphasisHelpId}>Softens the other parts while soprano is selected. Applies when you press Play.</small>
-          </div>}
-          <div className="control-group instrument-control">
-            <label htmlFor="instrument">Instrument</label>
-            <select id="instrument" value={instrument} onChange={(event) => { stop(); setInstrument(event.target.value as Instrument); setPlayback('idle'); }}>
-              {Object.entries(instruments).map(([value, config]) => <option key={value} value={value}>{config.label}{config.optional ? ' · download on demand' : ''}</option>)}
-            </select>
-            {isOptionalInstrument(instrument) && <div className="instrument-download">
-              <p>{optionalInstrument.message}</p>
-              {optionalInstrument.busy && <button type="button" className="text-button" onClick={stop}>Cancel download</button>}
-              {optionalInstrument.retry && <button type="button" className="text-button" onClick={optionalInstrument.retryDownload}>Retry download</button>}
-            </div>}
-          </div>
-        </div>
-        {song.voices.length > 0 && (
-          <fieldset className="voice-controls">
-            <legend>Visible and audible parts</legend>
-            {song.voiceStructure === 'chordal-staves' || song.voiceStructure === 'mixed-parts'
-              ? <p className="voice-structure-note">This edition keeps the source’s chordal staves and any supplemental voices. Part buttons select those written layers.</p>
-              : song.voiceStructure === 'melody'
-                ? <p className="voice-structure-note">This edition contains the melody and its source chord symbols. Playback follows the written melody.</p> : null}
-            <button type="button" className="text-button" onClick={() => { stop(); setVisibleVoices(allVoiceIndexes); }}>All parts</button>
-            <div>
-              {song.voices.map((voice, index) => {
-                const label = voiceName(voice.id, voice.name, index);
-                return (
-                  <span className="voice-control-item" key={`${voice.id}-${index}`}>
-                    <label>
-                      <input type="checkbox" checked={visibleVoices.includes(index)} onChange={() => toggleVoice(index)} />
-                      {label}
-                    </label>
-                    <button type="button" className="voice-only-button" aria-label={`Show only ${label}`} onClick={() => { stop(); setVisibleVoices([index]); }}>Only</button>
-                  </span>
-                );
-              })}
-            </div>
-          </fieldset>
-        )}
-        <div className="score-help">
-          <h3>Playing from a note</h3>
-          <p>Tap a note to set the next Play start without interrupting playback.</p>
-          <details className="playback-keyboard-help"><summary>Keyboard note selection</summary><p>{NOTATION_KEYBOARD_HELP} Changes apply the next time you press Play.</p></details>
-          <p>Follow scrolls with playback. If you scroll, tap Resume to rejoin. Pinch or use Score size to zoom.</p>
-        </div>
+        {(drawerSettings?.open ?? settingsOpen) && <DeferredFeature load={loadScoreSettingsControls} label="score settings" featureProps={{
+          settingsId, displayedKey: psalter143DisplayKey(song.id, song.abc, transpose) ?? psalter226DisplayKey(song.id, song.abc, transpose) ?? displayKey(song.abc, transpose) ?? 'Unknown',
+          transpose, transposeMin: MIN_TRANSPOSE, transposeMax: MAX_TRANSPOSE, setTranspose, learnerAccidentals, setLearnerAccidentals,
+          hasLyrics: underlayModel.rows.length > 0 || lyrics.length > 0, unsplitHymnLyrics,
+          needsAllPartsForVerseGroups: !!sourceReviewedUnderlay?.textOnlyStanzaNumbers && !reviewedUnderlay && !lyricFiltered,
+          displayedStanzasPerGroup, maxStanzasPerGroup, setStanzasPerGroup,
+          tempo, tempoUnit, tempoAriaUnit: tempoPolicy?.accessibleUnit ?? 'beats per minute', setTempo,
+          sopranoVoiceId, sopranoEmphasis, sopranoEmphasisHelpId, setSopranoEmphasis,
+          instrument, optionalInstrument, midi,
+          changeInstrument: (value: Instrument) => { stop(); setInstrument(value); setPlayback('idle'); },
+          voices: song.voices, voiceStructure: song.voiceStructure, visibleVoices, allVoiceIndexes,
+          setVisibleVoices, toggleVoice, stop,
+        }} />}
       </section>, drawerSettings?.target)}
 
       {!presentationOnly && <div className="playback-tracking-tools"><DeferredFeature load={loadPlaybackTracking} featureProps={{ song: song.id, abc: song.abc, voices: song.voices, allParts: visibleVoices.length === song.voices.length, deferred: trackingDeferred, busy: playback === 'loading' || playback === 'playing', onChange: setTracking }} label="note following" /></div>}

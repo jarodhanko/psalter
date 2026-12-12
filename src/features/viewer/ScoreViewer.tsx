@@ -164,7 +164,7 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
     const settings = normalizeViewerSettings(initialSettings, { voiceIds: song.voices.map(voice => voice.id), printableVerseNumbers });
     if (!settings) return {
       settings: { visibleVoices: [], selectedPrintVerses: [], printVerseSelection: null },
-      error: 'These saved choices no longer match this score. Open the song, choose its parts and verses again, then save it again.',
+      error: 'Saved choices no longer match this score. Choose parts and verses again, then save.',
     };
     return { settings: {
       ...settings,
@@ -451,7 +451,7 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
     const startSelection = trackingRef.current.snapshot();
     const written = trackingRef.current.written;
     if (!renderedTune || (!midiOutput && !abcjs.synth.supportsAudio())) {
-      setAudioError('Audio synthesis is not supported by this browser.');
+      setAudioError('This browser cannot play audio.');
       setPlayback('error');
       return;
     }
@@ -479,7 +479,8 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
       const { prepareAudioPlayback, installOptionalSamples, selectSoundFontCache } = await import('./audioPlayback');
       if (playRequestRef.current !== requestId) return;
       const audio = prepareAudioPlayback(song.abc, song.voices.map((voice) => voice.id), visibleVoices, song.id, transpose, song.sourceSha256, sopranoEmphasis ? sopranoVoiceId : undefined);
-      let config = instruments[instrument];
+      let piano = instrument;
+      let config = instruments[piano];
       // ABCJS integer-parses qpm; preserve fractional beats (105 => 52.5)
       // in both transports, with identical source, part, and timing rules.
       const measure = tempoPolicy ? audio.tune.millisecondsPerMeasure(tempo * tempoPolicy.engineBeatsPerControlBeat) : undefined;
@@ -491,9 +492,9 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
         synth = prepareMidiPlayback(midiOutput, audio, options, measure, onEnded, () => {
           if (playRequestRef.current !== requestId) return;
           stop();
-          setAudioError('MIDI playback stopped. Reconnect in Score settings.');
+          setAudioError('Reconnect MIDI in Score settings.');
           setPlayback('error');
-        }, { count: midi.count, tone: midi.tone, onRepeat: () => {
+        }, { count: midi.count, onRepeat: () => {
           if (schedule && playRequestRef.current === requestId) {
             const tracking = trackingRef.current;
             tracking.clearActive();
@@ -507,8 +508,8 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
         const optionalBank = await optionalInstrument.prepare().catch(error => {
           if (instrument !== 'warmGrand' || playRequestRef.current !== requestId || error?.name === 'AbortError') throw error;
           config = instruments.concertGrand;
-          setInstrument('concertGrand');
-          setAudioError('Warm grand download failed. Using Concert grand.');
+          setInstrument(piano = 'concertGrand');
+          setAudioError('Warm grand unavailable. Using Concert grand.');
         });
         if (playRequestRef.current !== requestId) return;
         synth = new abcjs.synth.CreateSynth();
@@ -519,7 +520,7 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
         await synth.init({
           audioContext: audioContext!, visualObj: audio.tune, millisecondsPerMeasure: measure,
           options: { ...options, onEnded, soundFontUrl, soundFontVolumeMultiplier: config.volume,
-            sequenceCallback: config === instruments.warmGrand ? audio.withPedal(measure) : audio.sequenceCallback },
+            sequenceCallback: audio.withPedal(piano, measure, tempo) },
         });
         if (playRequestRef.current !== requestId) return synth.stop();
         await synth.prime();
@@ -532,7 +533,7 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
           source: song.abc, song: song.id, transpose, qpm:tempo, selection: startSelection, controller: trackingRef.current });
       } catch (error) {
         if (startSelection) throw error;
-        trackingRef.current.setNotice('Note following unavailable. Starting at the beginning.');
+        trackingRef.current.setNotice('Note following unavailable. Starting at the top.');
       }
       if (playRequestRef.current !== requestId) return synth.stop();
       synth.start();
@@ -544,10 +545,10 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
       synthRef.current?.stop();
       synthRef.current = null;
       trackingRef.current.clearActive();
-      setAudioError(error instanceof Error ? error.message : 'Unable to synthesize this score.');
+      setAudioError(error instanceof Error ? error.message : 'Could not play this score.');
       setPlayback('error');
     }
-  }, [midiOutput, midi.count, midi.tone, stop, instrument, optionalInstrument.prepare, renderedTune, song.abc, song.id, song.sourceSha256, song.voices, tempo, tempoPolicy, transpose, visibleVoices, sopranoVoiceId, sopranoEmphasis]);
+  }, [midiOutput, midi.count, stop, instrument, optionalInstrument.prepare, renderedTune, song.abc, song.id, song.sourceSha256, song.voices, tempo, tempoPolicy, transpose, visibleVoices, sopranoVoiceId, sopranoEmphasis]);
 
   const play = () => {
     if (playback === 'playing' || playback === 'loading') return stop();

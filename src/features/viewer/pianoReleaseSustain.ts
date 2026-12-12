@@ -1,12 +1,17 @@
 import type abcjs from 'abcjs';
+import type { SustainLevel } from './pianoSustain';
 
 type Note = abcjs.NoteMapTrackItem;
 
 // A shallow damper pedal for four-part singing: keep the attack and written
 // note intact, but carry its resonance until the next harmony. It is not reverb.
-export function sustainWarmGrand(tracks: abcjs.NoteMapTrack[], tune: abcjs.TuneObject, measureMs?: number) {
+const tailSeconds = [0, .16, .32, .52];
+
+export function sustainPiano(tracks: abcjs.NoteMapTrack[], tune: abcjs.TuneObject, level: SustainLevel, measureMs: number) {
+  const maxTail = tailSeconds[level];
+  if (!maxTail) return;
   const meter = tune.getMeterFraction();
-  const secondsPerWhole = (measureMs ?? tune.millisecondsPerMeasure()) * (meter.den ?? 4) / meter.num / 1000;
+  const secondsPerWhole = measureMs * (meter.den ?? 4) / meter.num / 1000;
   if (!Number.isFinite(secondsPerWhole) || secondsPerWhole <= 0) return;
   const detached = new Set<number>();
   for (const line of tune.lines) for (const staff of line.staff ?? []) for (const voice of staff.voices ?? []) {
@@ -33,7 +38,7 @@ export function sustainWarmGrand(tracks: abcjs.NoteMapTrack[], tune: abcjs.TuneO
     const pitches = [...new Set(group.notes.map(n => n.pitch))].sort((a,b) => a-b);
     const root = pitches[0];
     const chord = [...new Set(pitches.map(p => p % 12))].sort((a,b) => a-b).join(',');
-    group.reset = group.at - ringingEnd > .055 * unit || (group.notes.length >= 2 && (root !== bass || chord !== harmony));
+    group.reset = group.at - ringingEnd > .018 * unit || (group.notes.length >= 2 && (root !== bass || chord !== harmony));
     if (group.notes.length >= 2) { bass = root; harmony = chord; }
     ringingEnd = Math.max(ringingEnd,...group.notes.map(n => n.end));
   }
@@ -60,11 +65,11 @@ export function sustainWarmGrand(tracks: abcjs.NoteMapTrack[], tune: abcjs.TuneO
     const change = next(reset,Math.max(note.start + eps,note.end - .018 * unit),g => g.at);
     const samePitch = next(repeated.get(note.pitch)!,note.start + eps,x => x);
     const upcoming = next(groups,note.end - .018 * unit,g => g.at);
-    if (!upcoming || upcoming.at - upcoming.endBefore > .055 * unit) continue;
+    if (!upcoming || upcoming.at - upcoming.endBefore > .018 * unit) continue;
     const pedalUp = change
-      ? change.at - change.endBefore > .055 * unit ? change.endBefore : change.at + .140 * unit
+      ? Math.min(change.at, change.endBefore)
       : ringingEnd;
-    const holdThrough = Math.min(note.end + .52 * unit, pedalUp, ringingEnd,
+    const holdThrough = Math.min(note.end + maxTail * unit, pedalUp, ringingEnd,
       samePitch !== undefined ? samePitch - .035 * unit : Infinity);
     // The synthesizer groups durations in thousandths of a whole note. Avoid
     // creating almost-identical render buffers for small timing differences.

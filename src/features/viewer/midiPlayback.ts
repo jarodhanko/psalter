@@ -1,6 +1,7 @@
 import type abcjs from 'abcjs';
 import type { prepareAudioPlayback } from './audioPlayback';
-import type { MidiTone } from './useMidiOutput';
+import { casioTone, midiTone } from './midiTones';
+import { midiSustain, planMidiSustain } from './midiSustain';
 // Use the same note-map conversion as CreateSynth.prime, without fetching samples.
 // @ts-expect-error ABCJS 6.7.0 has no declaration for this internal module.
 import createNoteMap from 'abcjs/src/synth/create-note-map.js';
@@ -12,7 +13,7 @@ type Transition = { at: number; pitch: number; velocity: number };
 // so a nested mark or another staff's matching label cannot close a slur.
 const legatoWhole = 0.001;
 function writtenSlurSpans(tune: abcjs.TuneObject) {
-  const chord = new Set<number>(), straight = new Set<number>();
+  const chord = new Set<number>(), straight = new Set<number>(), detached = new Set<number>();
   const lanes = new Map<string, Map<number, boolean>>();
   for (const line of tune.lines) line.staff?.forEach((staff, staffIndex) => staff.voices?.forEach((voice, voiceIndex) => {
     const id = staffIndex + '/' + voiceIndex;
@@ -29,11 +30,12 @@ function writtenSlurSpans(tune: abcjs.TuneObject) {
       // ABCJS can store a single-note slur's end on a following chord.
       for (const end of note.endSlur ?? []) open.delete(end);
       if (note.rest) continue;
+      if (note.decoration?.some(mark => mark === 'staccato' || mark === 'staccatissimo')) detached.add(note.startChar);
       if ([...open.values()].includes(true) && !note.decoration?.includes('staccato')) chord.add(note.startChar);
       if (!open.size && !note.decoration?.includes('tenuto') && !note.pitches?.some(p => p.startTie)) straight.add(note.startChar);
     }
   }));
-  return { chord, straight };
+  return { chord, straight, detached };
 }
 
 const wholeTicks = (whole: number) => Math.round(whole * 1e6);
@@ -44,7 +46,7 @@ const legatoTicks = wholeTicks(legatoWhole);
  * the first release goes before the repeat, without cutting another track. */
 function applyMidiArticulation(tune: abcjs.TuneObject, tracks: abcjs.NoteMapTrack[], flat: abcjs.AudioTracks) {
   const spans = writtenSlurSpans(tune);
-  return tracks.map((track, index) => {
+  return { detached: spans.detached, tracks: tracks.map((track, index) => {
     const raw = flat.tracks[index].filter((event): event is abcjs.AudioTrackNoteItem => event.cmd === 'note' && event.duration > 0);
     const starts = new Set<number>();
     const pitched = new Map<number, Set<number>>();
@@ -69,7 +71,7 @@ function applyMidiArticulation(tune: abcjs.TuneObject, tracks: abcjs.NoteMapTrac
       }
       return note;
     });
-  });
+  }) };
 }
 
 /** Channel 1 works with a single-timbre piano. Merge simultaneous unisons;
@@ -101,14 +103,24 @@ function transitions(tracks: abcjs.NoteMapTrack[], secondsPerWhole: number, offs
  * performance timeline for both note messages and the highlighting loop. */
 export function prepareMidiPlayback(output: MIDIOutput, audio: ReturnType<typeof prepareAudioPlayback>,
   options: abcjs.SynthOptions, measureOverride: number | undefined, onEnded: () => void, onFailure: () => void,
-  repeat: { count: number; tone: MidiTone; onRepeat: () => void }) {
+  repeat: { count: number; onRepeat: () => void }) {
   const sequence = audio.tune.setUpAudio(options);
   const meter = audio.tune.getMeterFraction();
   const meterSize = meter.den ? meter.num / meter.den : 1;
   const millisecondsPerMeasure = measureOverride ?? audio.tune.millisecondsPerMeasure(sequence.tempo);
   const secondsPerWhole = millisecondsPerMeasure / 1000 / meterSize;
   if (!Number.isFinite(secondsPerWhole) || secondsPerWhole <= 0) throw new Error('Invalid MIDI tempo.');
-  const tracks = applyMidiArticulation(audio.tune, audio.sequenceCallback(createNoteMap(sequence)), sequence);
+  const { tracks, detached } = applyMidiArticulation(audio.tune, audio.sequenceCallback(createNoteMap(sequence)), sequence);
+  let sustain = 0;
+  const pedal = (value: number, at?: number) => output.send([0xb0, 64, value], at);
+  const releasePedal = () => { if (sustain) { try { pedal(0); } catch { /* The port can already be physically unplugged. */ } } };
+  const eventsFrom = (from: number) => {
+    const notes = transitions(tracks, secondsPerWhole, from);
+    if (!sustain) return notes;
+    const windows = tracks.flat().filter(n => n.volume > 0 && detached.has(n.startChar ?? -1))
+      .map(n => ({ start: n.start * secondsPerWhole, end: n.end * secondsPerWhole }));
+    return planMidiSustain(notes, sustain, windows);
+  };
   let offset = 0, origin = 0, readyAt = 0, running = false, timer: number | undefined;
   const active = new Set<number>();
   function stop() {
@@ -116,7 +128,8 @@ export function prepareMidiPlayback(output: MIDIOutput, audio: ReturnType<typeof
     running = false;
     window.clearTimeout(timer);
     // No queued future messages: Chrome exposes send() but not clear().
-    // Release just our active pitches; leave program and pedals alone.
+    // Release the app's pedal before releasing active pitches.
+    releasePedal();
     for (const pitch of active) {
       try { output.send([0x80, pitch, 0]); } catch { break; }
     }
@@ -135,15 +148,18 @@ export function prepareMidiPlayback(output: MIDIOutput, audio: ReturnType<typeof
     seek(seconds: number) { offset = seconds; },
     stop,
     start() {
-      let events = transitions(tracks, secondsPerWhole, offset);
-      const fullPass = offset && repeat.count > 1 ? transitions(tracks, secondsPerWhole, 0) : events;
-      // Casio PX-S3000 tone data: Concert 3/0, Mellow 2/0. Set only
-      // on explicit selection and once per Play; generic output keeps its tone.
-      if (repeat.tone === 'concert' || repeat.tone === 'mellow') {
-        output.send([0xb0, 0, repeat.tone === 'mellow' ? 2 : 3]);
+      const tone = casioTone(midiTone(output));
+      sustain = midiSustain(output, !!tone?.piano);
+      let events = eventsFrom(offset);
+      const fullPass = offset && repeat.count > 1 ? eventsFrom(0) : events;
+      // The PX-S3000 applies bank changes with the following Program Change.
+      // Generic ports and explicit Keep current tone never get these messages.
+      if (tone) {
+        output.send([0xb0, 0, tone.msb]);
         output.send([0xb0, 32, 0]);
-        output.send([0xc0, 0]);
+        output.send([0xc0, tone.program]);
       }
+      if (sustain) pedal(0);
       const nextOrigin = () => performance.now() / 1000 + 0.04;
       readyAt = nextOrigin();
       origin = readyAt - offset;
@@ -156,11 +172,13 @@ export function prepareMidiPlayback(output: MIDIOutput, audio: ReturnType<typeof
         const now = performance.now();
         while (next < events.length && (origin + events[next].at) * 1000 <= now) {
           const { at, pitch, velocity } = events[next++];
+          if (pitch === -1) { pedal(velocity, (origin + at) * 1000); continue; }
           output.send([velocity ? 0x90 : 0x80, pitch, velocity], (origin + at) * 1000);
           if (velocity) active.add(pitch);
           else active.delete(pitch);
         }
         if (next === events.length) {
+          releasePedal();
           if (pass >= repeat.count) {
             running = false;
             onEnded();

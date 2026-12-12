@@ -35,9 +35,11 @@ intentionally changing the bank, then run `npm run validate:audio-assets` and
 the normal production build/validator. Exact MP3 bytes depend on the encoder
 version; compare to committed digests before distributing.
 
-When Warm grand is selected, its automatic **Sustain pedal** starts on.
-Turn it off in Score settings for a drier sound. The shallow virtual pedal
-holds selected released notes for up to 520 ms. Chord changes, same-pitch
-re-attacks, detached notes and rests constrain the carry. It adds no room
-reverb and does not alter written onsets, note following, or external MIDI.
-Pedal handling is a performance approximation.
+Warm grand, Concert grand and Compact piano offer **Piano sustain** in
+Score settings. Strong is the default; an older Warm grand switch set to
+Off retains Off, and On reads as Strong. The level is remembered separately
+for each piano and takes effect on the next Play. Light, Medium and Strong
+carry eligible releases up to 160, 320 and 520 ms. Chord changes, same-pitch
+re-attacks, detached notes and rests cut the carry. The virtual pedal adds
+no room reverb and does not change written onsets, note following or MIDI.
+Sustain is not applied to organ, guitar or harpsichord.

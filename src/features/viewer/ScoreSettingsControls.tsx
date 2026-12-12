@@ -1,11 +1,13 @@
 import { useState, type Dispatch, type SetStateAction } from 'react';
-import { setWarmGrandPedal, warmGrandPedalEnabled } from './warmGrandPedalPreference';
+import { isPianoInstrument, isSustainLevel, pianoSustain, setPianoSustain, sustainLevels } from './pianoSustain';
 import type { SongbookSong } from '../../domain/songbook';
 import { NOTATION_KEYBOARD_HELP } from './playbackNotationControls';
 import { instruments, isOptionalInstrument } from './instruments';
 import type { Instrument } from './instruments';
 import type { useOptionalInstrument } from './useOptionalInstrument';
-import type { MidiTone, useMidiOutput } from './useMidiOutput';
+import type { useMidiOutput } from './useMidiOutput';
+import { canUseCasioProfile, casioTone, casioToneGroups, midiProfile, midiTone, setMidiProfile, setMidiTone } from './midiTones';
+import { midiSustain, setMidiSustain } from './midiSustain';
 
 const voiceName = (id: string, name: string | undefined, index: number) => {
   if (name) return name;
@@ -66,7 +68,7 @@ export function ScoreSettingsControls({
   setSopranoEmphasis, instrument, optionalInstrument, midi, changeInstrument,
   voices, voiceStructure, visibleVoices, allVoiceIndexes, setVisibleVoices, toggleVoice, stop,
 }: ScoreSettingsControlsProps) {
-  const [pedal, setPedal] = useState(warmGrandPedalEnabled);
+
   const displayedVerseCount = displayedStanzasPerGroup === 0 ? '0 · Music only'
     : unsplitHymnLyrics ? 'All lyric rows'
     : displayedStanzasPerGroup === maxStanzasPerGroup ? 'All (' + displayedStanzasPerGroup + ')'
@@ -118,14 +120,7 @@ export function ScoreSettingsControls({
         <select id="instrument" value={instrument} disabled={!!midi.output || midi.pending} onChange={(event) => changeInstrument(event.target.value as Instrument)}>
           {Object.entries(instruments).map(([value, config]) => <option key={value} value={value}>{config.label}{config.optional ? ' · download on demand' : ''}</option>)}
         </select>
-        {instrument === 'warmGrand' && !midi.output && <label className="warm-grand-pedal">
-          <input type="checkbox" checked={pedal} onChange={event => {
-            const value = event.currentTarget.checked;
-            stop();
-            setWarmGrandPedal(value);
-            setPedal(value);
-          }} /> Sustain pedal
-        </label>}
+        {!midi.output && isPianoInstrument(instrument) && <PianoSustainControl key={instrument} instrument={instrument} />}
         <MidiControls {...midi} />
         {!midi.output && isOptionalInstrument(instrument) && <div className="instrument-download">
           <p>{optionalInstrument.message}</p>
@@ -167,7 +162,7 @@ export function ScoreSettingsControls({
   </>;
 }
 
-function MidiControls({ output, access, outputs, pending, message, select, connect, count, chooseCount, tone, chooseTone }: ReturnType<typeof useMidiOutput>) {
+function MidiControls({ output, access, outputs, pending, message, select, connect, count, chooseCount }: ReturnType<typeof useMidiOutput>) {
   return !window.isSecureContext || !navigator.requestMIDIAccess
     ? <small>MIDI requires Web MIDI and HTTPS.</small>
     : <>
@@ -180,23 +175,72 @@ function MidiControls({ output, access, outputs, pending, message, select, conne
           {outputs.map((o, i) => <option key={o.id} value={o.id}>{o.name || `MIDI output ${i+1}`}</option>)}
         </select>
         {output && <>
+          <MidiKeyboardControls key={output.id} output={output} />
           <label htmlFor="midi-count">Playback count</label>
           <select id="midi-count" value={count} onChange={e => chooseCount(Number(e.target.value))}>
             {Array.from({length: 10}, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}
           </select>
           <small>Total plays. After the first, restart at the beginning.</small>
-          <label htmlFor="midi-tone">Keyboard tone</label>
-          <select id="midi-tone" value={tone} onChange={e => chooseTone(e.target.value as MidiTone)}>
-            <option value="">Keep current tone</option>
-            <optgroup label="Casio PX-S3000">
-              <option value="concert">Grand Piano Concert</option>
-              <option value="mellow">Grand Piano Mellow</option>
-            </optgroup>
-          </select>
         </>}
         {!message && <small role="status">{output ? 'Channel 1. Keep this page visible.' :
           outputs.length ? 'Choose a keyboard.' : 'Connect a keyboard by USB.'}</small>}
       </>}
       {message && <small role="status">{message}</small>}
     </>;
+}
+
+function PianoSustainControl({ instrument }: { instrument: Parameters<typeof pianoSustain>[0] }) {
+  const [level, setLevel] = useState(() => pianoSustain(instrument));
+  return <>
+    <label htmlFor="piano-sustain">Piano sustain</label>
+    <select id="piano-sustain" value={level} aria-describedby="piano-sustain-help" onChange={event => {
+      const next = Number(event.target.value);
+      if (isSustainLevel(next)) { setPianoSustain(instrument, next); setLevel(next); }
+    }}>
+      {sustainLevels.map((label, index) => <option key={label} value={index}>{label}</option>)}
+    </select>
+    <small id="piano-sustain-help">Change how long this piano rings on the next Play.</small>
+  </>;
+}
+
+function MidiKeyboardControls({ output }: { output: MIDIOutput }) {
+  const [, refresh] = useState(0);
+  const model = midiProfile(output), tone = midiTone(output);
+  const casio = model === 'px-s3000', compatible = canUseCasioProfile(output);
+  return <>
+    <label htmlFor="midi-model">Keyboard model</label>
+    <select id="midi-model" value={model} disabled={!compatible} aria-describedby="midi-model-help" onChange={event => {
+      setMidiProfile(output, event.target.value);
+      refresh(value => value + 1);
+    }}>
+      <option value="generic">Generic MIDI keyboard</option>
+      {compatible && <option value="px-s3000">Casio PX-S3000</option>}
+    </select>
+    <small id="midi-model-help">{casio ? 'Tone changes start with the next Play.' : compatible ? 'Have a PX-S3000? Select it here to use its built-in tones.' : 'Choose a sound on your keyboard.'}</small>
+    <label htmlFor="midi-tone">Keyboard tone</label>
+    <select id="midi-tone" value={tone} disabled={!casio} onChange={event => {
+      setMidiTone(output, event.target.value);
+      refresh(value => value + 1);
+    }}>
+      <option value="">Keep current tone</option>
+      {casio && casioToneGroups.map(([group, , choices]) => <optgroup key={group} label={group}>
+        {choices.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+      </optgroup>)}
+    </select>
+    <MidiSustainControl key={model + ':' + tone} output={output} isPiano={!!casioTone(tone)?.piano} />
+  </>;
+}
+
+function MidiSustainControl({ output, isPiano }: { output: MIDIOutput; isPiano: boolean }) {
+  const [level, setLevel] = useState(() => midiSustain(output, isPiano));
+  return <>
+    <label htmlFor="midi-sustain">MIDI sustain</label>
+    <select id="midi-sustain" value={level} aria-describedby="midi-sustain-help" onChange={event => {
+      const next = Number(event.target.value);
+      if (isSustainLevel(next)) { setMidiSustain(output, next); setLevel(next); }
+    }}>
+      {sustainLevels.map((label, index) => <option key={label} value={index}>{label}</option>)}
+    </select>
+    <small id="midi-sustain-help">Longer pedal holds on the next Play. Lifts for new attacks and rests.</small>
+  </>;
 }

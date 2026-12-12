@@ -1,6 +1,7 @@
 import abcjs from 'abcjs';
-import { sustainWarmGrand } from './warmGrandSustain';
-import { warmGrandPedalEnabled } from './warmGrandPedalPreference';
+import { sustainPiano } from './pianoReleaseSustain';
+import { isPianoInstrument, pianoSustain } from './pianoSustain';
+import type { Instrument } from './instrumentIds';
 import { SOPRANO_BACKING_VOLUME } from './sopranoEmphasis';
 import type { CapturedTrackingSequence } from './playbackTracking';
 import { preparePsalter319CueMask } from './psalter319Audio';
@@ -114,10 +115,15 @@ export function prepareAudioPlayback(abc: string, voiceIds: readonly string[], v
     trackingSequence = Object.freeze({ source: abc, before: freeze(before), after: freeze(tracks), ...(typeof fermataTime === 'function' ? { fermataTime } : {}) });
     return tracks;
   };
-  const withPedal = (measureMs?: number) => (tracks: abcjs.NoteMapTrack[]) => {
-    sequenceCallback(tracks);
-    if (warmGrandPedalEnabled()) sustainWarmGrand(tracks, tune, measureMs);
-    return tracks;
+  const withPedal = (instrument: Instrument, measure: number | undefined, tempo: number) => {
+    const level = isPianoInstrument(instrument) ? pianoSustain(instrument) : 0;
+    if (!level) return sequenceCallback;
+    const measureMs = measure ?? tune.millisecondsPerMeasure(tempo);
+    return (tracks: abcjs.NoteMapTrack[]) => {
+      sequenceCallback(tracks);
+      sustainPiano(tracks, tune, level, measureMs);
+      return tracks;
+    };
   };
   return { tune, voicesOff, sequenceCallback, withPedal, trackingSequence: () => trackingSequence };
 }

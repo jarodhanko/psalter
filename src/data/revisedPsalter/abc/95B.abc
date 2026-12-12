@@ -1,0 +1,53 @@
+%abc-2.1
+X:359
+T:Now with Joyful Exultation
+C:John Zundel, 1870
+R:Psalm 95B; complete; BEECHER; 8 7. 8 7. 8 7. 8 7.
+M:4/4
+L:1/4
+%%score (S A)(T B)
+V:S clef=treble name="Soprano"
+V:A clef=treble name="Alto"
+V:T clef=bass name="Tenor"
+V:B clef=bass name="Bass"
+K:Bb
+V:S
+F F G F | d c/2d/2 c B | A G B G | F E/2F/2 D2 |
+w:1.~₁Now with joy-ful ex-ul- * ta-tion Let us sing Je-ho-vah’s * praise,
+w:2.~₃For how great a God, and * glo-rious, Is Je-ho-vah Whom we * sing;
+w:3.~₆To the LORD, such might re- * veal-ing, Let us come with rev-’rence * meet,
+w:4.~₈God pro-claims His great sal- * va-tion. Let us hear His voice to- * day,
+F F G F | d c/2d/2 c B | G e d B | A G/2A/2 B2 |
+w:To the rock of our sal- * va-tion Loud ho-san-nas let us * raise;
+w:O-ver i-dol gods vic- * to-rious, Great is He, our God and * King.
+w:And, be-fore our mak-er * kneel-ing, Let us wor-ship at His * feet.
+w:Lest, if we our hearts should * hard-en, We should per-ish in the * way;
+B B B A | G A/2G/2 ^F D | d d e d | c c/2d/2 c2 |
+w:₂Thank-ful trib-ute glad-ly * bring-ing, Let us come be-fore Him * now,
+w:₄In His hand are earth’s deep * plac-es, His the strength of all the * hills,
+w:₇He is our own God and * leads us, We the peo-ple of His * care;
+w:₉fLest to us, so un-be- * liev-ing, He in judg-ment shall de- * clare:
+F F G F | d c/2d/2 c B | G e d B | A G/2A/2 B2 |]
+w:And, with psalms His prais-es * sing-ing, Joy-ful in His pres-ence * bow.
+w:₅His the sea whose bounds He * trac-es, His the land His boun-ty * fills.
+w:With a shep-herd’s hand He * feeds us As His flock in pas-tures * fair.
+w:₁₁Ye, so long My Spir-it * griev-ing, Nev-er in My rest can * share.
+V:A
+D D E D | F E/2F/2 E D | F E G E | D C B,2 |
+D D E D | F E/2F/2 E D | E G F F | E E D2 |
+D G G ^F | G D D D | D F G F | F =E (F _E) |
+D D E D | F E/2F/2 E D | E G F F | E E D2 |]
+V:T
+F, F, G, F, | B, A, A, B, | B, B, B, B, | B, A, F,2 |
+F, F, G, F, | B, A, A, B, | B, B, B, D | C F, F,2 |
+G, D D C | B, C/2B,/2 A, D, | B, B, B, B, | A, B, A,2 |
+F, F, G, F, | B, A, A, B, | B, B, B, D | C F, F,2 |]
+V:B
+B,, B,, B,, B,, | B,, F, F, B,, | E, E, E, E, | F, F,, B,,2 |
+B,, B,, B,, B,, | B,, F, ^F, G, | E, E, F, F, | F, F,, B,,2 |
+G,, B,, D, D, | D, D, D, D, | B,, B,, B, B,, | C, C, F,2 |
+B,, B,, B,, B,, | B,, F, ^F, G, | E, E, F, F, | F, F,, B,,2 |]
+W:1. Now with joyful exultation Let us sing Jehovah’s praise, To the rock of our salvation Loud hosannas let us raise; Thankful tribute gladly bringing, Let us come before Him now, And, with psalms His praises singing, Joyful in His presence bow.
+W:2. For how great a God, and glorious, Is Jehovah Whom we sing; Over idol gods victorious, Great is He, our God and King. In His hand are earth’s deep places, His the strength of all the hills, His the sea whose bounds He traces, His the land His bounty fills.
+W:3. To the LORD, such might revealing, Let us come with rev’rence meet, And, before our maker kneeling, Let us worship at His feet. He is our own God and leads us, We the people of His care; With a shepherd’s hand He feeds us As His flock in pastures fair.
+W:4. God proclaims His great salvation. Let us hear His voice today, Lest, if we our hearts should harden, We should perish in the way; Lest to us, so unbelieving, He in judgment shall declare: Ye, so long My Spirit grieving, Never in My rest can share.

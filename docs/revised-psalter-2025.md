@@ -1,6 +1,6 @@
 # Psalter 2025: reviewed partial catalog
 
-OldPsalter's separate revised book currently includes fifty reviewed digital settings:
+OldPsalter's separate revised book currently includes sixty-one reviewed digital settings:
 **1A, MEDITATION**, **1B, REDEEMER**, **4B, PENITENCE**, **4C, MERRIAL**,
 **11A, FOUNDATION**, **13A, PASSION CHORALE**, **16B, MAITLAND**,
 **16C, LEOMINSTER**, **16D**, **19D**, **23A**, **23B**, **23E**, **25D**,
@@ -8,7 +8,8 @@ OldPsalter's separate revised book currently includes fifty reviewed digital set
 **40C**, **40D**, **42C**, **49B**, **51B**, **54B**, **56A**, **57A**,
 **58A**, **59A**, **65A**, **67A**, **68B**, **69A**, **70A**, **73C**,
 **76A**, **77A**, **79A**, **80A**, **81B**, **86A**, **87A**, **90A**,
-**90B**, **91B**, **91C**, and **92A**.
+**90B**, **91B**, **91C**, **92A**, **92B**, **95A**, **95B**, **95C**,
+**96A**, **96B**, **96C**, **97B**, **98A**, **98B**, and **98D**.
 The original 1912 book is still the default.
 65A can use Experimental engraving with all four voices, no transposition or
 learner accidentals, and either all ten stanzas together or five per tune.
@@ -41,7 +42,10 @@ search, URLs, saved songs and print, not a renumbered 1912 index.
   65A includes all ten stanzas and the printed continuation marks. The seventh
   batch adds twelve independently reviewed settings, including all eleven
   stanzas of 77A and 86A and both printed stanza groups of 90B. The 91C
-  admission uses the verified corrected tenor markings.
+  admission uses the verified corrected tenor markings. The eighth batch
+  adds eleven settings. The written-out repeated line of 95C is kept as
+  engraved, and the 95A, 96A, and 96B admissions use the corrected,
+  independently signed-off ABC files.
 - The scores preserve the printed stanza numbers and Psalm-verse subscripts,
   and continuation markers where present. Type sizing, line breaks, marker placement
   and capitalization can differ from the book's typesetting. There are no
@@ -51,7 +55,7 @@ search, URLs, saved songs and print, not a renumbered 1912 index.
   ties. Separate printed stanza counts, Scripture
   anchors and Psalm coverage are pinned per setting.
 - The revised edition's *Table of Copyright Permissions* (printed edition,
-  p. 688) does not list these fifty settings. The digital comparison used the
+  p. 688) does not list these sixty-one settings. The digital comparison used the
   revised digital score pages of [The Psalter](https://play.google.com/store/apps/details?id=org.prca.psalter),
   plus the [committee witness for 1A](https://thepsalter.net/wp-content/uploads/2024/01/Book1-8.pdf#page=1)
   and [PRCA witness for 1B](https://www.prca.org/resources/psalter/psalter-1b).

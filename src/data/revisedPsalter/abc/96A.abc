@@ -1,0 +1,53 @@
+%abc-2.1
+X:361
+T:O Sing a New Song to the LORD
+C:Henry Hiles, 1867
+R:Psalm 96A; complete; ST. LEONARD; 8 6. 8 6. 8 6. 8 6. (C. M. D.)
+M:4/4
+L:1/8
+%%score (S A)(T B)
+V:S clef=treble name="Soprano"
+V:A clef=treble name="Alto"
+V:T clef=bass name="Tenor"
+V:B clef=bass name="Bass"
+K:F
+V:S
+F2 | G2 B2 A2 G2 | G3 F F2 F2 | G2 G2 G2 G2 | G6
+w:1.~₁O sing a new song to the LORD, Sing all the earth to GOD;
+w:2.~₄The LORD is great a-bove all gods, Let glad ho-san-nas rise;
+w:3.~₇Let all the peo-ples of the earth Give glo-ry to the LORD,
+w:4.~₁₀To all the na-tions of the earth The bless-ed tid-ings bring;
+w:5.~₁₁Let heav’n and earth and sound-ing sea To Him glad trib-ute bring;
+G2 | A2 c2 B2 A2 | A3 G G2 F2 | F2 F2 F2 E2 | F6
+w:₂In dai-ly prais-es bless His name And tell His grace a-broad.
+w:₅The hea-then gods are i-dols vain; Je-ho-vah made the skies.
+w:▸~₈Give Him the glo-ry due His name And strength to Him ac-cord;
+w:Tell all the world Je-ho-vah reigns, The u-ni-ver-sal King.
+w:₁₂Let field and wood and all there-in Be-fore Je-ho-vah sing;
+C2 | D2 E2 F2 F2 | G2 G2 A2 A2 | A2 A2 =B2 B2 | c6
+w:₃A-mong the na-tions far and wide His glo-ry cel-e-brate;
+w:₆Great hon-our is be-fore His face, And maj-es-ty di-vine;
+w:▸~With of-f’rings come ye to His courts, ₉In ho-ly beau-ty bow,
+w:The world shall there-fore stand un-moved, Es-tab-lished by His might;
+w:₁₃For, lo, He comes to judge the earth, And all the world shall see
+c2 | c2 _e2 d2 A2 | c2 B2 A2 G2 | F2 F2 F2 E2 | F6 |]
+w:To all the peo-ples of the earth His won-drous works re-late.
+w:With-in His ho-ly dwell-ing-place Both strength and beau-ty shine.
+w:▸~Let all the earth with rev-’rence come And serve Je-ho-vah now.
+w:And just is He to judge the wrong And vin-di-cate the right.
+w:His ev-er-last-ing faith-ful-ness, His truth and eq-ui-ty.
+V:A
+C2 | D2 F2 F2 F2 | E3 F F2 F2 | F2 F2 F2 F2 | E6
+E2 | F2 _E2 D2 E2 | D3 D D2 D2 | C2 C2 C2 C2 | C6
+C2 | B,2 C2 C2 D2 | F2 E2 F2 F2 | G2 F2 F2 F2 | E6
+E2 | F2 A2 A2 ^F2 | ^F2 G2 F2 G2 | C2 =B,2 _B,2 B,2 | A,6 |]
+V:T
+A,2 | B,2 D2 C2 =B,2 | _B,3 A, A,2 A,2 | D2 G,2 D2 G,2 | G,6
+C2 | C2 A,2 B,2 C2 | B,3 B, B,2 _A,2 | G,2 A,2 B,2 B,2 | A,6
+F,2 | F,2 G,2 F,2 A,2 | D2 C2 C2 C2 | ^C2 D2 D2 D2 | (C2 G,2 A,2)
+B,2 | A,2 C2 C2 C2 | A,2 B,2 C2 D2 | A,2 _A,2 G,2 G,2 | F,6 |]
+V:B
+F,2 | F,2 F,2 F,2 F,2 | F,3 F, F,2 D,2 | B,,2 B,,2 =B,,2 B,,2 | C,6
+C,2 | F,2 F,2 F,2 F,2 | B,,3 B,, B,,2 =B,,2 | C,2 C,2 C,2 C,2 | F,,6
+A,,2 | B,,2 B,,2 A,,2 D,2 | B,,2 C,2 F,2 F,2 | E,2 D,2 G,2 G,,2 | C,6
+C,2 | F,,2 F,2 ^F,2 D,2 | G,2 G,,2 A,,2 B,,2 | C,2 C,2 C,2 C,2 | F,,6 |]

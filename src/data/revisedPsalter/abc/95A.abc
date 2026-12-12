@@ -1,0 +1,53 @@
+%abc-2.1
+X:358
+T:O Come before the LORD, Our King
+C:G. Herbert (1862–?)
+R:Psalm 95A; complete; FABER [ZEBULUN]; 8 8. 8 8. 8 8.
+M:3/4
+L:1/4
+%%score (S A)(T B)
+V:S clef=treble name="Soprano"
+V:A clef=treble name="Alto"
+V:T clef=bass name="Tenor"
+V:B clef=bass name="Bass"
+K:Eb
+V:S
+B G F | E2 E | c2 c | (c B2) | c A F |
+w:1.~₁O come be-fore the LORD, our King, * And in His
+w:2.~₃Al-might-y pow’r the LORD main-tains, * Ex-alt-ed
+w:3.~₆O come and let us wor-ship now, * Be-fore our
+w:4.~₈Take heed and hard-en not your heart * As did your
+w:5.~₁₀Take heed that ye pro-voke Him not * As did your
+B2 E | (F A) G | (G F2) | B G F | E2 E | (_d c) B | c3 |
+w:pres-ence let * us sing; * Let us in glad and joy- * ful lays
+w:o-ver all * He reigns; * ₄He holds the val-leys in * His hand,
+w:▸~Mak-er let * us bow; * ₇We are His sheep and He * our God,
+w:fa-thers, nor * de-part * From God to fol-low in * their ways;
+w:fa-thers, who * for-got, * With err-ing heart, God’s ho- * ly ways
+B c d | (e B) c | G2 F | E3 | G G =A | B3 |
+w:The rock of our * sal-va-tion praise; ₂Be-fore Him come
+w:He makes the might- * y moun-tains stand; ₅To Him be-long
+w:▸~He feeds our souls * in pas-tures broad; He safe-ly leads
+w:For with com-plaints * in-stead of praise, ₉With doubt in-stead
+w:And grieved Him all * their sin-ful days; ₁₁To whom in wrath
+B B c | d3 | e d c | B2 E | G2 F | E3 |]
+w:with thank-ful song, In joy-ful psalms His praise pro-long.
+w:both land and sea, Cre-a-tor of the world is He.
+w:▸~us in the way; O come and heed His voice to-day.
+w:of faith con-fessed, They put His mer-cy to the test.
+w:Je-ho-vah sware, My prom-ised rest they shall not share.
+V:A
+E E D | E2 C | (C3/2 D/2) E/2F/2 | E3 | E F D |
+E2 E | (D F) E | (E D2) | E E D | E2 E | E2 E | E3 |
+D E A | (G E) E | E2 D | E3 | E E E | F3 |
+G G G | (G ^F =F) | E E E | E2 E | E2 D | E3 |]
+V:T
+G, B, A, | G,2 G, | A,2 A, | (A, G,2) | A, C B, |
+B,2 B, | B,2 B, | B,3 | G, B, B, | B,2 A, | (G, A,) B, | A,3 |
+B, B, B, | B,2 E, | B,2 A, | G,3 | B, B, E | D3 |
+D D G, | (=A,2 =B,) | C G, A, | B,2 C | B,2 A, | G,3 |]
+V:B
+E, E, B,, | C,2 B,, | (A,,3/2 B,,/2) C,/2D,/2 | E,3 | A,, A, A, |
+G,2 G, | (F, D,) E, | B,,3 | B,, B, A, | G,2 F, | (E, F,) G, | A,3 |
+A, G, F, | (E, G,,) A,, | B,,2 B,, | E,3 | E, E, C, | B,,3 |
+G, G, E, | (D,2 G,) | C, B,, A,, | G,,2 A,, | B,,2 B,, | E,3 |]

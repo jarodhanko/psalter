@@ -1,0 +1,28 @@
+%abc-2.1
+X:368
+T:O Sing a New Song to the LORD
+C:Charles H. Gabriel (1856–1932)
+R:Psalm 96B; complete; LUCILE; 8 8. 8 8. (L. M.)
+M:3/4
+L:1/4
+%%score (S A)(T B)
+V:S clef=treble name="Soprano"
+V:A clef=treble name="Alto"
+V:T clef=bass name="Tenor"
+V:B clef=bass name="Bass"
+K:Ab
+V:S
+A G F | (E A) d | c2 B | A3 | A G A | d2 c | B2 B | B3 | A G F | (E A) d | c2 B | e2 e | (d c) B | A2 A | A2 G | A3 |]
+w:1.~₁O sing a new * song to the LORD, Sing all the earth and bless His name; ₂From day to day * His praise re-cord, The LORD’s * re-deem-ing grace pro-claim.
+w:2.~₃Tell all the world * His won-drous ways, Tell hea-then na-tions far and near; ₄Great is the LORD, * and great His praise, And Him * a-lone let na-tions fear.
+w:3.~₅The hea-then gods * are i-dols vain; The shin-ing heav’ns the LORD sup-ports; ₆Both light and hon- * our lead His train, While strength * and beau-ty fill His courts.
+w:4.~₇Let ev-’ry tongue * and ev-’ry tribe Give to the LORD due praise and sing; ₈All glo-ry un- * to Him as-cribe, Come throng * His courts and off’-rings bring.
+w:5.~₉O fear and bow, * a-dorned with grace, ₁₀And tell each land that GOD is King; The earth He found- * ed in its place, And jus- * tice to the world will bring.
+w:6.~₁₁Let heav’n be glad, * let earth re-joice, The teem-ing sea re-sound with praise; ₁₂Let wav-ing fields * lift high their voice, And all * the trees their an-them raise.
+w:7.~₁₃So let them shout * be-fore our GOD, For, lo, He comes, He comes with might, To wield the scep- * tre and the rod, To judge * the world with truth and right.
+V:A
+C D D | (C E) D | E2 D | C3 | E D C | E2 E | (E =D) D | (E2 D) | C D D | (C E) D | E2 E | E2 _G | F2 F | E2 __E | D2 D | C3 |]
+V:T
+E,/2A,/2 B,/2E,/2 F,/2G,/2 | A,2 A, | A,2 G, | A,3 | A, E, A, | B,2 A, | (G, A,) A, | (G,2 E,) | E,/2A,/2 B,/2E,/2 F,/2G,/2 | A,2 A, | A,2 G, | A,2 C | (B, =A,) B, | C2 _C | B,2 B,/2E,/2 | E,3 |]
+V:B
+A,, A,, A,, | (A,, C,) F, | E,2 E, | A,,3 | C, B,, A,, | G,,2 A,,/2C,/2 | (E, F,) B,, | E,3 | A,, A,, A,, | (A,, C,) F, | E,2 D, | C,2 =A,, | (B,, C,) D, | E,2 E, | E,2 E, | A,,3 |]

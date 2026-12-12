@@ -1,0 +1,44 @@
+%abc-2.1
+X:360
+T:O Come and to Jehovah Sing
+C:Isaac B. Woodbury (1819–1858)
+R:Psalm 95C; partial (vv. 1–6); CHOPIN; 8 6. 8 6. (C. M.) w/ repeat
+M:3/2
+L:1/4
+%%score (S A)(T B)
+V:S clef=treble name="Soprano"
+V:A clef=treble name="Alto"
+V:T clef=bass name="Tenor"
+V:B clef=bass name="Bass"
+K:G
+V:S
+D D D | G3 D B A | G3 B G B |
+w:1.~₁O come and to Je-ho-vah sing, To Him our
+w:2.~₂Be-fore His pres-ence let us come With praise and
+w:3.~₃Je-ho-vah is a might-y King, A-bove all
+w:4.~₅To Him the spa-cious sea be-longs, He made its
+w:5.~₆O come, and bow-ing down to Him Our wor-ship
+(d2 B2) (G B) | A3 A A A | d3 A B e | d3
+w:voic- * es * raise; Let us in our most joy-ful songs
+w:thank- * ful * voice; Let us sing psalms to Him with grace,
+w:▸~gods * His * throne; ₄The depths of earth are in His hand,
+w:waves * and * tides; And by His hand the ris-ing land
+w:let * us * bring; Yea, let us kneel be-fore the LORD,
+G G G | (B2 G2) A2 | B3 D G B | (e2 d B) A2 | G3 |]
+w:The Lord our Sav- * iour praise, The Lord our Sav- * * iour praise.
+w:With grate-ful hearts * re-joice, With grate-ful hearts * * re-joice.
+w:▸~The moun-tains are * His own, The moun-tains are * * His own.
+w:Was formed, and still * a-bides, Was formed, and still * * a-bides.
+w:Our mak-er and * our King, Our mak-er and * * our King.
+V:A
+B, B, B, | D3 D G F | G3 D D D |
+G4 G2 | F3 F F F | F3 F G G | G3
+G G G | (G2 D2) D2 | D3 D D D | G4 F2 | G3 |]
+V:T
+G, G, G, | B,3 B, G, C | B,3 G, B, G, |
+(B,2 D2) (B, G,) | D3 D D D | A,3 D G, C | B,3
+B, B, B, | (D2 B,2) F,2 | G,3 B, B, G, | (C2 D2) (D C) | B,3 |]
+V:B
+G,, G,, G,, | G,,3 G,, G, D, | G,,3 G, G, G, |
+G,4 G,2 | D,3 D, D, D, | D,3 D, G, G, | G,3
+E, E, E, | D,4 D,2 | G,3 G, G, G, | (C,2 B,, G,,) D,2 | G,,3 |]

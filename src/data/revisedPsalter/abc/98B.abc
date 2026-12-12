@@ -1,0 +1,47 @@
+%abc-2.1
+X:368
+T:Sing a New Song to Jehovah
+T:AUSTRIAN HYMN
+C:Franz Joseph Haydn, 1797
+R:Psalm 98 (complete)
+N:8 7. 8 7. 8 7. 8 7.
+M:4/4
+L:1/4
+%%score (S A)(T B)
+V:S clef=treble name="Soprano"
+V:A clef=treble name="Alto"
+V:T clef=bass name="Tenor"
+V:B clef=bass name="Bass"
+K:Eb
+V:S
+E3/2 F/2 G F | A G F/2D/2 E | c B A G | F G/2E/2 B2 |
+w:1.~₁Sing a new song to Je-ho- * vah For the won-ders He has * wrought;
+w:2.~₃Truth and mer-cy toward His peo- * ple He has ev-er kept in * mind,
+w:3.~₇Seas with all your full-ness thun- * der, All earth’s peo-ples now re- * joice;
+E3/2 F/2 G F | A G F/2D/2 E | c B A G | F G/2E/2 B2 |
+w:His right hand and arm most ho- * ly Tri-umph to His cause have * brought.
+w:And His full and free sal-va- * tion He has shown to all man- * kind.
+w:₈Floods and hills in praise u-nit- * ing To the Lord lift up your * voice.
+F G F/2D/2 B, | A G F/2D/2 B, | B A G3/2 G/2 | =A3/2 A/2 B2 |
+w:₂In His love * and ten-der mer- * cy He has made sal-va-tion known,
+w:₄ffSing, O earth, * sing to Je-ho- * vah, Prais-es to Je-ho-vah sing;
+w:₉For, be-hold, * Je-ho-vah com- * eth, Robed in jus-tice and in might;
+e3/2 d/2 c B | c3/2 B/2 B/2A/2 G | F G/2A/2 B/2c/2 A/2F/2 | E G/2F/2 E2 |]
+w:In the sight of ev-’ry na- * tion He His * right- * eous- * ness has * shown.
+w:With the swell-ing notes of mu- * sic Shout be- * fore * the * LORD, the * King.
+w:He a-lone will judge the na- * tions, And His * judg- * ment * shall be * right.
+V:A
+B,3/2 B,/2 E D | B, B, B, B, | E E F E | C E D2 |
+B,3/2 B,/2 E D | B, B, B, B, | E E F E | C E D2 |
+B, B, B, B, | C/2D/2 E D/2B,/2 B, | B, C/2D/2 E3/2 E/2 | E3/2 E/2 D2 |
+E3/2 E/2 E E | E3/2 E/2 D E | D D E C | B, D E2 |]
+V:T
+G,3/2 A,/2 B, B, | F, G, A, G, | A, B, B, B, | C C B,2 |
+G,3/2 A,/2 B, B, | F, G, A, G, | A, B, B, B, | C C B,2 |
+D, E, D,/2F,/2 A,/2G,/2 | F, E,/2G,/2 B,/2F,/2 D, | G, F, E,3/2 C/2 | C3/2 C/2 B,2 |
+B,3/2 B,/2 A, G, | A,3/2 B,/2 B, B, | B, B, B,/2E,/2 C/2A,/2 | G, A, G,2 |]
+V:B
+E,3/2 E,/2 E, B,, | D, E, B,, E, | A, G, D, E, | A,, =A,, B,,2 |
+E,3/2 E,/2 E, B,, | D, E, B,, E, | A, G, D, E, | A,, =A,, B,,2 |
+B,, B,, B,, B,, | B,, B,, B,, B,,/2A,,/2 | G,, A,,/2B,,/2 C,3/2 C,/2 | F,3/2 F,/2 B,,2 |
+G,3/2 G,/2 A, E, | A,3/2 G,/2 F, E, | B,, A,, G,, A,, | B,, B,, E,2 |]

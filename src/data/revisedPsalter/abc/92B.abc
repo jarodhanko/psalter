@@ -1,0 +1,48 @@
+%abc-2.1
+X:351
+T:It Is Good to Sing Thy Praises
+T:ELLESDIE
+C:Attr. Wolfgang A. Mozart (1756–1791)
+S:Joshua Leavitt’s Christian Lyre, 1831
+R:Psalm 92 (partial: vv. 1–5, 8–9, 12–15)
+N:8 7. 8 7. 8 7. 8 7.
+M:4/4
+L:1/4
+%%score (S A)(T B)
+V:S clef=treble name="Soprano"
+V:A clef=treble name="Alto"
+V:T clef=bass name="Tenor"
+V:B clef=bass name="Bass"
+K:Ab
+V:S
+A3/2 A/2 A A | c3/2 B/2 B/2A/2 A | B3/2 B/2 B B | d3/2 c/2 B2 |
+w:1.~₁It is good to sing Thy prais- * es And to thank Thee, O Most High,
+w:2.~₄Thou hast filled my heart with glad- * ness Through the works Thy hands have wrought;
+w:3.~₁₂But the good shall live be- fore * Thee, Plant- ed in Thy dwell- ing- place,
+A3/2 A/2 A A | c3/2 B/2 B/2A/2 A | B B B/2d/2 c/2B/2 | A G A2 |
+w:₂Show- ing forth Thy lov- ing- kind- * ness When the morn- * ing * lights the sky.
+w:Thou hast made my life vic- to- * rious, ₅Great Thy works * and * deep Thy thought.
+w:₁₃fFruit- ful trees and ev- er ver- * dant, Nour- ished by * Thy * bound- less grace.
+B3/2 B/2 B B | B3/2 A/2 A/2G/2 G | c3/2 c/2 c c | d3/2 c/2 B2 |
+w:It is good when night is fall- * ing Of Thy faith- ful- ness to tell,
+w:₈Thou, O LORD, on high ex- alt- * ed, Reign- est ev- er- more in might;
+w:₁₅In His good- ness to the right- * eous GOD His right- eous- ness dis- plays;
+A3/2 A/2 A A | c3/2 B/2 B/2A/2 A | B B B/2d/2 c/2B/2 | A G A2 |]
+w:₃While with sweet, me- lo- dious prais- * es Songs of ad- * o- * ra- tion swell.
+w:₉All Thine en- e- mies shall per- * ish, Sin be ban- * ished * from Thy sight.
+w:God my rock, my strength and ref- * uge, Just and true * are * all His ways.
+V:A
+C3/2 C/2 E C | E3/2 E/2 E E | E3/2 E/2 E E | E3/2 E/2 (E D) |
+C3/2 D/2 C C | E3/2 E/2 E E | E =D E E/2F/2 | E D C2 |
+E3/2 E/2 D D | C3/2 C/2 D D | C3/2 E/2 E E | E3/2 E/2 (E D) |
+C3/2 D/2 C C | E3/2 E/2 E E | E =D E E/2F/2 | E D C2 |]
+V:T
+E,3/2 E,/2 A, A, | A,3/2 D/2 D/2C/2 C | G,3/2 G,/2 G, G, | B,3/2 A,/2 G,2 |
+A,3/2 F,/2 E, A, | A,3/2 D/2 D/2C/2 C | G, A, G,/2B,/2 A,/2D/2 | C B, A,2 |
+G,3/2 G,/2 G, G, | A,3/2 A,/2 B, B, | A,3/2 A,/2 A, A, | B,3/2 A,/2 G,2 |
+A,3/2 F,/2 E, A, | A,3/2 D/2 D/2C/2 C | G, A, G,/2B,/2 A,/2D/2 | C B, A,2 |]
+V:B
+A,,3/2 A,,/2 C, E, | A,3/2 E,/2 E, A,, | E,3/2 E,/2 E, E, | G,3/2 A,/2 E,2 |
+A,,3/2 A,,/2 A,, A,, | E,3/2 E,/2 A,, A,, | E, F, G, A,/2D,/2 | E, E, A,,2 |
+E,3/2 E,/2 E, E, | E,3/2 E,/2 E, E, | A,3/2 A,/2 A, A, | G,3/2 A,/2 E,2 |
+A,,3/2 A,,/2 A,, A,, | E,3/2 E,/2 A,, A,, | E, F, G, A,/2D,/2 | E, E, A,,2 |]

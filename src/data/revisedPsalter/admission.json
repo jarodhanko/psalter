@@ -3670,8 +3670,902 @@
           "▸ fall"
         ]
       ]
+    },
+    "92B": {
+      "title": "It Is Good to Sing Thy Praises",
+      "tune": "ELLESDIE",
+      "composer": "Attr. Wolfgang A. Mozart (1756–1791); Joshua Leavitt’s Christian Lyre, 1831",
+      "meter": "8 7. 8 7. 8 7. 8 7.",
+      "coverage": "partial: vv. 1–5, 8–9, 12–15",
+      "witnesses": [
+        "https://play.google.com/store/apps/details?id=org.prca.psalter"
+      ],
+      "digitalWitness": {
+        "edition": "PRCA Psalter Android 1.3.4",
+        "page": 351,
+        "sha256": "b73d6f3478fa0b38e964930f3007ec1aee0d2df0ad8013356fda1dabfd152f10"
+      },
+      "abcSha256": "a849f499b38ee9f2b44b39c7bce48f613f313687326b7ae8c5322c4a401c5912",
+      "timedSha256": "4d9be45485b415cda115bf43017ea67d878e09cb16436507f446ca66dd1331a2",
+      "events": 261,
+      "timedEvents": 261,
+      "reviewInputSha256": "7d16acf7b2ab829d2627bf1724699c7c87e29cbb5fa3362afb3dc86e5ac04f61",
+      "timedEvidence": "Exact independent SATB pitch/timing review and printed-mark check against the revised digital score",
+      "stanzaCount": 3,
+      "markerTokens": [
+        [
+          1,
+          1,
+          "1. ₁It"
+        ],
+        [
+          2,
+          1,
+          "2. ₄Thou"
+        ],
+        [
+          3,
+          1,
+          "3. ₁₂But"
+        ],
+        [
+          1,
+          17,
+          "₂Show"
+        ],
+        [
+          3,
+          17,
+          "₁₃fFruit"
+        ],
+        [
+          2,
+          26,
+          "₅Great"
+        ],
+        [
+          2,
+          35,
+          "₈Thou,"
+        ],
+        [
+          3,
+          35,
+          "₁₅In"
+        ],
+        [
+          1,
+          51,
+          "₃While"
+        ],
+        [
+          2,
+          51,
+          "₉All"
+        ]
+      ]
+    },
+    "95A": {
+      "title": "O Come before the LORD, Our King",
+      "tune": "FABER [ZEBULUN]",
+      "composer": "G. Herbert (1862–?)",
+      "meter": "8 8. 8 8. 8 8.",
+      "coverage": "complete",
+      "witnesses": [
+        "https://play.google.com/store/apps/details?id=org.prca.psalter"
+      ],
+      "digitalWitness": {
+        "edition": "PRCA Psalter Android 1.3.4",
+        "page": 358,
+        "sha256": "0749d0067468ecca91d0aea1003fc51948e388e961f8cd82ddae4fcc75d685c6"
+      },
+      "abcSha256": "4e62124a3115d0720e4ce1d4f36e45381746e83914de2ebcfbcae840ae151c6d",
+      "timedSha256": "54fa0c4a2dc126f2ba5a20d13896b6f056fd3296e8eb2e77bd0c06b037193ec3",
+      "events": 213,
+      "timedEvents": 213,
+      "reviewInputSha256": "2b6618ad9a939b941da463b129dc2791a267840c81ed840c88d45a4282425a4c",
+      "timedEvidence": "Exact independent SATB pitch/timing review and printed-mark check against the revised digital score",
+      "stanzaCount": 5,
+      "markerTokens": [
+        [
+          1,
+          1,
+          "1. ₁O"
+        ],
+        [
+          2,
+          1,
+          "2. ₃Al"
+        ],
+        [
+          3,
+          1,
+          "3. ₆O"
+        ],
+        [
+          4,
+          1,
+          "4. ₈Take"
+        ],
+        [
+          5,
+          1,
+          "5. ₁₀Take"
+        ],
+        [
+          3,
+          13,
+          "▸ Mak"
+        ],
+        [
+          2,
+          20,
+          "₄He"
+        ],
+        [
+          3,
+          20,
+          "₇We"
+        ],
+        [
+          3,
+          29,
+          "▸ He"
+        ],
+        [
+          1,
+          38,
+          "₂Be"
+        ],
+        [
+          2,
+          38,
+          "₅To"
+        ],
+        [
+          4,
+          38,
+          "₉With"
+        ],
+        [
+          5,
+          38,
+          "₁₁To"
+        ],
+        [
+          3,
+          42,
+          "▸ us"
+        ]
+      ]
+    },
+    "95B": {
+      "title": "Now with Joyful Exultation",
+      "tune": "BEECHER",
+      "composer": "John Zundel, 1870",
+      "meter": "8 7. 8 7. 8 7. 8 7.",
+      "coverage": "complete",
+      "witnesses": [
+        "https://play.google.com/store/apps/details?id=org.prca.psalter"
+      ],
+      "digitalWitness": {
+        "edition": "PRCA Psalter Android 1.3.4",
+        "page": 359,
+        "sha256": "705fe92d99e74b13513a6b6e95e05e2e712929e8252f4931acece70d25801b20"
+      },
+      "abcSha256": "99a2fbb4e6fe7eeeef49a7a8c1e9dbc82d59c81d8377ab46135219838fb956c5",
+      "timedSha256": "b9ab730260cd40116323ce63ae4190191569b4392d507f51a575e7331169ac00",
+      "events": 253,
+      "timedEvents": 253,
+      "reviewInputSha256": "9385e51197c3583c3201079994de071601076d6ef6cd9a4a384268eca9f1e8ed",
+      "timedEvidence": "Exact independent SATB pitch/timing review and printed-mark check against the revised digital score",
+      "stanzaCount": 4,
+      "markerTokens": [
+        [
+          1,
+          1,
+          "1. ₁Now"
+        ],
+        [
+          2,
+          1,
+          "2. ₃For"
+        ],
+        [
+          3,
+          1,
+          "3. ₆To"
+        ],
+        [
+          4,
+          1,
+          "4. ₈God"
+        ],
+        [
+          1,
+          35,
+          "₂Thank"
+        ],
+        [
+          2,
+          35,
+          "₄In"
+        ],
+        [
+          3,
+          35,
+          "₇He"
+        ],
+        [
+          4,
+          35,
+          "₉fLest"
+        ],
+        [
+          2,
+          52,
+          "₅His"
+        ],
+        [
+          4,
+          52,
+          "₁₁Ye,"
+        ]
+      ]
+    },
+    "95C": {
+      "title": "O Come and to Jehovah Sing",
+      "tune": "CHOPIN",
+      "composer": "Isaac B. Woodbury (1819–1858)",
+      "meter": "8 6. 8 6. (C. M.) w/ repeat",
+      "coverage": "partial (vv. 1–6)",
+      "witnesses": [
+        "https://play.google.com/store/apps/details?id=org.prca.psalter"
+      ],
+      "digitalWitness": {
+        "edition": "PRCA Psalter Android 1.3.4",
+        "page": 360,
+        "sha256": "bb9329af84193b2cd0fa07018f65f28d01fca7da93d1cc27e4380e095409cfc7"
+      },
+      "abcSha256": "6f1ccd3e9ffb74a40787137c1bc5d7d9cad8cf3a8710aa02cae69ccc6e25b2d3",
+      "timedSha256": "3a4cba6149c1682f5488424ee3e37f31e0bef04e55ca9c36478e081bf473f28a",
+      "events": 149,
+      "timedEvents": 149,
+      "reviewInputSha256": "c226acbfa60f2fd26280023b348a497ea04abd45dcbc9693084816d1c6d02b76",
+      "timedEvidence": "Exact independent SATB pitch/timing review and printed-mark check against the revised digital score",
+      "stanzaCount": 5,
+      "markerTokens": [
+        [
+          1,
+          1,
+          "1. ₁O"
+        ],
+        [
+          2,
+          1,
+          "2. ₂Be"
+        ],
+        [
+          3,
+          1,
+          "3. ₃Je"
+        ],
+        [
+          4,
+          1,
+          "4. ₅To"
+        ],
+        [
+          5,
+          1,
+          "5. ₆O"
+        ],
+        [
+          3,
+          12,
+          "▸ gods"
+        ],
+        [
+          3,
+          17,
+          "₄The"
+        ],
+        [
+          3,
+          25,
+          "▸ The"
+        ]
+      ]
+    },
+    "96A": {
+      "title": "O Sing a New Song to the LORD",
+      "tune": "ST. LEONARD",
+      "composer": "Henry Hiles, 1867",
+      "meter": "8 6. 8 6. 8 6. 8 6. (C. M. D.)",
+      "coverage": "complete",
+      "witnesses": [
+        "https://play.google.com/store/apps/details?id=org.prca.psalter"
+      ],
+      "digitalWitness": {
+        "edition": "PRCA Psalter Android 1.3.4",
+        "page": 361,
+        "sha256": "a7c66a9322828aa5518f502bd54a540c4e1c43bb078758a773f1cfc4bf305c99"
+      },
+      "abcSha256": "efe9ee02f1bd3868abaa5189b0a22a88ad8bb4a86779249b44f1f612b91c1d3d",
+      "timedSha256": "6f2b8850caf7c6a7aa6b7e20e36b0395e69efb546176c22c3aed48c4b2a89d6a",
+      "events": 226,
+      "timedEvents": 226,
+      "reviewInputSha256": "820330a0ea08e9d3265e2f59e9c36485083a928e2059a47f810612e7a916657e",
+      "timedEvidence": "Exact independent SATB pitch/timing review and printed-mark check against the revised digital score",
+      "stanzaCount": 5,
+      "markerTokens": [
+        [
+          1,
+          1,
+          "1. ₁O"
+        ],
+        [
+          2,
+          1,
+          "2. ₄The"
+        ],
+        [
+          3,
+          1,
+          "3. ₇Let"
+        ],
+        [
+          4,
+          1,
+          "4. ₁₀To"
+        ],
+        [
+          5,
+          1,
+          "5. ₁₁Let"
+        ],
+        [
+          1,
+          15,
+          "₂In"
+        ],
+        [
+          2,
+          15,
+          "₅The"
+        ],
+        [
+          3,
+          15,
+          "▸ ₈Give"
+        ],
+        [
+          5,
+          15,
+          "₁₂Let"
+        ],
+        [
+          1,
+          29,
+          "₃A"
+        ],
+        [
+          2,
+          29,
+          "₆Great"
+        ],
+        [
+          3,
+          29,
+          "▸ With"
+        ],
+        [
+          5,
+          29,
+          "₁₃For,"
+        ],
+        [
+          3,
+          37,
+          "₉In"
+        ],
+        [
+          3,
+          43,
+          "▸ Let"
+        ]
+      ]
+    },
+    "96B": {
+      "title": "O Sing a New Song to the LORD",
+      "tune": "LUCILE",
+      "composer": "Charles H. Gabriel (1856–1932)",
+      "meter": "8 8. 8 8. (L. M.)",
+      "coverage": "complete",
+      "witnesses": [
+        "https://play.google.com/store/apps/details?id=org.prca.psalter"
+      ],
+      "digitalWitness": {
+        "edition": "PRCA Psalter Android 1.3.4",
+        "page": 362,
+        "sha256": "1531a5b9febb5737ac6b013713f6a61b94992f1416c1c5d1e635a479791d5866"
+      },
+      "abcSha256": "9fe2befaef9b3bf092d19f60d5c4bddfe625404fd0f01af50571a04a2a4bc454",
+      "timedSha256": "d6ac6f56e93daf25594443e9a4076d05c5fb9e932664945ee367355232b36736",
+      "events": 150,
+      "timedEvents": 150,
+      "reviewInputSha256": "44e2c20019b923ea327c90393bd6604014668c212e0f0aa62c7d950917ec2557",
+      "timedEvidence": "Exact independent SATB pitch/timing review and printed-mark check against the revised digital score",
+      "stanzaCount": 7,
+      "markerTokens": [
+        [
+          1,
+          1,
+          "1. ₁O"
+        ],
+        [
+          2,
+          1,
+          "2. ₃Tell"
+        ],
+        [
+          3,
+          1,
+          "3. ₅The"
+        ],
+        [
+          4,
+          1,
+          "4. ₇Let"
+        ],
+        [
+          5,
+          1,
+          "5. ₉O"
+        ],
+        [
+          6,
+          1,
+          "6. ₁₁Let"
+        ],
+        [
+          7,
+          1,
+          "7. ₁₃So"
+        ],
+        [
+          5,
+          10,
+          "₁₀And"
+        ],
+        [
+          1,
+          18,
+          "₂From"
+        ],
+        [
+          2,
+          18,
+          "₄Great"
+        ],
+        [
+          3,
+          18,
+          "₆Both"
+        ],
+        [
+          4,
+          18,
+          "₈All"
+        ],
+        [
+          6,
+          18,
+          "₁₂Let"
+        ]
+      ]
+    },
+    "96C": {
+      "title": "Sing to the LORD, Sing His Praise",
+      "tune": "WESLEY",
+      "composer": "Lowell Mason, 1830",
+      "meter": "11 10. 11 9.",
+      "coverage": "complete",
+      "witnesses": [
+        "https://play.google.com/store/apps/details?id=org.prca.psalter"
+      ],
+      "digitalWitness": {
+        "edition": "PRCA Psalter Android 1.3.4",
+        "page": 363,
+        "sha256": "0a13cfc258536f83ea0b555c894504f3dd7769f7652f6595222dd98e3fa869b0"
+      },
+      "abcSha256": "327de53545cbdc7ce9d684ec961177d85a249a056e40eda165874eb09b938a2c",
+      "timedSha256": "49565836c8f7587a8687066b0f2e7cf136b8f7a24123e70be9aafdde442e4b06",
+      "events": 168,
+      "timedEvents": 168,
+      "reviewInputSha256": "fa4396333d5d0de6b69b8d1a2124f720ef9b53680acc307c4afffc861c515f1c",
+      "timedEvidence": "Exact independent SATB pitch/timing review and printed-mark check against the revised digital score",
+      "stanzaCount": 6,
+      "markerTokens": [
+        [
+          1,
+          1,
+          "1. ₁Sing"
+        ],
+        [
+          2,
+          1,
+          "2. ₃Tell"
+        ],
+        [
+          3,
+          1,
+          "3. ₅Vain"
+        ],
+        [
+          4,
+          1,
+          "4. ₇Give"
+        ],
+        [
+          5,
+          1,
+          "5. ₁₀Make"
+        ],
+        [
+          6,
+          1,
+          "6. ₁₁Let"
+        ],
+        [
+          4,
+          12,
+          "₈Come"
+        ],
+        [
+          6,
+          12,
+          "₁₂For"
+        ],
+        [
+          2,
+          15,
+          "▸ na"
+        ],
+        [
+          5,
+          15,
+          "▸ tab"
+        ],
+        [
+          1,
+          22,
+          "₂Sing"
+        ],
+        [
+          2,
+          22,
+          "₄Praise"
+        ],
+        [
+          3,
+          22,
+          "₆Hon"
+        ],
+        [
+          4,
+          22,
+          "₉In"
+        ],
+        [
+          6,
+          22,
+          "₁₃For"
+        ],
+        [
+          2,
+          28,
+          "▸ He"
+        ],
+        [
+          5,
+          28,
+          "▸ King"
+        ]
+      ]
+    },
+    "97B": {
+      "title": "Jehovah Reigns; Let Earth Be Glad",
+      "tune": "NOCTURN",
+      "composer": "Frederick H. Burstall (1851–1916)",
+      "meter": "8 8. 8 8. (L. M.)",
+      "coverage": "complete",
+      "witnesses": [
+        "https://play.google.com/store/apps/details?id=org.prca.psalter"
+      ],
+      "digitalWitness": {
+        "edition": "PRCA Psalter Android 1.3.4",
+        "page": 366,
+        "sha256": "d346f461f5e40a80f77a8e7c70ccd30fc2de07e0693264823f5c417515c46b96"
+      },
+      "abcSha256": "a3a9aaa184d78f1b22625d1846dcb6fa916b55e07a86b89adffa5ab12156021c",
+      "timedSha256": "e23f4b5e3c91baa150be47546ce3a545de1595328c99c9857556d744ad2fa870",
+      "events": 139,
+      "timedEvents": 139,
+      "reviewInputSha256": "18a0ba3f5a5e5ec7cd2d60ae8b3cb3593371112eac297612cfb644aa42b0c2f4",
+      "timedEvidence": "Exact independent SATB pitch/timing review and printed-mark check against the revised digital score",
+      "stanzaCount": 6,
+      "markerTokens": [
+        [
+          1,
+          1,
+          "1. ₁Je"
+        ],
+        [
+          2,
+          1,
+          "2. ₃Con"
+        ],
+        [
+          3,
+          1,
+          "3. ₆The"
+        ],
+        [
+          4,
+          1,
+          "4. ₈Thy"
+        ],
+        [
+          5,
+          1,
+          "5. ₁₀All"
+        ],
+        [
+          6,
+          1,
+          "6. ₁₁For"
+        ],
+        [
+          2,
+          10,
+          "₄A"
+        ],
+        [
+          2,
+          13,
+          "▸ world"
+        ],
+        [
+          5,
+          13,
+          "▸ He"
+        ],
+        [
+          1,
+          19,
+          "₂With"
+        ],
+        [
+          3,
+          19,
+          "₇From"
+        ],
+        [
+          4,
+          19,
+          "₉Thy"
+        ],
+        [
+          6,
+          19,
+          "₁₂Ye"
+        ],
+        [
+          2,
+          24,
+          "▸ pres"
+        ],
+        [
+          5,
+          24,
+          "▸ will"
+        ],
+        [
+          2,
+          30,
+          "₅The"
+        ]
+      ]
+    },
+    "98A": {
+      "title": "Come, Let Us Sing before the LORD",
+      "tune": "GILEAD",
+      "composer": "Etienne N. Méhul (1763–1817)",
+      "meter": "8 8. 8 8. (L. M.)",
+      "coverage": "complete",
+      "witnesses": [
+        "https://play.google.com/store/apps/details?id=org.prca.psalter"
+      ],
+      "digitalWitness": {
+        "edition": "PRCA Psalter Android 1.3.4",
+        "page": 367,
+        "sha256": "a6dc3c81be192f0789f85e6d785f8b9ed435746d7c5fddbcbfc9b1463a64c05d"
+      },
+      "abcSha256": "1636028fb2ef5e73428d3e1e07fcdba2fa99500a84c7d38eb7b668512ac0ae82",
+      "timedSha256": "278f4aee2839eb308038da3e6ba443fdaa8df54be7701d53b77f3b73819f837a",
+      "events": 128,
+      "timedEvents": 128,
+      "reviewInputSha256": "3407491373b2d6a9e0082ebf6ed8377c09ca7d0a2ef3e8d49e06c24248238d87",
+      "timedEvidence": "Exact independent SATB pitch/timing review and printed-mark check against the revised digital score",
+      "stanzaCount": 7,
+      "markerTokens": [
+        [
+          1,
+          1,
+          "1. ₁Come,"
+        ],
+        [
+          2,
+          1,
+          "2. ₂The"
+        ],
+        [
+          3,
+          1,
+          "3. ₃He"
+        ],
+        [
+          4,
+          1,
+          "4. ₄All"
+        ],
+        [
+          5,
+          1,
+          "5. ₅Praise"
+        ],
+        [
+          6,
+          1,
+          "6. ₇Let"
+        ],
+        [
+          7,
+          1,
+          "7. ₉For"
+        ],
+        [
+          5,
+          17,
+          "₆In"
+        ],
+        [
+          6,
+          17,
+          "₈Let"
+        ]
+      ]
+    },
+    "98B": {
+      "title": "Sing a New Song to Jehovah",
+      "tune": "AUSTRIAN HYMN",
+      "composer": "Franz Joseph Haydn, 1797",
+      "meter": "8 7. 8 7. 8 7. 8 7.",
+      "coverage": "complete",
+      "witnesses": [
+        "https://play.google.com/store/apps/details?id=org.prca.psalter"
+      ],
+      "digitalWitness": {
+        "edition": "PRCA Psalter Android 1.3.4",
+        "page": 368,
+        "sha256": "81ca01377ba9a76a6bf7ac8b156f773c1e26a2dff483cfd0b3845201942f1401"
+      },
+      "abcSha256": "7d0f22264bb3ff18fd9dd5dc711b33bc9662c4e3740e63087245128329437d58",
+      "timedSha256": "2862c5cffb98d982b828aef84b52d770fe2dea1c8f852c3ac0233f19c1a3450f",
+      "events": 262,
+      "timedEvents": 262,
+      "reviewInputSha256": "ac0707d89edc7d886bfffabef52664ae527b2e0fc74acd1b85bcc2eed2e6a927",
+      "timedEvidence": "Exact independent SATB pitch/timing review and printed-mark check against the revised digital score",
+      "stanzaCount": 3,
+      "markerTokens": [
+        [
+          1,
+          1,
+          "1. ₁Sing"
+        ],
+        [
+          2,
+          1,
+          "2. ₃Truth"
+        ],
+        [
+          3,
+          1,
+          "3. ₇Seas"
+        ],
+        [
+          3,
+          18,
+          "₈Floods"
+        ],
+        [
+          1,
+          35,
+          "₂In"
+        ],
+        [
+          2,
+          35,
+          "₄ffSing,"
+        ],
+        [
+          3,
+          35,
+          "₉For,"
+        ]
+      ]
+    },
+    "98D": {
+      "title": "Unto GOD Our Saviour",
+      "tune": "LYNDHURST [REPOSE]",
+      "composer": "F. W. Blunt (1839–1921)",
+      "meter": "6 5. 6 5. 6 5. 6 5.",
+      "coverage": "partial (vv. 1–2, 4–9)",
+      "witnesses": [
+        "https://play.google.com/store/apps/details?id=org.prca.psalter"
+      ],
+      "digitalWitness": {
+        "edition": "PRCA Psalter Android 1.3.4",
+        "page": 370,
+        "sha256": "78df9e0bd77cadfa078aa891b97f14eede1e651eef50a1a837fd4b6ddff5359c"
+      },
+      "abcSha256": "381335de056256f66800ed1d41a8162ee27e674149ede09eba53abdc6acf6099",
+      "timedSha256": "ba10b4801d1bf0aa8b77d0605021ac37f3741630d8ee3c49b4c6d2113ae7ada4",
+      "events": 176,
+      "timedEvents": 176,
+      "reviewInputSha256": "79248fe4c6b12a0bedf914a929b3719cc1c17ef3eae94e10f76746740a1c673e",
+      "timedEvidence": "Exact independent SATB pitch/timing review and printed-mark check against the revised digital score",
+      "stanzaCount": 3,
+      "markerTokens": [
+        [
+          1,
+          1,
+          "1. ₁Un"
+        ],
+        [
+          2,
+          1,
+          "2. ₄Joy"
+        ],
+        [
+          3,
+          1,
+          "3. ₇Waves"
+        ],
+        [
+          3,
+          12,
+          "₈Floods"
+        ],
+        [
+          1,
+          23,
+          "₂He"
+        ],
+        [
+          2,
+          23,
+          "₅ᶠWith"
+        ],
+        [
+          3,
+          23,
+          "₉For"
+        ]
+      ]
     }
   },
-  "canonicalAbcSha256": "5cfb52072a9799a6acba1b6766ff6531b8b45e25a7c8d00e8eb4fd19685577ed",
-  "generatedArtifactsSha256": "b4b62b3f8d3ef35d9708c5aee8478b2d4206f4f1c262d85e41207fac3c341dd8"
+  "canonicalAbcSha256": "bae1e06e977100081b46807d45cecf7dc9fcd078c4ea7ca387344868c51eef3c",
+  "generatedArtifactsSha256": "b66810267ce8b73069253d8ec2b2892d4b4a804b050c80b70b5b32293ea93b2d"
 }

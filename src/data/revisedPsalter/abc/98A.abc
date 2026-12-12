@@ -1,0 +1,46 @@
+%abc-2.1
+X:373
+T:Come, Let Us Sing before the LORD
+C:Etienne N. Méhul (1763–1817)
+R:Psalm 98A; complete; GILEAD; 8 8. 8 8. (L. M.)
+M:2/2
+L:1/4
+%%score (S A)(T B)
+V:S clef=treble name="Soprano"
+V:A clef=treble name="Alto"
+V:T clef=bass name="Tenor"
+V:B clef=bass name="Bass"
+K:Bb
+V:S
+F2 G A | B3 B | B2 B2 | B4 | B2 c c | d3 d | B2 e2 | c4 |
+w:1.~₁Come, let us sing be-fore the LORD New songs of praise with sweet ac-cord,
+w:2.~₂The great sal-va-tion of our GOD Is seen through all the earth a-broad;
+w:3.~₃He called to mind the truth and grace Be-stowed up-on His cho-sen race,
+w:4.~₄All lands, to GOD lift up your voice, Sing praise to Him, with shouts re-joice;
+w:5.~₅Praise ye the LORD with harp and song, With voice of psalms His praise pro-long;
+w:6.~₇Let earth be glad, let o-cean roar, And prais-es sound from shore to shore;
+w:7.~₉For lo, He comes; at His com-mand All na-tions shall in judg-ment stand;
+F2 G A | B3 B | B2 e2 | d4 | c2 c c | d3 d | B2 c2 | B4 |]
+w:For won-ders great by Him are done, His might-y arm has vic-t’ry won.
+w:Be-fore the na-tions’ won-d’ring sight He has re-vealed His truth and right.
+w:And un-to earth’s re-mot-est bound Glad tid-ings of sal-va-tion sound.
+w:With voice of joy and loud ac-claim Let all u-nite and praise His name.
+w:₆In swell-ing cho-rus glad-ly sing And shout be-fore the LORD, the King.
+w:₈Let floods and hills with glad ac-cord Show forth their joy be-fore the LORD.
+w:In jus-tice robed, and throned in light, The LORD shall judge, dis-pens-ing right.
+V:A
+F2 G A | B3 D | D2 F2 | D4 | D2 F F | F3 F | G2 G2 | F4 |
+F2 G A | B3 D | D2 G2 | F4 | G2 G G | ^F3 F | G2 E2 | D4 |]
+V:T
+F,2 G, A, | B,3 B, | B,2 D2 | B,4 | B,2 A, A, | B,3 B, | B,2 C2 | A,4 |
+F,2 G, A, | B,3 B, | B,2 B,2 | B,4 | G,2 G, G, | A,3 A, | B,2 A,2 | B,4 |]
+V:B
+F,2 G, A, | B,3 B,, | B,,2 B,,2 | B,,4 | G,2 F, F, | B,3 B,, | E,2 C,2 | F,4 |
+F,2 G, A, | B,3 B,, | B,,2 B,,2 | B,,4 | E,2 E, E, | D,3 D, | G,2 F,2 | B,,4 |]
+W:1. Come, let us sing before the LORD New songs of praise with sweet accord, For wonders great by Him are done, His mighty arm has vict’ry won.
+W:2. The great salvation of our GOD Is seen through all the earth abroad; Before the nations’ wond’ring sight He has revealed His truth and right.
+W:3. He called to mind the truth and grace Bestowed upon His chosen race, And unto earth’s remotest bound Glad tidings of salvation sound.
+W:4. All lands, to GOD lift up your voice, Sing praise to Him, with shouts rejoice; With voice of joy and loud acclaim Let all unite and praise His name.
+W:5. Praise ye the LORD with harp and song, With voice of psalms His praise prolong; In swelling chorus gladly sing And shout before the LORD, the King.
+W:6. Let earth be glad, let ocean roar, And praises sound from shore to shore; Let floods and hills with glad accord Show forth their joy before the LORD.
+W:7. For lo, He comes; at His command All nations shall in judgment stand; In justice robed, and throned in light, The LORD shall judge, dispensing right.

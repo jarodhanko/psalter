@@ -1,4 +1,4 @@
-import { useState, type Dispatch, type SetStateAction } from 'react';
+import { useEffect, useState, useSyncExternalStore, type Dispatch, type SetStateAction } from 'react';
 import { isPianoInstrument, isSustainLevel, pianoSustain, setPianoSustain, sustainLevels } from './pianoSustain';
 import type { SongbookSong } from '../../domain/songbook';
 import { NOTATION_KEYBOARD_HELP } from './playbackNotationControls';
@@ -6,8 +6,11 @@ import { instruments, isOptionalInstrument } from './instruments';
 import type { Instrument } from './instruments';
 import type { useOptionalInstrument } from './useOptionalInstrument';
 import type { useMidiOutput } from './useMidiOutput';
-import { canUseCasioProfile, casioTone, casioToneGroups, midiProfile, midiTone, setMidiProfile, setMidiTone } from './midiTones';
+import { canUseCasioProfile, casioToneGroups, isCasioPanelPort, midiProfile, midiTone, resolvedMidiTone, setMidiProfile, setMidiTone } from './midiTones';
 import { midiSustain, setMidiSustain } from './midiSustain';
+import { panelToneSnapshot, selectPanelInput, startPanelFollowing, stopPanelFollowing, subscribePanelTone } from './midiPanelTone';
+
+import './midiSettings.css';
 
 const voiceName = (id: string, name: string | undefined, index: number) => {
   if (name) return name;
@@ -116,10 +119,12 @@ export function ScoreSettingsControls({
         <small id={sopranoEmphasisHelpId}>Softens the other parts while soprano is selected. Applies when you press Play.</small>
       </div>}
       <div className="control-group instrument-control">
-        <label htmlFor="instrument">Instrument</label>
-        <select id="instrument" value={instrument} disabled={!!midi.output || midi.pending} onChange={(event) => changeInstrument(event.target.value as Instrument)}>
-          {Object.entries(instruments).map(([value, config]) => <option key={value} value={value}>{config.label}{config.optional ? ' · download on demand' : ''}</option>)}
-        </select>
+        {!midi.output && <>
+          <label htmlFor="instrument">Instrument</label>
+          <select id="instrument" value={instrument} disabled={midi.pending} onChange={(event) => changeInstrument(event.target.value as Instrument)}>
+            {Object.entries(instruments).map(([value, config]) => <option key={value} value={value}>{config.label}{config.optional ? ' · download on demand' : ''}</option>)}
+          </select>
+        </>}
         {!midi.output && isPianoInstrument(instrument) && <PianoSustainControl key={instrument} instrument={instrument} />}
         <MidiControls {...midi} />
         {!midi.output && isOptionalInstrument(instrument) && <div className="instrument-download">
@@ -163,30 +168,25 @@ export function ScoreSettingsControls({
 }
 
 function MidiControls({ output, access, outputs, pending, message, select, connect, count, chooseCount }: ReturnType<typeof useMidiOutput>) {
-  return !window.isSecureContext || !navigator.requestMIDIAccess
-    ? <small>MIDI requires Web MIDI and HTTPS.</small>
-    : <>
-      {!access ? <button type="button" className="text-button" disabled={pending} onClick={connect}>
+  const available = window.isSecureContext && !!navigator.requestMIDIAccess;
+  return <section className="midi-settings" aria-labelledby="midi-settings-title">
+    <h3 id="midi-settings-title">MIDI keyboard</h3>
+    {!available ? <small>MIDI needs a compatible browser on HTTPS.</small>
+      : !access ? <button type="button" className="text-button midi-connect" disabled={pending} onClick={connect}>
         {pending ? 'Connecting…' : 'Connect MIDI keyboard'}
       </button> : <>
-        <label htmlFor="midi-output">Playback output</label>
-        <select id="midi-output" value={output?.id ?? ''} onChange={e => select(outputs.find(o => o.id === e.target.value))}>
-          <option value="">This device</option>
-          {outputs.map((o, i) => <option key={o.id} value={o.id}>{o.name || `MIDI output ${i+1}`}</option>)}
-        </select>
-        {output && <>
-          <MidiKeyboardControls key={output.id} output={output} />
-          <label htmlFor="midi-count">Playback count</label>
-          <select id="midi-count" value={count} onChange={e => chooseCount(Number(e.target.value))}>
-            {Array.from({length: 10}, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}
+        <div className="midi-field">
+          <label htmlFor="midi-output">Playback output</label>
+          <select id="midi-output" value={output?.id ?? ''} onChange={e => { stopPanelFollowing(); select(outputs.find(o => o.id === e.target.value)); }}>
+            <option value="">This device</option>
+            {outputs.map((o, i) => <option key={o.id} value={o.id}>{o.name || `MIDI output ${i+1}`}</option>)}
           </select>
-          <small>Total plays. After the first, restart at the beginning.</small>
-        </>}
-        {!message && <small role="status">{output ? 'Channel 1. Keep this page visible.' :
-          outputs.length ? 'Choose a keyboard.' : 'Connect a keyboard by USB.'}</small>}
+        </div>
+        {output && <MidiKeyboardControls key={output.id} access={access} output={output} count={count} chooseCount={chooseCount} />}
+        {!output && !message && <small role="status">{outputs.length ? 'Choose your keyboard above.' : 'Connect your keyboard by USB.'}</small>}
       </>}
-      {message && <small role="status">{message}</small>}
-    </>;
+    {message && <small role="status">{message}</small>}
+  </section>;
 }
 
 function PianoSustainControl({ instrument }: { instrument: Parameters<typeof pianoSustain>[0] }) {
@@ -203,44 +203,84 @@ function PianoSustainControl({ instrument }: { instrument: Parameters<typeof pia
   </>;
 }
 
-function MidiKeyboardControls({ output }: { output: MIDIOutput }) {
+function MidiKeyboardControls({ access, output, count, chooseCount }: {
+  access: MIDIAccess; output: MIDIOutput; count: number; chooseCount: (value: number) => void;
+}) {
   const [, refresh] = useState(0);
   const model = midiProfile(output), tone = midiTone(output);
-  const casio = model === 'px-s3000', compatible = canUseCasioProfile(output);
+  const casio = model === 'px-s3000';
+  const panel = useSyncExternalStore(subscribePanelTone, panelToneSnapshot);
+  const resolved = resolvedMidiTone(output);
+  useEffect(() => { startPanelFollowing(access, output); }, [access, output, tone]);
   return <>
-    <label htmlFor="midi-model">Keyboard model</label>
-    <select id="midi-model" value={model} disabled={!compatible} aria-describedby="midi-model-help" onChange={event => {
-      setMidiProfile(output, event.target.value);
-      refresh(value => value + 1);
-    }}>
-      <option value="generic">Generic MIDI keyboard</option>
-      {compatible && <option value="px-s3000">Casio PX-S3000</option>}
-    </select>
-    <small id="midi-model-help">{casio ? 'Tone changes start with the next Play.' : compatible ? 'Have a PX-S3000? Select it here to use its built-in tones.' : 'Choose a sound on your keyboard.'}</small>
-    <label htmlFor="midi-tone">Keyboard tone</label>
-    <select id="midi-tone" value={tone} disabled={!casio} onChange={event => {
-      setMidiTone(output, event.target.value);
-      refresh(value => value + 1);
-    }}>
-      <option value="">Keep current tone</option>
-      {casio && casioToneGroups.map(([group, , choices]) => <optgroup key={group} label={group}>
-        {choices.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
-      </optgroup>)}
-    </select>
-    <MidiSustainControl key={model + ':' + tone} output={output} isPiano={!!casioTone(tone)?.piano} />
+    {casio && <div className="midi-field">
+      <label htmlFor="midi-tone">Keyboard tone</label>
+      <select id="midi-tone" value={tone} aria-describedby="midi-tone-status" onChange={event => {
+        setMidiTone(output, event.target.value);
+        startPanelFollowing(access, output);
+        refresh(value => value + 1);
+      }}>
+        <option value="">Keep current tone</option>
+        {isCasioPanelPort(output) && <option value="panel">Use piano’s tone</option>}
+        {casioToneGroups.map(([group, , choices]) => <optgroup key={group} label={group}>
+          {choices.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+        </optgroup>)}
+      </select>
+      <div className="midi-tone-status" id="midi-tone-status" role="status">{tone !== 'panel'
+        ? 'Applies on the next Play.'
+        : panel.captured ? <><strong>{resolved?.name ?? 'Piano tone captured'}</strong> · next Play</>
+        : <><strong>Mellow for now.</strong> {panel.failed ? 'Reconnect the piano.'
+          : panel.opening ? 'Opening tone input.'
+          : panel.input ? 'Select or reselect a tone on the piano (Keyboard Channel 1).'
+          : panel.choices?.length ? 'Choose your Casio input below.' : 'No matching tone input. Check the USB connection.'}</>}
+      </div>
+      {tone === 'panel' && !!panel.choices?.length && <div className="midi-field">
+        <label htmlFor="midi-panel-input">Casio tone input</label>
+        <select id="midi-panel-input" value={panel.input?.id ?? ''} onChange={event => selectPanelInput(output, event.target.value)}>
+          <option value="">Match automatically</option>
+          {panel.choices.map((port, i) => <option key={port.id} value={port.id}>{port.name} ({i + 1})</option>)}
+        </select>
+        {!panel.input && <small>If names match, unplug the other Casio.</small>}
+      </div>}
+    </div>}
+    {canUseCasioProfile(output) && <details id="midi-setup" className="midi-setup">
+      <summary>{casio ? 'Keyboard setup' : 'Set up a Casio PX-S3000'}</summary>
+      <div className="midi-field">
+        <label htmlFor="midi-model">Keyboard model</label>
+        <select id="midi-model" value={model} onChange={event => {
+          setMidiProfile(output, event.target.value);
+          startPanelFollowing(access, output);
+          refresh(value => value + 1);
+        }}>
+          <option value="generic">Generic MIDI keyboard</option>
+          <option value="px-s3000">Casio PX-S3000</option>
+        </select>
+        <small>{tone === 'panel' ? 'Use one tone: Upper 1 on Keyboard Channel 1, without split or layer.'
+          : !casio ? 'Leave on Generic unless yours is a PX-S3000.' : 'Select Generic to use the keyboard’s own sound.'}</small>
+      </div>
+    </details>}
+    <div className="midi-play-options">
+      <MidiSustainControl key={model + ':' + tone + ':' + !!resolved?.piano} output={output} isPiano={!!resolved?.piano} />
+      <div className="midi-field">
+        <label htmlFor="midi-count">Playback count</label>
+        <select id="midi-count" value={count} aria-describedby="midi-play-help" onChange={e => chooseCount(Number(e.target.value))}>
+          {Array.from({length: 10}, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}
+        </select>
+      </div>
+    </div>
+    <small id="midi-play-help">Total plays. Repeats start from the beginning.</small>
   </>;
 }
 
 function MidiSustainControl({ output, isPiano }: { output: MIDIOutput; isPiano: boolean }) {
   const [level, setLevel] = useState(() => midiSustain(output, isPiano));
-  return <>
+  return <div className="midi-field">
     <label htmlFor="midi-sustain">MIDI sustain</label>
-    <select id="midi-sustain" value={level} aria-describedby="midi-sustain-help" onChange={event => {
+    <select id="midi-sustain" value={level} onChange={event => {
       const next = Number(event.target.value);
       if (isSustainLevel(next)) { setMidiSustain(output, next); setLevel(next); }
     }}>
       {sustainLevels.map((label, index) => <option key={label} value={index}>{label}</option>)}
     </select>
-    <small id="midi-sustain-help">Longer pedal holds on the next Play. Lifts for new attacks and rests.</small>
-  </>;
+  </div>;
 }

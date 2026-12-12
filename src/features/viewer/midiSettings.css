@@ -1,0 +1,64 @@
+.midi-settings {
+  display: grid;
+  gap: .55rem;
+  min-width: 0;
+  padding: .65rem;
+  border: 1px solid var(--line);
+  border-radius: .55rem;
+  color: var(--ink);
+  background: var(--paper);
+}
+.midi-settings h3 {
+  margin: 0;
+  font: inherit;
+  font-size: .97rem;
+  font-weight: 800;
+}
+.midi-settings .midi-connect {
+  justify-self: start;
+  min-height: 2.75rem;
+  text-align: start;
+}
+.midi-settings small, .midi-tone-status {
+  display: block;
+  color: var(--muted);
+  font-size: .79rem;
+  line-height: 1.4;
+}
+.midi-field {
+  display: grid;
+  gap: .22rem;
+  min-width: 0;
+}
+.midi-field label {
+  color: var(--ink);
+  font-size: .79rem;
+  font-weight: 750;
+}
+.midi-settings .midi-field select {
+  display: block;
+  min-height: 2.75rem;
+  min-width: 0;
+}
+.midi-tone-status strong { color: var(--ink); }
+.midi-setup {
+  margin-block-start: -.2rem;
+  border-bottom: 1px solid var(--line);
+}
+.midi-setup summary {
+  color: var(--forest-light);
+  cursor: pointer;
+  font-size: .82rem;
+  font-weight: 750;
+}
+.midi-setup[open] { padding-bottom: .55rem; }
+.midi-play-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: .5rem;
+}
+.midi-settings :is(button, select, summary):focus-visible {
+  outline: 2px solid var(--forest-light);
+  outline-offset: 2px;
+}

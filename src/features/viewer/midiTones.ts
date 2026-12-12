@@ -33,9 +33,22 @@ export const casioToneGroups = [
   ]],
 ] as const satisfies readonly ToneGroup[];
 
-const tones = new Map<string, { msb: number; program: number; piano: boolean }>();
+export type PanelTone = { msb: number; program: number };
+const tones = new Map<string, PanelTone & { piano: boolean; name: string }>();
+const captured = new WeakMap<MIDIOutput, PanelTone>();
+const sent = new WeakMap<MIDIOutput, PanelTone & { until: number }>();
+export const markMidiToneSent = (output: MIDIOutput, tone: PanelTone) => sent.set(output, { ...tone, until: performance.now() + 150 });
+export function isMidiToneEcho(output: MIDIOutput, tone: PanelTone, now: number) {
+  const last = sent.get(output);
+  return last && now <= last.until && tone.msb === last.msb && tone.program === last.program;
+}
+export const capturedPanelTone = (output: MIDIOutput) => captured.get(output);
+export function setCapturedPanelTone(output: MIDIOutput, tone?: PanelTone) {
+  if (tone) captured.set(output, tone);
+  else captured.delete(output);
+}
 for (const [, piano, group] of casioToneGroups) {
-  for (const [id, , msb, program] of group) tones.set(id, { msb, program, piano });
+  for (const [id, name, msb, program] of group) tones.set(id, { msb, program, piano, name });
 }
 type Preference = { model?: MidiProfile; tone?: string };
 const prior = new WeakMap<MIDIOutput, Preference>();
@@ -53,13 +66,18 @@ function write(output: MIDIOutput, type: 'model' | 'tone', value: string) {
 
 export const canUseCasioProfile = (output: MIDIOutput) => !/\b(?:alesis|recital)\b/i.test(output.name + ' ' + output.manufacturer);
 
+export const isPxS3000Name = (name?: string | null) => /(?:^|[^a-z0-9])px[\s-]*s[\s-]*3000(?:bk)?(?:$|[^a-z0-9])/i.test(name ?? '');
+
+export const isCasioPanelPort = (port: MIDIPort) =>
+  !/\b(?:alesis|recital)\b/i.test(port.name + ' ' + port.manufacturer) &&
+  (isPxS3000Name(port.name) || /\bcasio\s+(?:usb[\s-]*)?midi\b/i.test(port.name ?? ''));
+
 export function midiProfile(output: MIDIOutput): MidiProfile {
   if (!canUseCasioProfile(output)) return 'generic';
   const saved = read(output, 'model');
   if (saved === 'generic' || saved === 'px-s3000') return saved;
-  const name = output.name ?? '';
   // CASIO USB-MIDI is shared by different models; it is not model evidence.
-  return /(?:^|[^a-z0-9])px[\s-]*s[\s-]*3000(?:bk)?(?:$|[^a-z0-9])/i.test(name) ? 'px-s3000' : 'generic';
+  return isPxS3000Name(output.name) ? 'px-s3000' : 'generic';
 }
 export function setMidiProfile(output: MIDIOutput, value: string) {
   if (value === 'generic' || (value === 'px-s3000' && canUseCasioProfile(output))) write(output, 'model', value);
@@ -68,9 +86,18 @@ export function setMidiProfile(output: MIDIOutput, value: string) {
 export function midiTone(output: MIDIOutput) {
   if (midiProfile(output) !== 'px-s3000') return '';
   const saved = read(output, 'tone');
-  return saved === '' || (saved !== undefined && tones.has(saved)) ? saved : 'mellow';
+  return saved === '' || (saved === 'panel' && isCasioPanelPort(output)) || (saved !== undefined && tones.has(saved)) ? saved : 'mellow';
 }
 export function setMidiTone(output: MIDIOutput, value: string) {
-  if (midiProfile(output) === 'px-s3000' && (value === '' || tones.has(value))) write(output, 'tone', value);
+  if (midiProfile(output) === 'px-s3000' && (value === '' || (value === 'panel' && isCasioPanelPort(output)) || tones.has(value))) write(output, 'tone', value);
 }
 export const casioTone = (id: string) => tones.get(id);
+
+export function resolvedMidiTone(output: MIDIOutput) {
+  const id = midiTone(output);
+  if (id !== 'panel') return tones.get(id);
+  const match = captured.get(output);
+  if (!match) return tones.get('mellow');
+  const known = [...tones.values()].find(tone => tone.msb === match.msb && tone.program === match.program);
+  return { ...match, piano: known?.piano ?? false, name: known?.name };
+}

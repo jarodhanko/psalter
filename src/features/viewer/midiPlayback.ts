@@ -1,6 +1,6 @@
 import type abcjs from 'abcjs';
 import type { prepareAudioPlayback } from './audioPlayback';
-import { casioTone, midiTone } from './midiTones';
+import { markMidiToneSent, resolvedMidiTone } from './midiTones';
 import { midiSustain, planMidiSustain } from './midiSustain';
 // Use the same note-map conversion as CreateSynth.prime, without fetching samples.
 // @ts-expect-error ABCJS 6.7.0 has no declaration for this internal module.
@@ -148,13 +148,14 @@ export function prepareMidiPlayback(output: MIDIOutput, audio: ReturnType<typeof
     seek(seconds: number) { offset = seconds; },
     stop,
     start() {
-      const tone = casioTone(midiTone(output));
+      const tone = resolvedMidiTone(output);
       sustain = midiSustain(output, !!tone?.piano);
       let events = eventsFrom(offset);
       const fullPass = offset && repeat.count > 1 ? eventsFrom(0) : events;
       // The PX-S3000 applies bank changes with the following Program Change.
       // Generic ports and explicit Keep current tone never get these messages.
       if (tone) {
+        markMidiToneSent(output, tone);
         output.send([0xb0, 0, tone.msb]);
         output.send([0xb0, 32, 0]);
         output.send([0xc0, tone.program]);

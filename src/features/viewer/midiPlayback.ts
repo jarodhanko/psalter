@@ -1,6 +1,6 @@
 import type abcjs from 'abcjs';
 import type { prepareAudioPlayback } from './audioPlayback';
-import { markMidiToneSent, resolvedMidiTone } from './midiTones';
+import { markMidiToneSent, midiChannelIndex, midiProfile, resolvedMidiTone } from './midiTones';
 import { midiSustain, planMidiSustain } from './midiSustain';
 // Use the same note-map conversion as CreateSynth.prime, without fetching samples.
 // @ts-expect-error ABCJS 6.7.0 has no declaration for this internal module.
@@ -111,8 +111,8 @@ export function prepareMidiPlayback(output: MIDIOutput, audio: ReturnType<typeof
   const secondsPerWhole = millisecondsPerMeasure / 1000 / meterSize;
   if (!Number.isFinite(secondsPerWhole) || secondsPerWhole <= 0) throw new Error('Invalid MIDI tempo.');
   const { tracks, detached } = applyMidiArticulation(audio.tune, audio.sequenceCallback(createNoteMap(sequence)), sequence);
-  let sustain = 0;
-  const pedal = (value: number, at?: number) => output.send([0xb0, 64, value], at);
+  let sustain = 0, channel = 0, noteOff = 0x80;
+  const pedal = (value: number, at?: number) => output.send([0xb0 | channel, 64, value], at);
   const releasePedal = () => { if (sustain) { try { pedal(0); } catch { /* The port can already be physically unplugged. */ } } };
   const eventsFrom = (from: number) => {
     const notes = transitions(tracks, secondsPerWhole, from);
@@ -131,7 +131,7 @@ export function prepareMidiPlayback(output: MIDIOutput, audio: ReturnType<typeof
     // Release the app's pedal before releasing active pitches.
     releasePedal();
     for (const pitch of active) {
-      try { output.send([0x80, pitch, 0]); } catch { break; }
+      try { output.send([noteOff | channel, pitch, 0]); } catch { break; }
     }
     active.clear();
   }
@@ -148,17 +148,25 @@ export function prepareMidiPlayback(output: MIDIOutput, audio: ReturnType<typeof
     seek(seconds: number) { offset = seconds; },
     stop,
     start() {
+      // Retain this performance's route for release/Stop, even if settings change.
+      stop();
+      const profile = midiProfile(output);
+      channel = midiChannelIndex(profile);
+      // Velocity-zero Note On is the release form shared by both B2 references.
+      noteOff = profile === 'korg-b2' ? 0x90 : 0x80;
       const tone = resolvedMidiTone(output);
       sustain = midiSustain(output, !!tone?.piano);
       let events = eventsFrom(offset);
       const fullPass = offset && repeat.count > 1 ? eventsFrom(0) : events;
-      // The PX-S3000 applies bank changes with the following Program Change.
-      // Generic ports and explicit Keep current tone never get these messages.
+      // Generic, Keep current tone, and Roland front-panel never send a patch.
+      // The ES120 in Multi-timbral Off accepts Program Change without either bank byte.
       if (tone) {
-        markMidiToneSent(output, tone);
-        output.send([0xb0, 0, tone.msb]);
-        output.send([0xb0, 32, 0]);
-        output.send([0xc0, tone.program]);
+        if (tone.msb !== undefined && tone.lsb !== undefined) {
+          if (profile === 'px-s3000') markMidiToneSent(output, { msb: tone.msb, program: tone.program });
+          output.send([0xb0 | channel, 0, tone.msb]);
+          output.send([0xb0 | channel, 32, tone.lsb]);
+        }
+        output.send([0xc0 | channel, tone.program]);
       }
       if (sustain) pedal(0);
       const nextOrigin = () => performance.now() / 1000 + 0.04;
@@ -174,7 +182,7 @@ export function prepareMidiPlayback(output: MIDIOutput, audio: ReturnType<typeof
         while (next < events.length && (origin + events[next].at) * 1000 <= now) {
           const { at, pitch, velocity } = events[next++];
           if (pitch === -1) { pedal(velocity, (origin + at) * 1000); continue; }
-          output.send([velocity ? 0x90 : 0x80, pitch, velocity], (origin + at) * 1000);
+          output.send([(velocity ? 0x90 : noteOff) | channel, pitch, velocity], (origin + at) * 1000);
           if (velocity) active.add(pitch);
           else active.delete(pitch);
         }

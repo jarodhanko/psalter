@@ -6,7 +6,7 @@ import { instruments, isOptionalInstrument } from './instruments';
 import type { Instrument } from './instruments';
 import type { useOptionalInstrument } from './useOptionalInstrument';
 import type { useMidiOutput } from './useMidiOutput';
-import { canUseCasioProfile, casioToneGroups, isCasioPanelPort, midiProfile, midiTone, resolvedMidiTone, setMidiProfile, setMidiTone } from './midiTones';
+import { isCasioPanelPort, midiModels, midiProfile, midiTone, midiToneGroups, resolvedMidiTone, setMidiProfile, setMidiTone } from './midiTones';
 import { midiSustain, setMidiSustain } from './midiSustain';
 import { panelToneSnapshot, selectPanelInput, startPanelFollowing, stopPanelFollowing, subscribePanelTone } from './midiPanelTone';
 
@@ -126,7 +126,7 @@ export function ScoreSettingsControls({
           </select>
         </>}
         {!midi.output && isPianoInstrument(instrument) && <PianoSustainControl key={instrument} instrument={instrument} />}
-        <MidiControls {...midi} />
+        <MidiControls {...midi} stop={stop} />
         {!midi.output && isOptionalInstrument(instrument) && <div className="instrument-download">
           <p>{optionalInstrument.message}</p>
           {optionalInstrument.busy && <button type="button" className="text-button" onClick={stop}>Cancel download</button>}
@@ -167,7 +167,7 @@ export function ScoreSettingsControls({
   </>;
 }
 
-function MidiControls({ output, access, outputs, pending, message, select, connect, count, chooseCount }: ReturnType<typeof useMidiOutput>) {
+function MidiControls({ output, access, outputs, pending, message, select, connect, count, chooseCount, stop }: ReturnType<typeof useMidiOutput> & { stop: () => void }) {
   const available = window.isSecureContext && !!navigator.requestMIDIAccess;
   return <section className="midi-settings" aria-labelledby="midi-settings-title">
     <h3 id="midi-settings-title">MIDI keyboard</h3>
@@ -182,7 +182,7 @@ function MidiControls({ output, access, outputs, pending, message, select, conne
             {outputs.map((o, i) => <option key={o.id} value={o.id}>{o.name || `MIDI output ${i+1}`}</option>)}
           </select>
         </div>
-        {output && <MidiKeyboardControls key={output.id} access={access} output={output} count={count} chooseCount={chooseCount} />}
+        {output && <MidiKeyboardControls key={output.id} access={access} output={output} count={count} chooseCount={chooseCount} stop={stop} />}
         {!output && !message && <small role="status">{outputs.length ? 'Choose your keyboard above.' : 'Connect your keyboard by USB.'}</small>}
       </>}
     {message && <small role="status">{message}</small>}
@@ -203,17 +203,20 @@ function PianoSustainControl({ instrument }: { instrument: Parameters<typeof pia
   </>;
 }
 
-function MidiKeyboardControls({ access, output, count, chooseCount }: {
-  access: MIDIAccess; output: MIDIOutput; count: number; chooseCount: (value: number) => void;
+function MidiKeyboardControls({ access, output, count, chooseCount, stop }: {
+  access: MIDIAccess; output: MIDIOutput; count: number; chooseCount: (value: number) => void; stop: () => void;
 }) {
   const [, refresh] = useState(0);
   const model = midiProfile(output), tone = midiTone(output);
-  const casio = model === 'px-s3000';
+  const casio = model === 'px-s3000', yamaha = model === 'yamaha-p70';
+  const kawai = model === 'kawai-es120', roland = model === 'roland-fpx';
+  const models = midiModels(output), groups = midiToneGroups(model);
   const panel = useSyncExternalStore(subscribePanelTone, panelToneSnapshot);
   const resolved = resolvedMidiTone(output);
   useEffect(() => { startPanelFollowing(access, output); }, [access, output, tone]);
   return <>
-    {casio && <div className="midi-field">
+    {roland && <small role="status">Uses the tone selected on the Roland (MIDI channel 4).</small>}
+    {groups.length > 0 && <div className="midi-field">
       <label htmlFor="midi-tone">Keyboard tone</label>
       <select id="midi-tone" value={tone} aria-describedby="midi-tone-status" onChange={event => {
         setMidiTone(output, event.target.value);
@@ -221,13 +224,14 @@ function MidiKeyboardControls({ access, output, count, chooseCount }: {
         refresh(value => value + 1);
       }}>
         <option value="">Keep current tone</option>
-        {isCasioPanelPort(output) && <option value="panel">Use piano’s tone</option>}
-        {casioToneGroups.map(([group, , choices]) => <optgroup key={group} label={group}>
+        {casio && isCasioPanelPort(output) && <option value="panel">Use piano’s tone</option>}
+        {groups.map(([group, , choices]) => <optgroup key={group} label={group}>
           {choices.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
         </optgroup>)}
       </select>
       <div className="midi-tone-status" id="midi-tone-status" role="status">{tone !== 'panel'
-        ? 'Applies on the next Play.'
+        ? (kawai ? 'Use Multi-timbral Off on the ES120. Tone changes apply on the next Play.'
+          : yamaha && !tone ? 'Choose a Yamaha tone to use on the next Play.' : 'Applies on the next Play.')
         : panel.captured ? <><strong>{resolved?.name ?? 'Piano tone captured'}</strong> · next Play</>
         : <><strong>Mellow for now.</strong> {panel.failed ? 'Reconnect the piano.'
           : panel.opening ? 'Opening tone input.'
@@ -243,20 +247,22 @@ function MidiKeyboardControls({ access, output, count, chooseCount }: {
         {!panel.input && <small>If names match, unplug the other Casio.</small>}
       </div>}
     </div>}
-    {canUseCasioProfile(output) && <details id="midi-setup" className="midi-setup">
-      <summary>{casio ? 'Keyboard setup' : 'Set up a Casio PX-S3000'}</summary>
+    {models.length > 1 && <details id="midi-setup" className="midi-setup">
+      <summary>{!casio && models.length === 2 ? 'Set up a Casio PX-S3000' : 'Keyboard setup'}</summary>
       <div className="midi-field">
         <label htmlFor="midi-model">Keyboard model</label>
         <select id="midi-model" value={model} onChange={event => {
+          if (event.target.value !== model) stop();
           setMidiProfile(output, event.target.value);
           startPanelFollowing(access, output);
           refresh(value => value + 1);
         }}>
-          <option value="generic">Generic MIDI keyboard</option>
-          <option value="px-s3000">Casio PX-S3000</option>
+          {models.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
         </select>
         <small>{tone === 'panel' ? 'Use one tone: Upper 1 on Keyboard Channel 1, without split or layer.'
-          : !casio ? 'Leave on Generic unless yours is a PX-S3000.' : 'Select Generic to use the keyboard’s own sound.'}</small>
+          : yamaha ? 'Connect the adapter’s MIDI OUT to the Yamaha’s MIDI IN.'
+          : kawai ? 'If changed, use FUNCTION + C♯2 for Multi-timbral Off, then FUNCTION + C3 for channel 1.'
+          : !casio ? 'Pick your exact model, or leave it on Generic.' : 'Select Generic to use the keyboard’s own sound.'}</small>
       </div>
     </details>}
     <div className="midi-play-options">

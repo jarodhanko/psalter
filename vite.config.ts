@@ -98,7 +98,7 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,mp3,txt}', 'preview-renderer/packs-v10/*.bin', 'preview-renderer/revised-v1/*.bin'],
-        globIgnores: ['**/psalter/**','**/soundfonts/optional-v1/**', '**/psalter-icon.svg', '**/psalter-icon-192.png', '**/psalter-icon-512.png', '**/icons/hymnal-v1*'],
+        globIgnores: ['**/psalter/**', '**/abc/**','**/soundfonts/optional-v1/**', '**/psalter-icon.svg', '**/psalter-icon-192.png', '**/psalter-icon-512.png', '**/icons/hymnal-v1*'],
         // Give Workbox the same content digest that the reader checks. This lets
         // it repair a missing proof on reconnect and reject corrupt installations.
         manifestTransforms: [async entries => ({

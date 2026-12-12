@@ -1,6 +1,8 @@
 import { readFile, readdir, stat } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
+import { parse } from 'acorn';
+import { approvedAbc } from './render-approved-abc.mjs';
 import { validateOfflineRecords } from './validate-offline-records.mjs';
 import { legacyPsalterArrangementCount } from './legacy-psalter-manifest.mjs';
 import { collectJavascriptClosure } from './build-asset-closures.mjs';
@@ -183,6 +185,9 @@ const limits = {
   // keep a bounded per-arrangement budget without penalizing source fidelity.
   arrangementRaw: 8_000,
   totalDist: 30 * 1024 * 1024,
+  // The previously implicit combined ceiling remains unchanged.
+  hostedDistribution: 38_244_972,
+  rawAbcMirror: 1_452_175,
   // Separate hosted packs, excluded from the complete core offline precache.
   optionalAudio: 5_214_828,
 };
@@ -342,9 +347,62 @@ for (const { soundFont, instrument } of sampleSets) {
 }
 
 const serviceWorker = await readFile(resolve(dist, 'sw.js'), 'utf8');
-const precacheUrls = [...serviceWorker.matchAll(/\{url:("(?:[^"\\]|\\.)*"),revision:(?:null|"(?:[^"\\]|\\.)*")\}/g)]
-  .map((match) => JSON.parse(match[1]));
+// Parse the generated Workbox manifest as syntax, not an object-property
+// regex. A proof entry with an integrity attribute is still an offline file.
+const swSyntax = parse(serviceWorker, { ecmaVersion: 'latest', sourceType: 'script' });
+const manifests = [];
+const literalString = value => value?.type === 'Literal' && typeof value.value === 'string';
+function findPrecache(node, parent) {
+  if (node.type === 'ArrayExpression' && parent?.type === 'CallExpression' &&
+      node.elements.length > 100 && node.elements.every(entry => entry?.type === 'ObjectExpression')) {
+    const rows = node.elements.map(entry => new Map(entry.properties.map(property => {
+      if (property.type !== 'Property' || property.computed || property.method ||
+          property.shorthand || property.kind !== 'init') return ['', undefined];
+      const key = property.key.type === 'Identifier' ? property.key.name :
+        literalString(property.key) ? property.key.value : '';
+      return [key, property.value];
+    })));
+    if (rows.some(row => literalString(row.get('url')) && row.get('url').value === 'index.html')) {
+      manifests.push(rows.map((row, i) => {
+        const { properties } = node.elements[i];
+        const url = row.get('url'), revision = row.get('revision'), integrity = row.get('integrity');
+        if (row.size !== properties.length || row.size !== (integrity ? 3 : 2) ||
+            !literalString(url) || revision?.type !== 'Literal' ||
+            revision.value !== null && typeof revision.value !== 'string' ||
+            integrity && !literalString(integrity)) {
+          failures.push('invalid Workbox precache entry fields');
+          return '';
+        }
+        return url.value;
+      }));
+    }
+  }
+  for (const child of Object.values(node)) {
+    if (Array.isArray(child)) {
+      for (const element of child) if (element?.type) findPrecache(element, node);
+    } else if (child?.type) findPrecache(child, node);
+  }
+}
+findPrecache(swSyntax);
+if (manifests.length !== 1) failures.push('expected exactly one parseable Workbox precache manifest');
+const precacheUrls = manifests[0] ?? [];
 if (!precacheUrls.length) failures.push('service worker contains no recognizable Workbox precache entries');
+let actualPrecache = 0;
+for (const url of precacheUrls) {
+  // Asset builders emit canonical relative paths. Reject escapes, absolute
+  // aliases and path traversal rather than counting any of them incorrectly.
+  if (!/^[A-Za-z0-9._-]+(?:\/[A-Za-z0-9._-]+)*$/.test(url) || url.split('/').some(part => part === '.' || part === '..')) {
+    failures.push('noncanonical precache URL: ' + url);
+    continue;
+  }
+  if (url === 'abc' || url.startsWith('abc/')) failures.push('raw web-only ABC must not be in the offline precache: ' + url);
+  try {
+    const file = await stat(resolve(dist, url));
+    if (!file.isFile()) failures.push('precache URL is not a file: ' + url);
+    else actualPrecache += file.size;
+  } catch { failures.push('precache URL is missing from dist: ' + url); }
+}
+enforce('actual Workbox precache payload', actualPrecache, limits.totalDist);
 if (precacheUrls.some(url => /(?:^|\/)psalter\//.test(url))) failures.push('discovery selection pages must not bloat the PWA precache');
 for (const name of ['psalter/1/index.html', 'psalter/203/index.html', 'psalter/434/index.html', 'sitemap.xml']) {
   try { await stat(resolve(dist, name)); } catch { failures.push(`static discovery file is missing from dist: ${name}`); }
@@ -420,8 +478,25 @@ if (precacheUrls.some(url => url.includes('soundfonts/optional-v1/'))) failures.
 /* Dedicated text landing pages are web-only; keep the previous reader budget. */
 const staticDiscovery = await walkBytes(resolve(dist, 'psalter')) + (await stat(resolve(dist, 'sitemap.xml'))).size;
 enforce('static discovery payload size', staticDiscovery, 1.5 * 1024 * 1024);
+// The already public legacy ABC download mirror is not a reader asset. Keep
+// the exact routes/bytes and give them their own bounded hosted-only category.
+const rawAbcParent = resolve(dist, 'abc');
+const rawAbcDir = resolve(rawAbcParent, 'psalter-1912');
+const approvedRawNames = ['index.json', ...approvedAbc.map(row => row.slug + '.abc')].sort();
+const abcSubtrees = await readdir(rawAbcParent, { withFileTypes: true });
+if (abcSubtrees.length !== 1 || abcSubtrees[0].name !== 'psalter-1912' || !abcSubtrees[0].isDirectory()) failures.push('unexpected raw ABC mirror subtree');
+const abcEntries = (await readdir(rawAbcDir, { withFileTypes: true })).sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
+if (abcEntries.some(entry => !entry.isFile()) || JSON.stringify(abcEntries.map(entry => entry.name)) !== JSON.stringify(approvedRawNames)) failures.push('raw ABC mirror inventory differs from the reviewed legacy allowlist');
+for (const name of approvedRawNames) {
+  const published = await readFile(resolve(rawAbcDir, name));
+  const generated = await readFile(resolve(root, 'public/abc/psalter-1912', name));
+  if (!published.equals(generated)) failures.push('raw ABC mirror bytes differ from the reviewed generated file: ' + name);
+}
+const rawAbcMirror = await walkBytes(rawAbcDir);
+enforce('web-only raw ABC mirror size', rawAbcMirror, limits.rawAbcMirror);
 const totalDist = await walkBytes(dist);
-const coreDist = totalDist - optionalAudio - staticDiscovery;
+enforce('total hosted distribution size', totalDist, limits.hostedDistribution);
+const coreDist = totalDist - optionalAudio - staticDiscovery - rawAbcMirror;
 enforce('core offline distributable size', coreDist, limits.totalDist);
 
 console.log(`Initial app closure (including automatic scoreSwipe): ${initial.raw} bytes (${initial.gzip} gzip).`);
@@ -434,6 +509,7 @@ console.log(`Supported hymn assets: ${notations} notations in ${hymnAbcNames.len
 console.log(`Offline assets: ${arrangements} arrangements, ${sampleUrls.length} piano/concert-grand/organ samples, ${noticeName}, manifest, ${installIcons.length} install icons.`);
 console.log(`On-demand audio: ${optionalAudio} hosted bytes excluded from initial precache; core distribution: ${coreDist} bytes.`);
 console.log(`Static discovery pages and sitemap: ${staticDiscovery} hosted bytes outside the offline precache.`);
+console.log(`Web-only legacy ABC: ${rawAbcMirror} bytes; actual Workbox precache payload: ${actualPrecache} bytes.`);
 console.log(`Distribution: ${totalDist} bytes; external service-worker URLs: ${swExternalUrls.length}.`);
 for (const failure of failures) console.error(`FAIL ${failure}`);
 if (failures.length) process.exitCode = 1;

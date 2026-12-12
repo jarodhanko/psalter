@@ -1,5 +1,5 @@
 import { unzlibSync } from 'fflate';
-import { readPreviewProof } from './previewProofPack';
+import { permitsRevisedPrint, readPreviewProof } from './previewProofPack';
 
 type Plan = { lyricEdge?:number; layers?:{id:string}; guardInk?: 1; l?: number[][]; h?: number[][]; b?: number[][]; o?: 1; c?: 1 };
 type Edition = [string, number[], boolean?, Plan?];
@@ -42,7 +42,8 @@ const layoutInputs = new WeakMap<readonly string[], Promise<string[]>>();
 /** All 256 hash bits survive packing. Match the complete ordered group list
  * plus the exact controls before selecting this group and its final hash. */
 export async function prepareQualifiedProjection(song: string, raw: string, sources: readonly string[],
-    copy: number, groupSize: number, steps: number, mask: number, learner: boolean, music: boolean) {
+    copy: number, groupSize: number, steps: number, mask: number, learner: boolean, music: boolean, intent: 'screen' | 'print' = 'screen') {
+  if (intent === 'print' && !permitsRevisedPrint(song, groupSize)) throw error();
   if (!Number.isInteger(steps) || steps < -10 || steps > 12 || !sources[copy]) throw error();
   let inputs = layoutInputs.get(sources);
   if (!inputs) {inputs = Promise.all(sources.map(digest)); layoutInputs.set(sources,inputs);}

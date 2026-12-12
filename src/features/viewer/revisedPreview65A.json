@@ -1,0 +1,11 @@
+{
+  "id": "65A",
+  "canonicalSha256": "5ae82f6950489d772c77e623e4c1c611d121d99833fc1ac0404270f8e81ee2a2",
+  "five": [
+    "9271f1222c53a2992cfca3a4ea0c402f204fd9c868dd03cfb8a134c61ba91051",
+    "884d113e5c5e91036dec35431663cc20c89e166d4eef40eb8cd21371add503c7"
+  ],
+  "all": "f8217c33ded811cb2f3c082b222f357a1d49bfe129bc6115882d166827939e2d",
+  "writtenCounts": [32, 35, 34, 33],
+  "packSha256": "2954c74717ee05a05b5c6bcbf24dd8cdbb3ebf065e4af7a5205cdc44bcfbf127"
+}

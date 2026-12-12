@@ -39,7 +39,7 @@ export async function prepareExperimentalPrint(host: HTMLElement, settings: {
 }, signal: AbortSignal) {
   const { songId, abc, printSources, stanzasPerGroup, engravingTranspose, partMask, learnerAccidentals, musicOnly } = settings;
   const projections = await Promise.all(printSources.map((_, index) =>
-    prepareQualifiedProjection(songId, abc, printSources, index, stanzasPerGroup, engravingTranspose, partMask, learnerAccidentals, musicOnly)));
+    prepareQualifiedProjection(songId, abc, printSources, index, stanzasPerGroup, engravingTranspose, partMask, learnerAccidentals, musicOnly, 'print')));
   signal.throwIfAborted();
   const stage = document.createElement('div');
   stage.style.cssText = 'position:absolute;left:-100000px;visibility:hidden;width:' + PAPER_STAFF_WIDTH + 'px';

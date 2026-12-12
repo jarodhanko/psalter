@@ -8,6 +8,10 @@ OldPsalter's separate revised book currently includes thirty-eight reviewed digi
 **40C**, **40D**, **42C**, **49B**, **51B**, **54B**, **56A**, **57A**,
 **58A**, **59A**, **65A**, **67A**, **68B**, **69A**, **70A**, and **73C**.
 The original 1912 book is still the default.
+65A can use Experimental engraving with all four voices, no transposition or
+learner accidentals, and either all ten stanzas together or five per tune.
+Experimental printing is verified only with all ten selected in two groups of
+five. Unqualified cases continue to use Standard.
 The revised book uses its printed alphanumeric IDs for labels,
 search, URLs, saved songs and print, not a renumbered 1912 index.
 

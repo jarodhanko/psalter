@@ -19,6 +19,7 @@ const stages = [
   { label: "TypeScript", script: new URL("typescript/bin/tsc", nodeModules), args: ["-b"] },
   { label: "Vite build", script: new URL("vite/bin/vite.js", nodeModules), args: ["build"] },
   { label: "revised Psalter output", script: new URL("validate-revised-psalter.mjs", import.meta.url), args: ["--built"] },
+  { label: "revised renderer output", script: new URL("prepare-revised-preview.mjs", import.meta.url), args: ["--built"] },
   { label: "artifact-integrity", script: new URL("validate-build.mjs", import.meta.url) },
 ];
 

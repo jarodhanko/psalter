@@ -15,6 +15,10 @@ for (const script of ['patch-abcjs.mjs', 'patch-workbox.mjs']) {
   });
 }
 
+execFileSync(process.execPath, [resolve(import.meta.dirname, 'tools', 'prepare-revised-preview.mjs'), '--prepare'], {
+  cwd: import.meta.dirname, stdio: 'inherit',
+});
+
 // Also covers direct Vite invocations, which bypass npm lifecycle hooks.
 const generateCanonicalPsalter = () => execFileSync(process.execPath, [fileURLToPath(new URL('./tools/generate-legacy-psalter-data.mjs', import.meta.url))], {
   cwd: import.meta.dirname,
@@ -93,13 +97,13 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,mp3,txt}', 'preview-renderer/packs-v10/*.bin'],
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,mp3,txt}', 'preview-renderer/packs-v10/*.bin', 'preview-renderer/revised-v1/*.bin'],
         globIgnores: ['**/psalter/**','**/soundfonts/optional-v1/**', '**/psalter-icon.svg', '**/psalter-icon-192.png', '**/psalter-icon-512.png', '**/icons/hymnal-v1*'],
         // Give Workbox the same content digest that the reader checks. This lets
         // it repair a missing proof on reconnect and reject corrupt installations.
         manifestTransforms: [async entries => ({
           manifest: entries.map(entry => {
-            const digest = /^preview-renderer\/packs-v10\/([a-f0-9]{64})\.bin$/.exec(entry.url)?.[1];
+            const digest = /^preview-renderer\/(?:packs-v10|revised-v1)\/([a-f0-9]{64})\.bin$/.exec(entry.url)?.[1];
             return digest ? { ...entry, integrity: 'sha256-' + Buffer.from(digest, 'hex').toString('base64') } : entry;
           }),
           warnings: [],

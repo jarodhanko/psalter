@@ -209,6 +209,7 @@ function MidiKeyboardControls({ access, output, count, chooseCount, stop }: {
   const [, refresh] = useState(0);
   const model = midiProfile(output), tone = midiTone(output);
   const casio = model === 'px-s3000', yamaha = model === 'yamaha-p70';
+  const p71 = model === 'yamaha-p71';
   const kawai = model === 'kawai-es120', roland = model === 'roland-fpx';
   const models = midiModels(output), groups = midiToneGroups(model);
   const panel = useSyncExternalStore(subscribePanelTone, panelToneSnapshot);
@@ -231,6 +232,7 @@ function MidiKeyboardControls({ access, output, count, chooseCount, stop }: {
       </select>
       <div className="midi-tone-status" id="midi-tone-status" role="status">{tone !== 'panel'
         ? (kawai ? 'Use Multi-timbral Off on the ES120. Tone changes apply on the next Play.'
+          : p71 && !tone ? 'Choose a P-71 tone to use on the next Play.'
           : yamaha && !tone ? 'Choose a Yamaha tone to use on the next Play.' : 'Applies on the next Play.')
         : panel.captured ? <><strong>{resolved?.name ?? 'Piano tone captured'}</strong> · next Play</>
         : <><strong>Mellow for now.</strong> {panel.failed ? 'Reconnect the piano.'
@@ -260,6 +262,7 @@ function MidiKeyboardControls({ access, output, count, chooseCount, stop }: {
           {models.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
         </select>
         <small>{tone === 'panel' ? 'Use one tone: Upper 1 on Keyboard Channel 1, without split or layer.'
+          : p71 ? 'Connect by USB TO HOST. The voice map uses Yamaha’s P-45 reference.'
           : yamaha ? 'Connect the adapter’s MIDI OUT to the Yamaha’s MIDI IN.'
           : kawai ? 'If changed, use FUNCTION + C♯2 for Multi-timbral Off, then FUNCTION + C3 for channel 1.'
           : !casio ? 'Pick your exact model, or leave it on Generic.' : 'Select Generic to use the keyboard’s own sound.'}</small>

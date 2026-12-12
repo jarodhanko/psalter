@@ -1,4 +1,4 @@
-type MidiProfile = 'generic' | 'px-s3000' | 'yamaha-p70' | 'roland-fpx' | 'kawai-es120' | 'korg-b2';
+type MidiProfile = 'generic' | 'px-s3000' | 'yamaha-p70' | 'yamaha-p71' | 'roland-fpx' | 'kawai-es120' | 'korg-b2';
 type ToneTuple = readonly [id: string, name: string, bankColumn: number, program: number];
 type ToneGroup = readonly [name: string, piano: boolean, options: readonly ToneTuple[]];
 
@@ -48,6 +48,26 @@ export const yamahaP70ToneGroups = [
     ['p70-harpsichord-1', 'Harpsichord 1', 122, 6],
     ['p70-harpsichord-2', 'Harpsichord 2', 123, 6],
     ['p70-vibraphone', 'Vibraphone', 122, 11],
+  ]],
+] as const satisfies readonly ToneGroup[];
+
+// The P-71 manual lists the same ten voices and MIDI CC/PC reception.
+// Use the companion-model Yamaha P-45 MIDI Reference p.2 for the bank map;
+// the P-71 hardware mapping has not been independently measured.
+const yamahaP71ToneGroups = [
+  ['Pianos', true, [
+    ['p71-grand-1', 'Grand Piano 1', 0, 0],
+    ['p71-grand-2', 'Grand Piano 2', 2, 1],
+    ['p71-ep-1', 'E. Piano 1', 1, 4],
+    ['p71-ep-2', 'E. Piano 2', 0, 5],
+  ]],
+  ['Organ, strings and more', false, [
+    ['p71-organ-1', 'Pipe Organ 1', 1, 19],
+    ['p71-organ-2', 'Pipe Organ 2', 0, 19],
+    ['p71-strings', 'Strings', 0, 48],
+    ['p71-harpsichord-1', 'Harpsichord 1', 0, 6],
+    ['p71-harpsichord-2', 'Harpsichord 2', 1, 6],
+    ['p71-vibraphone', 'Vibraphone', 0, 11],
   ]],
 ] as const satisfies readonly ToneGroup[];
 
@@ -135,6 +155,7 @@ function nativeMap(groups: readonly ToneGroup[], msb?: number) {
 }
 const nativeProfiles = {
   'yamaha-p70': { groups: yamahaP70ToneGroups, key: 'p70-tone', tones: nativeMap(yamahaP70ToneGroups, 0) },
+  'yamaha-p71': { groups: yamahaP71ToneGroups, key: 'p71-tone', tones: nativeMap(yamahaP71ToneGroups, 108) },
   'kawai-es120': { groups: kawaiGroups, key: 'es120-tone', tones: nativeMap(kawaiGroups) },
   'korg-b2': { groups: korgGroups, key: 'b2-tone', tones: nativeMap(korgGroups, 121) },
 } as const;
@@ -174,6 +195,7 @@ const modelOptions: readonly (readonly [MidiProfile, string])[] = [
   ['generic', 'Generic MIDI keyboard'],
   ['px-s3000', 'Casio PX-S3000'],
   ['yamaha-p70', 'Yamaha P-70 / P-70S'],
+  ['yamaha-p71', 'Yamaha P-71 / P-71B'],
   ['roland-fpx', 'Roland FP-30X / FP-60X / FP-90X'],
   ['kawai-es120', 'Kawai ES120 (Multi-timbral Off)'],
   ['korg-b2', 'Korg B2'],

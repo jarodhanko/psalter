@@ -152,8 +152,8 @@ export function prepareMidiPlayback(output: MIDIOutput, audio: ReturnType<typeof
       stop();
       const profile = midiProfile(output);
       channel = midiChannelIndex(profile);
-      // Velocity-zero Note On is the release form shared by both B2 references.
-      noteOff = profile === 'korg-b2' ? 0x90 : 0x80;
+      // Use the common compatibility release for B2 and the P-71/P-45 map.
+      noteOff = profile === 'korg-b2' || profile === 'yamaha-p71' ? 0x90 : 0x80;
       const tone = resolvedMidiTone(output);
       sustain = midiSustain(output, !!tone?.piano);
       let events = eventsFrom(offset);

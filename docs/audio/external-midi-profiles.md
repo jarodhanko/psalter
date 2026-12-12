@@ -7,6 +7,17 @@ the previously supported exact PX-S3000 model name, a port name never assigns
 a keyboard profile. Your explicit settings are local to this browser and
 output; no MIDI permission or connection is restored on app launch.
 
+- **Yamaha P-71 / P-71B:** Connect a data cable to the piano's USB TO HOST
+  port and choose the model manually. The
+  [P-71 owner's manual](https://data.yamaha.com/files/download/other_assets/8/792848/p71_en_om_a0.pdf#page=18)
+  confirms Program and Control Change reception and lists the same ten voices
+  as the [Yamaha P-45 MIDI Reference](https://data.yamaha.com/files/download/other_assets/6/333226/p45_en_mr_c0.pdf#page=2).
+  Yamaha lists both models together in its
+  [support guidance](https://faq.yamaha.com/uk/s/article/000001279?language=en_US).
+  The P-71 profile uses that P-45 bank map (MSB 108); this is a compatibility
+  mapping, not an independent measurement on a P-71. Tone changes go out
+  on the next Play only. **Keep current tone** sends no patch change. This
+  profile does not use the P-70's different bank values or a DIN adapter.
 - **Roland FP-30X / FP-60X / FP-90X:** Pick a tone on the instrument. Per
   [Roland support](https://support.roland.com/hc/en-us/articles/14535225011611-FP-30X-FP-60X-FP-90X-How-to-play-the-selected-sound-via-MIDI),
   the profile plays that sound on MIDI channel 4. There is no app tone menu,

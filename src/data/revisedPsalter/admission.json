@@ -196,8 +196,178 @@
           "₇The"
         ]
       ]
+    },
+    "13A": {
+      "title": "How Long Wilt Thou Forget Me?",
+      "tune": "PASSION CHORALE",
+      "composer": "Hans Leo Hassler, 1601; arr. Johann Sebastian Bach (1685–1750)",
+      "meter": "7 6. 7 6. 7 6. 7 6.",
+      "coverage": "complete",
+      "witnesses": [
+        "https://play.google.com/store/apps/details?id=org.prca.psalter"
+      ],
+      "digitalWitness": {
+        "edition": "PRCA Psalter Android 1.3.4",
+        "page": 32,
+        "sha256": "38f3084ac2c77a4f6f7465bcb3a3388daf2524a59aa1338f26dc665a7378a4d0"
+      },
+      "abcSha256": "fe8184b6a5939cf7dabec84e5e4f2895972f9abf5fa3dcda76b4ae325cfe3dd5",
+      "timedSha256": "7ec616235333bae65ce893c2ed0c205e68a9787357d1734d8f677572174970e0",
+      "events": 258,
+      "timedEvents": 258,
+      "reviewInputSha256": "1b2129b5264594153c510a2a4b6ad138d346e520b46fdab670a93c018cb6e245",
+      "timedEvidence": "Independent SATB notehead, rhythm, incidental and slur read: 18 lower-staff pitch corrections across the first two systems; 258 timed events rechecked",
+      "historicalReference": 22,
+      "stanzaCount": 3,
+      "markerTokens": [
+        [
+          1,
+          1,
+          "1. ₁How"
+        ],
+        [
+          2,
+          1,
+          "2. ₃O"
+        ],
+        [
+          3,
+          1,
+          "3. ₅But"
+        ],
+        [
+          1,
+          30,
+          "₂How"
+        ],
+        [
+          2,
+          30,
+          "₄Lest"
+        ],
+        [
+          3,
+          30,
+          "₆And"
+        ]
+      ]
+    },
+    "16B": {
+      "title": "When in the Night I Meditate",
+      "tune": "MAITLAND",
+      "composer": "George N. Allen, 1844",
+      "meter": "8 6. 8 6. (C. M.)",
+      "coverage": "partial (vv. 7–11)",
+      "witnesses": [
+        "https://play.google.com/store/apps/details?id=org.prca.psalter"
+      ],
+      "digitalWitness": {
+        "edition": "PRCA Psalter Android 1.3.4",
+        "page": 39,
+        "sha256": "3a4e7e50090520fbef24d7e0e7f6b8758952c75bd1c1aad9de6d37c5a3c1e6d5"
+      },
+      "abcSha256": "48d3d24818144f109766bffa2468b39018069b52cfd4f285ad005a98f807d0f7",
+      "timedSha256": "3e9c082e5342cba4bef2b2ddaefcaef10fbd005813559f6d70eb11da79314e8d",
+      "events": 134,
+      "timedEvents": 131,
+      "reviewInputSha256": "911b98891149c50f168507e2a45063229984049338e80820954d4e05f1afa6b6",
+      "timedEvidence": "Independent SATB read of both digital systems, including alto E-natural, cadential slurs and same-pitch ties; continuation marked with U+25B8",
+      "historicalReference": 28,
+      "stanzaCount": 5,
+      "markerTokens": [
+        [
+          1,
+          1,
+          "1. ₇When"
+        ],
+        [
+          2,
+          1,
+          "2. ₈For"
+        ],
+        [
+          3,
+          1,
+          "3. ₉My"
+        ],
+        [
+          4,
+          1,
+          "4. ₁₀I"
+        ],
+        [
+          5,
+          1,
+          "5. ₁₁The"
+        ],
+        [
+          3,
+          18,
+          "▸ Be"
+        ]
+      ]
+    },
+    "16C": {
+      "title": "To Thee, O Lord, I Fly",
+      "tune": "LEOMINSTER",
+      "composer": "George W. Martin, 1862",
+      "meter": "6 6. 8 6. 6 6. 8 6. (S. M. D.)",
+      "coverage": "partial (vv. 1–2, 7–11)",
+      "witnesses": [
+        "https://play.google.com/store/apps/details?id=org.prca.psalter"
+      ],
+      "digitalWitness": {
+        "edition": "PRCA Psalter Android 1.3.4",
+        "page": 40,
+        "sha256": "10b273fc956d19a3e728143adfff2aec5a55e3b1b3bb7910b672946818afc158"
+      },
+      "abcSha256": "7bc4ac6671b3831f1280121c6fd1fe28c2f8c8fe56589307cab1bab8bab55f18",
+      "timedSha256": "6b375766cfa690409b62597ec7522fc5d2dfd55ed477693a1d64bb41472ac36c",
+      "events": 208,
+      "timedEvents": 208,
+      "reviewInputSha256": "a558c1d8d24f266016cdc43321731a0bdc2b730904f5eb85f4794e35c383c4c6",
+      "timedEvidence": "Independent digital rhythm and pitches, including dotted-quarter/eighth tenor A–F-sharp in the penultimate bar, corroborated against the older setting",
+      "historicalReference": 29,
+      "stanzaCount": 3,
+      "markerTokens": [
+        [
+          1,
+          1,
+          "1. ₁To"
+        ],
+        [
+          2,
+          1,
+          "2. ₈I"
+        ],
+        [
+          3,
+          1,
+          "3. ₁₀My"
+        ],
+        [
+          1,
+          13,
+          "₂Thou"
+        ],
+        [
+          1,
+          27,
+          "₇I"
+        ],
+        [
+          2,
+          27,
+          "₉My"
+        ],
+        [
+          3,
+          27,
+          "₁₁Life’s"
+        ]
+      ]
     }
   },
-  "canonicalAbcSha256": "a5ef785d2ef2a7b68b0328cebd5f0311e7e83f34822ba269f8728ca65890c5db",
-  "generatedArtifactsSha256": "33a36717a138cce681e8f091681b8ea5a4a8118773e6581d3d3de218b753c265"
+  "canonicalAbcSha256": "a6ff134658757187f308e34451bb03241a17daa8b4f68ee551dfefe0ebdee62e",
+  "generatedArtifactsSha256": "9f7811f47b9504d6b2521625489383c42ba20984806eef31c9502e48a832642e"
 }

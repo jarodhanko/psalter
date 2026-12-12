@@ -8,7 +8,7 @@ const root = resolve(import.meta.dirname, '..');
 const dir = resolve(root, 'src/data/revisedPsalter');
 const read = file => readFile(resolve(dir, file));
 const sha = value => createHash('sha256').update(value).digest('hex');
-const admittedIds = ['1A','1B','4B','4C','11A'];
+const admittedIds = ['1A','1B','4B','4C','11A','13A','16B','16C'];
 const permissions = await read('rights.ts').then(raw=>raw.toString('utf8'));
 const scopes = [...permissions.matchAll(/(?:lyrics|music|harmony): '([^']+)'/g)].flatMap(row=>row[1].split(' '));
 const stanzaRows = [...permissions.matchAll(/'(\d{2,3}[A-Z])':'[1-6–]+'/gu)].map(row=>row[1]);
@@ -78,7 +78,9 @@ for(const id of admittedIds){
  const tunes=parseOnly(text);
  assert.equal(tunes.length,1);
  assert.ok(!tunes[0].warnings?.length,'ABC parser warnings need review');
- assert.equal(sha(JSON.stringify(timedMidi(text))),item.timedSha256,'Reviewed timed note graph drift: '+id);
+ const graph=timedMidi(text);
+ assert.equal(sha(JSON.stringify(graph)),item.timedSha256,'Reviewed timed note graph drift: '+id);
+ if(item.timedEvents !== undefined) assert.equal(graph.flat().length,item.timedEvents,'Reviewed timed note count changed: '+id);
  const soprano=tunes[0].lines.flatMap(line=>line.staff?.[0]?.voices?.[0]?.filter(note=>note.el_type==='note')??[]);
  if(item.markerTokens){
    assert.equal(soprano[0]?.lyric?.length,item.stanzaCount,'Printed stanza count drift: '+id);
@@ -107,4 +109,4 @@ if(process.argv.includes('--built')){
    assert.match(resource, /%abc-2\.1/);
  }
 }
-console.log('Revised Psalter gate: exactly 5 independently reviewed ABC files and 57 metadata-only restricted IDs; no other score assets.');
+console.log('Revised Psalter gate: exactly '+admittedIds.length+' independently reviewed ABC files and 57 metadata-only restricted IDs; no other score assets.');

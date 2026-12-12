@@ -1,8 +1,10 @@
 # Psalter 2025: reviewed partial catalog
 
-OldPsalter's separate revised book currently includes five reviewed digital settings:
-**1A, MEDITATION**, **1B, REDEEMER**, **4B, PENITENCE**, **4C, MERRIAL**, and **11A, FOUNDATION**. The original 1912 book is still the
-default. The revised book uses its printed alphanumeric IDs for labels,
+OldPsalter's separate revised book currently includes eight reviewed digital settings:
+**1A, MEDITATION**, **1B, REDEEMER**, **4B, PENITENCE**, **4C, MERRIAL**,
+**11A, FOUNDATION**, **13A, PASSION CHORALE**, **16B, MAITLAND**, and
+**16C, LEOMINSTER**. The original 1912 book is still the default.
+The revised book uses its printed alphanumeric IDs for labels,
 search, URLs, saved songs and print, not a renumbered 1912 index.
 
 - The material was engraved independently in ABC. Two readings of the
@@ -11,14 +13,21 @@ search, URLs, saved songs and print, not a renumbered 1912 index.
   186, 98 and 177 timed SATB notes, with 4B's changed key and revoicing
   verified directly against the revised digital score. The release
   inventory pins the independent readings and exact reviewed ABC bytes.
-- Both include the usual stanza numbers, printed Psalm-verse subscripts and
-  continuation marker. Type sizing, line breaks, continuation mark placement
+  The third batch adds 258, 131, and 208 timed notes. A second notehead read
+  corrected the 13A bass in the first two systems; a second rhythm check
+  confirmed the 16C tenor's dotted-quarter/eighth figure against the digital
+  page and the older setting. In 16B, three printed ties mean 134 written
+  noteheads but 131 sounding note events.
+- The scores preserve the printed stanza numbers and Psalm-verse subscripts,
+  and continuation markers where present. Type sizing, line breaks, marker placement
   and capitalization can differ from the book's typesetting. There are no
   phrase slurs, repeats, or refrains in 1A and 1B. 4B and 4C retain their
-  printed slurs; 11A has none. Separate printed stanza counts, Scripture
+  printed slurs; 11A has none. 13A retains the printed phrase slurs, 16B
+  its slurs, ties, and continuation mark, and 16C has no printed slurs or
+  ties. Separate printed stanza counts, Scripture
   anchors and Psalm coverage are pinned per setting.
 - The revised edition's *Table of Copyright Permissions* (printed edition,
-  p. 688) does not list these five settings. The digital comparison used the
+  p. 688) does not list these eight settings. The digital comparison used the
   revised digital score pages of [The Psalter](https://play.google.com/store/apps/details?id=org.prca.psalter),
   plus the [committee witness for 1A](https://thepsalter.net/wp-content/uploads/2024/01/Book1-8.pdf#page=1)
   and [PRCA witness for 1B](https://www.prca.org/resources/psalter/psalter-1b).

@@ -1,0 +1,35 @@
+%abc-2.1
+X:39
+T:When in the Night I Meditate
+C:George N. Allen, 1844
+R:Psalm 16B; partial (vv. 7–11); MAITLAND; 8 6. 8 6. (C. M.)
+M:6/4
+L:1/4
+%%score (S A)(T B)
+V:S clef=treble name="Soprano"
+V:A clef=treble name="Alto"
+V:T clef=bass name="Tenor"
+V:B clef=bass name="Bass"
+K:Bb
+V:S
+D/2E/2 | F2 F B2 d | c2 B (G/2B3/2) G | F2 F B2 d | c3-c2
+w:1.~₇When * in the night I med-i-tate * On mer-cies mul-ti-plied, *
+w:2.~₈For- * ev-er in my thought the LORD * Be-fore my face shall stand; *
+w:3.~₉My * in-most be-ing thrills with joy * And glad-ness fills my breast; *
+w:4.~₁₀I * know that I shall not be left * For-got-ten in the grave, *
+w:5.~₁₁The * path of life Thou show-est me; * Of joy a bound-less store *
+d/2e/2 | f2 d B2 d | c2 B (G/2B3/2) G | F2 B d2 c | B3-B2 |]
+w:My * grate-ful heart in-spires my tongue * To bless the LORD, my guide. *
+w:Se- * cure, un-moved, I shall re-main, * With Him at my right hand. *
+w:▸~Be- * cause on Him my trust is stayed, * My flesh in hope shall rest. *
+w:And * from cor-rup-tion, Thou, O Lord, * Thy Ho-ly One wilt save. *
+w:Is * ev-er found at Thy right hand, * And pleas-ures ev-er-more. *
+V:A
+B,/2C/2 | D2 D D2 F | E2 E (E/2G3/2) E | F2 C F2 F | (F2 =E F2)
+F | F2 F D2 F | E2 E (E/2G3/2) E | F2 D F2 E | (D2 E D2) |]
+V:T
+B, | B,2 B, F,2 B, | G,2 G, B,2 B, | B,2 A, B,2 B, | (A,2 B, C2)
+B,/2C/2 | D2 B, F,2 B, | G,2 G, B,2 B, | B,2 B, B,2 A, | (B,2 G, F,2) |]
+V:B
+B,, | B,,2 B,, B,,2 B,, | E,2 E, E,2 E, | D,2 F,/2E,/2 D,2 B,, | (F,2 G, A,2)
+B, | B,2 B, B,,2 B,, | E,2 E, E,2 E, | D,2 B,, F,2 F, | B,,3-B,,2 |]

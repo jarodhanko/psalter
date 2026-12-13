@@ -276,7 +276,7 @@ export function visibleNoteDescription(note: abcjs.VoiceItemNote, pitch: NonNull
 export type DirectScoreModel = readonly (readonly [
   voice: string, events: readonly (readonly [start: number, end: number, duration: number, pitches: readonly number[], grace?:readonly [start:number,end:number,pitch:number,stroke:boolean]])[]
 ])[];
-export function bindVisibleHeads(canonical: WrittenScore, registration: VisibleScoreRegistration): VisibleHead[] {
+export function bindVisibleHeads(canonical: WrittenScore, registration: VisibleScoreRegistration, silentCue = false): VisibleHead[] {
   if (!registration.supported || !registration.host.isConnected) return fail();
   if (registration.direct) return registration.bindHeads(canonical, registration);
   const projection = validateWrittenProjection(canonical, readWrittenScore(registration.source, canonical.previewTuplets));
@@ -287,7 +287,8 @@ export function bindVisibleHeads(canonical: WrittenScore, registration: VisibleS
   const prefix = /^[ \t\r\n]+/.exec(registration.source)?.[0];
   // Wrapped abcjs also strips non-musical source comments before the first X:.
   // Verify the exact parser text and every note span before accepting that offset.
-  const preamble = canonical.previewTuplets && /^(?:(?:[ \t]*%[^%\n][^\n]*|[ \t]*)\r?\n)+(?=X:)/.exec(registration.source)?.[0];
+  // 94A, like the reviewed direct engravings, has an exact pre-X comment.
+  const preamble = (canonical.previewTuplets || silentCue) && /^(?:(?:[ \t]*%[^%\n][^\n]*|[ \t]*)\r?\n)+(?=X:)/.exec(registration.source)?.[0];
   const stripped = preamble || prefix;
   if (stripped) {
     const book = new abcjs.TuneBook(registration.source);
@@ -310,6 +311,7 @@ export function bindVisibleHeads(canonical: WrittenScore, registration: VisibleS
     const span = spanOf(item, offset), written = projection.get(span), absolute = (item as abcjs.AbcElem).abselem;
     if (!written?.note || seen.has(span) || !absolute || absolute.heads.length !== written.note.pitches?.length) return fail();
     seen.add(span);
+    if (silentCue && written.voice === 'CUE') continue;
     const sourceOrder = written.note.pitches!.map((pitch, index) => ({ pitch: pitch.pitch, index })).sort((a, b) => a.pitch - b.pitch);
     const renderedPitches = item.pitches;
     if (!renderedPitches || renderedPitches.length !== sourceOrder.length) return fail();

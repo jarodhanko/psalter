@@ -1,3 +1,4 @@
+import { isReviewed94ACue } from '../domain/revised94ACue';
 import { legacyPsalterById, lyricTranscriptFromAbc } from '../data/legacyPsalterCatalog';
 import type { SongbookCatalogSong } from '../domain/songbook';
 import { validateSongbookPackage } from '../domain/songbookPackage';
@@ -38,7 +39,7 @@ export const revisedPsalter = validateSongbookPackage({
   id: revisedPsalterBookId,
   displayName: 'Psalter 2025 (partial)',
   shortName: 'Psalter 2025',
-  manifest: { packageId: revisedPsalterBookId, schemaVersion: 1, corpusVersion: 'revised-2025-reviewed-8',
+  manifest: { packageId: revisedPsalterBookId, schemaVersion: 1, corpusVersion: 'revised-2025-reviewed-9',
     releaseVersion: __APP_VERSION__, canonicalCount: ids.length, arrangementCount: ids.length, ...reviewedManifest },
   catalog, songs, range: { first:1, last:ids.length },
   getEntry: number => catalog[number-1],
@@ -49,8 +50,12 @@ export const revisedPsalter = validateSongbookPackage({
     const song = songs.find(entry => entry.id === id);
     if (!item || !song || revisedRightsNotice(id)) return undefined;
     const notation = await sources['../data/revisedPsalter/abc/'+id+'.abc']?.();
-    if (!notation) return undefined;
-    const lyricTranscript = lyricTranscriptFromAbc(notation);
+    if (!notation || id === '94A' && !isReviewed94ACue(id, notation)) return undefined;
+    const originalTranscript = lyricTranscriptFromAbc(notation);
+    // Strip this exact printed verse/footnote anchor from plain reading only.
+    // Notation and portable ABC retain the 3f marker as printed.
+    const lyricTranscript = id === '94A' ? originalTranscript.map(line => line.kind === 'underlay'
+      ? { ...line, text: line.text.replace(/(^|[\s~])₃ᶠ(?=How\b)/g, '$1') } : line) : originalTranscript;
     return { ...song, abc: notation, lyrics: lyricTranscript.map(l=>l.text), lyricTranscript, sourceSha256: item.abcSha256, sourceTimingContext:null,
       provenance: { sourceId: id, collection:'Psalter 2025 (verified digital setting)', sourceUrls: item.witnesses,
         credits:[item.composer,item.tune], licenseUrls:[], rights:[

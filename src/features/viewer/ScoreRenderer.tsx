@@ -734,7 +734,7 @@ export function selectScoreVoices(
       } else {
         let targetEvents = parseVoice(selectedTargetVoice);
       if (!targetEvents) {
-        console.error(`ScoreRenderer: could not parse ${selectedTargetVoice} voice events for lyric transfer; score underlay was omitted in this part view. The full lyric transcript remains available.`);
+        console.error('Lyric transfer failed:', selectedTargetVoice);
       } else {
         const targetRanges = new Map<number, { start: number; end: number }>();
         for (const event of targetEvents) {
@@ -1092,7 +1092,7 @@ export function selectScoreVoices(
         }
         const resolvedTargetEvents = targetEvents;
         if (!resolvedTargetEvents) {
-          console.error(`ScoreRenderer: could not parse ${selectedTargetVoice} voice events after lyric-anchor preparation; score underlay was omitted in this part view. The full lyric transcript remains available.`);
+          console.error('Invalid lyric anchors:', selectedTargetVoice);
         } else {
         const eventSignature = (events: typeof resolvedTargetEvents) => events.map(({ event, onset, musicSegment }) => [
           onset,
@@ -1357,6 +1357,9 @@ function ReadyScoreRenderer({ abc, songId, sourceTimingContext, accessibleLabel,
   // The standard renderer clamps width; the experimental worker does not.
   const [previewOuterWidth, setPreviewOuterWidth] = useState(900);
   const [renderError, setRenderError] = useState<string | undefined>();
+  // Unlisted by design: keep the printed cue with Bass in visual/export projections only.
+  const engravedParts = songId === '94A' && visibleVoiceIndexes.includes(3)
+    ? visibleVoiceIndexes.concat(4) : visibleVoiceIndexes;
   const visibleKey = visibleVoiceIndexes.join(',');
   // Exact-source adapters remain optional and arrangement-lazy. A newer song
   // retires pending completion; failed imports retain the ordinary renderer.
@@ -1502,7 +1505,7 @@ function ReadyScoreRenderer({ abc, songId, sourceTimingContext, accessibleLabel,
         );
         return withSelectedSourceLayers(selectEngravedScoreVoices(
           learnerAccidentals ? addLearnerAccidentals(timingAbc) : timingAbc,
-          visibleVoiceIndexes,
+          engravedParts,
           repeatActive && repeatUnderlay ? { model: repeatUnderlay, stanzaNumbers } : undefined,
           { carrier: combinedCarrier, underlayIdentity: useReviewedUnderlay ? underlayIdentity : undefined,
             reviewedUnderlay: useReviewedUnderlay ? reviewedUnderlay : undefined,
@@ -1522,7 +1525,7 @@ function ReadyScoreRenderer({ abc, songId, sourceTimingContext, accessibleLabel,
         ...(publishedVariant ? { publishedVariant: publishedVariant.info, lyricSourceAbc: publishedVariant.abc } : {}),
         ...(lyricProjection ? { showOriginalLyrics, lyricSourceAbc: lyricProjection.projectedABC,
           hiddenStanzaNumbers: lyricFiltered ? lyricProjection.hiddenStanzaNumbers : [] } : {}),
-        referenceAbc: selectScoreVoices(renderingAbc, visibleVoiceIndexes, undefined, { transferLyrics: false }),
+        referenceAbc: selectScoreVoices(renderingAbc, engravedParts, undefined, { transferLyrics: false }),
         visibleVoiceIndexes: [...visibleVoiceIndexes], engravingTranspose, musicOnly,
         ...(sourceHeads || sourceLayers ? { unsupportedReason: 'This score uses special cue-note or source-layer roles that cannot yet be preserved in a portable ABC file. No file was downloaded.' } : {}),
         groups: grouped ? groups : [{ abc: singleAbc, stanzaNumbers: [] }],
@@ -1889,12 +1892,13 @@ function ReadyScoreRenderer({ abc, songId, sourceTimingContext, accessibleLabel,
       const timingPrintAbc = presentPsalter226Carrier(
         withSourceLayerHeads(withSourceHeads(presentSourceBoundTimingCarrier(cleanPrintAbc, visibleVoiceIndexes, timingCarrier, sourceTimingContext), sourceHeads), sourceLayers), visibleVoiceIndexes, carrier226,
       );
+      const printVoiceWitness = { carrier: combinedCarrier, duplicateCarriers, carrier31, carrier99, carrier142, carrier226,
+        sharedFermatas, mixedFermata366, sharedFermata411, reviewedFermatas };
       const selectedAbc = withSelectedSourceLayers(selectEngravedScoreVoices(
         learnerAccidentals ? addLearnerAccidentals(timingPrintAbc) : timingPrintAbc,
-        visibleVoiceIndexes,
+        engravedParts,
         repeatActive && repeatUnderlay ? { model: repeatUnderlay, stanzaNumbers: engravedPrintStanzas } : undefined,
-        { carrier: combinedCarrier, underlayIdentity: printIdentity, reviewedUnderlay: unsplitPrint ? undefined : reviewedUnderlay,
-          duplicateCarriers, carrier31, carrier99, carrier142, carrier226, sharedFermatas, mixedFermata366, sharedFermata411, reviewedFermatas },
+        { ...printVoiceWitness, underlayIdentity: printIdentity, reviewedUnderlay: unsplitPrint ? undefined : reviewedUnderlay },
       ), sourceLayers, learnerAccidentals);
       if (!selectedAbc) throw new Error('The selected parts have no printable notation.');
       const printGroups = repeatActive && repeatUnderlay && printStanzaNumbers && printStanzaNumbers.length > stanzasPerGroup && stanzasPerGroup > 0
@@ -1947,9 +1951,9 @@ function ReadyScoreRenderer({ abc, songId, sourceTimingContext, accessibleLabel,
           );
           const groupAbc = withSelectedSourceLayers(selectEngravedScoreVoices(
             learnerAccidentals ? addLearnerAccidentals(timingGroupAbc) : timingGroupAbc,
-            visibleVoiceIndexes,
+            engravedParts,
             repeatActive && repeatUnderlay ? { model: repeatUnderlay, stanzaNumbers: group.stanzaNumbers } : undefined,
-            { carrier: combinedCarrier, underlayIdentity, reviewedUnderlay, duplicateCarriers, carrier31, carrier99, carrier142, carrier226, sharedFermatas, mixedFermata366, sharedFermata411, reviewedFermatas },
+            { ...printVoiceWitness, underlayIdentity, reviewedUnderlay },
           ), sourceLayers, learnerAccidentals);
           printSources.push(groupAbc);
           keysRecognized143 = false;
@@ -2061,7 +2065,7 @@ function ReadyScoreRenderer({ abc, songId, sourceTimingContext, accessibleLabel,
       ) : (
         <div key="single-score" className="score-canvas" ref={hostRef} role={renderError || !visibleVoiceIndexes.length ? undefined : 'img'} aria-label={renderError || !visibleVoiceIndexes.length ? undefined : accessibleLabel} />
       )}
-      {experimentalRenderer && !previewKey && <p className="preview-renderer-note" role="status">Using standard abcjs engraving for this score and its current settings.</p>}
+      {experimentalRenderer && !previewKey && <p className="preview-renderer-note" role="status">Using Standard (abcjs) for this layout.</p>}
       </div>
       <div className="print-score-canvas" ref={printHostRef} aria-hidden="true" data-compact-opening-pair={songId === 'psalter425' && stanzasPerGroup === 2 && printStanzaNumbers?.length === 6 && visibleKey === '0,1,2,3' || undefined} />
       {screenPreparation.error && grouped && <p role="alert">Could not prepare this score: {screenPreparation.error.message}</p>}

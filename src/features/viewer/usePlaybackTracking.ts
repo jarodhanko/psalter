@@ -181,7 +181,7 @@ export function usePlaybackTracking(song: string, abc: string, enabled: boolean,
     try {
       if (!written || !enabled) throw new Error(TRACKING_UNSUPPORTED);
       const ties = !registration.direct && registration.tiedParts?.(written, registration);
-      heads = ties ? ties.heads : bindVisibleHeads(written, registration);
+      heads = ties ? ties.heads : bindVisibleHeads(written, registration, song === '94A');
       if (ties) {
         written.visibleTies = ties.schedule;
         removers.push(() => { if (written.visibleTies === ties.schedule) delete written.visibleTies; });

@@ -6,7 +6,7 @@ import type { SongbookSong } from '../../domain/songbook';
 export const SOPRANO_BACKING_VOLUME = 0.65;
 
 /** Only offer this listening preference for four independently identified SATB parts. */
-export function sopranoEmphasisVoiceId(song: Pick<SongbookSong, 'voices' | 'voiceStructure' | 'abc'>): string | undefined {
+export function sopranoEmphasisVoiceId(song: Pick<SongbookSong, 'voices' | 'voiceStructure' | 'abc' | 'id'>): string | undefined {
   if (song.voiceStructure && song.voiceStructure !== 'independent-parts') return undefined;
   if (song.voices.length !== 4 || new Set(song.voices.map(voice => voice.id)).size !== 4) return undefined;
   const aliases: Record<string, string> = {
@@ -18,6 +18,6 @@ export function sopranoEmphasisVoiceId(song: Pick<SongbookSong, 'voices' | 'voic
   if (!['soprano', 'alto', 'tenor', 'bass'].every(role => roles.includes(role))) return undefined;
   // Do not infer a role from array order or apply stale catalog IDs to new ABC.
   const declared = new Set([...song.abc.matchAll(/^V:[ \t]*([^\s]+)/gm)].map(match => match[1]));
-  if (declared.size !== 4 || song.voices.some(voice => !declared.has(voice.id))) return undefined;
+  if (declared.size !== (song.id === '94A' ? 5 : 4) || song.voices.some(voice => !declared.has(voice.id))) return undefined;
   return song.voices[roles.indexOf('soprano')].id;
 }

@@ -1,4 +1,5 @@
 import abcjs from 'abcjs';
+import { isReviewed94ACue } from '../../domain/revised94ACue';
 import { sustainPiano } from './pianoReleaseSustain';
 import { isPianoInstrument, pianoSustain } from './pianoSustain';
 import type { Instrument } from './instrumentIds';
@@ -81,11 +82,17 @@ export function prepareAudioPlayback(abc: string, voiceIds: readonly string[], v
       return undefined;
     });
   });
+  // A notation-only lane remains off. Count it as owned for the mix only
+  // after checking all its actual ABCJS events are silent and source-mapped.
+  const cueNotes = isReviewed94ACue(songId, abc) && sourceTracks.length === 5
+    ? sourceTracks[4].filter(note => note.cmd === 'note') : [];
+  const silenceProved = cueNotes.length === 4 && cueNotes.every(note => note.volume === 0 && sourceVoice(note.startChar, 4) === -1);
   const emphasizedVoice = emphasizedVoiceId === undefined ? -1 : voiceIds.indexOf(emphasizedVoiceId);
   // Missing/muted soprano and uncertain source ownership leave the mix alone.
   const emphasize = emphasizedVoice >= 0 && visible.has(emphasizedVoice)
     && trackOwners.some(owners => owners.includes(emphasizedVoice))
-    && trackOwners.every(owners => owners.every(owner => owner !== undefined && owner >= 0));
+    && trackOwners.every((owners, index) => (silenceProved && index === 4) ||
+      owners.every(owner => owner !== undefined && owner >= 0));
   const voicesOff = voiceChanges.length
     ? trackOwners.flatMap((owners, trackIndex) => {
       return owners.length && owners.every((voice) => voice !== undefined && !visible.has(voice)) ? [trackIndex] : [];

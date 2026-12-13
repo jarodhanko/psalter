@@ -4564,8 +4564,194 @@
           "₉For"
         ]
       ]
+    },
+    "94A": {
+      "title": "O LORD, Thou Judge of All the Earth",
+      "tune": "LYTHAM",
+      "composer": "James Malley",
+      "meter": "8 8. 8 8. (L. M.)",
+      "coverage": "complete",
+      "witnesses": [
+        "https://play.google.com/store/apps/details?id=org.prca.psalter"
+      ],
+      "digitalWitness": {
+        "edition": "PRCA Psalter Android 1.3.4",
+        "page": 354,
+        "sha256": "26dba4711880e2c53864b69dc9b3375b904e2ad5b72cc26b087f1d3a08469c7a"
+      },
+      "digitalWitnesses": [
+        {
+          "edition": "PRCA Psalter Android 1.3.4",
+          "page": 354,
+          "sha256": "26dba4711880e2c53864b69dc9b3375b904e2ad5b72cc26b087f1d3a08469c7a"
+        },
+        {
+          "edition": "PRCA Psalter Android 1.3.4",
+          "page": 355,
+          "sha256": "861c1da41cd69db88d24f47df5cb15039088f3bf53fe978a698ff4e3f68d59f1"
+        }
+      ],
+      "abcSha256": "baf4f0e5cb9c018f1fec327f9548b7b72fb9e7e30d783a60170e8f4a5cbf8687",
+      "timedSha256": "dc4fbb06163874f885300afba97cafe85ffb0fceb15bc41ba808466b7eb63079",
+      "events": 156,
+      "timedEvents": 152,
+      "reviewInputSha256": "802b3a42db051d7b37a3dc55d2c2b29ca9fe120fcaec33cb34aecae43421b8da",
+      "timedEvidence": "Independent source recheck of exact digital notation; subsequent Alto slur repair preserved 152 SATB attacks. Four printed cue heads have zero playback volume.",
+      "stanzaCount": 12,
+      "markerTokens": [
+        [
+          1,
+          1,
+          "1. ₁O"
+        ],
+        [
+          2,
+          1,
+          "2. ₃ᶠHow"
+        ],
+        [
+          3,
+          1,
+          "3. ₆The"
+        ],
+        [
+          4,
+          1,
+          "4. ₈Be"
+        ],
+        [
+          5,
+          1,
+          "5. ₁₀The"
+        ],
+        [
+          6,
+          1,
+          "6. ₁₂That"
+        ],
+        [
+          7,
+          1,
+          "7. ₁₄The"
+        ],
+        [
+          8,
+          1,
+          "8. ₁₆Who"
+        ],
+        [
+          9,
+          1,
+          "9. ₁₇Un"
+        ],
+        [
+          10,
+          1,
+          "10. ₁₉A"
+        ],
+        [
+          11,
+          1,
+          "11. ₂₁The"
+        ],
+        [
+          12,
+          1,
+          "12. ₂₃Our"
+        ],
+        [
+          4,
+          11,
+          "₉Shall"
+        ],
+        [
+          2,
+          14,
+          "▸men"
+        ],
+        [
+          5,
+          14,
+          "▸truth"
+        ],
+        [
+          8,
+          14,
+          "▸wick"
+        ],
+        [
+          11,
+          14,
+          "▸right"
+        ],
+        [
+          1,
+          20,
+          "₂A"
+        ],
+        [
+          2,
+          20,
+          "₅How"
+        ],
+        [
+          3,
+          20,
+          "₇The"
+        ],
+        [
+          5,
+          20,
+          "₁₁The"
+        ],
+        [
+          6,
+          20,
+          "₁₃For"
+        ],
+        [
+          7,
+          20,
+          "₁₅Just"
+        ],
+        [
+          9,
+          20,
+          "₁₈But"
+        ],
+        [
+          10,
+          20,
+          "₂₀Can"
+        ],
+        [
+          11,
+          20,
+          "₂₂But"
+        ],
+        [
+          2,
+          25,
+          "▸flict"
+        ],
+        [
+          5,
+          25,
+          "▸wick"
+        ],
+        [
+          8,
+          25,
+          "▸ty"
+        ],
+        [
+          11,
+          25,
+          "▸flee"
+        ]
+      ]
     }
   },
-  "canonicalAbcSha256": "bae1e06e977100081b46807d45cecf7dc9fcd078c4ea7ca387344868c51eef3c",
-  "generatedArtifactsSha256": "b66810267ce8b73069253d8ec2b2892d4b4a804b050c80b70b5b32293ea93b2d"
+  "canonicalAbcSha256": "18eccb2c6f18ca62c27ef2553e649ac507e726b86b94073f0d8c1418c3cbd51f",
+  "generatedArtifactsSha256": "bfd1416cc3d9b288d68ae50d2dea5be7b2cdbdcd82d985620590bd3facf74caf"
 }

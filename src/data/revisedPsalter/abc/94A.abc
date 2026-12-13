@@ -1,0 +1,37 @@
+%abc-2.1
+X:360
+T:O LORD, Thou Judge of All the Earth
+C:James Malley
+R:Psalm 94A; complete; LYTHAM; 8 8. 8 8. (L. M.)
+N:The printed 3f Scripture anchor is retained as ₃ᶠ. The separately stemmed bass cue in bar 8 is preserved and silent in playback.
+M:4/4
+L:1/8
+%%score (S A)(T B CUE)
+V:S clef=treble name="Soprano"
+V:A clef=treble name="Alto"
+V:T clef=bass name="Tenor"
+V:B clef=bass name="Bass"
+V:CUE clef=bass scale=0.6 name="Bass cue"
+K:Eb
+V:S
+G4 ^F2 G2 | A4 G4 | (G2 F2) (E2 F2) | G8 | A4 B2 c2 | B4 G4 | G4 (F2 E2) | F8 | G4 ^F2 G2 | A4 G4 | (A2 B2) (c2 d2) | e8 | e4 d2 c2 | B6 A2 | G4 F4 | E8 |]
+w:1.~₁O LORD, Thou judge of all * the * earth, To Whom all venge-ance doth be- * long, ₂A-rise and show Thy glo- * ry * forth, Re-quite the proud, con-demn the wrong.
+w:2.~₃ᶠHow long, O LORD, in boast- * ful * pride Shall wick-ed ▸men tri-um-phant * stand? ₅How long shall they af- ▸flict * Thy * saints And dev-as-tate Thy cho-sen land?
+w:3.~₆The wid-ow and the fa- * ther- * less They slay, and help-less stran-gers * smite; ₇The faith-ful God they do * not * fear, They say the LORD will not re-quite.
+w:4.~₈Be wise, ye fools and brut- * ish * men; ₉Shall not He see Who formed the * eye? Shall not He hear Who formed * the * ear, And judge, Who reign-eth, God Most High?
+w:5.~₁₀The LORD will judge in right- * eous- * ness, From Him all ▸truth and knowl-edge * flow; ₁₁The fool-ish thoughts of ▸wick- * ed * men, How vain they are the LORD doth know.
+w:6.~₁₂That man is blest whom Thou, * O * LORD, With chas-t’ning hand dost teach Thy * will, ₁₃For in the day when sin- * ners * fall That man in peace a-bid-eth still.
+w:7.~₁₄The LORD will not cast off * His * own, Nor His in-her-it-ance for- * sake; ₁₅Just judg-ment shall at length * pre- * vail, And up-right hearts shall cour-age take.
+w:8.~₁₆Who will a-rise for my * de- * fense A-gainst the ▸wick-ed in the * land? A-gainst in-iq-ui- ▸ty * and * wrong What man for me will val-iant stand?
+w:9.~₁₇Un-less the LORD had been * my * help, My life had quick-ly passed a- * way; ₁₈But when my foot had al- * most * slipped, O LORD, Thy mer-cy was my stay.
+w:10.~₁₉A-mid the doubts that fill * my * mind Thy com-forts, LORD, bring joy to * me; ₂₀Can wick-ed-ness, though throned * in * might, Have fel-low-ship, O Lord, with Thee?
+w:11.~₂₁The wick-ed, in their might * ar- * rayed, A-gainst the ▸right-eous join their * pow’r, ₂₂But to the LORD I ▸flee * for * help, He is my ref-uge and my tow’r.
+w:12.~₂₃Our God, the ref-uge of * His * saints, Will fight a-gainst in-iq-ui- * ty; A-veng-er of the in- * no- * cent The LORD om-nip-o-tent will be.
+V:A
+E4 E2 E2 | E4 E4 | D4 (E2 D2) | E8 | E4 E2 E2 | G4 E4 | E4 (D2 E2) | D8 | E4 E2 E2 | E4 E4 | (E2 G2) (E2 B1 A1) | G8 | E4 E2 E2 | (G3 F1 E2) F2 | E4 D4 | E8 |]
+V:T
+B,4 =A,2 B,2 | (C2 _C2) B,4 | (B,2 A,2) (G,2 A,2) | B,8 | C4 G,2 C2 | E4 B,4 | B,4 (A,2 G,2) | B,8 | B,4 =A,2 B,2 | (C2 _C2) B,4 | (C2 E2) (E2 F2) | B,8 | C4 B,2 A,2 | B,6 C2 | B,4 A,4 | G,8 |]
+V:B
+E,4 E,2 E,2 | E,4 E,4 | B,,4 B,,4 | E,8 | A,,4 E,2 A,,2 | E,4 E,4 | B,,4 B,,4 | B,,8 | E,4 E,2 E,2 | E,4 E,4 | (A,2 E,2) (A,1 G,1 F,2) | E,8 | E,4 E,2 E,2 | (E,3 F,1 G,2) A,2 | B,4 B,,4 | E,8 |]
+V:CUE
+x8 | x8 | x8 | x8 | x8 | x8 | x8 | [I:MIDI beat 0 0 0 1] B,,2 C,2 D,2 B,,2 | x8 | x8 | x8 | x8 | x8 | x8 | x8 | x8 |]

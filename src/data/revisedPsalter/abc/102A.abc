@@ -1,0 +1,65 @@
+%abc-2.1
+X:386
+T:LORD, Hear My Prayer, and Let My Cry
+C:William B. Bradbury, 1861
+R:Psalm 102A; complete; SWEET HOUR; 8 8. 8 8. 8 8. 8 8. (L. M. D.)
+M:6/4
+L:1/4
+%%score (S A)(T B)
+V:S clef=treble name="Soprano"
+V:A clef=treble name="Alto"
+V:T clef=bass name="Tenor"
+V:B clef=bass name="Bass"
+K:C
+V:S
+C | E2 F G2 G | A2 B c2 A | G2 E (E D) C | D2 E D2
+w:1.~₁LORD, hear my pray’r, and let my cry Have read-y ac- * cess un-to Thee;
+w:2.~₄My heart is with-ered like the grass, And I for-get * my dai-ly bread;
+w:3.~₈My foes re-proach me all the day, ₉My drink is tears, * my bread is grief,
+w:4.~₁₃The time for Zi-on’s help is near, The time ap-point- * ed in Thy love;
+w:5.~₁₅ᶠThy pow’r and glo-ry shall ap-pear, And Zi-on’s walls * shall be re-stored;
+w:6.~₁₉The LORD, ex-alt-ed on His throne, Looked down from heav’n * with pit-ying eye
+w:7.~₂₃Be-fore my jour-ney is com-plete My vig-our fails, * my years de-cline;
+w:8.~₂₆The earth and heav’ns shall pass a-way, Like ves-ture worn * and laid a-side,
+C | E2 F G2 G | A2 B c2 A | G2 E (E D) C | E2 D C2
+w:₂When in dis-tress to Thee I fly, O hide not Thou * Thy face from me.
+w:₅In long and bit-ter groans, a-las My strength is gone, * I’m al-most dead.
+w:₁₀For in Thy wrath I pine a-way, ₁₁My days are like * a fad-ing leaf.
+w:O let Thy gra-cious aid ap-pear, Look Thou in mer- * cy from a-bove.
+w:Then all the kings of earth shall fear And hea-then na- * tions serve the LORD.
+w:₂₀To still the low-ly cap-tive’s moan And save His peo- * ple doomed to die.
+w:₂₄My God, O spare me, I en-treat; The days of life * are whol-ly Thine.
+w:₂₇But change-less Thou shalt live for aye, Thy years for-ev- * er shall a-bide.
+G | c2 B c2 A | G2 E G2 G | c2 B c2 A | G2 E D2
+w:At-tend, O Lord, to my de-sire, O haste to an-swer when I pray,
+w:₆I’m like a pel-i-can for-lorn: A lone-ly owl in de-sert dry.
+w:₁₂Thou, O Je-ho-vah, shalt en-dure, Thy throne for-ev-er is the same;
+w:₁₄O Lord, re-gard the pray’r of those Who love the walls of Zi-on well,
+w:₁₇The Lord has heard and an-swered pray’r And saved His peo-ple in dis-tress;
+w:₂₁All men in Zi-on shall de-clare His gra-cious name with one ac-cord,
+w:O cut not short my life’s brief day, O Thou Whose years e-ter-nal run,
+w:₂₈Thy ser-vants’ chil-dren shall re-main For ev-er-more be-fore Thy face;
+C | E2 F G2 G | A2 B c2 A | G2 E (E D) C | E2 D C2 |]
+w:₃For grief con-sumes my strength like fire, My days as smoke * pass swift a-way.
+w:₇I watch and as a spar-row mourn, A-lone up-on * the house-top high.
+w:And to all gen-er-a-tions sure Shall be Thy great * me-mo-rial name.
+w:Whose hearts are heav-y for her woes, Who sad a-mid * her ru-ins dwell.
+w:₁₈This to the com-ing age de-clare, That they His ho- * ly name may bless.
+w:₂₂When kings and na-tions gath-er there To serve and wor- * ship God the LORD.
+w:₂₅Thou Who didst earth’s foun-da-tions lay, Cre-a-tor of * the stars and sun.
+w:En-dur-ing hon-our they shall gain, Es-tab-lished ev- * er in Thy grace.
+V:A
+C | C2 D E2 E | F2 G A2 F | E2 C (C B,) C | B,2 C B,2
+C | C2 D E2 E | F2 G A2 F | E2 C (C B,) C | C2 B, C2
+E | E2 F G2 F | E2 C E2 E | E2 F G2 F | E2 C B,2
+C | C2 D E2 E | F2 G A2 F | E2 C (C B,) C | C2 B, C2 |]
+V:T
+E, | G,2 G, C2 C | C2 C C2 C | C2 G, (G, F,) E, | G,2 G, G,2
+E, | G,2 G, C2 C | C2 C C2 C | C2 G, (G, F,) E, | G,2 F, E,2
+G, | G,2 G, G,2 C | C2 G, C2 G, | G,2 G, G,2 C | C2 G, G,2
+E, | G,2 G, C2 C | C2 C C2 C | C2 G, (G, F,) E, | G,2 F, E,2 |]
+V:B
+C, | C,2 C, C,2 C, | F,2 F, F,2 F, | C,2 C, C,2 C, | G,,2 G,, G,,2
+C, | C,2 C, C,2 C, | F,2 F, F,2 F, | C,2 C, C,2 C, | G,,2 G,, C,2
+C, | C,2 D, E,2 F, | C,2 C, C,2 C, | C,2 D, E,2 F, | C,2 C, G,,2
+C, | C,2 C, C,2 C, | F,2 F, F,2 F, | C,2 C, C,2 C, | G,,2 G,, C,2 |]

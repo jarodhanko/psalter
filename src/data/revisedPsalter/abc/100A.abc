@@ -1,0 +1,34 @@
+%abc-2.1
+X:381
+T:All People That on Earth Do Dwell
+T:OLD 100TH
+C:Genevan Psalter, 1551
+R:Psalm 100 (complete); 8 8. 8 8. (L. M.)
+M:4/4
+L:1/4
+%%score (S A)(T B)
+V:S clef=treble name="Soprano"
+V:A clef=treble name="Alto"
+V:T clef=bass name="Tenor"
+V:B clef=bass name="Bass"
+K:G
+V:S
+G2 | G F E D | G2 A2 | B2 B2 | B B A G | c2 B2 | A2
+w:1.~₁All peo-ple that on earth do dwell, Sing to the LORD with cheer-ful voice;
+w:2.~₃Know that the LORD is God in-deed; With-out our aid He did us make;
+w:3.~₄O en-ter then His gates with joy, With-in His courts His praise pro-claim;
+w:4.~₅Be-cause the LORD our God is good, His mer-cy is for-ev-er sure;
+G2 | A B A G | E2 F2 | G2 d2 | B G A c | B2 A2 | G2 |]
+w:₂Him serve with mirth, His praise forth tell, Come ye be-fore Him and re-joice.
+w:We are His flock, He doth us feed, And for His sheep He doth us take.
+w:Let thank-ful songs your tongues em-ploy, O bless and mag-ni-fy His name.
+w:His truth at all times firm-ly stood, And shall from age to age en-dure.
+V:A
+D2 | D D B, B, | B,2 D2 | D2 D2 | D G F G | G2 G2 | F2
+E2 | F G F D | E2 D2 | D2 D2 | D G F E/2F/2 | G2 F2 | G2 |]
+V:T
+B,2 | B, A, G, F, | E,2 F,2 | G,2 G,2 | B, D D B, | E2 D2 | D2
+B,2 | D D D G, | (C B,) A,2 | B,2 B,2 | G, B, D E | D2 (D C) | B,2 |]
+V:B
+G,2 | G, D, E, B,, | E,2 D,2 | G,,2 G,2 | G, G, D, E, | C,2 G,,2 | D,2
+E,2 | D, G, D, B,, | C,2 D,2 | G,,2 G,2 | G, E, D, A,, | (B,, C,) D,2 | G,,2 |]

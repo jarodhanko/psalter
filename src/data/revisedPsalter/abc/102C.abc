@@ -1,0 +1,38 @@
+%abc-2.1
+X:389
+T:Thou, O LORD, Art God Alone
+C:Louis M. Gottschalk, 1854
+R:Psalm 102C; partial (vv. 12–17); MERCY; 7 7. 7 7.
+N:The source marks the third stanza with Scripture reference 14ff, represented as ₁₄ᶠᶠ.
+M:3/4
+L:1/4
+%%score (S A)(T B)
+V:S clef=treble name="Soprano"
+V:A clef=treble name="Alto"
+V:T clef=bass name="Tenor"
+V:B clef=bass name="Bass"
+K:Bb
+V:S
+F2 G | (F B) d | d2 c | B3 | B2 B | (B A) B | c2 d3/4c/4 | c3 |
+w:1.~₁₂Thou, O LORD, * art God a-lone; Ev-er-last- * ing is Thy * throne;
+w:2.~₁₃Thou, en-throned * a-bove the skies, Wilt for Zi- * on’s help a- * rise;
+w:3.~₁₄ᶠᶠIf with love * com-pas-sion-ate We, Thy ser- * vants, mourn her * state,
+w:4.~LORD, Thy glo- * ry shall ap-pear, Kings and na- * tions then shall * fear;
+F2 G | (F B) d | d2 e3/4d/4 | d3 | (B A) G | (F e) d | d2 c | B3 |]
+w:Through the ag- * es men shall * sing Praise * to heav’n’s * e-ter-nal King.
+w:Let Thy grace * to her ap- * pear, For * the prom- * ised time is near.
+w:Wilt not Thou, * O gra-cious * Lord, Help * in Zi- * on’s need af-ford?
+w:And Thy name * shall be a- * dored When * Thy Zi- * on is re-stored.
+V:A
+D2 ^C | (D F) F | F2 E | D3 | D2 =E | (F E) D | =E2 E | F3 |
+D2 ^C | (D F) F | ^F2 F | G3 | ^C2 C | (D F) F | F2 E | D3 |]
+V:T
+(B, F,) =E, | (F, D) B, | B,2 A, | B,3 | B,2 C | (D C) B, | B,2 B, | A,3 |
+(B, F,) =E, | (F, D) B, | A,2 C | B,3 | (G, A,) B, | (B, C) B, | B,2 A, | B,3 |]
+V:B
+B,,2 B,, | B,,2 B,, | F,2 F, | B,,3 | G,2 G, | F,2 G, | G,2 C, | F,3 |
+B,,2 B,, | B,,2 B,, | D,2 D, | G,3 | =E,2 E, | (F, A,) B, | F,2 F, | B,,3 |]
+W:1. Thou, O LORD, art God alone; Everlasting is Thy throne; Through the ages men shall sing Praise to heav’n’s eternal King.
+W:2. Thou, enthroned above the skies, Wilt for Zion’s help arise; Let Thy grace to her appear, For the promised time is near.
+W:3. If with love compassionate We, Thy servants, mourn her state, Wilt not Thou, O gracious Lord, Help in Zion’s need afford?
+W:4. LORD, Thy glory shall appear, Kings and nations then shall fear; And Thy name shall be adored When Thy Zion is restored.

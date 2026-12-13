@@ -1,0 +1,47 @@
+%abc-2.1
+X:372
+T:Jehovah Reigns in Majesty
+T:ELLACOMBE
+S:Gesangbuch der Herzogl, 1784
+R:Psalm 99 (complete)
+N:8 6. 8 6. 8 6. 8 6. (C. M. D.)
+M:4/4
+L:1/4
+%%score (S A)(T B)
+V:S clef=treble name="Soprano"
+V:A clef=treble name="Alto"
+V:T clef=bass name="Tenor"
+V:B clef=bass name="Bass"
+K:Bb
+V:S
+F | B A/2G/2 F B | D E F F | G/2A/2 B c c | d3
+w:1.~₁Je-ho-vah * reigns in maj-es-ty; Let all * the na-tions quake.
+w:2.~₄The might-y * King loves jus-tice well, And eq- * ui-ty or-dains;
+w:3.~₆When priests and * proph-ets called on GOD, He their * pe-ti-tions heard;
+F | B A/2G/2 F B | D E F F | G/2A/2 B B A | B3
+w:He dwells be- * tween the cher-u-bim; Let earth’s * foun-da-tions shake.
+w:He rules His * peo-ple right-eous-ly And faith- * ful-ness main-tains.
+w:₇His cloud-y * pil-lar led them on, And they * o-beyed His word.
+B/2c/2 | d c d e | c A/2B/2 c B/2c/2 | d c d e | c3
+w:₂Su- * preme in Zi-on is the * LORD, Ex- * alt-ed glo-rious-ly;
+w:₅O * mag-ni-fy the LORD our * God, Let * Him ex-alt-ed be;
+w:₈Though * send-ing judg-ments for their * sins, He * par-doned gra-cious-ly;
+F | B A/2G/2 F B | D E F F | G/2A/2 B B A | B3 |]
+w:₃Ye na-tions, * praise His name with awe, The Ho- * ly One is He.
+w:In wor-ship * at His foot-stool bow, The Ho- * ly One is He.
+w:₉Ex-alt the * LORD and wor-ship Him, The Ho- * ly One is He.
+V:A
+F | B A/2G/2 F F | D C/2B,/2 C D | E F G F | F3
+F | B A/2G/2 F F | D C/2B,/2 C D | E D/2E/2 F F | F3
+D/2E/2 | F F F G | F F F D/2E/2 | F F F G | F3
+F | B A/2G/2 F F | D C/2B,/2 C D | E D/2E/2 F F | F3 |]
+V:T
+F, | B, A,/2G,/2 F, B, | B, B, A, B, | B, B, B, A, | B,3
+F, | B, A,/2G,/2 F, B, | B, B, A, B, | B, B, C C | D3
+B, | B, C B, B, | A, F,/2G,/2 A, B, | B, C B, B, | A,3
+F, | B, A,/2G,/2 F, B, | B, B, A, B, | B, B, C C | D3 |]
+V:B
+F, | B, A,/2G,/2 F, D, | G, G, F, B,, | E, D, E, F, | B,,3
+F, | B, A,/2G,/2 F, D, | G, G, F, B,, | E, G, F, F, | B,,3
+B,, | B, A, B, E, | F, F, F, B, | B, A, B, E, | F,3
+F, | B, A,/2G,/2 F, D, | G, G, F, B,, | E, G, F, F, | B,,3 |]

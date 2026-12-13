@@ -4750,8 +4750,763 @@
           "▸flee"
         ]
       ]
+    },
+    "98E": {
+      "title": "Unto GOD Our Saviour",
+      "tune": "ST. MARY MAGDALENE",
+      "composer": "John B. Dykes (1823–1876)",
+      "meter": "6 5. 6 5. 6 5. 6 5.",
+      "coverage": "partial (vv. 1–4, 7–9)",
+      "witnesses": [
+        "https://play.google.com/store/apps/details?id=org.prca.psalter"
+      ],
+      "digitalWitness": {
+        "edition": "PRCA Psalter Android 1.3.4",
+        "page": 371,
+        "sha256": "6af5e004c251d791b9f93cb0f96552acf9413f8d37cb584abfd27cc54062bcd9"
+      },
+      "abcSha256": "0ce732dd120508a01779f592603c68f7b6a236f54221cdf9323ee0283aff5788",
+      "timedSha256": "c8b3f35286e15a6f32375aec32059eb9daad0bca07d0dfec3430c307b61d6371",
+      "events": 181,
+      "timedEvents": 181,
+      "reviewInputSha256": "dcd76fdffed30c614a378efc217e83cde25b943a6f5ae1f4b967ba9dba2b4a82",
+      "timedEvidence": "Exact independent SATB pitch/timing review and printed-mark check against the revised digital score",
+      "stanzaCount": 3,
+      "markerTokens": [
+        [
+          1,
+          1,
+          "1. ₁Un"
+        ],
+        [
+          2,
+          1,
+          "2. ₃He"
+        ],
+        [
+          3,
+          1,
+          "3. ₇Waves"
+        ],
+        [
+          3,
+          12,
+          "₈Floods"
+        ],
+        [
+          1,
+          23,
+          "₂He"
+        ],
+        [
+          2,
+          23,
+          "₄Joy"
+        ],
+        [
+          3,
+          23,
+          "₉For"
+        ]
+      ]
+    },
+    "99A": {
+      "title": "Jehovah Reigns in Majesty",
+      "tune": "ELLACOMBE",
+      "composer": "Gesangbuch der Herzogl, 1784",
+      "meter": "8 6. 8 6. 8 6. 8 6. (C. M. D.)",
+      "coverage": "complete",
+      "witnesses": [
+        "https://play.google.com/store/apps/details?id=org.prca.psalter"
+      ],
+      "digitalWitness": {
+        "edition": "PRCA Psalter Android 1.3.4",
+        "page": 372,
+        "sha256": "05967be1b92bac977e2e5d45a2de7f3e8c1aa2a30ae41f624acb8b9d1f826b0f"
+      },
+      "abcSha256": "b7a7cccccd2cd933b1379b38ff056b342b837ebd8a1859e461ebf44b0ec7764a",
+      "timedSha256": "131834d7fda3c13fce966e1882ef994f9f1d59a640d033f0b653df7fef080d01",
+      "events": 250,
+      "timedEvents": 250,
+      "reviewInputSha256": "9305108330059de6180c0a9cabcd2021e1e30faad8f454117bde8d03911a48fe",
+      "timedEvidence": "Exact independent SATB pitch/timing review and printed-mark check against the revised digital score",
+      "stanzaCount": 3,
+      "markerTokens": [
+        [
+          1,
+          1,
+          "1. ₁Je"
+        ],
+        [
+          2,
+          1,
+          "2. ₄The"
+        ],
+        [
+          3,
+          1,
+          "3. ₆When"
+        ],
+        [
+          3,
+          17,
+          "₇His"
+        ],
+        [
+          1,
+          33,
+          "₂Su"
+        ],
+        [
+          2,
+          33,
+          "₅O"
+        ],
+        [
+          3,
+          33,
+          "₈Though"
+        ],
+        [
+          1,
+          50,
+          "₃Ye"
+        ],
+        [
+          3,
+          50,
+          "₉Ex"
+        ]
+      ]
+    },
+    "99B": {
+      "title": "GOD Is King Forever",
+      "tune": "NICÆA",
+      "composer": "John B. Dykes, 1861",
+      "meter": "12 13. 12 10.",
+      "coverage": "partial (vv. 1–6, 8–9)",
+      "witnesses": [
+        "https://play.google.com/store/apps/details?id=org.prca.psalter"
+      ],
+      "digitalWitness": {
+        "edition": "PRCA Psalter Android 1.3.4",
+        "page": 373,
+        "sha256": "079d34f032952d5d3445a23c56ea4a8b9738f4eeab8227adb3681ca10ce7d646"
+      },
+      "abcSha256": "6a7364c4ccd488f5c8d1f7e1430206919ed39295c5247c091505b70a362d9206",
+      "timedSha256": "0d69042cb6b03b0d9b45882cfeac6aab2f7219710e14cf078b4b7fa885f2f3a5",
+      "events": 201,
+      "timedEvents": 201,
+      "reviewInputSha256": "bf43637b5486f5024a617fe8ddb29272bdf68fbba2f2d06a4a144e262713b399",
+      "timedEvidence": "Exact independent SATB pitch/timing review and printed-mark check against the revised digital score",
+      "stanzaCount": 3,
+      "markerTokens": [
+        [
+          1,
+          1,
+          "1. ₁GOD"
+        ],
+        [
+          2,
+          1,
+          "2. ₄Mer"
+        ],
+        [
+          3,
+          1,
+          "3. ₆Ho"
+        ],
+        [
+          3,
+          13,
+          "₈He"
+        ],
+        [
+          1,
+          26,
+          "₂He"
+        ],
+        [
+          2,
+          26,
+          "₅Wor"
+        ],
+        [
+          3,
+          26,
+          "₉In"
+        ],
+        [
+          1,
+          38,
+          "₃Praise"
+        ]
+      ]
+    },
+    "99C": {
+      "title": "Jehovah Reigns Supreme",
+      "tune": "ST. THOMAS",
+      "composer": "Aaron Williams, 1763",
+      "meter": "6 6. 8 6. (S. M.)",
+      "coverage": "partial (vv. 1–5)",
+      "witnesses": [
+        "https://play.google.com/store/apps/details?id=org.prca.psalter"
+      ],
+      "digitalWitness": {
+        "edition": "PRCA Psalter Android 1.3.4",
+        "page": 374,
+        "sha256": "0f5352516d12ab2f97c5fb7bcd30fb95b11c0e4eeb726b14ccda15c942dcc2cb"
+      },
+      "abcSha256": "b5c33d7e1dcfc6924a2255fceb21b0b3bdcc4fe49f2951ba91a68a49065cfc29",
+      "timedSha256": "b4e4eddbfa08147b0278a7a57795afc9fceaaa8ccfef9c132fd46678156e214e",
+      "events": 117,
+      "timedEvents": 117,
+      "reviewInputSha256": "999b522da9792700f8d4e7ee22cda809c5befe9accd648296629db4dc5d0b361",
+      "timedEvidence": "Exact independent SATB pitch/timing review and printed-mark check against the revised digital score",
+      "stanzaCount": 4,
+      "markerTokens": [
+        [
+          1,
+          1,
+          "1. ₁Je"
+        ],
+        [
+          2,
+          1,
+          "2. ₂The"
+        ],
+        [
+          3,
+          1,
+          "3. ₄The"
+        ],
+        [
+          4,
+          1,
+          "4. ₅Ex"
+        ],
+        [
+          2,
+          16,
+          "₃Ye"
+        ]
+      ]
+    },
+    "100A": {
+      "title": "All People That on Earth Do Dwell",
+      "tune": "OLD 100TH",
+      "composer": "Genevan Psalter, 1551",
+      "meter": "8 8. 8 8. (L. M.)",
+      "coverage": "complete",
+      "witnesses": [
+        "https://play.google.com/store/apps/details?id=org.prca.psalter"
+      ],
+      "digitalWitness": {
+        "edition": "PRCA Psalter Android 1.3.4",
+        "page": 375,
+        "sha256": "60f4d4254b43a4b7626598d74133d0c760810675274940b068dcddcbd5d26840"
+      },
+      "abcSha256": "bbc1b4c0f0c815aabcda58340d024d59443da7396c1217ab1b585287381427db",
+      "timedSha256": "9de3812580e1e963c139e89430cc6736fed24c31461a9be62084caa9d6d72f70",
+      "events": 132,
+      "timedEvents": 132,
+      "reviewInputSha256": "410d1437d9cc4e585a1ad23eb162e8677e94e3ea7f8b6edbc691815fae2a3ca1",
+      "timedEvidence": "Exact independent SATB pitch/timing review and printed-mark check against the revised digital score",
+      "stanzaCount": 4,
+      "markerTokens": [
+        [
+          1,
+          1,
+          "1. ₁All"
+        ],
+        [
+          2,
+          1,
+          "2. ₃Know"
+        ],
+        [
+          3,
+          1,
+          "3. ₄O"
+        ],
+        [
+          4,
+          1,
+          "4. ₅Be"
+        ],
+        [
+          1,
+          17,
+          "₂Him"
+        ]
+      ]
+    },
+    "100B": {
+      "title": "All People That Dwell on the Earth",
+      "tune": "BEN AVON",
+      "composer": "George C. Stebbins (1846–1945)",
+      "meter": "8 8. 8 8. dactylic",
+      "coverage": "complete",
+      "witnesses": [
+        "https://play.google.com/store/apps/details?id=org.prca.psalter"
+      ],
+      "digitalWitness": {
+        "edition": "PRCA Psalter Android 1.3.4",
+        "page": 376,
+        "sha256": "4694bc5af0f1ce1d4fea2291a57a34fc3f5d50080f1f7678716dc7ec5888f973"
+      },
+      "abcSha256": "daba29e120d72f64ce732247ad95c890d9348f862c4acd3528351906bbc3abfe",
+      "timedSha256": "2f745970348be38851b41442b063f36e7f3e8afb56692c7240a3f78dedf5cd88",
+      "events": 128,
+      "timedEvents": 128,
+      "reviewInputSha256": "e6a01ee05dcec8115977e65f0626c74e38d16d8da9985f940c38657c3428f5f4",
+      "timedEvidence": "Exact independent SATB pitch/timing review and printed-mark check against the revised digital score",
+      "stanzaCount": 4,
+      "markerTokens": [
+        [
+          1,
+          1,
+          "1. ₁All"
+        ],
+        [
+          2,
+          1,
+          "2. ₃Know"
+        ],
+        [
+          3,
+          1,
+          "3. ₄With"
+        ],
+        [
+          4,
+          1,
+          "4. ₅For"
+        ],
+        [
+          1,
+          17,
+          "₂Come,"
+        ]
+      ]
+    },
+    "100C": {
+      "title": "O Make a Joyful Noise, Ye Lands",
+      "tune": "ASPURG",
+      "composer": "Johann G. Frech (1790–1864)",
+      "meter": "8 6. 8 6. (C. M.)",
+      "coverage": "complete",
+      "witnesses": [
+        "https://play.google.com/store/apps/details?id=org.prca.psalter"
+      ],
+      "digitalWitness": {
+        "edition": "PRCA Psalter Android 1.3.4",
+        "page": 377,
+        "sha256": "065a0f378df0b02f352aa54599024e3972f1bd14ace243a71d21feb4f40073c6"
+      },
+      "abcSha256": "c90887b1f5dfccab5e646be0219aac77a53d9c2bd523455f4c556b83114c4a8a",
+      "timedSha256": "ca420ac0b9f3e656ece6845c20a0a485248e2b3ca73c2e09c70196c60c0fb70a",
+      "events": 122,
+      "timedEvents": 122,
+      "reviewInputSha256": "96d7ce4f2bf49bb11a935a6a4456d5dd4bee292f590b94acc0b26fa2d5abb60b",
+      "timedEvidence": "Exact independent SATB pitch/timing review and printed-mark check against the revised digital score",
+      "stanzaCount": 4,
+      "markerTokens": [
+        [
+          1,
+          1,
+          "1. ₁O"
+        ],
+        [
+          2,
+          1,
+          "2. ₃Know"
+        ],
+        [
+          3,
+          1,
+          "3. ₄With"
+        ],
+        [
+          4,
+          1,
+          "4. ₅For"
+        ],
+        [
+          1,
+          16,
+          "₂With"
+        ]
+      ]
+    },
+    "102A": {
+      "title": "LORD, Hear My Prayer, and Let My Cry",
+      "tune": "SWEET HOUR",
+      "composer": "William B. Bradbury, 1861",
+      "meter": "8 8. 8 8. 8 8. 8 8. (L. M. D.)",
+      "coverage": "complete",
+      "witnesses": [
+        "https://play.google.com/store/apps/details?id=org.prca.psalter"
+      ],
+      "digitalWitness": {
+        "edition": "PRCA Psalter Android 1.3.4",
+        "page": 380,
+        "sha256": "285118a2fe09a576811139837acef11d2980dc07de76feaafbfc6960d2283657",
+        "additionalPages": [
+          {
+            "page": 381,
+            "sha256": "403ac7f64868aa90dc8c484883ef18f85ef0ab7f1bb7b2fe8c310f4f40c1db96"
+          }
+        ]
+      },
+      "abcSha256": "013509258a08bec79b794f7443cd71051547fccc0572a1fae89255c4f3748b96",
+      "timedSha256": "b51b9706c5908f3bdc21a24677e742ed0bd501e8d13f18fd00b1e58b898042f2",
+      "events": 265,
+      "timedEvents": 265,
+      "reviewInputSha256": "9b08a5e64d978c3c69808581aa831bdf59c48993c9f78ced033ef22bc90a4789",
+      "timedEvidence": "Exact independent SATB pitch/timing review and printed-mark check against the revised digital score",
+      "stanzaCount": 8,
+      "markerTokens": [
+        [
+          1,
+          1,
+          "1. ₁LORD,"
+        ],
+        [
+          2,
+          1,
+          "2. ₄My"
+        ],
+        [
+          3,
+          1,
+          "3. ₈My"
+        ],
+        [
+          4,
+          1,
+          "4. ₁₃The"
+        ],
+        [
+          5,
+          1,
+          "5. ₁₅ᶠThy"
+        ],
+        [
+          6,
+          1,
+          "6. ₁₉The"
+        ],
+        [
+          7,
+          1,
+          "7. ₂₃Be"
+        ],
+        [
+          8,
+          1,
+          "8. ₂₆The"
+        ],
+        [
+          3,
+          9,
+          "₉My"
+        ],
+        [
+          1,
+          18,
+          "₂When"
+        ],
+        [
+          2,
+          18,
+          "₅In"
+        ],
+        [
+          3,
+          18,
+          "₁₀For"
+        ],
+        [
+          6,
+          18,
+          "₂₀To"
+        ],
+        [
+          7,
+          18,
+          "₂₄My"
+        ],
+        [
+          8,
+          18,
+          "₂₇But"
+        ],
+        [
+          3,
+          26,
+          "₁₁My"
+        ],
+        [
+          2,
+          35,
+          "₆I’m"
+        ],
+        [
+          3,
+          35,
+          "₁₂Thou,"
+        ],
+        [
+          4,
+          35,
+          "₁₄O"
+        ],
+        [
+          5,
+          35,
+          "₁₇The"
+        ],
+        [
+          6,
+          35,
+          "₂₁All"
+        ],
+        [
+          8,
+          35,
+          "₂₈Thy"
+        ],
+        [
+          1,
+          51,
+          "₃For"
+        ],
+        [
+          2,
+          51,
+          "₇I"
+        ],
+        [
+          5,
+          51,
+          "₁₈This"
+        ],
+        [
+          6,
+          51,
+          "₂₂When"
+        ],
+        [
+          7,
+          51,
+          "₂₅Thou"
+        ]
+      ]
+    },
+    "102B": {
+      "title": "Thou, O LORD, Art God Alone",
+      "tune": "BLUMENTHAL",
+      "composer": "Jacques Blumenthal, 1847; Adapt. Frederic W. Root, 1867",
+      "meter": "7 7. 7 7. 7 7. 7 7.",
+      "coverage": "partial (vv. 12–18, 20, 24–28)",
+      "witnesses": [
+        "https://play.google.com/store/apps/details?id=org.prca.psalter"
+      ],
+      "digitalWitness": {
+        "edition": "PRCA Psalter Android 1.3.4",
+        "page": 382,
+        "sha256": "60c62956dc0929e3ee0d805b7592fd336ee0290626b7cc53a65d449bb235ab24"
+      },
+      "abcSha256": "dc1d3c72873730bb64775c1916011bc03e31993dc7ea99cb85899cd31e5c6a87",
+      "timedSha256": "f6fa4dd64c57b745d6a815df1bee6901009d3a266e6d43425a861aee6a1c9121",
+      "events": 234,
+      "timedEvents": 234,
+      "reviewInputSha256": "332913d925566cd6bfbbb5a9ecfd8128831ef4273c36c91fdf4d08464793e3e8",
+      "timedEvidence": "Exact independent SATB pitch/timing review and printed-mark check against the revised digital score",
+      "stanzaCount": 4,
+      "markerTokens": [
+        [
+          1,
+          1,
+          "1. ₁₂Thou,"
+        ],
+        [
+          2,
+          1,
+          "2. ₁₄ffIf"
+        ],
+        [
+          3,
+          1,
+          "3. ₁₈This"
+        ],
+        [
+          3,
+          15,
+          "₂₀Thou"
+        ],
+        [
+          4,
+          22,
+          "₂₇But"
+        ],
+        [
+          1,
+          30,
+          "₁₃Thou,"
+        ],
+        [
+          3,
+          30,
+          "₂₄Thou"
+        ],
+        [
+          4,
+          30,
+          "₂₈Thou"
+        ],
+        [
+          3,
+          37,
+          "₂₅Heav’n"
+        ],
+        [
+          3,
+          46,
+          "₂₆Heav’n"
+        ]
+      ]
+    },
+    "102C": {
+      "title": "Thou, O LORD, Art God Alone",
+      "tune": "MERCY",
+      "composer": "Louis M. Gottschalk, 1854",
+      "meter": "7 7. 7 7.",
+      "coverage": "partial (vv. 12–17)",
+      "witnesses": [
+        "https://play.google.com/store/apps/details?id=org.prca.psalter"
+      ],
+      "digitalWitness": {
+        "edition": "PRCA Psalter Android 1.3.4",
+        "page": 383,
+        "sha256": "61de8c0ec4e756433b912cde22c0025bce7efaaec666143624d47b9212b90f29"
+      },
+      "abcSha256": "dffcecfdad9d73124ca634a8c6afe6cb9dc6cd13a057f815821b62dfd8732a48",
+      "timedSha256": "5fbf4d2dbb11ccd354bd6341adf15f842b08aafc26b21e7a129dc84cbd58114c",
+      "events": 131,
+      "timedEvents": 131,
+      "reviewInputSha256": "6139a3c8114ba31f9e1958d53f6ac4329623559cc76fe59d38b691473e7a5498",
+      "timedEvidence": "Exact independent SATB pitch/timing review and printed-mark check against the revised digital score",
+      "stanzaCount": 4,
+      "markerTokens": [
+        [
+          1,
+          1,
+          "1. ₁₂Thou,"
+        ],
+        [
+          2,
+          1,
+          "2. ₁₃Thou,"
+        ],
+        [
+          3,
+          1,
+          "3. ₁₄ᶠᶠIf"
+        ]
+      ]
+    },
+    "103C": {
+      "title": "O My Soul, Bless Thou Jehovah",
+      "tune": "AUTUMN",
+      "composer": "François-Hippolyte Barthélemon, 1797",
+      "meter": "8 7. 8 7. 8 7. 8 7.",
+      "coverage": "partial (vv. 1–13)",
+      "witnesses": [
+        "https://play.google.com/store/apps/details?id=org.prca.psalter"
+      ],
+      "digitalWitness": {
+        "edition": "PRCA Psalter Android 1.3.4",
+        "page": 388,
+        "sha256": "1a761a6ea670adc460d0e74ee19655d92592398b4134e5445a283aa3312eedae"
+      },
+      "abcSha256": "2c102df1405898f7c1d5826c5a9bc1c2f9a33e6fd91050662dbc10fc6fd702ae",
+      "timedSha256": "6af799f0060b7e70aa0d545a46f264882c415b31ca4ce41d7669297df75a40cc",
+      "events": 245,
+      "timedEvents": 245,
+      "reviewInputSha256": "6d665833d87e609d44e45d2b9563dcbae4eed00d4a17a154a3ad4c7992eeb2da",
+      "timedEvidence": "Exact independent SATB pitch/timing review and printed-mark check against the revised digital score",
+      "stanzaCount": 4,
+      "markerTokens": [
+        [
+          1,
+          1,
+          "1. ₁O"
+        ],
+        [
+          3,
+          1,
+          "3. ₈Yea,"
+        ],
+        [
+          4,
+          1,
+          "4. ₁₁As"
+        ],
+        [
+          1,
+          16,
+          "₂Bless"
+        ],
+        [
+          2,
+          16,
+          "₅So"
+        ],
+        [
+          4,
+          16,
+          "₁₂Far"
+        ],
+        [
+          1,
+          31,
+          "₃He"
+        ],
+        [
+          2,
+          31,
+          "₆Right"
+        ],
+        [
+          3,
+          31,
+          "₉He"
+        ],
+        [
+          4,
+          31,
+          "₁₃As"
+        ],
+        [
+          1,
+          48,
+          "₄He"
+        ],
+        [
+          2,
+          48,
+          "₇To"
+        ],
+        [
+          3,
+          48,
+          "₁₀Though"
+        ]
+      ]
     }
   },
-  "canonicalAbcSha256": "18eccb2c6f18ca62c27ef2553e649ac507e726b86b94073f0d8c1418c3cbd51f",
-  "generatedArtifactsSha256": "bfd1416cc3d9b288d68ae50d2dea5be7b2cdbdcd82d985620590bd3facf74caf"
+  "canonicalAbcSha256": "869048dcf5540ac3bff65e2babe7927e87e534e749834361c8ff6ee4f1cb2895",
+  "generatedArtifactsSha256": "22eaf6d87d6ce68aa655b1df528e0b628839bed0885a31baac92e32346649de1"
 }

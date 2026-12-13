@@ -1,0 +1,51 @@
+%abc-2.1
+X:382
+T:Thou, O LORD, Art God Alone
+T:BLUMENTHAL
+C:Jacques Blumenthal, 1847; Adapt. Frederic W. Root, 1867
+R:Psalm 102 (partial: vv. 12–18, 20, 24–28)
+N:7 7. 7 7. 7 7. 7 7.
+M:4/4
+L:1/4
+%%score (S A)(T B)
+V:S clef=treble name="Soprano"
+V:A clef=treble name="Alto"
+V:T clef=bass name="Tenor"
+V:B clef=bass name="Bass"
+K:Eb
+V:S
+G G G G | B A G2 | E E F F | A G F2 |
+w:1.~₁₂Thou, O LORD, art God a-lone; Ev-er-last-ing is Thy throne;
+w:2.~₁₄ffIf with love com-pas-sion-ate We, Thy ser-vants, mourn her state,
+w:3.~₁₈This all ag-es shall re-cord For the glo-ry of the LORD;
+w:4.~As one lays a gar-ment by, Thou wilt change the star-ry sky
+G G G G | B A G2 | E E G F3/4G/4 | F3/2 E/2 E2 |
+w:Through the ag-es men shall sing Praise to heav’n’s e- * ter-nal King.
+w:Wilt not Thou, O gra-cious Lord, Help in Zi-on’s * need af-ford?
+w:₂₀Thou dost hear the hum-ble pray’r, For the help-less * Thou dost care.
+w:Like a ves-ture worn and old, ₂₇But Thy years shall * ne’er be told.
+F F F F | A G F2 | F B3/4d/4 d c3/4d/4 | c3/2 B/2 B2 |
+w:₁₃Thou, en-throned a-bove the skies, Wilt for * Zi-on’s * help a-rise;
+w:LORD, Thy glo-ry shall ap-pear, Kings and * na-tions * then shall fear;
+w:₂₄Thou e-ter-nal art, and great, ₂₅Heav’n and * earth Thou * didst cre-ate,
+w:₂₈Thou wilt make Thy ser-vants’ race Ev-er * live be- * fore Thy face,
+G G G G | B A (G F) | E E G F3/4G/4 | F3/2 E/2 E2 |]
+w:Let Thy grace to her ap-pear, * For the prom-ised * time is near.
+w:And Thy name shall be a-dored * When Thy Zi-on * is re-stored.
+w:₂₆Heav’n and earth shall pass a-way, * Change-less Thou shalt * live for aye.
+w:And for-ev-er at Thy side * Chil-dren’s chil-dren * shall a-bide.
+V:A
+E E E E | E E E2 | E E E D | F E D2 |
+E E E E | E E E2 | E E E D | D3/2 E/2 E2 |
+D D E D | F E D2 | D D F E3/4F/4 | E3/2 D/2 D2 |
+E E F E | F F (E C) | B, B, E D | D3/2 E/2 E2 |]
+V:T
+B, B, B, B, | C C B,2 | G, G, B, B, | B, B, B,2 |
+B, B, C _D | C C B,2 | G, G, B, A, | A,3/2 G,/2 G,2 |
+B, B, C B, | B, B, B,2 | B, B, B, =A, | =A,3/2 B,/2 B,2 |
+B, B, =B, C | C C (B, A,) | G, G, B, A, | A,3/2 G,/2 G,2 |]
+V:B
+E, E, E, E, | E, E, E,2 | B,, B,, B,, B,, | D, E,/2G,/2 B,2 |
+E, E, E, E, | E, E, E,2 | B,, B,, B,, B,, | B,,3/2 E,/2 E,2 |
+B,, B,, =A,, B,, | D, E, B,,2 | F, F, F, F, | F,3/2 B,,/2 B,,2 |
+E, E, D, C, | F, F,, (G,, A,,) | B,, B,, B,, B,, | B,,3/2 E,/2 E,2 |]

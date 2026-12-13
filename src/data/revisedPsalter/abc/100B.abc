@@ -1,0 +1,33 @@
+%abc-2.1
+X:382
+T:All People That Dwell on the Earth
+C:George C. Stebbins (1846–1945)
+R:Psalm 100B; complete; BEN AVON; 8 8. 8 8. dactylic
+M:3/4
+L:1/4
+%%score (S A)(T B)
+V:S clef=treble name="Soprano"
+V:A clef=treble name="Alto"
+V:T clef=bass name="Tenor"
+V:B clef=bass name="Bass"
+K:Eb
+V:S
+B | B A G | F E D | E2 B | e d c | B G E | F2
+w:1.~₁All peo-ple that dwell on the earth, Your songs to Je-ho-vah now raise;
+w:2.~₃Know ye that Je-ho-vah is God, Our Sov-’reign and mak-er is He;
+w:3.~₄With thank-ful-ness en-ter His gates, His praise in His tem-ple pro-claim;
+w:4.~₅For gra-cious and good is the LORD, His mer-cy to us nev-er ends;
+G | A G A | c B A | G2 G | B A F | E D F | E2 |]
+w:₂Come, serve Him with glad-ness and joy, Ap-proach Him with an-thems of praise.
+w:His peo-ple, for-ev-er His own, The sheep of His pas-ture are we.
+w:Your voic-es in thanks-giv-ing raise, And bless ye His glo-ri-ous name.
+w:His faith-ful-ness, true to His word, Through ag-es un-end-ing ex-tends.
+V:A
+E | E E E | D B, B, | B,2 E | G F E | F E E | D2
+E | E _D C | C _D C | =B,2 _B, | C C C | B, B, B, | B,2 |]
+V:T
+G, | G, C B, | A, G, F, | G,2 G, | B, A, G, | B, B, B, | B,2
+B, | A, E, E, | E, E, F, | D,2 E, | E, F, A, | G, F, A, | G,2 |]
+V:B
+E, | E, E, E, | B,, B,, B,, | E,2 E, | E, B,, C, | D, E, G,, | B,,2
+E, | C, B,, A,, | A,, G,, F,, | G,,2 E,, | A,, A,, A,, | B,, B,, B,, | E,2 |]

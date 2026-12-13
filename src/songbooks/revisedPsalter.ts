@@ -55,10 +55,10 @@ export const revisedPsalter = validateSongbookPackage({
       if (!isReviewed94ACue(id, notation)) return undefined;
     }
     const originalTranscript = lyricTranscriptFromAbc(notation);
-    // Strip this exact printed verse/footnote anchor from plain reading only.
-    // Notation and portable ABC retain the 3f marker as printed.
-    const lyricTranscript = id === '94A' ? originalTranscript.map(line => line.kind === 'underlay'
-      ? { ...line, text: line.text.replace(/(^|[\s~])₃ᶠ(?=How\b)/g, '$1') } : line) : originalTranscript;
+    // Strip these exact printed verse/footnote anchors from plain reading only.
+    // Notation and portable ABC retain each marker as printed.
+    const lyricTranscript = (id === '94A' || id === '102A' || id === '102B') ? originalTranscript.map(line => line.kind === 'underlay'
+      ? { ...line, text: line.text.replace(/(^|[\s~])(?:₃ᶠ(?=How\b)|₁₅ᶠ(?=Thy\b)|₁₄ff(?=If\b))/g, '$1') } : line) : originalTranscript;
     return { ...song, abc: notation, lyrics: lyricTranscript.map(l=>l.text), lyricTranscript, sourceSha256: item.abcSha256, sourceTimingContext:null,
       provenance: { sourceId: id, collection:'Psalter 2025 (verified digital setting)', sourceUrls: item.witnesses,
         credits:[item.composer,item.tune], licenseUrls:[], rights:[

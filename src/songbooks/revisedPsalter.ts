@@ -1,4 +1,3 @@
-import { isReviewed94ACue } from '../domain/revised94ACue';
 import { legacyPsalterById, lyricTranscriptFromAbc } from '../data/legacyPsalterCatalog';
 import type { SongbookCatalogSong } from '../domain/songbook';
 import { validateSongbookPackage } from '../domain/songbookPackage';
@@ -50,7 +49,11 @@ export const revisedPsalter = validateSongbookPackage({
     const song = songs.find(entry => entry.id === id);
     if (!item || !song || revisedRightsNotice(id)) return undefined;
     const notation = await sources['../data/revisedPsalter/abc/'+id+'.abc']?.();
-    if (!notation || id === '94A' && !isReviewed94ACue(id, notation)) return undefined;
+    if (!notation) return undefined;
+    if (id === '94A') {
+      const { isReviewed94ACue } = await import('../domain/revised94ACue');
+      if (!isReviewed94ACue(id, notation)) return undefined;
+    }
     const originalTranscript = lyricTranscriptFromAbc(notation);
     // Strip this exact printed verse/footnote anchor from plain reading only.
     // Notation and portable ABC retain the 3f marker as printed.

@@ -733,7 +733,6 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
       </div>
       <ViewerDrawer playbackTargetRef={setDrawerPlaybackTarget} open={drawerOpen} section={drawerSection} onSection={setDrawerSection} onClose={() => closeDrawer()} opener={drawerOpener} restorePosition={restoreDrawerPosition}>
         <section data-drawer-section="song" hidden={drawerSection !== 'song'}>
-          <h2 data-drawer-heading tabIndex={-1}>This song</h2>
           <p className="drawer-song-title">{hasNumberLabel ? `${numberLabel} · ` : ''}{scoreTitle}</p>
           {theme === 'hymnal' && !heldNotice && <TuneCredits tune={tune} composer={composer} catalog={selectedSong.catalogId} />}
           <div className="song-actions-target" ref={setActionsTarget}>{!loadedSong && <p role="status">{heldNotice ?? 'Song actions are available when the score loads.'}</p>}</div>
@@ -746,7 +745,6 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
           {collectionNotice && <p className="notice collection-notice" role="status">{collectionNotice}{collections.storageNotice ? ` ${collections.storageNotice}` : ''}</p>}
         </section>
         <section data-drawer-section="library" hidden={drawerSection !== 'library'}>
-          <h2 data-drawer-heading tabIndex={-1}>Books &amp; my library</h2>
           {drawerOpen && drawerSection === 'library' && <Suspense fallback={<p className="notice" role="status">Loading songbooks.</p>}>
             <BookShelf books={installedSongbooks} currentId={songbook.id} onSelect={chooseSongbook} error={bookError} />
           </Suspense>}
@@ -761,7 +759,6 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
           </details>
         </section>
         <section data-drawer-section="settings" hidden={drawerSection !== 'settings'}>
-          <h2 data-drawer-heading tabIndex={-1}>Settings</h2>
           <div ref={setSettingsTarget}>{!loadedSong && <p role="status">Settings are available when the score loads.</p>}</div>
           <div>
             <h3>Score settings</h3>

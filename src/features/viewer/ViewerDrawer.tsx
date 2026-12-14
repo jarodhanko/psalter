@@ -36,7 +36,7 @@ export function ViewerDrawer({ open, section, onSection, onClose, opener, restor
         }
         return true;
       });
-    const focusInside = () => panel.current?.querySelector<HTMLElement>('[data-drawer-section]:not([hidden]) [data-drawer-heading]')?.focus({ preventScroll: true });
+    const focusInside = () => panel.current?.querySelector<HTMLElement>('[data-drawer-heading]')?.focus({ preventScroll: true });
     focusInside();
     const keyboard = (event: KeyboardEvent) => {
       if (event.key === 'Escape' && !event.defaultPrevented) { event.preventDefault(); close.current(); }
@@ -64,17 +64,21 @@ export function ViewerDrawer({ open, section, onSection, onClose, opener, restor
   }, [open, opener, restorePosition]);
   useLayoutEffect(() => {
     if (open) {
-      panel.current?.querySelector<HTMLElement>(`[data-drawer-section="${section}"] h2`)?.focus({ preventScroll: true });
+      panel.current?.querySelector<HTMLElement>('[data-drawer-heading]')?.focus({ preventScroll: true });
       const content = panel.current?.querySelector('.viewer-drawer-content');
       if (content) content.scrollTop = 0;
     }
   }, [open, section]);
   return <div className="viewer-drawer-backdrop" hidden={!open} onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
     <div ref={panel} className="viewer-drawer" role="dialog" aria-modal="true" aria-label="Song, library, and score settings">
-      <div className="viewer-drawer-header"><strong>Menu</strong><div className="drawer-playback" ref={playbackTargetRef} /><button type="button" aria-label="Close menu" onClick={onClose}>×</button></div>
       <nav className="viewer-drawer-tabs" aria-label="Menu sections">
         {(['song', 'library', 'settings'] as const).map(value => <button type="button" key={value} aria-current={value === section ? 'page' : undefined} onClick={() => onSection(value)}>{value === 'song' ? 'This song' : value === 'library' ? 'Library' : 'Settings'}</button>)}
       </nav>
+      <div className="viewer-drawer-header">
+        <h2 data-drawer-heading tabIndex={-1}>{section === 'song' ? 'This song' : section === 'library' ? 'Books & my library' : 'Settings'}</h2>
+        <div className="drawer-playback" ref={playbackTargetRef} />
+        <button className="viewer-drawer-close" type="button" aria-label="Close menu" onClick={onClose}>×</button>
+      </div>
       <div className="viewer-drawer-content">{children}</div>
     </div>
   </div>;

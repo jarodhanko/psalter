@@ -428,7 +428,10 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
     try { window.localStorage.setItem(instrumentPreferenceKey, instrument); } catch { /* Storage is optional. */ }
   }, [instrument, presentationOnly]);
 
+  const cancelRepeat = useRef<(() => void) | undefined>(undefined);
   const stop = useCallback(() => {
+    cancelRepeat.current?.();
+    cancelRepeat.current = undefined;
     trackingRef.current.clearActive();
     playRequestRef.current += 1;
     optionalInstrument.cancel();
@@ -440,6 +443,7 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
   stopRef.current = stop;
 
   useEffect(() => () => {
+    cancelRepeat.current?.();
     playRequestRef.current += 1;
     synthRef.current?.stop();
     void audioContextRef.current?.close();
@@ -468,6 +472,7 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
       const onEnded = () => {
         if (playRequestRef.current !== requestId) return;
         synthRef.current = null;
+        cancelRepeat.current = undefined;
         trackingRef.current.clearActive();
         setPlayback('finished');
       };
@@ -476,7 +481,7 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
       if (audioContext) await audioContext.resume();
       else await midiOutput!.open();
       if (playRequestRef.current !== requestId) return;
-      const { prepareAudioPlayback, installOptionalSamples, selectSoundFontCache } = await import('./audioPlayback');
+      const { prepareAudioPlayback, initBuiltInBuffer, repeatBuiltInPlayback } = await import('./audioPlayback');
       if (playRequestRef.current !== requestId) return;
       const audio = prepareAudioPlayback(song.abc, song.voices.map((voice) => voice.id), visibleVoices, song.id, transpose, song.sourceSha256, sopranoEmphasis ? sopranoVoiceId : undefined);
       let piano = instrument;
@@ -514,14 +519,22 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
         if (playRequestRef.current !== requestId) return;
         synth = new abcjs.synth.CreateSynth();
         synthRef.current = synth;
-        const soundFontUrl = `${import.meta.env.BASE_URL}soundfonts/${config.bank}/`;
-        if (optionalBank) installOptionalSamples(soundFontUrl, config.sample, optionalBank.samples, audioContext!);
-        else selectSoundFontCache(soundFontUrl);
-        await synth.init({
-          audioContext: audioContext!, visualObj: audio.tune, millisecondsPerMeasure: measure,
-          options: { ...options, onEnded, soundFontUrl, soundFontVolumeMultiplier: config.volume,
-            sequenceCallback: audio.withPedal(piano, measure, tempo) },
+        const repeat = repeatBuiltInPlayback(midi.count, () => playRequestRef.current === requestId, onEnded, () => {
+          trackingRef.current.clearActive();
+        }, () => {
+          // start() uses the first-pass seek only once; reuse the primed buffer.
+          try {
+            synth.start();
+            if (schedule) trackingRef.current.start(schedule, context, synth);
+          } catch (error) {
+            stop();
+            setAudioError(error instanceof Error ? error.message : 'Could not repeat this score.');
+            setPlayback('error');
+          }
         });
+        cancelRepeat.current = repeat.cancel;
+        await initBuiltInBuffer(synth, audioContext!, audio.tune, measure, config, optionalBank?.samples,
+          { ...options, onEnded: repeat.ended, sequenceCallback: audio.withPedal(piano, measure, tempo) });
         if (playRequestRef.current !== requestId) return synth.stop();
         await synth.prime();
         if (playRequestRef.current !== requestId) return synth.stop();

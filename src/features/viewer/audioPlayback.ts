@@ -15,7 +15,8 @@ import { prepareMightyFortressAudioSource } from './mightyFortressAudioSource';
 /** Source-bound exceptions distinguish vocal heads from accompaniment;
  * other synthesized overlays retain their original V: ownership. */
 import { TURN_YOUR_EYES_AUDIO_SOURCE } from './audioPlaybackIdentity';
-export { installOptionalSamples, selectSoundFontCache } from './audioSampleCache';
+import { installOptionalSamples, selectSoundFontCache } from './audioSampleCache';
+export { installOptionalSamples, selectSoundFontCache };
 export { TURN_YOUR_EYES_AUDIO_SOURCE } from './audioPlaybackIdentity';
 const matchesTurnYourEyesAudioSource = (abc: string) => {
   if (abc.length !== 5256) return false;
@@ -133,4 +134,37 @@ export function prepareAudioPlayback(abc: string, voiceIds: readonly string[], v
     };
   };
   return { tune, voicesOff, sequenceCallback, withPedal, trackingSequence: () => trackingSequence };
+}
+
+
+// A primed built-in buffer can restart without redownloading or re-rendering audio.
+// Aborted play requests must never start another verse, even after an ended event.
+export function repeatBuiltInPlayback(count: number, isCurrent: () => boolean, done: () => void, pause: () => void, restart: () => void) {
+  let timer: number | undefined;
+  return {
+    ended() {
+      if (!isCurrent() || timer !== undefined || count <= 0) return;
+      if (--count === 0) return done();
+      pause();
+      timer = window.setTimeout(() => {
+        timer = undefined;
+        if (isCurrent()) restart();
+      }, 500);
+    },
+    cancel() {
+      count = 0;
+      window.clearTimeout(timer);
+      timer = undefined;
+    },
+  };
+}
+
+export function initBuiltInBuffer(synth: abcjs.MidiBuffer, context: AudioContext, tune: abcjs.TuneObject,
+  measure: number | undefined, config: { bank: string; sample: string; volume: number },
+  samples: ReadonlyMap<string, ArrayBuffer> | undefined, options: NonNullable<NonNullable<Parameters<abcjs.MidiBuffer['init']>[0]>['options']>) {
+  const soundFontUrl = `${import.meta.env.BASE_URL}soundfonts/${config.bank}/`;
+  if (samples) installOptionalSamples(soundFontUrl, config.sample, samples, context);
+  else selectSoundFontCache(soundFontUrl);
+  return synth.init({ audioContext: context, visualObj: tune, millisecondsPerMeasure: measure,
+    options: { ...options, soundFontUrl, soundFontVolumeMultiplier: config.volume } });
 }

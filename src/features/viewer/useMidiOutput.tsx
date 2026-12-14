@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 
 // Preserve choices across songs, but never across app launches or share links.
-let session: { access: MIDIAccess; output?: MIDIOutput; count?: number } | undefined;
+let session: { access: MIDIAccess; output?: MIDIOutput } | undefined;
+let sessionCount = 1;
 const connected = (access: MIDIAccess) => [...access.outputs.values()].filter(o => o.state === 'connected');
 
 export function useMidiOutput(stop: () => void, presentationOnly: boolean) {
   const [access, setAccess] = useState(presentationOnly ? undefined : session?.access);
   const [outputs, setOutputs] = useState(() => access ? connected(access) : []);
   const [output, setOutput] = useState(() => outputs.find(o => o === session?.output));
-  const [count, setCount] = useState(session?.count ?? 1);
+  const [count, setCount] = useState(presentationOnly ? 1 : sessionCount);
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState('');
   const request = useRef(0);
@@ -24,7 +25,7 @@ export function useMidiOutput(stop: () => void, presentationOnly: boolean) {
   function chooseCount(value: number) {
     if (!Number.isInteger(value) || value < 1 || value > 10) return;
     setCount(value);
-    if (session) session.count = value;
+    sessionCount = value;
   }
 
   async function connect() {
@@ -36,7 +37,7 @@ export function useMidiOutput(stop: () => void, presentationOnly: boolean) {
       const granted = await navigator.requestMIDIAccess({ sysex: false });
       if (request.current !== id) return;
       const ports = connected(granted);
-      session = { access: granted, count };
+      session = { access: granted };
       setAccess(granted);
       setOutputs(ports);
       select(ports.length === 1 ? ports[0] : undefined);

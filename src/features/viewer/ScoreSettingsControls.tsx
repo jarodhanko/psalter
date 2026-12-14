@@ -126,6 +126,13 @@ export function ScoreSettingsControls({
           </select>
         </>}
         {!midi.output && isPianoInstrument(instrument) && <PianoSustainControl key={instrument} instrument={instrument} />}
+        <div className="midi-field">
+          <label htmlFor={settingsId + '-play-count'}>Playback count</label>
+          <select id={settingsId + '-play-count'} value={midi.count} aria-describedby={settingsId + '-play-count-help'} onChange={e => midi.chooseCount(Number(e.target.value))}>
+            {Array.from({ length: 10 }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}
+          </select>
+          <small id={settingsId + '-play-count-help'}>Total plays on the next Play. Repeats start from the beginning.</small>
+        </div>
         <MidiControls {...midi} stop={stop} />
         {!midi.output && isOptionalInstrument(instrument) && <div className="instrument-download">
           <p>{optionalInstrument.message}</p>
@@ -167,7 +174,7 @@ export function ScoreSettingsControls({
   </>;
 }
 
-function MidiControls({ output, access, outputs, pending, message, select, connect, count, chooseCount, stop }: ReturnType<typeof useMidiOutput> & { stop: () => void }) {
+function MidiControls({ output, access, outputs, pending, message, select, connect, stop }: ReturnType<typeof useMidiOutput> & { stop: () => void }) {
   const available = window.isSecureContext && !!navigator.requestMIDIAccess;
   return <section className="midi-settings" aria-labelledby="midi-settings-title">
     <h3 id="midi-settings-title">MIDI keyboard</h3>
@@ -182,7 +189,7 @@ function MidiControls({ output, access, outputs, pending, message, select, conne
             {outputs.map((o, i) => <option key={o.id} value={o.id}>{o.name || `MIDI output ${i+1}`}</option>)}
           </select>
         </div>
-        {output && <MidiKeyboardControls key={output.id} access={access} output={output} count={count} chooseCount={chooseCount} stop={stop} />}
+        {output && <MidiKeyboardControls key={output.id} access={access} output={output} stop={stop} />}
         {!output && !message && <small role="status">{outputs.length ? 'Choose your keyboard above.' : 'Connect your keyboard by USB.'}</small>}
       </>}
     {message && <small role="status">{message}</small>}
@@ -203,8 +210,8 @@ function PianoSustainControl({ instrument }: { instrument: Parameters<typeof pia
   </>;
 }
 
-function MidiKeyboardControls({ access, output, count, chooseCount, stop }: {
-  access: MIDIAccess; output: MIDIOutput; count: number; chooseCount: (value: number) => void; stop: () => void;
+function MidiKeyboardControls({ access, output, stop }: {
+  access: MIDIAccess; output: MIDIOutput; stop: () => void;
 }) {
   const [, refresh] = useState(0);
   const model = midiProfile(output), tone = midiTone(output);
@@ -270,14 +277,7 @@ function MidiKeyboardControls({ access, output, count, chooseCount, stop }: {
     </details>}
     <div className="midi-play-options">
       <MidiSustainControl key={model + ':' + tone + ':' + !!resolved?.piano} output={output} isPiano={!!resolved?.piano} />
-      <div className="midi-field">
-        <label htmlFor="midi-count">Playback count</label>
-        <select id="midi-count" value={count} aria-describedby="midi-play-help" onChange={e => chooseCount(Number(e.target.value))}>
-          {Array.from({length: 10}, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}
-        </select>
-      </div>
     </div>
-    <small id="midi-play-help">Total plays. Repeats start from the beginning.</small>
   </>;
 }
 

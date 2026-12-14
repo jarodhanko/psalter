@@ -144,7 +144,7 @@ export function PreviewEngraving({canonical, sources, groupSize, steps, mask, le
   }, [registerVisible]);
   useLayoutEffect(() => scheduleRef.current(), [scale]);
 
-  return <><style ref={faceRef}/>{ready && <p className="preview-renderer-note" role="status">Experimental abc2svg engraving. Select a note to choose the next Play start.</p>}
+  return <><style ref={faceRef}/>
     <div className="preview-score-stage">
       {!ready && <ScorePending quiet overlay />}
       <div ref={hostRef} className="score-canvas" data-pinch-candidate="abc2svg" role="group" aria-label={label} aria-busy={!ready}/>

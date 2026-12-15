@@ -105,7 +105,7 @@ function transitions(tracks: abcjs.NoteMapTrack[], secondsPerWhole: number, offs
  * performance timeline for both note messages and the highlighting loop. */
 export function prepareMidiPlayback(output: MIDIOutput, audio: ReturnType<typeof prepareAudioPlayback>,
   options: abcjs.SynthOptions, measureOverride: number | undefined, onEnded: () => void, onFailure: () => void,
-  repeat: { count: number; limitMs?: number; gapSeconds?: number; onRepeat: () => void },
+  repeat: { count: number; limitMs?: number; gapSeconds?: number; noteVelocityScale?: number; onRepeat: () => void },
   arrange?: (tracks: abcjs.NoteMapTrack[], millisecondsPerMeasure: number) => void) {
   const sequence = audio.tune.setUpAudio(options);
   const meter = audio.tune.getMeterFraction();
@@ -194,7 +194,9 @@ export function prepareMidiPlayback(output: MIDIOutput, audio: ReturnType<typeof
             }
             awaitingRepeat = false;
           }
-          output.send([(velocity ? 0x90 : noteOff) | channel, pitch, velocity], (origin + at) * 1000);
+          // Adjust the keystroke, not channel volume, sustain, or note-off.
+          const strike = velocity ? Math.max(1, Math.round(velocity * (repeat.noteVelocityScale ?? 1))) : 0;
+          output.send([(velocity ? 0x90 : noteOff) | channel, pitch, strike], (origin + at) * 1000);
           if (velocity) active.add(pitch);
           else active.delete(pitch);
         }

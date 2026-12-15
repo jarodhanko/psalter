@@ -45,7 +45,7 @@ export function createMidiShuffleOutput(interrupt: (message: string) => void, te
       let actual = 'As written';
       await new Promise<void>((resolve, reject) => {
         const player = prepareMidiPlayback(port!, audio, { qpm: tempo, chordsOff: song.id.startsWith('hymn-'), voicesOff: audio.voicesOff },
-          measure, finish, disconnect, { count, limitMs, gapSeconds: 0, onRepeat() {} },
+          measure, finish, disconnect, { count, limitMs, gapSeconds: 0, noteVelocityScale: 0.65, onRepeat() {} },
           arranger && style !== 'written' ? (tracks, measureMs) => {
             actual = arranger.arrangeShuffleNotes(tracks, audio.tune, measureMs, style, tempo);
           } : undefined);

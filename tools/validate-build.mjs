@@ -176,7 +176,8 @@ const limits = {
   // +7,751 / +2,240 over the prior build. Next100 gzip ceiling retains +13 marker variance;
   // exact source/native guards, raw ceiling, measurement and all other limits stay unchanged.
   // Reserve 256 gzip bytes for the Print entry hook; its engraver stays lazy.
-  viewerGzip: 367_556,
+  // v0.4.38 public viewer: 367,786 gzip with #211 tracking and deferred Concert playback.
+  viewerGzip: 367_800,
   // Sixteen photo-reviewed addenda add searchable stanza text; retain the
   // tighter 175 KB transferred-size ceiling while allowing that raw growth.
   searchRaw: 825_000,

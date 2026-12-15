@@ -577,52 +577,59 @@
 
 .revised-coverage { grid-column: 1 / -1; font-size: .85rem; margin: .1rem 0 .4rem; }
 
-/* Keep the settings controls out of the score's light paper palette at night. */
+/* Keep the drawer out of the score's light paper palette at night. */
 @media screen and (prefers-color-scheme: dark) {
-  [data-interface-theme="hymnal"] .viewer-drawer:has(> .viewer-drawer-content > [data-drawer-section="settings"]:not([hidden])) {
-    --paper: #302825;
-    --ink: #f8edda;
+  [data-interface-theme="hymnal"] .viewer-drawer {
+    --paper: var(--cover);
+    --ink: var(--sheet-ink);
     --muted: #d3c6b8;
-    --line: #796857;
-    --forest: #f5dfbc;
-    --forest-light: #f5dfbc;
-    --settings-control: #3b322d;
-    --settings-pressed: #503b36;
-    --settings-edge: #a9947f;
+    --line: var(--rule);
+    --forest: var(--accent-ink);
+    --forest-light: var(--accent-ink);
+    --drawer-bg: #3b322d;
+    --drawer-active: #503b36;
+    --drawer-edge: #a9947f;
     color: var(--ink);
     color-scheme: dark;
-  }
 
-  [data-interface-theme="hymnal"] .viewer-drawer:has([data-drawer-section="settings"]:not([hidden]))
-    .viewer-drawer-tabs button[aria-current],
-  [data-interface-theme="hymnal"] .viewer-drawer [data-drawer-section="settings"]
-    :is(.stepper button, .voice-only-button):not(:disabled) {
-    color: var(--ink);
-    background: var(--settings-pressed);
-  }
+    & .viewer-drawer-tabs button[aria-current],
+    & :is(.collections-panel,.song-actions-list,.add-to-list-panel) button:hover:not(:disabled),
+    & :is(.stepper button, .voice-only-button):not(:disabled) {
+      color: var(--ink);
+      background: var(--drawer-active);
+    }
 
-  [data-interface-theme="hymnal"] .viewer-drawer [data-drawer-section="settings"]
-    :is(select, .book-picker select:disabled, .stepper) {
-    color: var(--ink);
-    background: var(--settings-control);
-    border-color: var(--settings-edge);
-  }
+    & :is(.book-picker select:disabled, .stepper),
+    & :is(select,input:not([type="checkbox"],[type="range"]),.add-to-list-panel,.song-actions-list button,.collections-panel button:not(.collections-song)) {
+      color: var(--ink);
+      background: var(--drawer-bg);
+      border-color: var(--drawer-edge);
+    }
 
-  [data-interface-theme="hymnal"] .viewer-drawer [data-drawer-section="settings"] :is(select, button):disabled {
-    color: var(--muted);
-    opacity: 1;
-  }
+    & :is(select, button):disabled {
+      color: var(--muted);
+      opacity: 1;
+    }
 
-  [data-interface-theme="hymnal"] .viewer-drawer [data-drawer-section="settings"] .stepper button:disabled {
-    background: var(--paper);
-  }
+    & .stepper button:disabled {
+      background: var(--paper);
+    }
 
-  [data-interface-theme="hymnal"] .viewer-drawer [data-drawer-section="settings"] input {
-    accent-color: var(--gilt);
-  }
+    & input {
+      accent-color: var(--gilt);
+    }
 
-  [data-interface-theme="hymnal"] .viewer-drawer:has([data-drawer-section="settings"]:not([hidden])) :focus-visible {
-    outline-color: var(--gilt);
-    box-shadow: none;
+    & :is(.collections-hint,.collections-panel small) { color: var(--muted); }
+    & .library-help a { color: var(--forest); }
+    & :is(.collections-storage-notice, .collections-delete-confirmation, .notice.error) {
+      color: var(--ink);
+      background: var(--drawer-active);
+      border-color: var(--drawer-edge);
+    }
+
+    & :focus-visible {
+      outline-color: var(--gilt);
+      box-shadow: none;
+    }
   }
 }

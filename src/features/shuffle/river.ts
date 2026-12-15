@@ -148,11 +148,16 @@ export function arrangeChordal(tracks: abcjs.NoteMapTrack[], beat: number, bar: 
   return true
 }
 
+export function arrangeShuffleNotes(tracks: abcjs.NoteMapTrack[], tune: abcjs.TuneObject,
+  measureMs: number, requested: Exclude<ShuffleStyle, 'written'>, tempo: number) {
+  const beat = tune.getBeatLength(), bar = tune.getBarLength();
+  return requested === 'river' && arrangeShuffle(tracks, beat, bar, measureMs) ? 'River'
+    : arrangeChordal(tracks, beat, bar, measureMs, tune, tempo) ? 'Chordal' : 'As written';
+}
+
 export function arrangeShufflePiano(tracks: abcjs.NoteMapTrack[], tune: abcjs.TuneObject,
   measureMs: number, requested: Exclude<ShuffleStyle, 'written'> = 'river', tempo = 100) {
-  const beat = tune.getBeatLength(), bar = tune.getBarLength();
-  const style = requested === 'river' && arrangeShuffle(tracks, beat, bar, measureMs) ? 'River'
-    : arrangeChordal(tracks, beat, bar, measureMs, tune, tempo) ? 'Chordal' : 'As written';
+  const style = arrangeShuffleNotes(tracks, tune, measureMs, requested, tempo);
   sustainPiano(tracks, tune, 3, measureMs);
   return style;
 }

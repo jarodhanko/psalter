@@ -2,7 +2,11 @@ import type { ShuffleOutput } from './queue';
 import { playbackMeasureOverride, sourceTempoPolicy } from '../viewer/sourceTempoPolicy';
 import { selectedMidiOutput } from '../viewer/midiSelection';
 
-export function createMidiShuffleOutput(interrupt: (message: string) => void, tempo: number): ShuffleOutput {
+import type { ShuffleStyle } from './river';
+import { keepShuffleAsWritten, shuffleStyleNotice } from './stylePolicy';
+
+export function createMidiShuffleOutput(interrupt: (message: string) => void, tempo: number,
+  style: ShuffleStyle = 'written', notice: (message: string) => void = () => {}): ShuffleOutput {
   let port: MIDIOutput | undefined;
   let closed = false;
   const disconnect = () => interrupt('Shuffle stopped. Reconnect your keyboard in Score settings.');
@@ -28,21 +32,32 @@ export function createMidiShuffleOutput(interrupt: (message: string) => void, te
       const [{ prepareMidiPlayback }, { loadScoreAudio }] = await Promise.all([
         import('../viewer/midiPlayback'), import('../viewer/ScoreViewer'),
       ]);
-      const { prepareAudioPlayback } = await loadScoreAudio();
+      const [{ prepareAudioPlayback }, arranger] = await Promise.all([
+        loadScoreAudio(),
+        style !== 'written' && !keepShuffleAsWritten(song.id) ? import('./river') : undefined,
+      ]);
       if (signal.aborted) return;
       if (port.state !== 'connected') { disconnect(); return; }
       const ids = song.voices.map(voice => voice.id);
       const audio = prepareAudioPlayback(song.abc, ids, ids.map((_, i) => i), song.id, 0,
         song.sourceSha256);
       const measure = playbackMeasureOverride(audio.tune, tempo, sourceTempoPolicy(song));
+      let actual = 'As written';
       await new Promise<void>((resolve, reject) => {
         const player = prepareMidiPlayback(port!, audio, { qpm: tempo, chordsOff: song.id.startsWith('hymn-'), voicesOff: audio.voicesOff },
-          measure, finish, disconnect, { count, limitMs, gapSeconds: 0, onRepeat() {} });
+          measure, finish, disconnect, { count, limitMs, gapSeconds: 0, onRepeat() {} },
+          arranger && style !== 'written' ? (tracks, measureMs) => {
+            actual = arranger.arrangeShuffleNotes(tracks, audio.tune, measureMs, style, tempo);
+          } : undefined);
         function finish() { signal.removeEventListener('abort', cancel); resolve(); }
         function cancel() { player.stop(); finish(); }
         signal.addEventListener('abort', cancel, { once: true });
         if (signal.aborted) { cancel(); return; }
-        try { player.start(); started(); }
+        try {
+          player.start();
+          if (style !== 'written') notice(shuffleStyleNotice(actual, style));
+          started();
+        }
         catch (error) {
           player.stop();
           signal.removeEventListener('abort', cancel);

@@ -105,7 +105,8 @@ function transitions(tracks: abcjs.NoteMapTrack[], secondsPerWhole: number, offs
  * performance timeline for both note messages and the highlighting loop. */
 export function prepareMidiPlayback(output: MIDIOutput, audio: ReturnType<typeof prepareAudioPlayback>,
   options: abcjs.SynthOptions, measureOverride: number | undefined, onEnded: () => void, onFailure: () => void,
-  repeat: { count: number; limitMs?: number; gapSeconds?: number; onRepeat: () => void }) {
+  repeat: { count: number; limitMs?: number; gapSeconds?: number; onRepeat: () => void },
+  arrange?: (tracks: abcjs.NoteMapTrack[], millisecondsPerMeasure: number) => void) {
   const sequence = audio.tune.setUpAudio(options);
   const meter = audio.tune.getMeterFraction();
   const meterSize = meter.den ? meter.num / meter.den : 1;
@@ -113,6 +114,8 @@ export function prepareMidiPlayback(output: MIDIOutput, audio: ReturnType<typeof
   const secondsPerWhole = millisecondsPerMeasure / 1000 / meterSize;
   if (!Number.isFinite(secondsPerWhole) || secondsPerWhole <= 0) throw new Error('Invalid MIDI tempo.');
   const { tracks, detached } = applyMidiArticulation(audio.tune, audio.sequenceCallback(createNoteMap(sequence)), sequence);
+  // Arrange listening-only Shuffle before MIDI transitions and hardware sustain.
+  arrange?.(tracks, millisecondsPerMeasure);
   let sustain = 0, channel = 0, noteOff = 0x80;
   const pedal = (value: number, at?: number) => output.send([0xb0 | channel, 64, value], at);
   const releasePedal = () => { if (sustain) { try { pedal(0); } catch { /* The port can already be physically unplugged. */ } } };

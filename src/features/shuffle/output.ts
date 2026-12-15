@@ -5,6 +5,8 @@ import type { OptionalBank } from '../viewer/optionalInstrumentBank';
 import { instruments } from '../viewer/instruments';
 import type { ShuffleStyle } from './river';
 
+import { keepShuffleAsWritten, shuffleStyleNotice } from './stylePolicy';
+
 type ShuffleMediaControls = { skip: () => void; stop: (reason?: string) => void };
 export function createShuffleOutput(tempo: number, notice: (message: string) => void = () => {},
   style: ShuffleStyle = 'written', controls?: ShuffleMediaControls): ShuffleOutput {
@@ -67,9 +69,7 @@ export function createShuffleOutput(tempo: number, notice: (message: string) => 
       if (!timeline.tracks.some(track => track.some(event => event.cmd === 'note' && event.volume > 0))) throw Error('No audible notes');
       const warm = await prepareBank(signal);
       if (signal.aborted) return;
-      // These shared hymn editions should retain the written accompaniment.
-      const keepWritten = song.id === 'hymn-oh_praise-god-from-whom-all-blessings-flow-old-100th'
-        || song.id === 'hymn-oh_our-god-our-help-in-ages-past-st-anne';
+      const keepWritten = keepShuffleAsWritten(song.id);
       const arrange = style !== 'written' && warm && !keepWritten ? (await import('./river')).arrangeShufflePiano : undefined;
       if (signal.aborted) return;
       const instrument = warm ? 'warmGrand' : 'piano';
@@ -150,10 +150,7 @@ export function createShuffleOutput(tempo: number, notice: (message: string) => 
           throw error;
         }
         if (signal.aborted) return;
-        if (arrangement) {
-          const selected = style === 'river' ? 'River' : 'Chordal';
-          notice(arrangement === selected ? selected : `${arrangement} (instead of ${selected})`);
-        }
+        if (arrangement && style !== 'written') notice(shuffleStyleNotice(arrangement, style));
         started();
         await ended;
         if (mediaError && !signal.aborted) throw Error('Background media could not play this score.');

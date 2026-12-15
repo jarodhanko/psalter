@@ -77,7 +77,9 @@ export function createShuffleOutput(tempo: number, notice: (message: string) => 
       if (!timeline.tracks.some(track => track.some(event => event.cmd === 'note' && event.volume > 0))) throw Error('No audible notes');
       const warm = await prepareBank(signal);
       if (signal.aborted) return;
-      const arrange = style !== 'written' && warm ? (await import('./river')).arrangeShufflePiano : undefined;
+      // The shared Old 100th doxology edition works better without Shuffle embellishment.
+      const keepWritten = song.id === 'hymn-oh_praise-god-from-whom-all-blessings-flow-old-100th';
+      const arrange = style !== 'written' && warm && !keepWritten ? (await import('./river')).arrangeShufflePiano : undefined;
       if (signal.aborted) return;
       const instrument = warm ? 'warmGrand' : 'piano';
       const config = instruments[instrument];
@@ -92,7 +94,7 @@ export function createShuffleOutput(tempo: number, notice: (message: string) => 
       signal.addEventListener('abort', cancel, { once: true });
       try {
         const measure = playbackMeasureOverride(audio.tune, tempo, sourceTempoPolicy(song));
-        let arrangement = '';
+        let arrangement = keepWritten && style !== 'written' && warm ? 'As written' : '';
         await initBuiltInBuffer(synth, audioContext, audio.tune, measure, config, warm?.samples, {
           program: config.program, qpm: tempo, chordsOff: song.id.startsWith('hymn-'), voicesOff: audio.voicesOff,
           onEnded: finish, sequenceCallback: arrange && style !== 'written' ? tracks => {

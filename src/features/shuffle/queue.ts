@@ -38,7 +38,7 @@ export function playableDeck(book: Pick<SongbookPackage, 'songs' | 'movedSongs'>
 
 export type ShuffleStatus = {
   phase: 'idle' | 'loading' | 'playing' | 'done' | 'stopped' | 'error';
-  song?: Pick<SongbookCatalogSong, 'id' | 'number'>;
+  song?: SongbookCatalogSong;
   position?: number;
   total?: number;
   played: number;
@@ -113,7 +113,7 @@ export function createBookShuffle(
             if (run !== current) return;
             const item = new AbortController();
             current.current = item;
-            const details = { song: { id: entry.id, number: entry.number }, position: index + 1, total: deck.length, played, skipped };
+            const details = { song: entry, position: index + 1, total: deck.length, played, skipped };
             show({ ...details, phase: 'loading' });
             try {
               const song = await untilAbort(item.signal, () => book.loadSong(entry.id));

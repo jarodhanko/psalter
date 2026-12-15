@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { isUpdateBusy } from '../pwa/updateSession';
 import { instruments, isOptionalInstrument } from './instruments';
 import type { Instrument } from './instruments';
 import type { OptionalBank } from './optionalInstrumentBank';
@@ -45,7 +46,8 @@ export function useOptionalInstrument(instrument: Instrument, enabled: boolean) 
   }, [enabled, instrument]);
   useEffect(() => {
     // A restored Concert preference is not permission for a 19.6 MB download.
-    if (enabled && instrument !== 'concertGrand' && isOptionalInstrument(instrument)) void prepare().catch(() => undefined);
+    // Shuffle owns its bank. Following its score must not fetch the manual instrument.
+    if (enabled && !isUpdateBusy('shuffle') && instrument !== 'concertGrand' && isOptionalInstrument(instrument)) void prepare().catch(() => undefined);
     else { active.current?.controller.abort(); active.current = undefined; setState({ message: '', busy: false, retry: false }); }
     return () => { active.current?.controller.abort(); if (active.current) active.current.pending = undefined; };
   }, [enabled, instrument, prepare]);

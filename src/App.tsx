@@ -88,14 +88,14 @@ const variantLabel = (variant: string) => {
   return variant.replace(/^_/, '').replace(/_/g, ' ');
 };
 
-function pushLocation(songbook: SongbookPackage, song: SongbookCatalogSong, settings?: ViewerSettings, search?: SearchSession) {
+function writeLocation(songbook: SongbookPackage, song: SongbookCatalogSong, settings?: ViewerSettings, search?: SearchSession, replace = false) {
   const url = settings ? new URL(createShareUrl(window.location.href,
     { bookId: songbook.id, number: song.number, songId: song.id }, settings)) : new URL(window.location.href);
   if (!settings) clearSharedViewerSettings(url);
   url.searchParams.set('book', songbook.id);
   url.searchParams.set('number', revisedSettingNumber(songbook.id, song.id, song.number));
   url.searchParams.set('tune', song.id);
-  if (url.href !== window.location.href || search) window.history.pushState(searchHistoryState(undefined, search), '', url);
+  if (url.href !== window.location.href || search) window.history[replace ? 'replaceState' : 'pushState'](searchHistoryState(undefined, search), '', url);
 }
 
 const DisplaySettings = lazy(() => import('./features/viewer/DisplaySettings'));
@@ -201,6 +201,7 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerSection, setDrawerSection] = useState<DrawerSection>('song');
   const drawerOpener = useRef<HTMLElement | null>(null);
+  const stopShuffle = useRef<(() => void) | null>(null);
   const restoreDrawerPosition = useRef(true);
   const closeDrawer = (restore = true) => { restoreDrawerPosition.current = restore; setDrawerOpen(false); };
   const openDrawer = (section: DrawerSection, opener: HTMLElement) => {
@@ -268,6 +269,7 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
     const previousScrollRestoration = window.history.scrollRestoration;
     window.history.scrollRestoration = 'manual';
     const restoreLocation = () => {
+      stopShuffle.current?.();
       const leavingSearch = searchSessionRef.current;
       if (leavingSearch?.view === 'results' && !pendingSearchRestore.current) searchSnapshots.current.set(leavingSearch.key, leavingSearch);
       const nextSelection = selectionFromLocation(navigationPreferences.current);
@@ -371,8 +373,9 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
   }, [query, searchIndex, songbook, listedSongs, isRevised]);
 
   const chooseSong = (song: SongbookCatalogSong, {
-    nextSongbook = songbook, settings, fromResults = false, notice, focusHeading = true, swipe = false,
-  }: { nextSongbook?: SongbookPackage; settings?: ViewerSettings; fromResults?: boolean; notice?: string; focusHeading?: boolean; swipe?: boolean } = {}) => {
+    nextSongbook = songbook, settings, fromResults = false, notice, focusHeading = true, shuffle, swipe = shuffle,
+  }: { nextSongbook?: SongbookPackage; settings?: ViewerSettings; fromResults?: boolean; notice?: string; focusHeading?: boolean; swipe?: boolean; shuffle?: boolean } = {}) => {
+    if (!shuffle) stopShuffle.current?.();
     const previousSearch = snapshotSearch(fromResults ? song.id : undefined);
     if (previousSearch) searchSnapshots.current.set(previousSearch.key, previousSearch);
     replaceSearchSession(previousSearch);
@@ -393,7 +396,7 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
     setCollectionNotice('');
     setPsalmOpen(false);
     closeDrawer(false);
-    pushLocation(nextSongbook, song, settings, nextSearch);
+    writeLocation(nextSongbook, song, settings, nextSearch, shuffle);
     setFocusScoreHeading(focusHeading ? swipe ? 'swipe' : 'normal' : undefined);
     const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     // A swipe must finish moving the page before the next stroke can start.
@@ -745,7 +748,7 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
             <BookShelf books={installedSongbooks} currentId={songbook.id} onSelect={chooseSongbook} error={bookError} />
           </Suspense>}
           {libraryVisited && <Suspense fallback={placeholder('Loading saved library…')}>
-            <CollectionsPanel book={songbook} playbackTempo={currentSelection?.settings.tempo ?? selection.preferences?.settings.tempo ?? selection.settings?.tempo ?? defaultPlaybackTempo} showCurrentActions={false} controller={collections} currentSelection={currentSelection} songbooks={installedSongbooks} onOpen={openSavedSong} onPrint={openBooklet} />
+            <CollectionsPanel book={songbook} stopShuffle={stopShuffle} onShuffle={song => chooseSong(song, { shuffle: true })} playbackTempo={(currentSelection?.settings ?? selection.preferences?.settings ?? selection.settings)?.tempo ?? defaultPlaybackTempo} showCurrentActions={false} controller={collections} currentSelection={currentSelection} songbooks={installedSongbooks} onOpen={openSavedSong} onPrint={openBooklet} />
           </Suspense>}
           <details className="library-help"><summary>About this book</summary>
             {isRevised ? <p>This partial book has {listedSongs.filter(song => !song.unavailableReason).length} reviewed scores. Listed rights restrictions are shown without notation or lyrics; the rest are not yet transcribed.</p> : <p>{songbook.displayName} is available locally: {isPsalter ? songbook.manifest.canonicalCount : listedSongs.length} {isPsalter ? 'numbered selections' : 'hymns'} and {songbook.manifest.arrangementCount - songbook.manifest.canonicalCount} alternate settings.</p>}

@@ -1,7 +1,7 @@
 import type { SongbookCatalogSong, SongbookSong } from '../../domain/songbook';
 import type { SongbookPackage } from '../../domain/songbookPackage';
 
-export type ShuffleVerses = 1 | 2 | 'all';
+export type ShuffleVerses = number | 'all';
 export const shuffleVerseLimitMs = 180_000;
 export const canStartShuffleVerse = (first: number, onset: number, max?: number) => max === undefined || onset - first < max;
 
@@ -87,7 +87,7 @@ export function createBookShuffle(
       if (run) { end(run); show({ phase: 'stopped', played: status.played, skipped: status.skipped, message: reason }); }
     },
     skip() { run?.current?.abort(); },
-    start(book: SongbookPackage, verses: ShuffleVerses, output = makeOutput) {
+    start(book: SongbookPackage, verses: ShuffleVerses, output = makeOutput, timeLimit?: number | null) {
       if (run) return;
       const deck = playableDeck(book, random);
       if (!deck.length) { show({ ...emptyShuffle, phase: 'done', message: 'No playable songs in this book.' }); return; }
@@ -118,8 +118,9 @@ export function createBookShuffle(
             try {
               const song = await untilAbort(item.signal, () => book.loadSong(entry.id));
               if (!song?.abc || song.id !== entry.id || song.unavailableReason || !song.voices.length) throw Error('No playable notation');
-              const count = verses === 'all' ? authoredVerseCount(song) : verses;
-              const limit = verses === 'all' ? shuffleVerseLimitMs : undefined;
+              const authored = authoredVerseCount(song);
+              const count = verses === 'all' ? authored : Math.min(authored, verses);
+              const limit = timeLimit === null ? undefined : timeLimit ?? (verses === 'all' ? shuffleVerseLimitMs : undefined);
               let first: number | undefined;
               const started = () => {
                 first ??= performance.now();

@@ -17,7 +17,8 @@ export interface ShuffleNavigation {
 }
 
 export function BookShuffle({ book, tempo, stopShuffle, onShuffle }: ShuffleNavigation & { book: SongbookPackage; tempo: number }) {
-  const [verses, setVerses] = useState<ShuffleVerses>('all');
+  const [verses, setVerses] = useState<ShuffleVerses>(5);
+  const [minutes, setMinutes] = useState(3);
   const [midi, setMidi] = useState(false);
   const [style, setStyle] = useState<ShuffleStyle>('written');
   const [status, setStatus] = useState(emptyShuffle);
@@ -68,14 +69,19 @@ export function BookShuffle({ book, tempo, stopShuffle, onShuffle }: ShuffleNavi
       </select></label>}
       {!midi && style === 'river' && <p>Flowing broken chords and a low bass. Experimental. Unsupported scores play as written.</p>}
       <p>Uses the tempo{midi && ', keyboard, tone and sustain'} set in Settings at start.</p>
-      <label>Verses per song <select value={verses} disabled={busy} onChange={e => setVerses(e.currentTarget.value === 'all' ? 'all' : e.currentTarget.value === '2' ? 2 : 1)}>
-        <option value="all">All verses (3 min)</option><option value="1">1 verse</option><option value="2">2 verses</option>
+      <label>Verse limit <select value={verses} disabled={busy} onChange={e => setVerses(e.currentTarget.value === 'all' ? 'all' : Number(e.currentTarget.value))}>
+        {[1, 2, 3, 4, 5, 6, 8, 10].map(n => <option key={n} value={n}>{n} {n === 1 ? 'verse' : 'verses'}</option>)}
+        <option value="all">All verses</option>
       </select></label>
-      {verses === 'all' && <p>Finishes the current verse after 3 min.</p>}
+      <label>Time limit <select value={minutes} disabled={busy} onChange={e => setMinutes(Number(e.currentTarget.value))}>
+        {[1, 2, 3, 5, 10].map(n => <option key={n} value={n}>{n} min</option>)}
+        <option value={0}>No time limit</option>
+      </select></label>
+      {minutes > 0 && <p>Finishes the verse already playing when time is up.</p>}
       {busy ? controls : <button type="button" disabled={!available || manualBusy}
         onClick={() => {
           setSoundNotice('');
-          runner.start(book, verses, () => midi ? createMidiShuffleOutput(runner.stop, tempo) : createShuffleOutput(tempo, setSoundNotice, style));
+          runner.start(book, verses, () => midi ? createMidiShuffleOutput(runner.stop, tempo) : createShuffleOutput(tempo, setSoundNotice, style, runner), minutes ? minutes * 60_000 : null);
         }}>Shuffle book</button>}
       {notice}
       <p role="status">{busy ? line : manualBusy ? 'Stop playback to shuffle.' : history || (!available ? 'No playable songs in this book.' : '')}</p>

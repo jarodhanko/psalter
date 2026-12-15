@@ -5,10 +5,10 @@ import type abcjs from 'abcjs';
 import { sustainPiano } from '../viewer/pianoReleaseSustain';
 type Note = abcjs.NoteMapTrackItem;
 
-export type ShuffleStyle = 'written' | 'river' | 'chapel' | 'lilt';
+export type ShuffleStyle = 'written' | 'river';
 
 export function arrangeShuffle(tracks: abcjs.NoteMapTrack[], beat: number, bar: number,
-  style: Exclude<ShuffleStyle, 'written'>, measureMs: number) {
+  measureMs: number) {
   const voices = tracks.filter(t=>t.some(n=>n.volume>0)).map(t=>t.filter(n=>n.volume>0))
   // ABCJS overlaps some adjacent notes by 1/1000 of a whole note.
   const eps=.0011
@@ -23,45 +23,6 @@ export function arrangeShuffle(tracks: abcjs.NoteMapTrack[], beat: number, bar: 
   const attack=(x: Note,t: number)=>Math.abs(x.start-t)<eps
   const active=(line: Note[],t: number)=>line.find(n=>n.start<=t+eps && n.end>t+eps)
   const vol=(n: Note,v: number)=>Math.max(1,Math.min(127,Math.round(n.volume*v*1.22)))
-  const scale=(n: Note, v: number)=>Math.max(1, Math.min(127, Math.round(n.volume*v)));
-  const secondsPerWhole=measureMs / bar / 1000;
-  if (style==='chapel') {
-    // Bass and soprano establish time. Roll inner chord tones in from low to high.
-    for (const n of top) n.volume=scale(n,1.16);
-    for (const n of bass) n.volume=scale(n,1.07);
-    for (const [line,delay] of [[alto,.049],[tenor,.025]] as const) {
-      for (const n of line) {
-        const m=active(top,n.start), b=active(bass,n.start);
-        const rolled=!!m && !!b && attack(m,n.start) && attack(b,n.start) && n.end-n.start>=beat*.65;
-        if (rolled && [m,b].some(x=>x.pitch===n.pitch && x.end>=n.end-eps)) n.volume=0;
-        else {
-          n.volume=scale(n,rolled?.8:.9);
-          if (rolled) n.start+=Math.min(delay/secondsPerWhole, (n.end-n.start)*.18);
-        }
-      }
-    }
-    return true;
-  }
-  if (style==='lilt') {
-    // Leave downbeats grounded; answer on the second subdivision of each beat
-    // with two compact chord tones. Don't punctuate rests, fast melody or the close.
-    const fill: Note[]=[];
-    for(let k=Math.floor((end+eps)/beat); k>0; k--){
-      const t=end-k*beat+step;
-      const m=active(top,t), b=active(bass,t), a=active(alto,t), h=active(tenor,t);
-      if (!m || !b || !a || !h || attack(m,t) || t<eps || end-t<beat*1.2) continue;
-      const stop=Math.min(m.end,b.end,a.end,h.end,t+step*.7);
-      if (stop-t<step*.42) continue;
-      const choices=[...new Set([a,h].map(n=>n.pitch))].filter(p=>p<m.pitch && p>b.pitch && ![a,h].some(x=>x.pitch===p&&attack(x,t)));
-      for(const pitch of choices) fill.push({...h,pitch,start:t,end:stop,volume:scale(m,.58)});
-    }
-    for(const n of top) n.volume=scale(n,1.23);
-    for(const n of bass) n.volume=scale(n,1.01+(phase(n.start)<2*eps?.1:0));
-    for(const n of alto) n.volume=scale(n,.75);
-    for(const n of tenor) n.volume=scale(n,.65);
-    if(fill.length) tracks.push(fill);
-    return true;
-  }
   const gain=new Map<Note, number>(), fill: Note[] = [], cuts: [Note, number][] = []
   // Hold a common left-hand bass through repetitions; rearticulate on bar lines.
   let last: Note | undefined, originalPitch: number | undefined
@@ -121,7 +82,7 @@ export function arrangeShuffle(tracks: abcjs.NoteMapTrack[], beat: number, bar: 
 }
 
 export function arrangeShufflePiano(tracks: abcjs.NoteMapTrack[], tune: abcjs.TuneObject,
-  style: Exclude<ShuffleStyle, 'written'>, measureMs: number) {
-  arrangeShuffle(tracks, tune.getBeatLength(), tune.getBarLength(), style, measureMs);
+  measureMs: number) {
+  arrangeShuffle(tracks, tune.getBeatLength(), tune.getBarLength(), measureMs);
   sustainPiano(tracks, tune, 3, measureMs);
 }

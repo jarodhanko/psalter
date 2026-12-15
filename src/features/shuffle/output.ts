@@ -61,7 +61,7 @@ export function createShuffleOutput(tempo: number, notice: (message: string) => 
           onEnded: finish, sequenceCallback: arrange && style !== 'written' ? tracks => {
             audio.sequenceCallback(tracks);
             const measureMs = measure ?? audio.tune.millisecondsPerMeasure(tempo);
-            arrange(tracks, audio.tune, style, measureMs);
+            arrange(tracks, audio.tune, measureMs);
             return tracks;
           } : audio.withPedal(instrument, measure, tempo, 3),
         });

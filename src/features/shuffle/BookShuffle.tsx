@@ -65,14 +65,8 @@ export function BookShuffle({ book, tempo, stopShuffle, onShuffle }: ShuffleNavi
         onChange={e => setStyle(e.currentTarget.value as ShuffleStyle)}>
         <option value="written">As written</option>
         <option value="river">River</option>
-        <option value="chapel">Chapel</option>
-        <option value="lilt">Lilt</option>
       </select></label>}
-      {!midi && style !== 'written' && <p>{{
-        river: 'Flowing broken chords and a low bass.',
-        chapel: 'Softly rolled chords beneath the tune.',
-        lilt: 'Light chord responses between beats.',
-      }[style]} Experimental. Unsupported scores play as written.</p>}
+      {!midi && style === 'river' && <p>Flowing broken chords and a low bass. Experimental. Unsupported scores play as written.</p>}
       <p>Uses the tempo{midi && ', keyboard, tone and sustain'} set in Settings at start.</p>
       <label>Verses per song <select value={verses} disabled={busy} onChange={e => setVerses(e.currentTarget.value === 'all' ? 'all' : e.currentTarget.value === '2' ? 2 : 1)}>
         <option value="all">All verses (3 min)</option><option value="1">1 verse</option><option value="2">2 verses</option>

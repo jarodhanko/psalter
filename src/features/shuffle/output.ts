@@ -1,8 +1,9 @@
 import type { ShuffleOutput } from './queue';
+import { playbackMeasureOverride, sourceTempoPolicy } from '../viewer/sourceTempoPolicy';
 import type { OptionalBank } from '../viewer/optionalInstrumentBank';
 import { instruments } from '../viewer/instruments';
 
-export function createShuffleOutput(notice: (message: string) => void = () => {}): ShuffleOutput {
+export function createShuffleOutput(tempo: number, notice: (message: string) => void = () => {}): ShuffleOutput {
   const audioContext = new window.AudioContext();
   let bank: OptionalBank | null | undefined;
   // Keep one verified bank in memory for the run. A failed fetch is not retried
@@ -51,10 +52,10 @@ export function createShuffleOutput(notice: (message: string) => void = () => {}
       const ended = new Promise<void>(resolve => { complete = resolve; });
       signal.addEventListener('abort', cancel, { once: true });
       try {
-        const tempo = audio.tune.getBpm();
-        await initBuiltInBuffer(synth, audioContext, audio.tune, undefined, config, warm?.samples, {
-          program: config.program, chordsOff: song.id.startsWith('hymn-'), voicesOff: audio.voicesOff,
-          onEnded: finish, sequenceCallback: audio.withPedal(instrument, undefined, tempo, 3),
+        const measure = playbackMeasureOverride(audio.tune, tempo, sourceTempoPolicy(song));
+        await initBuiltInBuffer(synth, audioContext, audio.tune, measure, config, warm?.samples, {
+          program: config.program, qpm: tempo, chordsOff: song.id.startsWith('hymn-'), voicesOff: audio.voicesOff,
+          onEnded: finish, sequenceCallback: audio.withPedal(instrument, measure, tempo, 3),
         });
         if (signal.aborted) return;
         await synth.prime();

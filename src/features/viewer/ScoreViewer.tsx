@@ -1,4 +1,5 @@
-import { sourceTempoPolicy } from './sourceTempoPolicy';
+import { defaultPlaybackTempo } from '../sharing/viewerSettings';
+import { playbackMeasureOverride, sourceTempoPolicy } from './sourceTempoPolicy';
 import { sopranoEmphasisVoiceId } from './sopranoEmphasis';
 import { isSourceTimingReady } from '../../data/timingWitnesses';
 import { projectHymnLyrics } from '../../domain/hymnLyricPolicy';
@@ -222,7 +223,7 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
   const scoreSizeFitId = useId();
   const scorePinchRef = useScorePinch(scale, setScale, !presentationOnly);
   const [stanzasPerGroup, setStanzasPerGroup] = useState(restoredSettings.stanzasPerGroup ?? 5);
-  const [tempo, setTempo] = useState(restoredSettings.tempo ?? 100);
+  const [tempo, setTempo] = useState(restoredSettings.tempo ?? defaultPlaybackTempo);
   const tempoPolicy = useMemo(() => sourceTempoPolicy(song), [song.id, song.abc, song.sourceSha256, song.sourceTimingContext]);
   const tempoUnit = tempoPolicy?.label ?? 'BPM';
   const [instrument, setInstrument] = useState<Instrument>(() => restoredSettings.instrument ?? savedInstrument());
@@ -490,7 +491,7 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
       let config = instruments[piano];
       // ABCJS integer-parses qpm; preserve fractional beats (105 => 52.5)
       // in both transports, with identical source, part, and timing rules.
-      const measure = tempoPolicy ? audio.tune.millisecondsPerMeasure(tempo * tempoPolicy.engineBeatsPerControlBeat) : undefined;
+      const measure = playbackMeasureOverride(audio.tune, tempo, tempoPolicy);
       const options = { program: config.program, midiTranspose: transpose, qpm: tempo,
         chordsOff: song.id.startsWith('hymn-'), voicesOff: audio.voicesOff };
       if (midiOutput) {

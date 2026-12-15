@@ -176,8 +176,8 @@ const limits = {
   // +7,751 / +2,240 over the prior build. Next100 gzip ceiling retains +13 marker variance;
   // exact source/native guards, raw ceiling, measurement and all other limits stay unchanged.
   // Reserve 256 gzip bytes for the Print entry hook; its engraver stays lazy.
-  // v0.4.39 public viewer measured 367,874 bytes gzip.
-  viewerGzip: 367_900,
+  // v0.4.40 public viewer measured 368,166 bytes gzip.
+  viewerGzip: 368_200,
   // Sixteen photo-reviewed addenda add searchable stanza text; retain the
   // tighter 175 KB transferred-size ceiling while allowing that raw growth.
   searchRaw: 825_000,
@@ -516,3 +516,4 @@ console.log(`Web-only legacy ABC: ${rawAbcMirror} bytes; actual Workbox precache
 console.log(`Distribution: ${totalDist} bytes; external service-worker URLs: ${swExternalUrls.length}.`);
 for (const failure of failures) console.error(`FAIL ${failure}`);
 if (failures.length) process.exitCode = 1;
+

@@ -1,7 +1,8 @@
 import type { ShuffleOutput } from './queue';
+import { playbackMeasureOverride, sourceTempoPolicy } from '../viewer/sourceTempoPolicy';
 import { selectedMidiOutput } from '../viewer/midiSelection';
 
-export function createMidiShuffleOutput(interrupt: (message: string) => void): ShuffleOutput {
+export function createMidiShuffleOutput(interrupt: (message: string) => void, tempo: number): ShuffleOutput {
   let port: MIDIOutput | undefined;
   let closed = false;
   const disconnect = () => interrupt('Shuffle stopped. Reconnect your keyboard in Score settings.');
@@ -33,9 +34,10 @@ export function createMidiShuffleOutput(interrupt: (message: string) => void): S
       const ids = song.voices.map(voice => voice.id);
       const audio = prepareAudioPlayback(song.abc, ids, ids.map((_, i) => i), song.id, 0,
         song.sourceSha256);
+      const measure = playbackMeasureOverride(audio.tune, tempo, sourceTempoPolicy(song));
       await new Promise<void>((resolve, reject) => {
-        const player = prepareMidiPlayback(port!, audio, { chordsOff: song.id.startsWith('hymn-'), voicesOff: audio.voicesOff },
-          undefined, finish, disconnect, { count, limitMs, onRepeat() {} });
+        const player = prepareMidiPlayback(port!, audio, { qpm: tempo, chordsOff: song.id.startsWith('hymn-'), voicesOff: audio.voicesOff },
+          measure, finish, disconnect, { count, limitMs, onRepeat() {} });
         function finish() { signal.removeEventListener('abort', cancel); resolve(); }
         function cancel() { player.stop(); finish(); }
         signal.addEventListener('abort', cancel, { once: true });

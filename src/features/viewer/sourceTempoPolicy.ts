@@ -2,6 +2,15 @@ import { getSourceTimingWitness } from '../../data/timingWitnesses';
 import type { SongbookSong } from '../../domain/songbook';
 import { WAYFARING_SATB_SOURCE_SHA256 } from '../pwa/sourceEditionVoiceSelection';
 
+/** Use the same transport timing in manual Play and Book Shuffle. */
+export function playbackMeasureOverride(
+  tune: { millisecondsPerMeasure(bpm: number): number },
+  tempo: number,
+  policy?: ReturnType<typeof sourceTempoPolicy>,
+) {
+  return policy ? tune.millisecondsPerMeasure(tempo * policy.engineBeatsPerControlBeat) : undefined;
+}
+
 const quarterNoteTempo = {
   abcBeatLength: 1 / 4,
   engineBeatsPerControlBeat: 1 / 2,

@@ -22,7 +22,7 @@ export function playableDeck(book: Pick<SongbookPackage, 'songs' | 'movedSongs'>
   const moved = new Set(book.movedSongs?.map(item => item.songId));
   const entries = new Map<number, SongbookCatalogSong>();
   for (const song of book.songs) {
-    if (song.unavailableReason || !song.voices.length || moved.has(song.id)) continue;
+    if (song.unavailableReason || (!song.voices.length && !song.lazyPlayable) || moved.has(song.id)) continue;
     const current = entries.get(song.number);
     // An alternate tune in the same catalog slot is not a second song.
     // Psalter 2025 gives each printed lettered setting its own slot.
@@ -38,7 +38,7 @@ export function playableDeck(book: Pick<SongbookPackage, 'songs' | 'movedSongs'>
 
 export type ShuffleStatus = {
   phase: 'idle' | 'loading' | 'playing' | 'done' | 'stopped' | 'error';
-  title?: string;
+  song?: Pick<SongbookCatalogSong, 'id' | 'number'>;
   position?: number;
   total?: number;
   played: number;
@@ -113,7 +113,7 @@ export function createBookShuffle(
             if (run !== current) return;
             const item = new AbortController();
             current.current = item;
-            const details = { title: entry.title || entry.id, position: index + 1, total: deck.length, played, skipped };
+            const details = { song: { id: entry.id, number: entry.number }, position: index + 1, total: deck.length, played, skipped };
             show({ ...details, phase: 'loading' });
             try {
               const song = await untilAbort(item.signal, () => book.loadSong(entry.id));

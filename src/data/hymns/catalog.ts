@@ -30,6 +30,7 @@ export const createHymnbookPackage = (key: 'book1' | 'book2'): SongbookPackage =
       number: index + 1,
       catalogId: String(entry[1]),
       voices: [],
+      lazyPlayable: true,
       variant: '',
     };
   });

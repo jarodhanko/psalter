@@ -40,6 +40,8 @@ export interface SongbookCatalogSong extends Omit<SongMetadata, "lyrics" | "sear
   /** Original catalog identity, distinct from a generated display number. */
   catalogId?: string;
   sourceEditionId?: string;
+  /** A published notation source exists, but voice metadata loads with it. */
+  lazyPlayable?: true;
   /** A catalog-only setting with no score, lyrics, audio, or export. */
   unavailableReason?: string;
   /** Source-listed historical links for a withheld edition, not equivalent arrangements. */

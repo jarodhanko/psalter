@@ -1,3 +1,5 @@
+export const defaultPlaybackTempo = 100;
+
 import type { SongVoice } from '../../domain/songbook';
 import { isInstrument } from '../viewer/instrumentIds';
 import type { Instrument } from '../viewer/instrumentIds';

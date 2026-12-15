@@ -26,6 +26,24 @@ const separate=[setting('1A',{number:1}),setting('1B',{number:2})];
 assert.deepEqual(playableDeck({songs:[alt,primary,...separate]},()=>.99).map(s=>s.id),['psalter156','1A','1B']);
 assert.deepEqual(playableDeck({songs:[{...primary,unavailableReason:'Hold'},alt]},()=>.99).map(s=>s.id),['psalter156b']);
 
+const lazy = setting('lazy published', { voices: [], lazyPlayable: true });
+const lazyInvalid = setting('lazy source no voices', { voices: [], lazyPlayable: true });
+const lazyRestricted = setting('lazy held', { voices: [], lazyPlayable: true, unavailableReason: 'Restricted' });
+const lazyBook = { songs: [lazy, lazyInvalid, lazyRestricted], loadSong: async id =>
+  id === lazy.id ? playable(id) : { ...playable(id), voices: [] } };
+assert.deepEqual(playableDeck(lazyBook, () => .99).map(s => s.id), [lazy.id, lazyInvalid.id]);
+const lazyCalls=[];
+const lazyRunner=createBookShuffle(()=>({unlock:async()=>{},async play(song,signal,start){lazyCalls.push(song.id);start()},close(){}}),()=>{},()=>.99);
+lazyRunner.start(lazyBook,1);
+await after(()=>!lazyRunner.running);
+assert.deepEqual(lazyCalls,[lazy.id], 'Require a voiced score even when the slim catalog marks an edition published');
+
+const numberStatus=[];
+const labelRunner=createBookShuffle(()=>({unlock:async()=>{},async play(song,signal,start){start()},close(){}}),s=>numberStatus.push(s),()=>.99);
+labelRunner.start({...book(['1B']),id:'psalter-revised-2025'},1);
+await after(()=>!labelRunner.running);
+assert.equal(numberStatus.find(s=>s.phase==='playing').song.id,'1B');
+
 const calls=[],statuses=[];let unlockCount=0,closed=0;
 const all=createBookShuffle(()=>({
   unlock(){unlockCount++;return Promise.resolve();},
@@ -52,8 +70,8 @@ assert.deepEqual(skipped,['ok']);assert.deepEqual([state.played,state.skipped],[
 const blocked=gate(),last=gate(),events=[];
 const cancel=createBookShuffle(()=>({unlock:async()=>{},play(s,signal,start){events.push(s.id);start();signal.addEventListener('abort',()=>events.push('cancel '+s.id));return last.promise;},close(){events.push('close');}}),s=>state=s,()=>.99);
 cancel.start(book(['loading','playing','never'],async id=>id==='loading'?blocked.promise:playable(id)),1);
-await after(()=>state.title==='loading');cancel.skip();
-await after(()=>state.phase==='playing'&&state.title==='playing');cancel.stop();
+await after(()=>state.song?.id==='loading');cancel.skip();
+await after(()=>state.phase==='playing'&&state.song?.id==='playing');cancel.stop();
 blocked.resolve(playable('loading'));last.resolve();await tick();await tick();
 assert.deepEqual(events,['playing','cancel playing','close']);assert.equal(state.phase,'stopped');assert.equal(cancel.running,false);
 

@@ -84,7 +84,7 @@ export function arrangeShuffle(tracks: abcjs.NoteMapTrack[], beat: number, bar: 
 /** Chordal scores often combine several parts on one track, with brief
  * divisi on other tracks. Add a quiet rocking left hand underneath the
  * sounding chord instead of guessing which written voice to move. */
-export function arrangeChordal(tracks: abcjs.NoteMapTrack[], beat: number, bar: number, measureMs: number) {
+export function arrangeChordal(tracks: abcjs.NoteMapTrack[], beat: number, bar: number, measureMs: number, tune?: abcjs.TuneObject, tempo = 100) {
   const lines = tracks.map(t => t.filter(n => n.volume > 0)).filter(t => t.length)
   const notes = lines.flat().sort((a,b) => a.start - b.start)
   const eps = .0011
@@ -94,7 +94,22 @@ export function arrangeChordal(tracks: abcjs.NoteMapTrack[], beat: number, bar: 
     notes.some(n => !Number.isFinite(n.volume) || n.volume > 127 || n.instrument !== 'acoustic_grand_piano' || !Number.isInteger(n.pitch) ||
       n.pitch < 21 || n.pitch > 108 || !(n.start >= 0 && n.end > n.start && n.end <= 1800 * beat))) return false
 
-  const step = beat / (beat === .375 || beat === .75 ? 3 : 2)
+  // ABCJS scales prepared event times for an inline Q: at the opening.
+  // Follow that clock, never retime the score. Decline multiple inline rates.
+  let scale = 1
+  if (tune) {
+    const rates = new Set<number>()
+    for (const line of tune.lines) for (const staff of line.staff ?? []) for (const voice of staff.voices ?? []) {
+      for (const item of voice) if (item.el_type === 'tempo' && item.bpm) {
+        rates.add(item.bpm * (item.duration?.[0] ?? .25) / beat)
+      }
+    }
+    if (rates.size > 1) return false
+    if (rates.size) scale = tempo / [...rates][0]
+    if (!(scale >= .25 && scale <= 4)) return false
+  }
+  const pulse = beat * scale, divisions = beat === .375 || beat === .75 ? 3 : 2
+  const step = pulse / divisions
   // Tempo changes can put prepared notes on a different clock. Do not
   // superimpose a steady pulse unless most attacks agree with that grid.
   if (notes.filter(n => Math.abs(n.start - Math.round(n.start / step) * step) <= eps).length < notes.length * 2 / 3) return false
@@ -103,7 +118,7 @@ export function arrangeChordal(tracks: abcjs.NoteMapTrack[], beat: number, bar: 
   let active: Note[] = [], next = 0
   // Leave the final beat free. Double the written bass down an octave on
   // alternate beats; answer between attacks with a rising/falling inner tone.
-  for (let i = 0; i * step < end - beat - eps; i++) {
+  for (let i = 0; i * step < end - pulse - eps; i++) {
     const at = i * step
     while (next < notes.length && notes[next].start <= at + eps) active.push(notes[next++])
     active = active.filter(n => n.end > at + eps)
@@ -113,7 +128,7 @@ export function arrangeChordal(tracks: abcjs.NoteMapTrack[], beat: number, bar: 
     const low = Math.min(...pitches), high = Math.max(...pitches)
     const stop = Math.min(at + step, notes[next]?.start ?? end, ...active.map(n => n.end))
     if (stop - at < step * .48 || high - low < 7) continue
-    const anchor = i % (beat / step * 2) === 0
+    const anchor = i % (divisions * 2) === 0
     let pitch = low - 12
     if (anchor) {
       if (pitch < 32 || pitch > 50) continue
@@ -128,16 +143,16 @@ export function arrangeChordal(tracks: abcjs.NoteMapTrack[], beat: number, bar: 
     }
     fill.push({ ...active[0], pitch, start: at, end: stop, volume: Math.round(Math.min(100, active[0].volume) * (anchor ? .51 : .69)) })
   }
-  if (fill.length < Math.max(6, end / beat * .35)) return false
+  if (fill.length < Math.max(6, end / pulse * .35)) return false
   tracks.push(fill)
   return true
 }
 
 export function arrangeShufflePiano(tracks: abcjs.NoteMapTrack[], tune: abcjs.TuneObject,
-  measureMs: number, requested: Exclude<ShuffleStyle, 'written'> = 'river') {
+  measureMs: number, requested: Exclude<ShuffleStyle, 'written'> = 'river', tempo = 100) {
   const beat = tune.getBeatLength(), bar = tune.getBarLength();
   const style = requested === 'river' && arrangeShuffle(tracks, beat, bar, measureMs) ? 'River'
-    : arrangeChordal(tracks, beat, bar, measureMs) ? 'Chordal' : 'As written';
+    : arrangeChordal(tracks, beat, bar, measureMs, tune, tempo) ? 'Chordal' : 'As written';
   sustainPiano(tracks, tune, 3, measureMs);
   return style;
 }

@@ -14,7 +14,8 @@ export function BookShuffle({ book }: { book: SongbookPackage }) {
   const [midi, setMidi] = useState(false);
   const [status, setStatus] = useState(emptyShuffle);
   const [manualBusy, setManualBusy] = useState(manualPlayback);
-  const [runner] = useState(() => createBookShuffle(createShuffleOutput, setStatus));
+  const [soundNotice, setSoundNotice] = useState('');
+  const [runner] = useState(() => createBookShuffle(() => createShuffleOutput(setSoundNotice), setStatus));
   const available = useMemo(() => playableDeck(book, () => 0).length, [book]);
   const busy = status.phase === 'loading' || status.phase === 'playing';
   useLayoutEffect(() => {
@@ -41,7 +42,7 @@ export function BookShuffle({ book }: { book: SongbookPackage }) {
   return <>
     <section className="book-shuffle" aria-label="Book shuffle">
       <h3>Shuffle this book</h3>
-      <p>Play the tunes in {book.shortName} once each, in random order{midi ? '.' : ', using the built-in piano.'}</p>
+      <p>Play the tunes in {book.shortName} once each, in random order{midi ? '.' : ', using Warm Grand with Strong sustain.'}</p>
       <label>Playback output <select aria-label="Shuffle playback output" value={midi ? 'midi' : 'piano'} disabled={busy} onChange={e => setMidi(e.currentTarget.value === 'midi')}>
         <option value="piano">Built-in piano</option><option value="midi">MIDI keyboard</option>
       </select></label>
@@ -51,11 +52,15 @@ export function BookShuffle({ book }: { book: SongbookPackage }) {
       </select></label>
       {verses === 'all' && <p>Finishes the verse already playing before moving on.</p>}
       {busy ? controls : <button type="button" disabled={!available || manualBusy}
-        onClick={() => runner.start(book, verses, midi ? () => createMidiShuffleOutput(runner.stop) : undefined)}>Shuffle book</button>}
+        onClick={() => {
+          setSoundNotice('');
+          runner.start(book, verses, midi ? () => createMidiShuffleOutput(runner.stop) : undefined);
+        }}>Shuffle book</button>}
+      {soundNotice && !midi && <p role="status">{soundNotice}</p>}
       <p role="status">{busy ? line : manualBusy ? 'Stop song playback before starting shuffle.' : history || (!available ? 'No playable songs in this book.' : '')}</p>
     </section>
     {busy && createPortal(<aside className="book-shuffle-bar" aria-label="Shuffle now playing">
-      <p role="status">{line}</p>{controls}
+      <p role="status">{line}</p>{soundNotice && !midi && <p>{soundNotice}</p>}{controls}
     </aside>, document.body)}
   </>;
 }

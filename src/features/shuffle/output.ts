@@ -1,13 +1,37 @@
 import type { ShuffleOutput } from './queue';
+import type { OptionalBank } from '../viewer/optionalInstrumentBank';
+import { instruments } from '../viewer/instruments';
 
-export function createShuffleOutput(): ShuffleOutput {
+export function createShuffleOutput(notice: (message: string) => void = () => {}): ShuffleOutput {
   const audioContext = new window.AudioContext();
-  const soundFontUrl = `${import.meta.env.BASE_URL}soundfonts/FluidR3_GM/`;
+  let bank: OptionalBank | null | undefined;
+  // Keep one verified bank in memory for the run. A failed fetch is not retried
+  // for every verse or song; stopping and starting Shuffle retries it.
+  const prepareBank = async (signal: AbortSignal) => {
+    if (bank !== undefined) return bank;
+    const controller = new AbortController();
+    const cancel = () => controller.abort();
+    if (signal.aborted) cancel();
+    signal.addEventListener('abort', cancel, { once: true });
+    try {
+      const { loadOptionalBank } = await import('../viewer/optionalInstrumentBank');
+      const next = await loadOptionalBank('warmGrand', controller.signal, () => {});
+      if (signal.aborted) return;
+      return bank = next;
+    } catch (error) {
+      if (signal.aborted || (error instanceof Error && error.name === 'AbortError')) return;
+      notice('Warm Grand is unavailable. Shuffle will use Compact Piano for this session.');
+      return bank = null;
+    } finally {
+      signal.removeEventListener('abort', cancel);
+      controller.abort();
+    }
+  };
   return {
     unlock: () => audioContext.resume(),
     close: () => { void audioContext.close().catch(() => undefined); },
     async play(song, signal, started, canStart) {
-      const { abcjs, prepareAudioPlayback, selectSoundFontCache } =
+      const { abcjs, prepareAudioPlayback, initBuiltInBuffer } =
         await (await import('../viewer/ScoreViewer')).loadScoreAudio();
       if (signal.aborted) return;
       const ids = song.voices.map(voice => voice.id);
@@ -15,6 +39,10 @@ export function createShuffleOutput(): ShuffleOutput {
         song.sourceSha256);
       const timeline = audio.tune.setUpAudio({ chordsOff: true });
       if (!timeline.tracks.some(track => track.some(event => event.cmd === 'note' && event.volume > 0))) throw Error('No audible notes');
+      const warm = await prepareBank(signal);
+      if (signal.aborted) return;
+      const instrument = warm ? 'warmGrand' : 'piano';
+      const config = instruments[instrument];
       const synth = new abcjs.synth.CreateSynth();
       let done = false;
       let complete: () => void = () => {};
@@ -24,12 +52,9 @@ export function createShuffleOutput(): ShuffleOutput {
       signal.addEventListener('abort', cancel, { once: true });
       try {
         const tempo = audio.tune.getBpm();
-        selectSoundFontCache(soundFontUrl);
-        await synth.init({
-          audioContext, visualObj: audio.tune,
-          options: { program: 0, chordsOff: song.id.startsWith('hymn-'), voicesOff: audio.voicesOff,
-            soundFontUrl, soundFontVolumeMultiplier: 3, onEnded: finish,
-            sequenceCallback: audio.withPedal('piano', undefined, tempo) },
+        await initBuiltInBuffer(synth, audioContext, audio.tune, undefined, config, warm?.samples, {
+          program: config.program, chordsOff: song.id.startsWith('hymn-'), voicesOff: audio.voicesOff,
+          onEnded: finish, sequenceCallback: audio.withPedal(instrument, undefined, tempo, 3),
         });
         if (signal.aborted) return;
         await synth.prime();

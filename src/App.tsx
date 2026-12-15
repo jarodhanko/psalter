@@ -208,7 +208,6 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
     setDrawerSection(section); setDrawerOpen(true); setLibraryVisited(true);
   };
   const [libraryVisited, setLibraryVisited] = useState(false);
-  const libraryToggleRef = useRef<HTMLButtonElement>(null);
   const [settingsTarget, setSettingsTarget] = useState<HTMLDivElement | null>(null);
   const [drawerPlaybackTarget, setDrawerPlaybackTarget] = useState<HTMLDivElement | null>(null);
   const [focusScoreHeading, setFocusScoreHeading] = useState<'normal' | 'swipe'>();
@@ -587,9 +586,14 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
       <div className="app-page" inert={drawerOpen}>
       <header className="compact-header">
         <h1 className="visually-hidden">{numberLabel}</h1>
-        <button ref={libraryToggleRef} className="compact-icon-button menu-toggle" type="button" aria-label="Open menu" title="Song, library, and settings" aria-haspopup="dialog" aria-expanded={drawerOpen} onClick={event => openDrawer('song', event.currentTarget)}>
+        <div className="compact-header-actions">
+        <button className="compact-icon-button menu-toggle" type="button" aria-label="Open menu" title="Song, library, and settings" aria-haspopup="dialog" aria-expanded={drawerOpen && drawerSection !== 'library'} onClick={event => openDrawer('song', event.currentTarget)}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
         </button>
+        <button className="compact-icon-button library-toggle" type="button" aria-label="Library" title="Library" aria-haspopup="dialog" aria-expanded={drawerOpen && drawerSection === 'library'} onClick={event => openDrawer('library', event.currentTarget)}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="M3 20h18M5 5h4v15H5zM9 7h4v13H9zM14 6l4-1 3 14-4 1z" /></svg>
+        </button>
+        </div>
         <form className="compact-search" role="search" onSubmit={submitSearch} noValidate>
           {theme === 'hymnal' && <span className="hymnal-masthead" aria-hidden="true">
             <span><i>Old</i> Psalter</span>

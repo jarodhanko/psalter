@@ -1,7 +1,7 @@
 import abcjs from 'abcjs';
 import { isReviewed94ACue } from '../../domain/revised94ACue';
 import { sustainPiano } from './pianoReleaseSustain';
-import { isPianoInstrument, pianoSustain } from './pianoSustain';
+import { isPianoInstrument, pianoSustain, type SustainLevel } from './pianoSustain';
 import type { Instrument } from './instrumentIds';
 import { SOPRANO_BACKING_VOLUME } from './sopranoEmphasis';
 import type { CapturedTrackingSequence } from './playbackTracking';
@@ -123,8 +123,8 @@ export function prepareAudioPlayback(abc: string, voiceIds: readonly string[], v
     trackingSequence = Object.freeze({ source: abc, before: freeze(before), after: freeze(tracks), ...(typeof fermataTime === 'function' ? { fermataTime } : {}) });
     return tracks;
   };
-  const withPedal = (instrument: Instrument, measure: number | undefined, tempo: number) => {
-    const level = isPianoInstrument(instrument) ? pianoSustain(instrument) : 0;
+  const withPedal = (instrument: Instrument, measure: number | undefined, tempo: number, sustainOverride?: SustainLevel) => {
+    const level = isPianoInstrument(instrument) ? (sustainOverride ?? pianoSustain(instrument)) : 0;
     if (!level) return sequenceCallback;
     const measureMs = measure ?? tune.millisecondsPerMeasure(tempo);
     return (tracks: abcjs.NoteMapTrack[]) => {

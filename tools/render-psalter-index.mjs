@@ -51,7 +51,7 @@ export function renderPsalterIndex(metadata, approvedAbc = new Map()) {
     ${groups.map(group => `<section aria-labelledby="numbers-${group[0].number}">
       <h2 id="numbers-${group[0].number}">Psalter numbers ${heading(group)}</h2>
       <ul>
-        ${group.map(({ number, title, psalmNumber, tune }) => `<li class="psalter-entry"><a href="${sectionPath(number)}">Psalter ${number}: ${escape(displayTitle(number, title))}</a>${psalmNumber ? ` · Psalm ${psalmNumber}` : ''}${tune ? ` · Tune: ${escape(tune)}` : ''}${sourceLinks(number)}</li>`).join('\n        ')}
+        ${group.map(({ number, title, psalmNumber, tune }) => `<li class="psalter-entry"><a href="${sectionPath(number)}">Psalter ${number}: ${escape(displayTitle(number, title))}</a>${psalmNumber ? ` · Psalm ${psalmNumber}` : ''}${tune ? ` · Tune: ${escape(tune)}` : ''}${sourceLinks(number)}</li>`).join('\n')}
       </ul>
     </section>`).join('\n    ')}
   </main>

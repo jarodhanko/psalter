@@ -576,3 +576,53 @@
 }
 
 .revised-coverage { grid-column: 1 / -1; font-size: .85rem; margin: .1rem 0 .4rem; }
+
+/* Keep the settings controls out of the score's light paper palette at night. */
+@media screen and (prefers-color-scheme: dark) {
+  [data-interface-theme="hymnal"] .viewer-drawer:has(> .viewer-drawer-content > [data-drawer-section="settings"]:not([hidden])) {
+    --paper: #302825;
+    --ink: #f8edda;
+    --muted: #d3c6b8;
+    --line: #796857;
+    --forest: #f5dfbc;
+    --forest-light: #f5dfbc;
+    --settings-control: #3b322d;
+    --settings-pressed: #503b36;
+    --settings-edge: #a9947f;
+    color: var(--ink);
+    color-scheme: dark;
+  }
+
+  [data-interface-theme="hymnal"] .viewer-drawer:has([data-drawer-section="settings"]:not([hidden]))
+    .viewer-drawer-tabs button[aria-current],
+  [data-interface-theme="hymnal"] .viewer-drawer [data-drawer-section="settings"]
+    :is(.stepper button, .voice-only-button):not(:disabled) {
+    color: var(--ink);
+    background: var(--settings-pressed);
+  }
+
+  [data-interface-theme="hymnal"] .viewer-drawer [data-drawer-section="settings"]
+    :is(select, .book-picker select:disabled, .stepper) {
+    color: var(--ink);
+    background: var(--settings-control);
+    border-color: var(--settings-edge);
+  }
+
+  [data-interface-theme="hymnal"] .viewer-drawer [data-drawer-section="settings"] :is(select, button):disabled {
+    color: var(--muted);
+    opacity: 1;
+  }
+
+  [data-interface-theme="hymnal"] .viewer-drawer [data-drawer-section="settings"] .stepper button:disabled {
+    background: var(--paper);
+  }
+
+  [data-interface-theme="hymnal"] .viewer-drawer [data-drawer-section="settings"] input {
+    accent-color: var(--gilt);
+  }
+
+  [data-interface-theme="hymnal"] .viewer-drawer:has([data-drawer-section="settings"]:not([hidden])) :focus-visible {
+    outline-color: var(--gilt);
+    box-shadow: none;
+  }
+}

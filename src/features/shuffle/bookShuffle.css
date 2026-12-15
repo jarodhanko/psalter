@@ -1,0 +1,12 @@
+.book-shuffle { display: grid; gap: .55rem; padding: .75rem; border: 1px solid currentColor; border-radius: .6rem; margin-block: .8rem; }
+.book-shuffle :is(h3,p), .book-shuffle-bar p { margin: 0; }
+.book-shuffle label { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+.book-shuffle [role=status]:empty { display: none; }
+.shuffle-controls { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: .45rem; }
+.shuffle-controls button { min-height: 2.5rem; }
+.book-shuffle-bar { z-index: 10; position: fixed; right: max(.6rem, env(safe-area-inset-right)); bottom: max(.6rem, env(safe-area-inset-bottom));
+  width: min(26rem, calc(100% - 1.2rem)); box-sizing: border-box; padding: .6rem .75rem; border: 1px solid; border-radius: .6rem;
+  color: #fff5e5; background: #512b36; display: grid; gap: .4rem; box-shadow: 0 .2rem .8rem #0005; }
+.book-shuffle-bar p { overflow-wrap: anywhere; }
+body:has(.viewer-drawer-backdrop:not([hidden])) > .book-shuffle-bar { display: none; }
+@media print { .book-shuffle, .book-shuffle-bar { display: none; } }

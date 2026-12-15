@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import banks from './src/features/viewer/optionalInstrumentManifest.json';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -25,6 +27,11 @@ const generateCanonicalPsalter = () => execFileSync(process.execPath, [fileURLTo
   stdio: 'inherit',
 });
 generateCanonicalPsalter();
+
+// Complete migration during install, before Workbox cleans the old precache on activation.
+const migration = readFileSync(resolve(import.meta.dirname, 'tools/migrate-concert.js'), 'utf8')
+  .replace('/*CONCERT_FILES*/', JSON.stringify(banks.acoustic_grand_piano));
+const migrationFile = 'concert-migration-' + createHash('sha256').update(migration).digest('hex').slice(0,16) + '.js';
 
 const canonicalPsalterSource: Plugin = {
   name: 'canonical-psalter-source',
@@ -74,6 +81,9 @@ export default defineConfig({
   },
   plugins: [
     canonicalPsalterSource,
+    { name: 'concert-precache-migration', apply: 'build', generateBundle() {
+      this.emitFile({ type: 'asset', fileName: migrationFile, source: migration });
+    } },
     previewDataPacking(),
     react(),
     VitePWA({
@@ -97,8 +107,9 @@ export default defineConfig({
         ],
       },
       workbox: {
+        importScripts: [migrationFile],
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,mp3,txt}', 'preview-renderer/packs-v10/*.bin', 'preview-renderer/revised-v1/*.bin'],
-        globIgnores: ['**/psalter/**', '**/abc/**','**/soundfonts/optional-v1/**', '**/psalter-icon.svg', '**/psalter-icon-192.png', '**/psalter-icon-512.png', '**/icons/hymnal-v1*'],
+        globIgnores: [migrationFile, '**/soundfonts/FluidR3_Salamander_GM/**', '**/psalter/**', '**/abc/**','**/soundfonts/optional-v1/**', '**/psalter-icon.svg', '**/psalter-icon-192.png', '**/psalter-icon-512.png', '**/icons/hymnal-v1*'],
         // Give Workbox the same content digest that the reader checks. This lets
         // it repair a missing proof on reconnect and reject corrupt installations.
         manifestTransforms: [async entries => ({

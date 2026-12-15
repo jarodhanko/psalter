@@ -86,7 +86,7 @@ const savedInstrument = (): Instrument => {
   } catch {
     // Playback still works when storage is unavailable (for example, in a restricted browser).
   }
-  return 'concertGrand';
+  return 'piano';
 };
 const MIN_TRANSPOSE = -10;
 const MAX_TRANSPOSE = 12;
@@ -110,6 +110,8 @@ const playButtonLabel = (instrument: Instrument) => `Play ${instrument === 'pian
 
 
 /** Alternate callers must meet the same readiness boundary as the async song loader. */
+export const loadScoreAudio = () => import('./audioPlayback').then(module => ({ ...module, abcjs }));
+
 export function ScoreViewer(props: ScoreViewerProps) {
   const ready = isSourceTimingReady(props.song.id, props.song.sourceTimingContext);
   useEffect(() => {
@@ -481,7 +483,7 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
       if (audioContext) await audioContext.resume();
       else await midiOutput!.open();
       if (playRequestRef.current !== requestId) return;
-      const { prepareAudioPlayback, initBuiltInBuffer, repeatBuiltInPlayback } = await import('./audioPlayback');
+      const { prepareAudioPlayback, initBuiltInBuffer, repeatBuiltInPlayback } = await loadScoreAudio();
       if (playRequestRef.current !== requestId) return;
       const audio = prepareAudioPlayback(song.abc, song.voices.map((voice) => voice.id), visibleVoices, song.id, transpose, song.sourceSha256, sopranoEmphasis ? sopranoVoiceId : undefined);
       let piano = instrument;
@@ -511,10 +513,10 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
       } else {
         context = audioContext!;
         const optionalBank = await optionalInstrument.prepare().catch(error => {
-          if (instrument !== 'warmGrand' || playRequestRef.current !== requestId || error?.name === 'AbortError') throw error;
-          config = instruments.concertGrand;
-          setInstrument(piano = 'concertGrand');
-          setAudioError('Warm grand unavailable. Using Concert grand.');
+          if ((instrument !== 'warmGrand' && instrument !== 'concertGrand') || playRequestRef.current !== requestId || error?.name === 'AbortError') throw error;
+          config = instruments.piano;
+          piano = 'piano';
+          setAudioError(instruments[instrument].label + ' unavailable. Using Compact piano for this play.');
         });
         if (playRequestRef.current !== requestId) return;
         synth = new abcjs.synth.CreateSynth();
@@ -564,7 +566,7 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
   }, [midiOutput, midi.count, stop, instrument, optionalInstrument.prepare, renderedTune, song.abc, song.id, song.sourceSha256, song.voices, tempo, tempoPolicy, transpose, visibleVoices, sopranoVoiceId, sopranoEmphasis]);
 
   const play = () => {
-    if (playback === 'playing' || playback === 'loading') return stop();
+    if (audioActive) return stop();
     void beginPlayback();
   };
 
@@ -597,11 +599,11 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
             className="play-button"
             type="button"
             aria-label={playback === 'loading' ? 'Stop loading' : playback === 'playing' ? 'Stop' : midiOutput ? 'Play on MIDI keyboard' : playButtonLabel(instrument)}
-            aria-pressed={playback === 'loading' || playback === 'playing'}
+            aria-pressed={audioActive}
             disabled={midi.pending || !renderedTune || visibleVoices.length === 0}
             onClick={play}
           >
-            {playback === 'loading' || playback === 'playing' ? 'Stop' : midiOutput ? 'MIDI ▶' : 'Play'}
+            {audioActive ? 'Stop' : midiOutput ? 'MIDI ▶' : 'Play'}
           </button>
           <p className="visually-hidden" role="status" aria-live="polite">{midiOutput ? 'MIDI: ' + playback : playbackStatus(playback, instrument, optionalInstrument)}</p>
           <span className="playback-caption" aria-hidden="true">{playback === 'loading' ? 'Loading audio…' : playback === 'playing' ? `Playing · ${tempo} ${tempoUnit}` : midiOutput ? 'MIDI' : instruments[instrument].label}</span>
@@ -685,7 +687,7 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
         }} />}
       </section>, drawerSettings?.target)}
 
-      {!presentationOnly && <div className="playback-tracking-tools"><DeferredFeature load={loadPlaybackTracking} featureProps={{ song: song.id, abc: song.abc, voices: song.voices, allParts: visibleVoices.length === song.voices.length, deferred: trackingDeferred, busy: playback === 'loading' || playback === 'playing', onChange: setTracking }} label="note following" /></div>}
+      {!presentationOnly && <div className="playback-tracking-tools"><DeferredFeature load={loadPlaybackTracking} featureProps={{ song: song.id, abc: song.abc, voices: song.voices, allParts: visibleVoices.length === song.voices.length, deferred: trackingDeferred, busy: audioActive, onChange: setTracking }} label="note following" /></div>}
       {!presentationOnly && audioError && <p className="notice error audio-error" role="alert">{audioError}</p>}
       {!presentationOnly && song.id === 'hymn-hc-turn-your-eyes' && song.sourceSha256 === TURN_YOUR_EYES_AUDIO_SOURCE && <p className="notice playback-edition-note">Playback follows fixed dynamic markings for this edition; the printed crescendos and diminuendos remain on the score.</p>}
       {lyricProjection && <aside className="notice hymn-lyric-defaults" aria-label="Lyric selection">

@@ -98,6 +98,11 @@ function pushLocation(songbook: SongbookPackage, song: SongbookCatalogSong, sett
   if (url.href !== window.location.href || search) window.history.pushState(searchHistoryState(undefined, search), '', url);
 }
 
+const DisplaySettings = lazy(() => import('./features/viewer/DisplaySettings'));
+const ClassicTunePicker = lazy(() => import('./features/viewer/ClassicTunePicker'));
+
+const placeholder = (text: string) => <p className="notice" role="status">{text}</p>;
+
 export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
   onUpdateFooterTarget?: (node: HTMLDivElement | null) => void;
   onUpdatePromptTarget?: (node: HTMLDivElement | null) => void;
@@ -548,7 +553,7 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
 
 
   if (booklet) return <div className="app-shell booklet-shell">
-    <Suspense fallback={<p className="notice" role="status">Loading booklet preview…</p>}>
+    <Suspense fallback={placeholder('Loading booklet preview…')}>
       <ServiceBooklet list={booklet} songbooks={installedSongbooks} onClose={() => {
         setBooklet(undefined); setViewerRevision(value => value + 1); setCurrentSnapshot(undefined); setFocusScoreHeading('normal');
       }} />
@@ -683,22 +688,9 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
             <p className="notice" role="status">This setting follows the photographed notes, but its unusual bar lengths are still under playback review.</p>
           )}
 
-          {theme === 'classic' && entry.songs.length > 1 && (
-            <fieldset className="variant-picker">
-              <legend className="visually-hidden">Tune setting</legend>
-              {entry.songs.map((song, index) => (
-                <label key={song.id}>
-                  <input
-                    type="radio"
-                    name="tune-setting"
-                    checked={song.id === selectedSong.id}
-                    onChange={() => chooseSong(song)}
-                  />
-                  <span>{variantLabel(song.variant) || (index === 0 ? 'Primary tune' : `Tune ${index + 1}`)}</span>
-                </label>
-              ))}
-            </fieldset>
-          )}
+          {theme === 'classic' && entry.songs.length > 1 && <Suspense fallback={null}>
+            <ClassicTunePicker songs={entry.songs} selected={selectedSong.id} chooseSong={chooseSong} variantLabel={variantLabel} />
+          </Suspense>}
 
           {selection.warning && <p className="notice" role="alert">{selection.warning}</p>}
           {selection.notice && <p className="notice" role="status">{selection.notice}</p>}
@@ -736,7 +728,7 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
           <p className="drawer-song-title">{hasNumberLabel ? `${numberLabel} · ` : ''}{scoreTitle}</p>
           {theme === 'hymnal' && !heldNotice && <TuneCredits tune={tune} composer={composer} catalog={selectedSong.catalogId} />}
           <div className="song-actions-target" ref={setActionsTarget}>{!loadedSong && <p role="status">{heldNotice ?? 'Song actions are available when the score loads.'}</p>}</div>
-          {addToListOpen && <Suspense fallback={<p className="notice" role="status">Loading song lists…</p>}>
+          {addToListOpen && <Suspense fallback={placeholder('Loading song lists…')}>
             <AddToList focusRequest={addToListFocusRequest} controller={collections} currentSelection={currentSelection} onClose={() => {
               setAddToListOpen(false);
               actionsTarget?.querySelector<HTMLButtonElement>('[data-add-to-list]')?.focus({ preventScroll: true });
@@ -745,11 +737,11 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
           {collectionNotice && <p className="notice collection-notice" role="status">{collectionNotice}{collections.storageNotice ? ` ${collections.storageNotice}` : ''}</p>}
         </section>
         <section data-drawer-section="library" hidden={drawerSection !== 'library'}>
-          {drawerOpen && drawerSection === 'library' && <Suspense fallback={<p className="notice" role="status">Loading songbooks.</p>}>
+          {drawerOpen && drawerSection === 'library' && <Suspense fallback={placeholder('Loading songbooks.')}>
             <BookShelf books={installedSongbooks} currentId={songbook.id} onSelect={chooseSongbook} error={bookError} />
           </Suspense>}
-          {libraryVisited && <Suspense fallback={<p className="notice" role="status">Loading saved library…</p>}>
-            <CollectionsPanel showCurrentActions={false} controller={collections} currentSelection={currentSelection} songbooks={installedSongbooks} onOpen={openSavedSong} onPrint={openBooklet} />
+          {libraryVisited && <Suspense fallback={placeholder('Loading saved library…')}>
+            <CollectionsPanel book={songbook} showCurrentActions={false} controller={collections} currentSelection={currentSelection} songbooks={installedSongbooks} onOpen={openSavedSong} onPrint={openBooklet} />
           </Suspense>}
           <details className="library-help"><summary>About this book</summary>
             {isRevised ? <p>This partial book has {listedSongs.filter(song => !song.unavailableReason).length} reviewed scores. Listed rights restrictions are shown without notation or lyrics; the rest are not yet transcribed.</p> : <p>{songbook.displayName} is available locally: {isPsalter ? songbook.manifest.canonicalCount : listedSongs.length} {isPsalter ? 'numbered selections' : 'hymns'} and {songbook.manifest.arrangementCount - songbook.manifest.canonicalCount} alternate settings.</p>}
@@ -760,32 +752,10 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
         </section>
         <section data-drawer-section="settings" hidden={drawerSection !== 'settings'}>
           <div ref={setSettingsTarget}>{!loadedSong && <p role="status">Settings are available when the score loads.</p>}</div>
-          <div>
-            <h3>Score settings</h3>
-            <div className="book-picker interface-appearance">
-              <label htmlFor="interface-theme">Interface theme</label>
-              <select id="interface-theme" value={theme} onChange={event => chooseTheme(event.target.value === 'hymnal' ? 'hymnal' : 'classic')}>
-                <option value="classic">Classic</option>
-                <option value="hymnal">Printed hymnal</option>
-              </select>
-              {storageNotice && <p role="status">{storageNotice}</p>}
-            </div>
-            <div className="book-picker interface-appearance">
-              <label htmlFor="preview-renderer">Score renderer</label>
-              <select id="preview-renderer" value={experimentalRenderer ? 'abc2svg' : 'abcjs'} onChange={event => selectPreviewRenderer(event.target.value === 'abc2svg')} aria-describedby="preview-renderer-help">
-                <option value="abcjs">Standard (abcjs)</option><option value="abc2svg">Experimental (abc2svg)</option>
-              </select>
-              <small id="preview-renderer-help">Unsupported layouts use Standard. Audio is unchanged. {experimentalPrintEnabled() ? 'Print uses the new renderer where supported.' : 'Print uses Standard.'} <a href="/preview-renderer/abc2svg-1.22.1-source.zip" download>Renderer source</a></small>
-            </div>
-          </div>
-          <p className="screen-wake-status" aria-live="polite">{{
-            starting: 'Screen awake: starting…',
-            active: 'Screen awake: on.',
-            expired: 'Screen awake: 10 minutes finished. Normal screen timeout applies.',
-            unavailable: 'Screen awake: unavailable. Your browser or device is using its normal timeout.',
-            unsupported: 'Screen awake: not supported by this browser.',
-            inactive: 'Screen awake: off.',
-          }[screenWakeStatus]} Keeps your screen on for up to 10 minutes after opening or returning, when your browser and battery allow.</p>
+          {drawerOpen && drawerSection === 'settings' && <Suspense fallback={placeholder('Loading display settings.')}>
+            <DisplaySettings theme={theme} chooseTheme={chooseTheme} storageNotice={storageNotice} experimentalRenderer={experimentalRenderer}
+              selectPreviewRenderer={selectPreviewRenderer} printExperimental={experimentalPrintEnabled()} screenWakeStatus={screenWakeStatus} />
+          </Suspense>}
         </section>
       </ViewerDrawer>
     </div></PrintedHymnalContext.Provider>

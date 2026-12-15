@@ -1,0 +1,60 @@
+import type { ShuffleOutput } from './queue';
+import { selectedMidiOutput } from '../viewer/midiSelection';
+
+export function createMidiShuffleOutput(interrupt: (message: string) => void): ShuffleOutput {
+  let port: MIDIOutput | undefined;
+  let closed = false;
+  const disconnect = () => interrupt('Shuffle stopped. Reconnect your keyboard in Score settings.');
+  const changed = () => {
+    if (port?.state === 'disconnected' || port?.connection === 'closed') disconnect();
+  };
+  const background = () => interrupt('Shuffle stopped in the background.');
+  const hide = () => { if (document.hidden) background(); };
+  return {
+    unlockMessage: 'Connect and choose a MIDI keyboard in Score settings, then try again.',
+    async unlock() {
+      if (closed) return;
+      port = selectedMidiOutput();
+      if (port?.state !== 'connected') throw Error('No selected MIDI keyboard');
+      port.addEventListener('statechange', changed);
+      window.addEventListener('pagehide', background);
+      document.addEventListener('visibilitychange', hide);
+      await port.open();
+    },
+    async play() { throw Error('MIDI shuffle requires the full verse count'); },
+    async playAll(song, signal, started, count, limitMs) {
+      if (port?.state !== 'connected') { disconnect(); return; }
+      const [{ prepareMidiPlayback }, { loadScoreAudio }] = await Promise.all([
+        import('../viewer/midiPlayback'), import('../viewer/ScoreViewer'),
+      ]);
+      const { prepareAudioPlayback } = await loadScoreAudio();
+      if (signal.aborted) return;
+      if (port.state !== 'connected') { disconnect(); return; }
+      const ids = song.voices.map(voice => voice.id);
+      const audio = prepareAudioPlayback(song.abc, ids, ids.map((_, i) => i), song.id, 0,
+        song.sourceSha256);
+      await new Promise<void>((resolve, reject) => {
+        const player = prepareMidiPlayback(port!, audio, { chordsOff: song.id.startsWith('hymn-'), voicesOff: audio.voicesOff },
+          undefined, finish, disconnect, { count, limitMs, onRepeat() {} });
+        function finish() { signal.removeEventListener('abort', cancel); resolve(); }
+        function cancel() { player.stop(); finish(); }
+        signal.addEventListener('abort', cancel, { once: true });
+        if (signal.aborted) { cancel(); return; }
+        try { player.start(); started(); }
+        catch (error) {
+          player.stop();
+          signal.removeEventListener('abort', cancel);
+          if (error instanceof DOMException || port!.state !== 'connected') disconnect();
+          reject(error);
+        }
+      });
+    },
+    close() {
+      closed = true;
+      port?.removeEventListener('statechange', changed);
+      window.removeEventListener('pagehide', background);
+      document.removeEventListener('visibilitychange', hide);
+      // The selected port belongs to Score settings, not this session.
+    },
+  };
+}

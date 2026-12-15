@@ -23,7 +23,7 @@ added. Source and final digests are listed in warm-grand-provenance.json.
 A0–Db8: 89 samples, 2,061,784 bytes. Selecting it fetches only the optional
 pack, with the same per-file SHA-256 and offline cache checks as Guitar and
 Harpsichord, and no initial SW precache. If its bank fails to download on Play,
-the app explicitly switches to the default Concert grand instead. No MIDI
+the app plays Compact piano temporarily, preserving the selection. No MIDI
 permission or internet-only playback is added. Short sample tails decay
 naturally; unusually long holds can outlast the recorded sample.
 

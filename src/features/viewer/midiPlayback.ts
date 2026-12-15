@@ -105,7 +105,7 @@ function transitions(tracks: abcjs.NoteMapTrack[], secondsPerWhole: number, offs
  * performance timeline for both note messages and the highlighting loop. */
 export function prepareMidiPlayback(output: MIDIOutput, audio: ReturnType<typeof prepareAudioPlayback>,
   options: abcjs.SynthOptions, measureOverride: number | undefined, onEnded: () => void, onFailure: () => void,
-  repeat: { count: number; onRepeat: () => void }) {
+  repeat: { count: number; limitMs?: number; onRepeat: () => void }) {
   const sequence = audio.tune.setUpAudio(options);
   const meter = audio.tune.getMeterFraction();
   const meterSize = meter.den ? meter.num / meter.den : 1;
@@ -175,7 +175,7 @@ export function prepareMidiPlayback(output: MIDIOutput, audio: ReturnType<typeof
       readyAt = nextOrigin();
       origin = readyAt - offset;
       running = true;
-      let next = 0, pass = 1;
+      let next = 0, pass = 1, awaitingRepeat = false, firstAttack: number | undefined;
       const pump = () => {
         if (!running) return;
         // Schedule against the absolute clock, not a chain of note durations.
@@ -184,13 +184,22 @@ export function prepareMidiPlayback(output: MIDIOutput, audio: ReturnType<typeof
         while (next < events.length && (origin + events[next].at) * 1000 <= now) {
           const { at, pitch, velocity } = events[next++];
           if (pitch === -1) { pedal(velocity, (origin + at) * 1000); continue; }
+          if (velocity) {
+            firstAttack ??= now;
+            if (awaitingRepeat && repeat.limitMs !== undefined && now - firstAttack >= repeat.limitMs) {
+              stop(); onEnded(); return;
+            }
+            awaitingRepeat = false;
+          }
           output.send([(velocity ? 0x90 : noteOff) | channel, pitch, velocity], (origin + at) * 1000);
           if (velocity) active.add(pitch);
           else active.delete(pitch);
         }
         if (next === events.length) {
           releasePedal();
-          if (pass >= repeat.count) {
+          const nextPassOrigin = nextOrigin() + MIDI_INTER_VERSE_PAUSE_SECONDS;
+          if (pass >= repeat.count || (repeat.limitMs !== undefined && firstAttack !== undefined &&
+            (nextPassOrigin + (fullPass.find(e => e.pitch >= 0 && e.velocity)?.at ?? 0)) * 1000 - firstAttack >= repeat.limitMs)) {
             running = false;
             onEnded();
             return;
@@ -198,7 +207,8 @@ export function prepareMidiPlayback(output: MIDIOutput, audio: ReturnType<typeof
           pass++;
           events = fullPass;
           next = 0;
-          origin = readyAt = nextOrigin() + MIDI_INTER_VERSE_PAUSE_SECONDS;
+          awaitingRepeat = true;
+          origin = readyAt = nextPassOrigin;
           repeat.onRepeat();
         }
         const delay = (origin + events[next].at) * 1000 - performance.now();

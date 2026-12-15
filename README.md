@@ -30,7 +30,7 @@ Alternate tunes and their credits appear in the song header. A bookmark saves th
 - combined service booklet printing with each song’s saved key, parts, and selected verses
 - share links preserving the book, song, key, parts, tempo, verses, and display settings
 - current-view ABC downloads with the displayed parts, key, verse grouping or music-only setting, tempo, attribution, and rights notices
-- installable PWA shell with cached notation and the original three instrument banks; downloaded optional banks remain offline when browser storage permits
+- installable PWA shell with cached notation and Compact piano and Church organ; downloaded optional banks remain offline when browser storage permits
 
 The historical score is the transcription authority. Generated or public music files may help with checking, but they do not override the photographed pages.
 

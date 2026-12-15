@@ -44,7 +44,8 @@ export function useOptionalInstrument(instrument: Instrument, enabled: boolean) 
     return pending;
   }, [enabled, instrument]);
   useEffect(() => {
-    if (enabled && isOptionalInstrument(instrument)) void prepare().catch(() => undefined);
+    // A restored Concert preference is not permission for a 19.6 MB download.
+    if (enabled && instrument !== 'concertGrand' && isOptionalInstrument(instrument)) void prepare().catch(() => undefined);
     else { active.current?.controller.abort(); active.current = undefined; setState({ message: '', busy: false, retry: false }); }
     return () => { active.current?.controller.abort(); if (active.current) active.current.pending = undefined; };
   }, [enabled, instrument, prepare]);

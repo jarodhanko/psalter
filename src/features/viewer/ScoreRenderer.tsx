@@ -62,7 +62,7 @@ import { hasPsalter366FermataSource, presentPsalter366Fermata } from './mixedFer
 import { hasPsalter411FermataSource, presentPsalter411Fermatas } from './sharedFermata411';
 import { getReviewedFermataSource, presentReviewedFermatas } from './reviewedFermatas';
 import type { ReviewedFermataSource } from './reviewedFermatas';
-import { hasRepeatUnderlaySource, withRepeatUnderlay } from './repeatUnderlay';
+import { hasRepeatUnderlaySource, psalter211RepeatUnderlay, withRepeatUnderlay } from './repeatUnderlay';
 import type { RepeatUnderlay } from './repeatUnderlay';
 import { hasCarrierWitness, presentCombinedCarrier, psalter26UnderlayCarrier } from './underlayCarrier';
 import type { CarrierWitness } from './underlayCarrier';
@@ -123,6 +123,15 @@ function clearSizeOpeningWraps(probeHost: HTMLElement | null) {
 type HymnSlurClearance = readonly [margin: 'stafftopmargin' | 'vocalspace', points: number] | undefined;
 
 // Bind the complete original edition before part/verse/transposition changes.
+/** FNV-1a64 over UTF-16 code units (without text normalization). */
+function scoreWitnessHash(abc: string): bigint {
+  let hash = 14695981039346656037n;
+  for (let index = 0; index < abc.length; index += 1) {
+    hash = BigInt.asUintN(64, (hash ^ BigInt(abc.charCodeAt(index))) * 1099511628211n);
+  }
+  return hash;
+}
+
 // Length + FNV-1a64 follows the existing compact source-witness convention.
 function getHymnSlurClearance(songId: string | undefined, abc: string): HymnSlurClearance {
   const source = songId === 'hymn-remaining-openpsalm-on-jordans-stormy-banks-i-stand'
@@ -132,11 +141,7 @@ function getHymnSlurClearance(songId: string | undefined, abc: string): HymnSlur
       : songId === 'hymn-winkworth-whateer-gastorius'
         ? [3188, 0xb1ba2708a831f5f7n, 'stafftopmargin', 14] as const : undefined;
   if (!source || abc.length !== source[0]) return;
-  let hash = 14695981039346656037n;
-  for (let index = 0; index < abc.length; index += 1) {
-    hash = BigInt.asUintN(64, (hash ^ BigInt(abc.charCodeAt(index))) * 1099511628211n);
-  }
-  if (hash === source[1]) return [source[2], source[3]];
+  if (scoreWitnessHash(abc) === source[1]) return [source[2], source[3]];
 }
 
 function reserveHymnSlurClearance(tune: abcjs.TuneObject, active: HymnSlurClearance) {
@@ -1462,8 +1467,13 @@ function ReadyScoreRenderer({ abc, songId, sourceTimingContext, accessibleLabel,
   // events survive. #3 still has the separate source-head tracking veto below.
   // Keep the existing written-projection and rendered-head checks authoritative.
   const timingTrackingSupported = !timingCarrier || ['psalter3', 'psalter8', 'psalter17b', 'psalter23b', 'psalter43', 'psalter55', 'psalter56', 'hymn-aperio-wayfaring-stranger'].includes(timingCarrier);
-  const trackingSupported = !combinedCarrier && !carrier31 && !carrier99 && !carrier142 && timingTrackingSupported && !sourceHeads && !sourceLayers && !carrier226 && !sharedRests133 && !sharedQuarterRests && !keySignatures143 && !keySignatures226 && (!reviewedUnderlay || reviewedUnderlay.identityOnly === true) && !repeatUnderlay && !dottedRests81;
   const repeatActive = !!repeatUnderlay && hasRepeatUnderlaySource(abc, repeatUnderlay);
+  // The exact #211 underlay inserts lyrics without changing written events.
+  // Every rendered copy must still pass the native projection and head checks.
+  const repeatTracking211 = songId === 'psalter211' && repeatUnderlay === psalter211RepeatUnderlay && repeatActive &&
+    !transpose && !engravingTranspose && !musicOnly && !learnerAccidentals && visibleKey === '0,1,2,3' &&
+    abc.length === 1738 && scoreWitnessHash(abc) === 0xe8a6ef68fa69a51bn;
+  const trackingSupported = !combinedCarrier && !carrier31 && !carrier99 && !carrier142 && timingTrackingSupported && !sourceHeads && !sourceLayers && !carrier226 && !sharedRests133 && !sharedQuarterRests && !keySignatures143 && !keySignatures226 && (!reviewedUnderlay || reviewedUnderlay.identityOnly === true) && (!repeatUnderlay || repeatTracking211) && !dottedRests81;
   const repeatGroups: UnderlaidAbcGroup[] = repeatActive && repeatUnderlay && repeatUnderlay.stanzaNumbers.length > stanzasPerGroup && stanzasPerGroup > 0
     ? Array.from({ length: Math.ceil(repeatUnderlay.stanzaNumbers.length / stanzasPerGroup) }, (_, index) => {
       const stanzaNumbers = repeatUnderlay.stanzaNumbers.slice(index * stanzasPerGroup, (index + 1) * stanzasPerGroup);

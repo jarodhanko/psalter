@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
+import { rememberMidiOutput, selectedMidiOutput } from './midiSelection';
 
 // Preserve choices across songs, but never across app launches or share links.
-let session: { access: MIDIAccess; output?: MIDIOutput } | undefined;
+let session: { access: MIDIAccess } | undefined;
 let sessionCount = 1;
 const connected = (access: MIDIAccess) => [...access.outputs.values()].filter(o => o.state === 'connected');
 
 export function useMidiOutput(stop: () => void, presentationOnly: boolean) {
   const [access, setAccess] = useState(presentationOnly ? undefined : session?.access);
   const [outputs, setOutputs] = useState(() => access ? connected(access) : []);
-  const [output, setOutput] = useState(() => outputs.find(o => o === session?.output));
+  const [output, setOutput] = useState(() => outputs.find(o => o === selectedMidiOutput()));
   const [count, setCount] = useState(presentationOnly ? 1 : sessionCount);
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState('');
@@ -19,7 +20,7 @@ export function useMidiOutput(stop: () => void, presentationOnly: boolean) {
     setMessage('');
     if (output && output !== next) void output.close().catch(() => {});
     setOutput(next);
-    if (session) session.output = next;
+    rememberMidiOutput(next);
   }
 
   function chooseCount(value: number) {
@@ -56,7 +57,7 @@ export function useMidiOutput(stop: () => void, presentationOnly: boolean) {
       setOutputs(ports);
       if (output && !ports.includes(output)) {
         stop();
-        if (session) session.output = undefined;
+        rememberMidiOutput();
         setOutput(undefined);
         setMessage('MIDI disconnected. Choose a keyboard.');
       }

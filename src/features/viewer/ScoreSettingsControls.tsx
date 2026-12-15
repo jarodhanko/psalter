@@ -136,6 +136,8 @@ export function ScoreSettingsControls({
         <MidiControls {...midi} stop={stop} />
         {!midi.output && isOptionalInstrument(instrument) && <div className="instrument-download">
           <p>{optionalInstrument.message}</p>
+          {instrument === 'concertGrand' && !optionalInstrument.message &&
+            <button type="button" className="text-button" onClick={optionalInstrument.retryDownload}>Download for offline use (19.6 MB)</button>}
           {optionalInstrument.busy && <button type="button" className="text-button" onClick={stop}>Cancel download</button>}
           {optionalInstrument.retry && <button type="button" className="text-button" onClick={optionalInstrument.retryDownload}>Retry download</button>}
         </div>}

@@ -189,7 +189,7 @@ const limits = {
   hostedDistribution: 38_244_972,
   rawAbcMirror: 1_452_175,
   // Separate hosted packs, excluded from the complete core offline precache.
-  optionalAudio: 5_214_828,
+  optionalAudio: 5_214_828 + 19_606_163,
 };
 
 const failures = [];
@@ -343,7 +343,7 @@ for (const { soundFont, instrument } of sampleSets) {
   const sampleDirectory = resolve(dist, `soundfonts/${soundFont}/${instrument}-mp3`);
   const sampleNames = (await readdir(sampleDirectory)).filter((name) => name.endsWith('.mp3'));
   if (sampleNames.length !== 89) failures.push(`expected 89 ${soundFont}/${instrument} samples, found ${sampleNames.length}`);
-  sampleUrls.push(...sampleNames.map((name) => `soundfonts/${soundFont}/${instrument}-mp3/${name}`));
+  if (soundFont === 'FluidR3_GM') sampleUrls.push(...sampleNames.map((name) => `soundfonts/${soundFont}/${instrument}-mp3/${name}`));
 }
 
 const serviceWorker = await readFile(resolve(dist, 'sw.js'), 'utf8');
@@ -470,11 +470,13 @@ for (const icon of installIcons.filter(src => src.endsWith('.png'))) {
 }
 
 const optionalDirectory = resolve(dist, 'soundfonts/optional-v1');
-const optionalAudio = await walkBytes(optionalDirectory);
+const concertBytes = await walkBytes(resolve(dist, 'soundfonts/FluidR3_Salamander_GM'));
+if (concertBytes !== 19_606_163) failures.push('Concert grand bank size changed');
+const optionalAudio = await walkBytes(optionalDirectory) + concertBytes;
 enforce('optional on-demand audio size', optionalAudio, limits.optionalAudio);
 const optionalFiles = await Promise.all((await readdir(optionalDirectory)).map(async name => (await readdir(resolve(optionalDirectory, name))).filter(file => file.endsWith('.mp3')).length));
 if (optionalFiles.length !== 3 || optionalFiles.some(count => count !== 89)) failures.push('expected three optional banks of 89 samples');
-if (precacheUrls.some(url => url.includes('soundfonts/optional-v1/'))) failures.push('optional audio must not be downloaded during initial offline installation');
+if (precacheUrls.some(url => url.includes('soundfonts/optional-v1/') || url.includes('soundfonts/FluidR3_Salamander_GM/'))) failures.push('optional audio must not be downloaded during initial offline installation');
 /* Dedicated text landing pages are web-only; keep the previous reader budget. */
 const staticDiscovery = await walkBytes(resolve(dist, 'psalter')) + (await stat(resolve(dist, 'sitemap.xml'))).size;
 enforce('static discovery payload size', staticDiscovery, 1.5 * 1024 * 1024);
@@ -506,7 +508,7 @@ for (const item of viewer.sizes) console.log(`  viewer ${item.file}: ${item.raw}
 console.log(`Search: ${search.raw} bytes (${search.gzip} gzip).`);
 console.log(`Arrangements: ${arrangements} in ${arrangementNames.length} downloads; largest notation download: ${largestArrangement?.name ?? 'none'} at ${largestArrangement?.raw ?? 0} bytes.`);
 console.log(`Supported hymn assets: ${notations} notations in ${hymnAbcNames.length} downloads, ${editions} editions in ${hymnEditionNames.length} downloads, ${hymnSearchNames.length} search chunks; all emitted JS/CSS precached.`);
-console.log(`Offline assets: ${arrangements} arrangements, ${sampleUrls.length} piano/concert-grand/organ samples, ${noticeName}, manifest, ${installIcons.length} install icons.`);
+console.log(`Offline assets: ${arrangements} arrangements, ${sampleUrls.length} piano/organ samples, ${noticeName}, manifest, ${installIcons.length} install icons.`);
 console.log(`On-demand audio: ${optionalAudio} hosted bytes excluded from initial precache; core distribution: ${coreDist} bytes.`);
 console.log(`Static discovery pages and sitemap: ${staticDiscovery} hosted bytes outside the offline precache.`);
 console.log(`Web-only legacy ABC: ${rawAbcMirror} bytes; actual Workbox precache payload: ${actualPrecache} bytes.`);

@@ -79,12 +79,13 @@ export function clearViewerUpdateSnapshot() {
   try { sessionStorage.removeItem(snapshotKey); } catch { /* The app also works without storage. */ }
 }
 
-const busyReasons = new Set<'playback' | 'printing' | 'issue-report'>();
+const busyReasons = new Set<'playback' | 'shuffle' | 'printing' | 'issue-report'>();
 const listeners = new Set<() => void>();
 export const getUpdateBusyReason = () => busyReasons.has('printing') ? 'Finish printing before updating.'
   : busyReasons.has('playback') ? 'Stop playback before updating.'
+    : busyReasons.has('shuffle') ? 'Stop shuffle before updating.'
     : busyReasons.has('issue-report') ? 'Submit or discard your issue report before updating.' : '';
-export function setUpdateBusy(reason: 'playback' | 'printing' | 'issue-report', busy: boolean) {
+export function setUpdateBusy(reason: 'playback' | 'shuffle' | 'printing' | 'issue-report', busy: boolean) {
   if (busy) busyReasons.add(reason);
   else busyReasons.delete(reason);
   listeners.forEach((listener) => listener());

@@ -24,7 +24,7 @@ for (const instrument of instruments) {
     const hasId3 = content.subarray(0, 3).toString('ascii') === 'ID3';
     const hasMpegFrame = content[0] === 0xff && (content[1] & 0xe0) === 0xe0;
     if (!content.length || (!hasId3 && !hasMpegFrame)) throw new Error(`${instrument.soundFont}/${instrument.name}/${name} does not look like an MP3 sample.`);
-    if (instrument.soundFont === 'optional-v1') {
+    if (instrument.soundFont !== 'FluidR3_GM') {
       const expected = optionalManifest[instrument.name].find(sample => `${sample.name}.mp3` === name);
       if (!expected || content.length !== expected.bytes || createHash('sha256').update(content).digest('hex') !== expected.sha256) throw new Error(`Optional sample manifest mismatch: ${instrument.name}/${name}`);
     }

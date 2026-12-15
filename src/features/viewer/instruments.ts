@@ -3,7 +3,7 @@ export { isInstrument } from './instrumentIds';
 export type { Instrument } from './instrumentIds';
 
 export const instruments = {
-  concertGrand: { label: 'Concert grand', bank: 'FluidR3_Salamander_GM', sample: 'acoustic_grand_piano', program: 0, volume: 1, optional: false },
+  concertGrand: { label: 'Concert grand', bank: 'FluidR3_Salamander_GM', sample: 'acoustic_grand_piano', program: 0, volume: 1, optional: true },
   warmGrand: { label: 'Warm grand', bank: 'optional-v1', asset: 'warm_grand_piano', sample: 'acoustic_grand_piano', program: 0, volume: 0.85, optional: true },
   piano: { label: 'Compact piano', bank: 'FluidR3_GM', sample: 'acoustic_grand_piano', program: 0, volume: 3, optional: false },
   organ: { label: 'Church organ', bank: 'FluidR3_GM', sample: 'church_organ', program: 19, volume: 2, optional: false },

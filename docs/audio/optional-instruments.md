@@ -7,11 +7,16 @@ The source-only repository does not track any MP3s. Run the [explicit audio setu
 Nylon guitar (MIDI program 24) and harpsichord (6) use versioned same-origin
 assets under `soundfonts/optional-v1/`. The separate [Warm grand](warm-grand.md)
 shares the same download and cache behavior, with its own recording source.
-The existing concert grand, compact
-piano, and organ retain their unchanged assets and precache behavior. No account,
+Compact piano (the new default) and Church organ remain precached.
+Concert grand keeps its original URLs, but downloads only on Play or explicit
+offline download, not when restoring preferences. The new worker copies the
+verified samples from the previous Workbox cache at install, before activation
+removes the old entries. Missing files are not fetched during migration.
+Failed Concert or Warm grand playback preparation temporarily uses Compact
+piano without overwriting the preferred sound. No account,
 external audio host, or storage-persistence permission is added.
 
-Selecting one optional instrument downloads its entire 89-sample bank. The UI
+Choosing Download or Play for Concert grand, or selecting another optional instrument, downloads its entire 89-sample bank. The UI
 reports checked/downloaded samples and bytes. A switched selection or Cancel
 aborts pending fetches; verified partial files can be reused by Retry or Play.
 Every bank preparation validates each sample's size and SHA-256 and checks that

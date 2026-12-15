@@ -6,8 +6,10 @@ import {
 } from './songCollections';
 import type { SongCollectionsController } from './useSongCollections';
 import './CollectionsPanel.css';
+import { BookShuffle } from '../shuffle/BookShuffle';
 
 export interface CollectionsPanelProps {
+  book?: SongbookPackage;
   controller: SongCollectionsController;
   currentSelection?: SavedSongSelection;
   songbooks: readonly SongbookPackage[];
@@ -173,6 +175,7 @@ export function CollectionsPanel(props: CollectionsPanelProps) {
   </section>;
 
   return <section className="collections-panel" aria-labelledby={`${id}-title`}>
+    {props.book && <BookShuffle book={props.book} />}
     <h2 id={`${id}-title`}>My library</h2>
     <p className="collections-hint">Saved only in this browser on this website. Other devices, browsers, and website addresses have separate libraries. Clearing site data removes these saves.</p>
     {storageNotice && <p className="collections-storage-notice" role="status">{storageNotice}</p>}

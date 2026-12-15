@@ -1,3 +1,4 @@
+import type { SongbookSong } from '../../domain/songbook';
 import type { ShuffleOutput } from './queue';
 import { playbackMeasureOverride, sourceTempoPolicy } from '../viewer/sourceTempoPolicy';
 import type { OptionalBank } from '../viewer/optionalInstrumentBank';
@@ -8,7 +9,7 @@ type ShuffleMediaControls = { skip: () => void; stop: (reason?: string) => void 
 export function createShuffleOutput(tempo: number, notice: (message: string) => void = () => {},
   style: ShuffleStyle = 'written', controls?: ShuffleMediaControls): ShuffleOutput {
   const audioContext = new window.AudioContext();
-  // Local experiment: play the rendered verse through Android's native media pipeline.
+  // Play rendered verses through the browser's native media pipeline.
   const media = new Audio();
   media.preload = 'auto';
   media.setAttribute('data-shuffle-media', '');
@@ -50,23 +51,12 @@ export function createShuffleOutput(tempo: number, notice: (message: string) => 
       controller.abort();
     }
   };
-  return {
-    unlock: () => audioContext.resume(),
-    close: () => {
-      media.pause();
-      media.removeAttribute('src');
-      media.load();
-      media.remove();
-      media.removeEventListener('play', playing);
-      media.removeEventListener('pause', paused);
-      if (session) {
-        for (const action of binds) session.setActionHandler(action, null);
-        session.metadata = null;
-        session.playbackState = 'none';
-      }
-      void audioContext.close().catch(() => undefined);
-    },
-    async play(song, signal, started, canStart) {
+  let rendered: { id: string; url: string; arrangement: string } | undefined;
+  const releaseTrack = () => {
+    if (rendered) URL.revokeObjectURL(rendered.url);
+    rendered = undefined;
+  };
+  async function render(song: SongbookSong, signal: AbortSignal) {
       const { abcjs, prepareAudioPlayback, initBuiltInBuffer } =
         await (await import('../viewer/ScoreViewer')).loadScoreAudio();
       if (signal.aborted) return;
@@ -77,45 +67,78 @@ export function createShuffleOutput(tempo: number, notice: (message: string) => 
       if (!timeline.tracks.some(track => track.some(event => event.cmd === 'note' && event.volume > 0))) throw Error('No audible notes');
       const warm = await prepareBank(signal);
       if (signal.aborted) return;
-      // The shared Old 100th doxology edition works better without Shuffle embellishment.
-      const keepWritten = song.id === 'hymn-oh_praise-god-from-whom-all-blessings-flow-old-100th';
+      // These shared hymn editions should retain the written accompaniment.
+      const keepWritten = song.id === 'hymn-oh_praise-god-from-whom-all-blessings-flow-old-100th'
+        || song.id === 'hymn-oh_our-god-our-help-in-ages-past-st-anne';
       const arrange = style !== 'written' && warm && !keepWritten ? (await import('./river')).arrangeShufflePiano : undefined;
       if (signal.aborted) return;
       const instrument = warm ? 'warmGrand' : 'piano';
       const config = instruments[instrument];
       const synth = new abcjs.synth.CreateSynth();
-      let done = false;
-      let complete: () => void = () => {};
-      const finish = () => { if (!done) { done = true; complete(); } };
-      const cancel = () => { media.pause(); finish(); synth.stop(); };
-      let url: string | undefined;
-      let fail: (() => void) | undefined;
-      const ended = new Promise<void>(resolve => { complete = resolve; });
+      const measure = playbackMeasureOverride(audio.tune, tempo, sourceTempoPolicy(song));
+      let arrangement = keepWritten && style !== 'written' && warm ? 'As written' : '';
+      await initBuiltInBuffer(synth, audioContext, audio.tune, measure, config, warm?.samples, {
+        program: config.program, qpm: tempo, chordsOff: song.id.startsWith('hymn-'), voicesOff: audio.voicesOff,
+        sequenceCallback: arrange && style !== 'written' ? tracks => {
+          audio.sequenceCallback(tracks);
+          const measureMs = measure ?? audio.tune.millisecondsPerMeasure(tempo);
+          arrangement = arrange(tracks, audio.tune, measureMs, style, tempo);
+          return tracks;
+        } : audio.withPedal(instrument, measure, tempo, 3),
+      });
+      if (signal.aborted) return;
+      await synth.prime();
+      if (signal.aborted) return;
+      return { id: song.id, url: synth.download(), arrangement };
+  }
+  return {
+    unlock: () => audioContext.resume(),
+    close: () => {
+      media.pause();
+      media.removeAttribute('src');
+      media.load();
+      media.remove();
+      releaseTrack();
+      media.removeEventListener('play', playing);
+      media.removeEventListener('pause', paused);
+      if (session) {
+        for (const action of binds) session.setActionHandler(action, null);
+        session.metadata = null;
+        session.playbackState = 'none';
+      }
+      void audioContext.close().catch(() => undefined);
+    },
+    async play(song, signal, started, canStart) {
+      // A repeat reuses the same audio, so there is no second render between verses.
+      if (rendered?.id !== song.id) {
+        media.removeAttribute('src');
+        media.load();
+        releaseTrack();
+        const next = await render(song, signal);
+        if (signal.aborted) {
+          if (next) URL.revokeObjectURL(next.url);
+          return;
+        }
+        rendered = next;
+      }
+      if (!rendered || signal.aborted) return;
+      if (canStart && !canStart()) return false;
+      const { url, arrangement } = rendered;
+      let finish: () => void = () => {};
+      const ended = new Promise<void>(resolve => { finish = resolve; });
+      let mediaError = false;
+      const fail = () => { mediaError = true; finish(); };
+      const cancel = () => { media.pause(); finish(); };
       signal.addEventListener('abort', cancel, { once: true });
+      media.addEventListener('error', fail, { once: true });
+      media.addEventListener('ended', finish, { once: true });
       try {
-        const measure = playbackMeasureOverride(audio.tune, tempo, sourceTempoPolicy(song));
-        let arrangement = keepWritten && style !== 'written' && warm ? 'As written' : '';
-        await initBuiltInBuffer(synth, audioContext, audio.tune, measure, config, warm?.samples, {
-          program: config.program, qpm: tempo, chordsOff: song.id.startsWith('hymn-'), voicesOff: audio.voicesOff,
-          onEnded: finish, sequenceCallback: arrange && style !== 'written' ? tracks => {
-            audio.sequenceCallback(tracks);
-            const measureMs = measure ?? audio.tune.millisecondsPerMeasure(tempo);
-            arrangement = arrange(tracks, audio.tune, measureMs, style, tempo);
-            return tracks;
-          } : audio.withPedal(instrument, measure, tempo, 3),
-        });
-        if (signal.aborted) return;
-        await synth.prime();
-        if (signal.aborted) return;
-        if (canStart && !canStart()) return false;
-        url = synth.download();
-        let mediaError = false;
-        fail = () => { mediaError = true; finish(); };
-        media.addEventListener('error', fail, { once: true });
-        media.addEventListener('ended', finish, { once: true });
-        media.src = url;
-        if (session && typeof MediaMetadata !== 'undefined') {
-          session.metadata = new MediaMetadata({ title: `Psalter #${song.number}`, artist: 'OldPsalter', album: 'Book Shuffle' });
+        if (media.getAttribute('src') === url) media.currentTime = 0;
+        else {
+          media.src = url;
+          if (session && typeof MediaMetadata !== 'undefined') {
+            session.metadata = new MediaMetadata({ title: `Psalter #${song.number}`, artist: 'OldPsalter', album: 'Book Shuffle' });
+          }
         }
         try { await media.play(); }
         catch (error) {
@@ -137,12 +160,7 @@ export function createShuffleOutput(tempo: number, notice: (message: string) => 
       } finally {
         signal.removeEventListener('abort', cancel);
         media.removeEventListener('ended', finish);
-        if (fail) media.removeEventListener('error', fail);
-        media.pause();
-        media.removeAttribute('src');
-        media.load();
-        if (url) URL.revokeObjectURL(url);
-        synth.stop();
+        media.removeEventListener('error', fail);
       }
     },
   };

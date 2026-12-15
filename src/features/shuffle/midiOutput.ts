@@ -37,7 +37,7 @@ export function createMidiShuffleOutput(interrupt: (message: string) => void, te
       const measure = playbackMeasureOverride(audio.tune, tempo, sourceTempoPolicy(song));
       await new Promise<void>((resolve, reject) => {
         const player = prepareMidiPlayback(port!, audio, { qpm: tempo, chordsOff: song.id.startsWith('hymn-'), voicesOff: audio.voicesOff },
-          measure, finish, disconnect, { count, limitMs, onRepeat() {} });
+          measure, finish, disconnect, { count, limitMs, gapSeconds: 0, onRepeat() {} });
         function finish() { signal.removeEventListener('abort', cancel); resolve(); }
         function cancel() { player.stop(); finish(); }
         signal.addEventListener('abort', cancel, { once: true });

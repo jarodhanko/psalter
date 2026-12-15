@@ -105,7 +105,7 @@ function transitions(tracks: abcjs.NoteMapTrack[], secondsPerWhole: number, offs
  * performance timeline for both note messages and the highlighting loop. */
 export function prepareMidiPlayback(output: MIDIOutput, audio: ReturnType<typeof prepareAudioPlayback>,
   options: abcjs.SynthOptions, measureOverride: number | undefined, onEnded: () => void, onFailure: () => void,
-  repeat: { count: number; limitMs?: number; onRepeat: () => void }) {
+  repeat: { count: number; limitMs?: number; gapSeconds?: number; onRepeat: () => void }) {
   const sequence = audio.tune.setUpAudio(options);
   const meter = audio.tune.getMeterFraction();
   const meterSize = meter.den ? meter.num / meter.den : 1;
@@ -197,7 +197,7 @@ export function prepareMidiPlayback(output: MIDIOutput, audio: ReturnType<typeof
         }
         if (next === events.length) {
           releasePedal();
-          const nextPassOrigin = nextOrigin() + MIDI_INTER_VERSE_PAUSE_SECONDS;
+          const nextPassOrigin = nextOrigin() + (repeat.gapSeconds ?? MIDI_INTER_VERSE_PAUSE_SECONDS);
           if (pass >= repeat.count || (repeat.limitMs !== undefined && firstAttack !== undefined &&
             (nextPassOrigin + (fullPass.find(e => e.pitch >= 0 && e.velocity)?.at ?? 0)) * 1000 - firstAttack >= repeat.limitMs)) {
             running = false;

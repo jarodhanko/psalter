@@ -2,8 +2,9 @@ import type { ShuffleOutput } from './queue';
 import { playbackMeasureOverride, sourceTempoPolicy } from '../viewer/sourceTempoPolicy';
 import type { OptionalBank } from '../viewer/optionalInstrumentBank';
 import { instruments } from '../viewer/instruments';
+import type { ShuffleStyle } from './river';
 
-export function createShuffleOutput(tempo: number, notice: (message: string) => void = () => {}): ShuffleOutput {
+export function createShuffleOutput(tempo: number, notice: (message: string) => void = () => {}, style: ShuffleStyle = 'written'): ShuffleOutput {
   const audioContext = new window.AudioContext();
   let bank: OptionalBank | null | undefined;
   // Keep one verified bank in memory for the run. A failed fetch is not retried
@@ -42,6 +43,8 @@ export function createShuffleOutput(tempo: number, notice: (message: string) => 
       if (!timeline.tracks.some(track => track.some(event => event.cmd === 'note' && event.volume > 0))) throw Error('No audible notes');
       const warm = await prepareBank(signal);
       if (signal.aborted) return;
+      const arrange = style !== 'written' && warm ? (await import('./river')).arrangeShufflePiano : undefined;
+      if (signal.aborted) return;
       const instrument = warm ? 'warmGrand' : 'piano';
       const config = instruments[instrument];
       const synth = new abcjs.synth.CreateSynth();
@@ -55,7 +58,12 @@ export function createShuffleOutput(tempo: number, notice: (message: string) => 
         const measure = playbackMeasureOverride(audio.tune, tempo, sourceTempoPolicy(song));
         await initBuiltInBuffer(synth, audioContext, audio.tune, measure, config, warm?.samples, {
           program: config.program, qpm: tempo, chordsOff: song.id.startsWith('hymn-'), voicesOff: audio.voicesOff,
-          onEnded: finish, sequenceCallback: audio.withPedal(instrument, measure, tempo, 3),
+          onEnded: finish, sequenceCallback: arrange && style !== 'written' ? tracks => {
+            audio.sequenceCallback(tracks);
+            const measureMs = measure ?? audio.tune.millisecondsPerMeasure(tempo);
+            arrange(tracks, audio.tune, style, measureMs);
+            return tracks;
+          } : audio.withPedal(instrument, measure, tempo, 3),
         });
         if (signal.aborted) return;
         await synth.prime();
@@ -71,3 +79,4 @@ export function createShuffleOutput(tempo: number, notice: (message: string) => 
     },
   };
 }
+

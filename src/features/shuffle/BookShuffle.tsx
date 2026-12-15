@@ -6,6 +6,7 @@ import { isUpdateBusy, setUpdateBusy, subscribeUpdateBusy } from '../pwa/updateS
 import { createBookShuffle, emptyShuffle, playableDeck, type ShuffleVerses } from './queue';
 import { createShuffleOutput } from './output';
 import { createMidiShuffleOutput } from './midiOutput';
+import type { ShuffleStyle } from './river';
 import './bookShuffle.css';
 
 const manualPlayback = () => isUpdateBusy('playback');
@@ -18,6 +19,7 @@ export interface ShuffleNavigation {
 export function BookShuffle({ book, tempo, stopShuffle, onShuffle }: ShuffleNavigation & { book: SongbookPackage; tempo: number }) {
   const [verses, setVerses] = useState<ShuffleVerses>('all');
   const [midi, setMidi] = useState(false);
+  const [style, setStyle] = useState<ShuffleStyle>('written');
   const [status, setStatus] = useState(emptyShuffle);
   const [manualBusy, setManualBusy] = useState(manualPlayback);
   const [soundNotice, setSoundNotice] = useState('');
@@ -59,6 +61,18 @@ export function BookShuffle({ book, tempo, stopShuffle, onShuffle }: ShuffleNavi
       <label>Playback output <select aria-label="Shuffle playback output" value={midi ? 'midi' : 'piano'} disabled={busy} onChange={e => setMidi(e.currentTarget.value === 'midi')}>
         <option value="piano">Built-in piano</option><option value="midi">MIDI keyboard</option>
       </select></label>
+      {!midi && <label>Piano style <select value={style} disabled={busy}
+        onChange={e => setStyle(e.currentTarget.value as ShuffleStyle)}>
+        <option value="written">As written</option>
+        <option value="river">River</option>
+        <option value="chapel">Chapel</option>
+        <option value="lilt">Lilt</option>
+      </select></label>}
+      {!midi && style !== 'written' && <p>{{
+        river: 'Flowing broken chords and a low bass.',
+        chapel: 'Softly rolled chords beneath the tune.',
+        lilt: 'Light chord responses between beats.',
+      }[style]} Experimental. Unsupported scores play as written.</p>}
       <p>Uses the tempo{midi && ', keyboard, tone and sustain'} set in Settings at start.</p>
       <label>Verses per song <select value={verses} disabled={busy} onChange={e => setVerses(e.currentTarget.value === 'all' ? 'all' : e.currentTarget.value === '2' ? 2 : 1)}>
         <option value="all">All verses (3 min)</option><option value="1">1 verse</option><option value="2">2 verses</option>
@@ -67,7 +81,7 @@ export function BookShuffle({ book, tempo, stopShuffle, onShuffle }: ShuffleNavi
       {busy ? controls : <button type="button" disabled={!available || manualBusy}
         onClick={() => {
           setSoundNotice('');
-          runner.start(book, verses, () => midi ? createMidiShuffleOutput(runner.stop, tempo) : createShuffleOutput(tempo, setSoundNotice));
+          runner.start(book, verses, () => midi ? createMidiShuffleOutput(runner.stop, tempo) : createShuffleOutput(tempo, setSoundNotice, style));
         }}>Shuffle book</button>}
       {notice}
       <p role="status">{busy ? line : manualBusy ? 'Stop playback to shuffle.' : history || (!available ? 'No playable songs in this book.' : '')}</p>

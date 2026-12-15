@@ -1,6 +1,4 @@
-/* Imported by the generated worker. Never request a sample during install.
-   Cache entries are usable independently; the reader checks the entire
-   manifest before saying the bank is ready offline. */
+// Migrate only verified local samples before activation.
 self.addEventListener('install', event => {
   event.waitUntil(migrateConcert().catch(error => console.warn('Concert cache migration unavailable', error)));
 });
@@ -20,16 +18,16 @@ async function migrateConcert() {
   if (!keys.size) return;
   const dest = await caches.open('psalter-optional-instruments-v1');
   const files = /*CONCERT_FILES*/;
-  for (const file of files) {
-    const url = new URL(file.name + '.mp3', base).href;
+  for (const [note, size, hash] of files) {
+    const url = new URL(note + '.mp3', base).href;
     const key = keys.get(url);
     if (!key) continue;
     const response = await old.match(key);
     if (!response?.ok) continue;
     const bytes = await response.arrayBuffer();
-    if (bytes.byteLength !== file.bytes) continue;
+    if (bytes.byteLength !== size) continue;
     const digest = await crypto.subtle.digest('SHA-256', bytes);
-    if (Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2,'0')).join('') !== file.sha256) continue;
+    if (btoa(String.fromCharCode(...new Uint8Array(digest))) !== hash) continue;
     await dest.put(url, new Response(bytes, {headers: {'Content-Type': 'audio/mpeg'}}));
   }
 }

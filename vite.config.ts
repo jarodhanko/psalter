@@ -30,7 +30,8 @@ generateCanonicalPsalter();
 
 // Complete migration during install, before Workbox cleans the old precache on activation.
 const migration = readFileSync(resolve(import.meta.dirname, 'tools/migrate-concert.js'), 'utf8')
-  .replace('/*CONCERT_FILES*/', JSON.stringify(banks.acoustic_grand_piano));
+  .replace('/*CONCERT_FILES*/', JSON.stringify(banks.acoustic_grand_piano.map(({name, bytes, sha256}) =>
+    [name, bytes, Buffer.from(sha256, 'hex').toString('base64')])));
 const migrationFile = 'concert-migration-' + createHash('sha256').update(migration).digest('hex').slice(0,16) + '.js';
 
 const canonicalPsalterSource: Plugin = {

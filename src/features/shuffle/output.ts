@@ -43,7 +43,7 @@ export function createShuffleOutput(tempo: number, notice: (message: string) => 
       return bank = next;
     } catch (error) {
       if (signal.aborted || (error instanceof Error && error.name === 'AbortError')) return;
-      notice('Warm Grand is unavailable. Shuffle will use Compact Piano for this session.');
+      notice('Warm Grand is unavailable. Using Compact Piano as written.');
       return bank = null;
     } finally {
       signal.removeEventListener('abort', cancel);
@@ -92,12 +92,13 @@ export function createShuffleOutput(tempo: number, notice: (message: string) => 
       signal.addEventListener('abort', cancel, { once: true });
       try {
         const measure = playbackMeasureOverride(audio.tune, tempo, sourceTempoPolicy(song));
+        let arrangement = '';
         await initBuiltInBuffer(synth, audioContext, audio.tune, measure, config, warm?.samples, {
           program: config.program, qpm: tempo, chordsOff: song.id.startsWith('hymn-'), voicesOff: audio.voicesOff,
           onEnded: finish, sequenceCallback: arrange && style !== 'written' ? tracks => {
             audio.sequenceCallback(tracks);
             const measureMs = measure ?? audio.tune.millisecondsPerMeasure(tempo);
-            arrange(tracks, audio.tune, measureMs);
+            arrangement = arrange(tracks, audio.tune, measureMs, style);
             return tracks;
           } : audio.withPedal(instrument, measure, tempo, 3),
         });
@@ -124,6 +125,10 @@ export function createShuffleOutput(tempo: number, notice: (message: string) => 
           throw error;
         }
         if (signal.aborted) return;
+        if (arrangement) {
+          const selected = style === 'river' ? 'River' : 'Chordal';
+          notice(arrangement === selected ? selected : `${arrangement} (instead of ${selected})`);
+        }
         started();
         await ended;
         if (mediaError && !signal.aborted) throw Error('Background media could not play this score.');
@@ -140,4 +145,3 @@ export function createShuffleOutput(tempo: number, notice: (message: string) => 
     },
   };
 }
-

@@ -47,7 +47,7 @@ export function BookShuffle({ book, tempo, stopShuffle, onShuffle }: ShuffleNavi
     return () => setUpdateBusy('shuffle', false);
   }, [busy]);
   useLayoutEffect(() => () => runner.stop('Book changed.'), [book, runner]);
-  const notice = soundNotice && !midi && <p role="status">{soundNotice}</p>;
+  const notice = soundNotice && !midi && status.phase === 'playing' && <p role="status">{soundNotice}</p>;
   const controls = <div className="shuffle-controls">
     <button type="button" onClick={runner.skip} disabled={!status.position}>Skip song</button>
     <button type="button" onClick={() => runner.stop()}>Stop shuffle</button>
@@ -66,8 +66,10 @@ export function BookShuffle({ book, tempo, stopShuffle, onShuffle }: ShuffleNavi
         onChange={e => setStyle(e.currentTarget.value as ShuffleStyle)}>
         <option value="written">As written</option>
         <option value="river">River</option>
+        <option value="chordal">Chordal</option>
       </select></label>}
-      {!midi && style === 'river' && <p>Flowing broken chords and a low bass. Experimental. Unsupported scores play as written.</p>}
+      {!midi && style === 'river' && <p>Flowing broken chords. Falls back to Chordal, then As written.</p>}
+      {!midi && style === 'chordal' && <p>Low bass and gentle chord tones between notes. Unsupported scores play as written.</p>}
       <p>Uses the tempo{midi && ', keyboard, tone and sustain'} set in Settings at start.</p>
       <label>Verse limit <select value={verses} disabled={busy} onChange={e => setVerses(e.currentTarget.value === 'all' ? 'all' : Number(e.currentTarget.value))}>
         {[1, 2, 3, 4, 5, 6, 8, 10].map(n => <option key={n} value={n}>{n} {n === 1 ? 'verse' : 'verses'}</option>)}

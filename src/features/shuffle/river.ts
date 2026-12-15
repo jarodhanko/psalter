@@ -5,7 +5,7 @@ import type abcjs from 'abcjs';
 import { sustainPiano } from '../viewer/pianoReleaseSustain';
 type Note = abcjs.NoteMapTrackItem;
 
-export type ShuffleStyle = 'written' | 'river';
+export type ShuffleStyle = 'written' | 'river' | 'chordal';
 
 export function arrangeShuffle(tracks: abcjs.NoteMapTrack[], beat: number, bar: number,
   measureMs: number) {
@@ -81,8 +81,63 @@ export function arrangeShuffle(tracks: abcjs.NoteMapTrack[], beat: number, bar: 
   return true
 }
 
+/** Chordal scores often combine several parts on one track, with brief
+ * divisi on other tracks. Add a quiet rocking left hand underneath the
+ * sounding chord instead of guessing which written voice to move. */
+export function arrangeChordal(tracks: abcjs.NoteMapTrack[], beat: number, bar: number, measureMs: number) {
+  const lines = tracks.map(t => t.filter(n => n.volume > 0)).filter(t => t.length)
+  const notes = lines.flat().sort((a,b) => a.start - b.start)
+  const eps = .0011
+  if (lines.length < 2 || lines.length > 5 || notes.length > 12000 ||
+    ![.125,.25,.375,.5,.75].includes(beat) || !Number.isInteger(bar / beat) ||
+    bar < beat || bar > 12 * beat || !Number.isFinite(measureMs) || measureMs <= 0 ||
+    notes.some(n => !Number.isFinite(n.volume) || n.volume > 127 || n.instrument !== 'acoustic_grand_piano' || !Number.isInteger(n.pitch) ||
+      n.pitch < 21 || n.pitch > 108 || !(n.start >= 0 && n.end > n.start && n.end <= 1800 * beat))) return false
+
+  const step = beat / (beat === .375 || beat === .75 ? 3 : 2)
+  // Tempo changes can put prepared notes on a different clock. Do not
+  // superimpose a steady pulse unless most attacks agree with that grid.
+  if (notes.filter(n => Math.abs(n.start - Math.round(n.start / step) * step) <= eps).length < notes.length * 2 / 3) return false
+  const end = Math.max(...notes.map(n => n.end))
+  const fill: Note[] = []
+  let active: Note[] = [], next = 0
+  // Leave the final beat free. Double the written bass down an octave on
+  // alternate beats; answer between attacks with a rising/falling inner tone.
+  for (let i = 0; i * step < end - beat - eps; i++) {
+    const at = i * step
+    while (next < notes.length && notes[next].start <= at + eps) active.push(notes[next++])
+    active = active.filter(n => n.end > at + eps)
+    if (active.length > 8) return false
+    if (active.length < 2) continue
+    const pitches = active.map(n => n.pitch)
+    const low = Math.min(...pitches), high = Math.max(...pitches)
+    const stop = Math.min(at + step, notes[next]?.start ?? end, ...active.map(n => n.end))
+    if (stop - at < step * .48 || high - low < 7) continue
+    const anchor = i % (beat / step * 2) === 0
+    let pitch = low - 12
+    if (anchor) {
+      if (pitch < 32 || pitch > 50) continue
+    } else {
+      if (active.some(n => n.start >= at - eps)) continue
+      const target = i % 4 === 1 ? 49 : 57
+      const choices = pitches.flatMap(p => [p - 12, p, p + 12]).filter(p =>
+        p >= Math.max(43, low) && p <= Math.min(high - 4, 64) &&
+        p !== fill.at(-1)?.pitch && pitches.every(q => Math.abs(q-p) !== 1))
+      if (!choices.length) continue
+      pitch = choices.sort((a,b) => Math.abs(a-target) - Math.abs(b-target))[0]
+    }
+    fill.push({ ...active[0], pitch, start: at, end: stop, volume: Math.round(Math.min(100, active[0].volume) * (anchor ? .51 : .69)) })
+  }
+  if (fill.length < Math.max(6, end / beat * .35)) return false
+  tracks.push(fill)
+  return true
+}
+
 export function arrangeShufflePiano(tracks: abcjs.NoteMapTrack[], tune: abcjs.TuneObject,
-  measureMs: number) {
-  arrangeShuffle(tracks, tune.getBeatLength(), tune.getBarLength(), measureMs);
+  measureMs: number, requested: Exclude<ShuffleStyle, 'written'> = 'river') {
+  const beat = tune.getBeatLength(), bar = tune.getBarLength();
+  const style = requested === 'river' && arrangeShuffle(tracks, beat, bar, measureMs) ? 'River'
+    : arrangeChordal(tracks, beat, bar, measureMs) ? 'Chordal' : 'As written';
   sustainPiano(tracks, tune, 3, measureMs);
+  return style;
 }

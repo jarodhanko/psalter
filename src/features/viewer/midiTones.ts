@@ -2,37 +2,6 @@ type MidiProfile = 'generic' | 'px-s3000' | 'yamaha-p70' | 'yamaha-p71' | 'rolan
 type ToneTuple = readonly [id: string, name: string, bankColumn: number, program: number];
 type ToneGroup = readonly [name: string, piano: boolean, options: readonly ToneTuple[]];
 
-// PX-S3000 Built-in Music Data Lists, Tone List entries (MSB, program).
-export const casioToneGroups = [
-  ['Grand pianos', true, [
-    ['mellow', 'Grand Piano Mellow', 2, 0],
-    ['concert', 'Grand Piano Concert', 3, 0],
-    ['bright', 'Grand Piano Bright', 1, 1],
-    ['stage', 'Stage Piano', 1, 0],
-    ['jazz', 'Jazz Piano', 5, 1],
-    ['ambient', 'Ambient Piano', 39, 0],
-  ]],
-  ['Electric pianos', true, [
-    ['dynamic-ep', 'Dynamic EP', 32, 4],
-    ['mellow-ep', 'Mellow Electric Piano', 9, 4],
-    ['galaxia-ep', 'Galaxia EP', 32, 5],
-  ]],
-  ['Organs', false, [
-    ['pipe-organ', 'Pipe Organ 1', 32, 19],
-    ['chapel-organ', 'Chapel Organ', 34, 19],
-    ['gospel-organ', 'Gospel Organ', 38, 17],
-  ]],
-  ['Strings, choir and more', false, [
-    ['warm-strings', 'Warm Strings', 5, 48],
-    ['slow-choir', 'Slow Choir', 32, 52],
-    ['harpsichord', 'Harpsichord 1', 1, 6],
-    ['vibraphone', 'Vibraphone 1', 1, 11],
-    ['nylon-guitar', 'Nylon String Guitar 1', 1, 24],
-    ['flute', 'Solo Flute 1', 32, 73],
-    ['oboe', 'Oboe', 1, 68],
-  ]],
-] as const satisfies readonly ToneGroup[];
-
 // Yamaha P-70/P-70S Owner's Manual, p. 28: LSB, zero-based program.
 export const yamahaP70ToneGroups = [
   ['Pianos', true, [
@@ -125,26 +94,24 @@ const korgGroups = [
   ]],
 ] as const satisfies readonly ToneGroup[];
 
-export type PanelTone = { msb: number; program: number };
 type KeyboardTone = { program: number; piano: boolean; name: string } &
   ({ msb: number; lsb: number } | { msb?: undefined; lsb?: undefined });
-const tones = new Map<string, KeyboardTone>();
-
-const captured = new WeakMap<MIDIOutput, PanelTone>();
-const sent = new WeakMap<MIDIOutput, PanelTone & { until: number }>();
-export const markMidiToneSent = (output: MIDIOutput, tone: PanelTone) => sent.set(output, { ...tone, until: performance.now() + 150 });
-export function isMidiToneEcho(output: MIDIOutput, tone: PanelTone, now: number) {
-  const last = sent.get(output);
+type CasioPartTone = { msb: number; program: number };
+const panelTone = new WeakMap<MIDIOutput, CasioPartTone>();
+const sentPanelTone = new WeakMap<MIDIOutput, CasioPartTone & { until: number }>();
+export const capturedCasioTone = (output: MIDIOutput) => panelTone.get(output);
+export function setCapturedCasioTone(output: MIDIOutput, tone?: CasioPartTone) {
+  if (tone) panelTone.set(output, tone);
+  else panelTone.delete(output);
+}
+export function markCasioToneSent(output: MIDIOutput, tone: CasioPartTone) {
+  sentPanelTone.set(output, { ...tone, until: performance.now() + 150 });
+}
+export function isCasioToneEcho(output: MIDIOutput, tone: CasioPartTone, now: number) {
+  const last = sentPanelTone.get(output);
   return last && now <= last.until && tone.msb === last.msb && tone.program === last.program;
 }
-export const capturedPanelTone = (output: MIDIOutput) => captured.get(output);
-export function setCapturedPanelTone(output: MIDIOutput, tone?: PanelTone) {
-  if (tone) captured.set(output, tone);
-  else captured.delete(output);
-}
-for (const [, piano, group] of casioToneGroups) {
-  for (const [id, name, msb, program] of group) tones.set(id, { msb, lsb: 0, program, piano, name });
-}
+
 function nativeMap(groups: readonly ToneGroup[], msb?: number) {
   const result = new Map<string, KeyboardTone>();
   for (const [, piano, group] of groups) for (const [id, name, lsb, program] of group) {
@@ -160,12 +127,11 @@ const nativeProfiles = {
   'korg-b2': { groups: korgGroups, key: 'b2-tone', tones: nativeMap(korgGroups, 121) },
 } as const;
 export function midiToneGroups(model: MidiProfile): readonly ToneGroup[] {
-  if (model === 'px-s3000') return casioToneGroups;
-  if (model === 'generic' || model === 'roland-fpx') return [];
+  if (model === 'px-s3000' || model === 'generic' || model === 'roland-fpx') return [];
   return nativeProfiles[model].groups;
 }
 type ToneKey = typeof nativeProfiles[keyof typeof nativeProfiles]['key'];
-type Preference = Partial<Record<'model' | 'tone' | ToneKey, string>>;
+type Preference = Partial<Record<'model' | ToneKey, string>>;
 const prior = new WeakMap<MIDIOutput, Preference>();
 function read(output: MIDIOutput, type: keyof Preference) {
   const chosen = prior.get(output)?.[type];
@@ -220,31 +186,30 @@ export const midiChannelIndex = (model: MidiProfile) => model === 'roland-fpx' ?
 
 export function midiTone(output: MIDIOutput) {
   const model = midiProfile(output);
-  if (model === 'px-s3000') {
-    const saved = read(output, 'tone');
-    return saved === '' || (saved === 'panel' && isCasioPanelPort(output)) || (saved !== undefined && tones.has(saved)) ? saved : 'mellow';
-  }
-  if (model === 'generic' || model === 'roland-fpx') return '';
+  if (model === 'px-s3000' || model === 'generic' || model === 'roland-fpx') return '';
   const native = nativeProfiles[model];
   const saved = read(output, native.key);
   return saved && native.tones.has(saved) ? saved : '';
 }
 export function setMidiTone(output: MIDIOutput, value: string) {
   const model = midiProfile(output);
-  if (model === 'px-s3000' && (value === '' || (value === 'panel' && isCasioPanelPort(output)) || tones.has(value))) write(output, 'tone', value);
   if (model === 'generic' || model === 'px-s3000' || model === 'roland-fpx') return;
   const native = nativeProfiles[model];
   if (value === '' || native.tones.has(value)) write(output, native.key, value);
 }
-export const casioTone = (id: string) => tones.get(id);
-
 export function resolvedMidiTone(output: MIDIOutput) {
-  const model = midiProfile(output), id = midiTone(output);
+  const model = midiProfile(output);
+  if (model === 'px-s3000') {
+    const captured = capturedCasioTone(output);
+    // Incoming USB plays a separate MIDI part, not local Upper 1 (Casio
+    // PX-S3000 MIDI Implementation, pp. 3–5). Mirror only a captured tone.
+    return captured && { ...captured, lsb: 0, piano: true, name: 'Casio panel tone' };
+  }
   if (model === 'generic' || model === 'roland-fpx') return undefined;
-  if (model !== 'px-s3000') return nativeProfiles[model].tones.get(id);
-  if (id !== 'panel') return tones.get(id);
-  const match = captured.get(output);
-  if (!match) return tones.get('mellow');
-  const known = [...tones.values()].find(tone => tone.msb === match.msb && tone.program === match.program);
-  return { ...match, lsb: 0, piano: known?.piano ?? false, name: known?.name };
+  return nativeProfiles[model].tones.get(midiTone(output));
 }
+
+// Preserve the default of the former Mellow patch and any explicit sustain
+// preference, without sending a patch change to the Casio.
+export const midiToneUsesPianoSustain = (output: MIDIOutput) =>
+  midiProfile(output) === 'px-s3000' || !!resolvedMidiTone(output)?.piano;

@@ -1,10 +1,10 @@
-import { capturedPanelTone, isCasioPanelPort, isMidiToneEcho, isPxS3000Name, midiTone, setCapturedPanelTone, type PanelTone } from './midiTones';
+import { capturedCasioTone, isCasioPanelPort, isCasioToneEcho, isPxS3000Name, midiProfile, midiTone, setCapturedCasioTone } from './midiTones';
 
-import { capturePanelEffect, clearPanelEffects } from './midiPanelEffects';
+import { capturePanelEffect, clearPanelEffects, panelEffectCopyEnabled } from './midiPanelEffects';
 
 // A single foreground reader can select one MIDI output. The listener lives
-// across Settings close/open and song navigation; only opt-in opens an input.
-type Snapshot = { input?: MIDIInput; choices?: MIDIInput[]; captured?: PanelTone; opening?: boolean; failed?: boolean };
+// across Settings close/open and song navigation; an active Casio tone follow or effect copy opens an input.
+type Snapshot = { capturedTone?: boolean; selected?: string; input?: MIDIInput; choices?: MIDIInput[]; effectChannel?: number; opening?: boolean; failed?: boolean };
 type Binding = { input: MIDIInput; open: () => void; dispose: () => void; opening: boolean; failed?: boolean };
 let state: Snapshot = {};
 const listeners = new Set<() => void>();
@@ -21,22 +21,30 @@ function publish(next: Snapshot) {
 const isOnline = (port: MIDIPort) => port.state === 'connected';
 
 type Session = {
-  access: MIDIAccess; output: MIDIOutput; selected: string; binding?: Binding;
+  access: MIDIAccess; output: MIDIOutput; selected: string; effectChannel: number; profile: string; tone: string; binding?: Binding;
   update: () => void; wake: () => void; suspended?: boolean;
 };
 let current: Session | undefined;
-const selectionKey = (port: MIDIOutput) => 'psalter.midi.panelInput.' + port.id;
-const selectedInputs = new WeakMap<MIDIOutput, string>();
-function selectedInput(output: MIDIOutput) {
-  try { return selectedInputs.get(output) ?? localStorage.getItem(selectionKey(output)) ?? ''; }
-  catch { return selectedInputs.get(output) ?? ''; }
+const effectChannels = new WeakMap<MIDIOutput, Map<string, number>>();
+const effectInputs = new WeakMap<MIDIOutput, Map<string, string>>();
+const casioInputKey = (output: MIDIOutput) => 'psalter.midi.panelInput.' + output.id;
+function savedInput(output: MIDIOutput, profile: string) {
+  const selected = effectInputs.get(output)?.get(profile);
+  if (selected !== undefined) return selected;
+  try { return profile === 'px-s3000' ? localStorage.getItem(casioInputKey(output)) ?? '' : ''; }
+  catch { return ''; }
+}
+function remember<T>(map: WeakMap<MIDIOutput, Map<string, T>>, session: Session, value: T) {
+  const entries = map.get(session.output) ?? new Map<string, T>();
+  entries.set(session.profile, value);
+  map.set(session.output, entries);
 }
 
 function detach(session: Session) {
   const previous = session.binding;
   session.binding = undefined;
-  setCapturedPanelTone(session.output);
   clearPanelEffects(session.output);
+  setCapturedCasioTone(session.output);
   previous?.dispose();
 }
 export function stopPanelFollowing() {
@@ -58,34 +66,36 @@ function suspendPanelFollowing() {
 }
 
 function observe(session: Session, input: MIDIInput): Binding {
-  let pending: { msb: number; at: number } | undefined;
-  // Casio documents that Bank Select and Program Change are sent when selecting
-  // a tone. Only accept a fresh Upper 1 (keyboard channel 1) pair on this port.
+  let pendingBank: { msb: number; at: number } | undefined;
   const receive = (event: MIDIMessageEvent) => {
     if (session.binding !== binding || !isOnline(input) || !isOnline(session.output)) return;
     const data = event.data;
     if (!data) return;
-    const [status, a, b] = data;
-    const now = performance.now();
-    if (status === 0xb0 && data.length === 3) {
-      if (a === 0) pending = b < 128 ? { msb: b, at: now } : undefined;
-      else if (a === 121) {
-        pending = undefined;
+    const [status, cc, value] = data;
+    if ((status & 0x0f) !== session.effectChannel) return;
+    const casio = session.profile === 'px-s3000';
+    if ((status & 0xf0) === 0xb0 && data.length === 3) {
+      if (casio && cc === 0) pendingBank = value < 128 ? { msb: value, at: performance.now() } : undefined;
+      else if (casio && cc === 32 && value !== 0) pendingBank = undefined;
+      if (cc === 121) {
+        pendingBank = undefined;
         clearPanelEffects(session.output);
         publish({ ...state });
-      } else if (a === 32 && b !== 0) pending = undefined;
-      else if (capturePanelEffect(session.output, a, b)) publish({ ...state });
-    } else if (status === 0xc0 && data.length === 2) {
-      const bank = pending;
-      pending = undefined;
-      if (!bank || now - bank.at > 500 || a > 127) return;
-      const prior = capturedPanelTone(session.output);
-      if (prior?.msb === bank.msb && prior.program === a) return;
-      const captured = { msb: bank.msb, program: a };
-      if (isMidiToneEcho(session.output, captured, now)) return;
+      } else if (capturePanelEffect(session.output, cc, value)) publish({ ...state });
+    } else if ((status & 0xf0) === 0xc0 && data.length === 2 && cc < 128) {
+      if (casio) {
+        const bank = pendingBank, now = performance.now();
+        pendingBank = undefined;
+        if (!bank || now - bank.at > 500) return;
+        const captured = { msb: bank.msb, program: cc };
+        const previous = capturedCasioTone(session.output);
+        if (isCasioToneEcho(session.output, captured, now) ||
+          (previous?.msb === captured.msb && previous.program === captured.program)) return;
+        setCapturedCasioTone(session.output, captured);
+      }
+      // A newly selected program may load its own effects.
       clearPanelEffects(session.output);
-      setCapturedPanelTone(session.output, captured);
-      publish({ ...state, captured });
+      publish({ ...state, capturedTone: !!capturedCasioTone(session.output) });
     }
   };
   const binding: Binding = {
@@ -105,7 +115,6 @@ function observe(session: Session, input: MIDIInput): Binding {
         binding.opening = false;
         binding.failed = true;
         input.removeEventListener('midimessage', receive);
-        setCapturedPanelTone(session.output);
         session.update();
       });
     },
@@ -114,22 +123,28 @@ function observe(session: Session, input: MIDIInput): Binding {
 }
 
 export function startPanelFollowing(access: MIDIAccess, output: MIDIOutput) {
-  if (midiTone(output) !== 'panel' || !isCasioPanelPort(output)) {
+  const tone = midiTone(output);
+  const profile = midiProfile(output);
+  if (profile !== 'px-s3000' && !panelEffectCopyEnabled(output)) {
     stopPanelFollowing();
     return;
   }
-  if (current?.access === access && current.output === output) return;
+  if (current?.access === access && current.output === output && current.profile === profile && current.tone === tone) return;
   stopPanelFollowing();
   const update = () => {
     if (current !== session || session.suspended) return;
-    if (!isOnline(output) || midiTone(output) !== 'panel') { stopPanelFollowing(); return; }
-    const inputs = [...access.inputs.values()].filter(p => isOnline(p) && isCasioPanelPort(p));
-    const outputs = [...access.outputs.values()].filter(p => isOnline(p) && isCasioPanelPort(p));
-    // Shared Casio names are not unique identifiers. Auto-pair only a single
-    // compatible pair with matching labels (or two explicit PX-S3000 names).
-    const only = inputs.length === 1 && outputs.length === 1 ? inputs[0] : undefined;
-    const auto = only && (only.name?.toLowerCase() === output.name?.toLowerCase() ||
-      (isPxS3000Name(only.name) && isPxS3000Name(output.name))) ? only : undefined;
+    if (!isOnline(output)) { stopPanelFollowing(); return; }
+    const inputs = [...access.inputs.values()].filter(p => isOnline(p));
+    const outputs = [...access.outputs.values()].filter(p => isOnline(p));
+    const label = (p: MIDIPort) => (p.name ?? '').trim().toLowerCase();
+    const maker = (p: MIDIPort) => (p.manufacturer ?? '').trim().toLowerCase();
+    const matching = (p: MIDIPort) => !!label(output) && label(p) === label(output) &&
+      (!maker(p) || !maker(output) || maker(p) === maker(output));
+    const matchingInputs = inputs.filter(matching);
+    const named = matchingInputs.length === 1 && outputs.filter(matching).length === 1 ? matchingInputs[0] : undefined;
+    const soleCasio = isCasioPanelPort(output) && inputs.length === 1 && outputs.length === 1 &&
+      isPxS3000Name(inputs[0].name) && isPxS3000Name(output.name) ? inputs[0] : undefined;
+    const auto = named ?? soleCasio;
     const input = session.selected ? inputs.find(port => port.id === session.selected) : auto;
     if (session.binding?.input !== input) {
       detach(session);
@@ -139,12 +154,16 @@ export function startPanelFollowing(access: MIDIAccess, output: MIDIOutput) {
       }
     }
     publish({
-      input, choices: session.selected || !auto ? inputs : undefined,
-      captured: capturedPanelTone(output), opening: session.binding?.opening, failed: session.binding?.failed,
+      capturedTone: !!capturedCasioTone(output), selected: session.selected, input, choices: inputs, effectChannel: session.effectChannel,
+      opening: session.binding?.opening, failed: session.binding?.failed,
     });
   };
   const wake = () => { session.suspended = false; update(); };
-  const session: Session = { access, output, selected: selectedInput(output), update, wake };
+  const session: Session = {
+    access, output, selected: savedInput(output, profile),
+    effectChannel: effectChannels.get(output)?.get(profile) ?? 0,
+    profile, tone, update, wake,
+  };
   current = session;
   access.addEventListener('statechange', update);
   window.addEventListener('pagehide', suspendPanelFollowing);
@@ -155,8 +174,18 @@ export function startPanelFollowing(access: MIDIAccess, output: MIDIOutput) {
 export function selectPanelInput(output: MIDIOutput, input: string) {
   if (current?.output !== output) return;
   current.selected = input;
-  selectedInputs.set(output, input);
-  try { localStorage.setItem(selectionKey(output), input); } catch { /* session only */ }
+  remember(effectInputs, current, input);
+  if (current.profile === 'px-s3000') {
+    try { localStorage.setItem(casioInputKey(output), input); } catch { /* Session only. */ }
+  }
   if (current.binding?.failed) detach(current);
+  current.update();
+}
+
+export function selectPanelEffectChannel(output: MIDIOutput, channel: number) {
+  if (current?.output !== output || !Number.isInteger(channel) || channel < 0 || channel > 15) return;
+  current.effectChannel = channel;
+  remember(effectChannels, current, channel);
+  detach(current);
   current.update();
 }

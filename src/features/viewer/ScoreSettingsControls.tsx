@@ -6,10 +6,10 @@ import { instruments, isOptionalInstrument } from './instruments';
 import type { Instrument } from './instruments';
 import type { useOptionalInstrument } from './useOptionalInstrument';
 import type { useMidiOutput } from './useMidiOutput';
-import { isCasioPanelPort, midiModels, midiProfile, midiTone, midiToneGroups, resolvedMidiTone, setMidiProfile, setMidiTone } from './midiTones';
+import { midiModels, midiProfile, midiTone, midiToneGroups, midiToneUsesPianoSustain, setMidiProfile, setMidiTone } from './midiTones';
 import { midiSustain, setMidiSustain } from './midiSustain';
 import { panelEffectCopyEnabled, panelEffectLabels, setPanelEffectCopy } from './midiPanelEffects';
-import { panelToneSnapshot, selectPanelInput, startPanelFollowing, stopPanelFollowing, subscribePanelTone } from './midiPanelTone';
+import { panelToneSnapshot, selectPanelEffectChannel, selectPanelInput, startPanelFollowing, stopPanelFollowing, subscribePanelTone } from './midiPanelTone';
 
 import './midiSettings.css';
 
@@ -225,9 +225,12 @@ function MidiKeyboardControls({ access, output, stop }: {
   const kawai = model === 'kawai-es120', roland = model === 'roland-fpx';
   const models = midiModels(output), groups = midiToneGroups(model);
   const panel = useSyncExternalStore(subscribePanelTone, panelToneSnapshot);
-  const resolved = resolvedMidiTone(output);
+  const pianoSustain = midiToneUsesPianoSustain(output);
   useEffect(() => { startPanelFollowing(access, output); }, [access, output, tone]);
   return <>
+    {casio && <small role="status">{panel.capturedTone
+      ? 'Casio tone captured for the next Play or Shuffle.'
+      : 'Reselect a tone on your Casio to match it. Until then, the MIDI playback tone stays unchanged.'}</small>}
     {roland && <small role="status">Uses the tone selected on the Roland (MIDI channel 4).</small>}
     {groups.length > 0 && <div className="midi-field">
       <label htmlFor="midi-tone">Keyboard tone</label>
@@ -237,40 +240,43 @@ function MidiKeyboardControls({ access, output, stop }: {
         refresh(value => value + 1);
       }}>
         <option value="">Keep current tone</option>
-        {casio && isCasioPanelPort(output) && <option value="panel">Use piano’s tone</option>}
         {groups.map(([group, , choices]) => <optgroup key={group} label={group}>
           {choices.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
         </optgroup>)}
       </select>
-      <div className="midi-tone-status" id="midi-tone-status" role="status">{tone !== 'panel'
-        ? (kawai ? 'Use Multi-timbral Off on the ES120. Tone changes apply on the next Play.'
+      <div className="midi-tone-status" id="midi-tone-status" role="status">{kawai ? 'Use Multi-timbral Off on the ES120. Tone changes apply on the next Play.'
           : p71 && !tone ? 'Choose a P-71 tone to use on the next Play.'
-          : yamaha && !tone ? 'Choose a Yamaha tone to use on the next Play.' : 'Applies on the next Play.')
-        : panel.captured ? <><strong>{resolved?.name ?? 'Piano tone captured'}</strong> · next Play</>
-        : <><strong>Mellow for now.</strong> {panel.failed ? 'Reconnect the piano.'
-          : panel.opening ? 'Opening tone input.'
-          : panel.input ? 'Select or reselect a tone on the piano (Keyboard Channel 1).'
-          : panel.choices?.length ? 'Choose your Casio input below.' : 'No matching tone input. Check the USB connection.'}</>}
+          : yamaha && !tone ? 'Choose a Yamaha tone to use on the next Play.' : 'Applies on the next Play.'}
       </div>
-      {tone === 'panel' && !!panel.input && <div className="midi-field">
-        <label><input type="checkbox" checked={panelEffectCopyEnabled(output)} onChange={event => {
-          setPanelEffectCopy(output, event.currentTarget.checked);
-          refresh(value => value + 1);
-        }} /> Copy Casio effects (experimental)</label>
-        {panelEffectCopyEnabled(output) && <small role="status">
-          {panelEffectLabels(output).length ? 'Captured: ' + panelEffectLabels(output).join(', ') + '.'
-            : 'Select the tone on the piano, then move the effect knobs you want to copy.'}
-          {' Only controls sent over USB are copied. Turning this off stops sending them; it does not reset the piano.'}
-        </small>}
-      </div>}
-      {tone === 'panel' && !!panel.choices?.length && <div className="midi-field">
-        <label htmlFor="midi-panel-input">Casio tone input</label>
-        <select id="midi-panel-input" value={panel.input?.id ?? ''} onChange={event => selectPanelInput(output, event.target.value)}>
-          <option value="">Match automatically</option>
-          {panel.choices.map((port, i) => <option key={port.id} value={port.id}>{port.name} ({i + 1})</option>)}
-        </select>
-        {!panel.input && <small>If names match, unplug the other Casio.</small>}
-      </div>}
+    </div>}
+    <div className="midi-field">
+      <label><input type="checkbox" checked={panelEffectCopyEnabled(output)} onChange={event => {
+        setPanelEffectCopy(output, event.currentTarget.checked);
+        startPanelFollowing(access, output);
+        refresh(value => value + 1);
+      }} /> Copy keyboard effects</label>
+      {panelEffectCopyEnabled(output) && <small role="status">
+        {panelEffectLabels(output).length ? 'Captured: ' + panelEffectLabels(output).join(', ') + '.'
+          : panel.failed ? 'Could not open the MIDI input. Reconnect it and try again.'
+          : panel.opening ? 'Opening MIDI input.'
+          : panel.input ? 'Adjust an effect on your keyboard, then press Play.'
+          : panel.choices?.length ? 'Choose the input for this keyboard.'
+          : 'No MIDI input found. For a cable adapter, connect the piano’s MIDI OUT to the adapter’s MIDI IN.'}
+      </small>}
+      <small>Copies only supported effects your keyboard sends over MIDI, not the full panel, tone, volume or pedal settings. Turning it off stops copying without resetting the keyboard.</small>
+    </div>
+    {(casio || panelEffectCopyEnabled(output)) && !!panel.choices?.length && <div className="midi-field">
+      <label htmlFor="midi-panel-input">Keyboard input</label>
+      <select id="midi-panel-input" value={panel.selected ?? ''} onChange={event => selectPanelInput(output, event.target.value)}>
+        <option value="">Match automatically</option>
+        {panel.choices.map((port, i) => <option key={port.id} value={port.id}>{port.name || 'MIDI input'} ({i + 1})</option>)}
+      </select>
+    </div>}
+    {(casio || panelEffectCopyEnabled(output)) && panel.input && <div className="midi-field">
+      <label htmlFor="midi-effect-channel">Keyboard transmit channel</label>
+      <select id="midi-effect-channel" value={panel.effectChannel ?? 0} onChange={e => selectPanelEffectChannel(output, Number(e.target.value))}>
+        {Array.from({length: 16}, (_, i) => <option key={i} value={i}>{i + 1}</option>)}
+      </select>
     </div>}
     {models.length > 1 && <details id="midi-setup" className="midi-setup">
       <summary>{!casio && models.length === 2 ? 'Set up a Casio PX-S3000' : 'Keyboard setup'}</summary>
@@ -284,15 +290,14 @@ function MidiKeyboardControls({ access, output, stop }: {
         }}>
           {models.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
         </select>
-        <small>{tone === 'panel' ? 'Use one tone: Upper 1 on Keyboard Channel 1, without split or layer.'
-          : p71 ? 'Connect by USB TO HOST. The voice map uses Yamaha’s P-45 reference.'
+        <small>{p71 ? 'Connect by USB TO HOST. The voice map uses Yamaha’s P-45 reference.'
           : yamaha ? 'Connect the adapter’s MIDI OUT to the Yamaha’s MIDI IN.'
           : kawai ? 'If changed, use FUNCTION + C♯2 for Multi-timbral Off, then FUNCTION + C3 for channel 1.'
           : !casio ? 'Pick your exact model, or leave it on Generic.' : 'Select Generic to use the keyboard’s own sound.'}</small>
       </div>
     </details>}
     <div className="midi-play-options">
-      <MidiSustainControl key={model + ':' + tone + ':' + !!resolved?.piano} output={output} isPiano={!!resolved?.piano} />
+      <MidiSustainControl key={model + ':' + tone + ':' + pianoSustain} output={output} isPiano={pianoSustain} />
     </div>
   </>;
 }

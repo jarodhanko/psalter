@@ -1,6 +1,6 @@
 import type abcjs from 'abcjs';
 import type { prepareAudioPlayback } from './audioPlayback';
-import { markMidiToneSent, midiChannelIndex, midiProfile, resolvedMidiTone } from './midiTones';
+import { markCasioToneSent, midiChannelIndex, midiProfile, midiToneUsesPianoSustain, resolvedMidiTone } from './midiTones';
 import { applyPanelEffects } from './midiPanelEffects';
 import { midiSustain, planMidiSustain } from './midiSustain';
 // Use the same note-map conversion as CreateSynth.prime, without fetching samples.
@@ -161,14 +161,15 @@ export function prepareMidiPlayback(output: MIDIOutput, audio: ReturnType<typeof
       // Use the common compatibility release for B2 and the P-71/P-45 map.
       noteOff = profile === 'korg-b2' || profile === 'yamaha-p71' ? 0x90 : 0x80;
       const tone = resolvedMidiTone(output);
-      sustain = midiSustain(output, !!tone?.piano);
+      sustain = midiSustain(output, midiToneUsesPianoSustain(output));
       let events = eventsFrom(offset);
       const fullPass = offset && repeat.count > 1 ? eventsFrom(0) : events;
       // Generic, Keep current tone, and Roland front-panel never send a patch.
+      // The Casio sends a patch only to match a tone captured from the keyboard.
       // The ES120 in Multi-timbral Off accepts Program Change without either bank byte.
       if (tone) {
         if (tone.msb !== undefined && tone.lsb !== undefined) {
-          if (profile === 'px-s3000') markMidiToneSent(output, { msb: tone.msb, program: tone.program });
+          if (profile === 'px-s3000') markCasioToneSent(output, { msb: tone.msb, program: tone.program });
           output.send([0xb0 | channel, 0, tone.msb]);
           output.send([0xb0 | channel, 32, tone.lsb]);
         }

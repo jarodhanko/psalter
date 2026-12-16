@@ -306,6 +306,7 @@
   [data-interface-theme="hymnal"] .score-heading { color-scheme: only dark; }
   [data-interface-theme="hymnal"] .score-canvas { color: #29241f; background: #c6baa5; }
   [data-interface-theme="hymnal"] .score-canvas:empty { background: transparent; }
+  [data-interface-theme="hymnal"] .preview-renderer-note,
   [data-interface-theme="hymnal"] .source-rights-note { color: #d3c6b8; }
   [data-interface-theme="hymnal"] .source-rights-note a,
   [data-interface-theme="hymnal"] .number-navigation__jump,
@@ -328,8 +329,10 @@
   [data-interface-theme="hymnal"] .score-canvas :is(.playback-sounding-head, .playback-start-head) { fill: #941b2a !important; }
   [data-interface-theme="hymnal"] .score-canvas .playback-next-head { stroke: #941b2a !important; }
   [data-interface-theme="hymnal"] .score-canvas .playback-start-marker { fill: #901827; }
-  [data-interface-theme="hymnal"] .number-navigation button:hover:not(:disabled):not([aria-current]) { color: #302821; background: var(--gilt); }
-  .number-carousel button:hover:not(:disabled):not([aria-current]) .number-bookmark { color: #48222b; }
+  @media (hover: hover) and (pointer: fine) {
+    [data-interface-theme="hymnal"] .number-navigation button:hover:not(:disabled):not([aria-current]) { color: #302821; background: var(--gilt); }
+    .number-carousel button:hover:not(:disabled):not([aria-current]) .number-bookmark { color: #48222b; }
+  }
   [data-interface-theme="hymnal"] .site-footer,
   [data-interface-theme="hymnal"] .site-footer a { color: var(--accent-ink); }
 }
@@ -563,7 +566,6 @@
     text-decoration: underline dotted;
     text-underline-offset: .18em;
   }
-  [data-interface-theme="classic"] .number-carousel .number-bookmark { color: currentColor; }
 }
 @media print { .revised-rail-hint { display: none; } }
 
@@ -592,13 +594,18 @@
     color: var(--ink);
     color-scheme: dark;
 
+    & .song-action-panel { background: var(--paper); }
+
     & .viewer-drawer-tabs button[aria-current],
+    & .song-action-panel button:not(.text-button):hover:not(:disabled),
     & :is(.collections-panel,.song-actions-list,.add-to-list-panel) button:hover:not(:disabled),
     & :is(.stepper button, .voice-only-button):not(:disabled) {
       color: var(--ink);
       background: var(--drawer-active);
     }
 
+    & .song-action-panel button:where(:not(.text-button)),
+    & .add-to-list-panel button,
     & :is(.book-picker select:disabled, .stepper),
     & :is(select,input:not([type="checkbox"],[type="range"]),.add-to-list-panel,.song-actions-list button,.collections-panel button:not(.collections-song)) {
       color: var(--ink);

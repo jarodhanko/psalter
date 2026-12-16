@@ -41,3 +41,20 @@
 
 .issue-report-panel button { min-width: 2.75rem; min-height: 3rem; padding: .6rem .8rem; border: 1px solid var(--forest); border-radius: .4rem; color: var(--forest); background: white; font-weight: 700; }
 .issue-report-panel button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+
+@media screen and (prefers-color-scheme: dark) {
+  .issue-report-panel {
+    color: var(--sheet-ink, #f8edda);
+    background: var(--cover, #302825);
+    border-color: #a9947f;
+    color-scheme: dark;
+  }
+  .issue-report-panel :is(textarea, button) {
+    color: var(--sheet-ink, #f8edda);
+    background: #3b322d;
+    border-color: #a9947f;
+  }
+  .issue-report-panel :is(textarea:read-only, button:hover:not(:disabled)) { background: #503b36; }
+  .issue-report-panel :is(textarea, button, summary):focus-visible { outline: 3px solid #e6c68e; outline-offset: 2px; box-shadow: none; }
+  .issue-report-panel .notice.error { color: #ffccc7; background: #532d2a; }
+}

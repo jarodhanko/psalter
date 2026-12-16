@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
@@ -10,6 +11,8 @@ export const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (ch) =>
 const esc = escapeHtml;
 const indexPath = '/psalter-index.html';
 const guidePath = '/about.html';
+const selectionCss = "    :root { color: #302821; background: #f7f4eb; font-family: system-ui, sans-serif; }\n    body { max-width: 42rem; margin: 0 auto; padding: clamp(1rem, 4vw, 2rem); line-height: 1.6; }\n    h1, h2, h3 { font-family: Georgia, serif; line-height: 1.2; }\n    h1 { font-size: clamp(1.9rem, 6vw, 3rem); }\n    h3 { margin-bottom: .4rem; }\n    a { color: #652e3c; text-underline-offset: .2em; }\n    a:focus-visible { outline: 3px solid #652e3c; outline-offset: 4px; }\n    nav { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; }\n    small { font: .8rem system-ui, sans-serif; }\n    li p { margin: .3rem 0; }\n    footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #d4c9b6; }\n  @media screen and (prefers-color-scheme: dark) {\n    :root { color-scheme: dark; color: #f8edda; background: #27231f; }\n    a { color: #f5dfbc; }\n    a:focus-visible { outline: 3px solid #e6c68e; outline-offset: 4px; }\n    footer { border-color: #a9947f; }\n  }\n@media print { :root { color: #000; background: #fff; } }\n";
+const selectionCssPath = '/psalter/appearance-' + createHash('sha256').update(selectionCss).digest('hex').slice(0, 16) + '.css';
 const scoreUrl = ({ number, id }) => `/?book=psalter-1912&number=${number}&tune=${id}`;
 const titleFor = ({ number, title }) => `Psalter ${number}: ${displayTitle(number, title)}`;
 
@@ -21,6 +24,8 @@ export async function renderPsalterPages(root, metadata, approvedAbc) {
   const output = resolve(root, 'public/psalter');
   // Reserved generated output, never handwritten content.
   await rm(output, { recursive: true, force: true });
+  await mkdir(output, { recursive: true });
+  await writeFile(resolve(root, 'public' + selectionCssPath), selectionCss);
   const byNumber = Map.groupBy(metadata, ({ number }) => number);
   for (const [i, entry] of selections.entries()) {
     const { number, psalmNumber } = entry;
@@ -60,19 +65,7 @@ export async function renderPsalterPages(root, metadata, approvedAbc) {
   <meta property="og:title" content="${esc(title)}" />
   <meta property="og:description" content="${esc(description)}" />
   <title>${esc(title)} | Old Psalter</title>
-  <style>
-    :root { color: #302821; background: #f7f4eb; font-family: system-ui, sans-serif; }
-    body { max-width: 42rem; margin: 0 auto; padding: clamp(1rem, 4vw, 2rem); line-height: 1.6; }
-    h1, h2, h3 { font-family: Georgia, serif; line-height: 1.2; }
-    h1 { font-size: clamp(1.9rem, 6vw, 3rem); }
-    h3 { margin-bottom: .4rem; }
-    a { color: #652e3c; text-underline-offset: .2em; }
-    a:focus-visible { outline: 3px solid #652e3c; outline-offset: 4px; }
-    nav { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; }
-    small { font: .8rem system-ui, sans-serif; }
-    li p { margin: .3rem 0; }
-    footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #d4c9b6; }
-  </style>
+  <link rel="stylesheet" href="${selectionCssPath}" />
 </head>
 <body>
   <header><nav aria-label="Old Psalter"><a href="/">Viewer home</a><a href="${indexPath}">Psalter number index</a></nav></header>

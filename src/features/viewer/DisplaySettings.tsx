@@ -1,19 +1,10 @@
-export default function DisplaySettings({ theme, chooseTheme, storageNotice, experimentalRenderer, selectPreviewRenderer, printExperimental, screenWakeStatus }: {
-  theme: 'classic' | 'hymnal'; chooseTheme: (theme: 'classic' | 'hymnal') => void; storageNotice?: string;
+export default function DisplaySettings({ experimentalRenderer, selectPreviewRenderer, printExperimental, screenWakeStatus }: {
   experimentalRenderer: boolean; selectPreviewRenderer: (value: boolean) => void; printExperimental: boolean;
   screenWakeStatus: 'starting' | 'active' | 'expired' | 'unavailable' | 'unsupported' | 'inactive';
 }) {
   return <>
           <div>
             <h3>Score settings</h3>
-            <div className="book-picker interface-appearance">
-              <label htmlFor="interface-theme">Interface theme</label>
-              <select id="interface-theme" value={theme} onChange={event => chooseTheme(event.target.value === 'hymnal' ? 'hymnal' : 'classic')}>
-                <option value="classic">Classic</option>
-                <option value="hymnal">Printed hymnal</option>
-              </select>
-              {storageNotice && <p role="status">{storageNotice}</p>}
-            </div>
             <div className="book-picker interface-appearance">
               <label htmlFor="preview-renderer">Score renderer</label>
               <select id="preview-renderer" value={experimentalRenderer ? 'abc2svg' : 'abcjs'} onChange={event => selectPreviewRenderer(event.target.value === 'abc2svg')} aria-describedby="preview-renderer-help">

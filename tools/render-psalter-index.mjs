@@ -36,6 +36,12 @@ export function renderPsalterIndex(metadata, approvedAbc = new Map()) {
     a { color: #175c45; text-underline-offset: .2em; }
     nav ul { display: flex; flex-wrap: wrap; list-style: none; gap: .5rem 1rem; padding: 0; }
     .psalter-entry { margin: .45rem 0; }
+    @media screen and (prefers-color-scheme: dark) {
+      :root { color-scheme: dark; color: #f8edda; background: #27231f; }
+      a { color: #f5dfbc; }
+      a:focus-visible { outline: 3px solid #e6c68e; outline-offset: 4px; }
+    }
+    @media print { :root { color: #000; background: #fff; } }
   </style>
 </head>
 <body>

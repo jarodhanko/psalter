@@ -18,7 +18,7 @@ import { lyricTranscriptFromAbc } from '../../data/legacyPsalterCatalog';
 import type { LyricTranscriptLine } from '../../domain/lyricTranscript';
 import type { SongbookSong } from '../../domain/songbook';
 import type { SongbookPackage } from '../../domain/songbookPackage';
-import { PrintedHymnalContext } from './useInterfaceTheme';
+import { PrintedHymnalContext } from './PrintedHymnalContext';
 import { SongReading, EditionCredits } from './SongReading';
 import { readIssueReportingConfig } from '../issues/issueReportingConfig';
 import { issueIdentity } from '../issues/issueIdentity';

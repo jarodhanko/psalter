@@ -5,7 +5,7 @@ import { fitOpeningSystems } from './previewOpeningFit';
 import { prepareQualifiedProjection } from './previewQualification';
 export { readPreviewProof } from './previewProofPack';
 import type { DirectScoreModel, RegisterVisibleScore } from './playbackTracking';
-import { PrintedHymnalContext } from './useInterfaceTheme';
+import { PrintedHymnalContext } from './PrintedHymnalContext';
 import { useContext, useId, useLayoutEffect, useRef, useState } from 'react';
 
 type Size = { width: number; scale: number };

@@ -23,6 +23,13 @@
       a:focus-visible { outline: 3px solid #005fcc; outline-offset: 4px; }
       li { margin-bottom: .6rem; }
       footer { margin-top: 2rem; border-top: 1px solid #c4cec5; padding-top: 1rem; }
+      @media screen and (prefers-color-scheme: dark) {
+        :root { color-scheme: dark; color: #f8edda; background: #27231f; }
+        a { color: #f5dfbc; }
+        a:focus-visible { outline: 3px solid #e6c68e; outline-offset: 4px; }
+        footer { border-color: #a9947f; }
+      }
+      @media print { :root { color: #000; background: #fff; } }
     </style>
   </head>
   <body>

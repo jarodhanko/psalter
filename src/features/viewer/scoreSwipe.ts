@@ -12,7 +12,7 @@ export function bindScoreSwipe(host: HTMLElement, onSwipe: (direction: number) =
     window.removeEventListener('touchmove', onMove, true);
     window.removeEventListener('touchend', onEnd, true);
     window.removeEventListener('touchcancel', cancel, true);
-    window.removeEventListener('scroll', cancel, true);
+    window.removeEventListener('scroll', cancel);
   };
   const movement = (touch: Touch | undefined) => {
     if (!gesture || !touch || touch.identifier !== gesture.id) return cancel();
@@ -25,8 +25,9 @@ export function bindScoreSwipe(host: HTMLElement, onSwipe: (direction: number) =
       if (ax <= dy * 2) return cancel();
       gesture.direction = Math.sign(dx);
     }
-    // Also abandon a horizontal start that subsequently becomes a scroll.
-    if (dy > 24 || (gesture.direction && dx * gesture.direction < 0)) return cancel();
+    // Allow a thumb's arc over a longer stroke. Its horizontal travel must
+    // still dominate; vertical scrolling and reversals cancel navigation.
+    if (dy > Math.max(24, ax / 2) || (gesture.direction && dx * gesture.direction < 0)) return cancel();
     return dx;
   };
   function onMove(event: TouchEvent) {
@@ -38,7 +39,7 @@ export function bindScoreSwipe(host: HTMLElement, onSwipe: (direction: number) =
       ? movement(event.changedTouches[0]) : undefined;
     const direction = gesture?.direction;
     cancel();
-    if (direction && dx !== undefined && Math.abs(dx) >= 80 && !hasSelection()) onSwipe(-direction);
+    if (direction && dx !== undefined && Math.abs(dx) >= 64 && !hasSelection()) onSwipe(-direction);
   }
   const onPendingSurface = (target: Element, touch: Touch) => {
     // Source loading and renderer startup can both show a notice. Touches
@@ -66,7 +67,9 @@ export function bindScoreSwipe(host: HTMLElement, onSwipe: (direction: number) =
     window.addEventListener('touchmove', onMove, options);
     window.addEventListener('touchend', onEnd, options);
     window.addEventListener('touchcancel', cancel, options);
-    window.addEventListener('scroll', cancel, options);
+    // Only page scrolls cancel. The two number strips recenter themselves
+    // during the next swipe; capturing their scroll events discards it.
+    window.addEventListener('scroll', cancel);
   };
   // Interruptions must not leave an old finger position armed for navigation.
   surface.addEventListener('touchstart', onStart, { passive: true });

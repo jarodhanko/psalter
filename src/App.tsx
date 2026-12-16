@@ -227,7 +227,7 @@ export default function App({ opening, onUpdateFooterTarget, onUpdatePromptTarge
   const [libraryVisited, setLibraryVisited] = useState(false);
   const [settingsTarget, setSettingsTarget] = useState<HTMLDivElement | null>(null);
   const [drawerPlaybackTarget, setDrawerPlaybackTarget] = useState<HTMLDivElement | null>(null);
-  const [focusScoreHeading, setFocusScoreHeading] = useState<'normal' | 'swipe'>();
+  const [focusScoreHeading, setFocusScoreHeading] = useState(false);
   const scoreHeadingRef = useRef<HTMLHeadingElement>(null);
   const [actionsTarget, setActionsTarget] = useState<HTMLDivElement | null>(null);
   const [addToListOpen, setAddToListOpen] = useState(false);
@@ -308,7 +308,7 @@ export default function App({ opening, onUpdateFooterTarget, onUpdatePromptTarge
       setSearchError('');
       setPsalmOpen(false);
       closeDrawer(false);
-      setFocusScoreHeading(restoredSearch?.view !== 'results' ? 'normal' : undefined);
+      setFocusScoreHeading(restoredSearch?.view !== 'results');
     };
     window.addEventListener('popstate', restoreLocation);
     return () => {
@@ -319,8 +319,8 @@ export default function App({ opening, onUpdateFooterTarget, onUpdatePromptTarge
 
   useEffect(() => {
     if (!focusScoreHeading) return;
-    scoreHeadingRef.current?.focus({ preventScroll: focusScoreHeading === 'swipe' });
-    setFocusScoreHeading(undefined);
+    scoreHeadingRef.current?.focus();
+    setFocusScoreHeading(false);
   }, [focusScoreHeading, selectedSong.id]);
 
   useEffect(() => {
@@ -417,7 +417,8 @@ export default function App({ opening, onUpdateFooterTarget, onUpdatePromptTarge
       setPsalmOpen(false);
       closeDrawer(false);
       writeLocation(nextSongbook, song, settings, nextSearch, shuffle);
-      setFocusScoreHeading(focusHeading ? swipe ? 'swipe' : 'normal' : undefined);
+      // Announce swipe and Shuffle changes without moving focus to the heading.
+      setFocusScoreHeading(focusHeading && !swipe);
       const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
       // A swipe must finish moving the page before the next stroke can start.
       window.scrollTo({ top: 0, behavior: swipe || swipeHost?.ariaBusy ? 'instant' : prefersReducedMotion ? 'auto' : 'smooth' });
@@ -589,7 +590,7 @@ export default function App({ opening, onUpdateFooterTarget, onUpdatePromptTarge
   if (booklet) return <div className="app-shell booklet-shell">
     <Suspense fallback={placeholder('Loading booklet preview…')}>
       <ServiceBooklet list={booklet} songbooks={installedSongbooks} onClose={() => {
-        setBooklet(undefined); setViewerRevision(value => value + 1); setCurrentSnapshot(undefined); setFocusScoreHeading('normal');
+        setBooklet(undefined); setViewerRevision(value => value + 1); setCurrentSnapshot(undefined); setFocusScoreHeading(true);
       }} />
     </Suspense>
   </div>;
@@ -698,7 +699,7 @@ export default function App({ opening, onUpdateFooterTarget, onUpdatePromptTarge
             {isRevised && !heldNotice && selectedSong.note && <p className="revised-coverage">Psalm coverage: {selectedSong.note}</p>}
             <div className="hymnal-title-row">
               <div className="hymnal-title-copy">
-                <h2 id="score-title" ref={scoreHeadingRef} tabIndex={-1}>{scoreTitle}</h2>
+                <h2 id="score-title" aria-live="polite" ref={scoreHeadingRef} tabIndex={-1}>{scoreTitle}</h2>
                 {!heldNotice && <HymnalComposer credit={composer} />}
               </div>
               {!heldNotice && <button type="button" className="song-bookmark" aria-label={`Favorite ${songbook.shortName} ${settingCode}, ${selectedSong.title}`} title={favorite ? 'Remove from favorites' : 'Add to favorites'} aria-pressed={favorite} disabled={favoriteDisabled} onClick={toggleFavorite}>

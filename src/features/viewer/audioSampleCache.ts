@@ -13,12 +13,19 @@ export function selectSoundFontCache(soundFontUrl: string, instrument = '') {
   activeSoundFontUrl = key;
 }
 
+// A Shuffle run keeps one verified bank and AudioContext. Reinstalling the
+// same lazy getters for every upcoming score would decode every shared pitch
+// again. Never reuse a closed context's cache in a new session.
+const installed = new WeakMap<AudioContext, { samples: ReadonlyMap<string, ArrayBuffer>; pitches: object }>();
+
 /** Supply the selected optional bank directly, so playback needs no active SW.
  * ABCJS reads a Promise from each pitch property. Lazy getters preserve that
  * contract while decoding only the score's notes, not all 89 samples at once. */
 export function installOptionalSamples(soundFontUrl: string, instrument: string,
   samples: ReadonlyMap<string, ArrayBuffer>, audioContext: AudioContext) {
   selectSoundFontCache(soundFontUrl, instrument);
+  const prior = installed.get(audioContext);
+  if (prior?.samples === samples && prior.pitches === sampleCache[instrument]) return;
   const pitches: Record<string, unknown> = {};
   for (const [name, bytes] of samples) {
     let decoded: Promise<unknown> | undefined;
@@ -29,4 +36,5 @@ export function installOptionalSamples(soundFontUrl: string, instrument: string,
     } });
   }
   sampleCache[instrument] = pitches;
+  installed.set(audioContext, { samples, pitches });
 }

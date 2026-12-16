@@ -49,10 +49,12 @@ export function BookShuffle({ book, tempo, stopShuffle, onShuffle }: ShuffleNavi
   useLayoutEffect(() => () => runner.stop('Book changed.'), [book, runner]);
   const notice = soundNotice && status.phase === 'playing' && <p role="status">{soundNotice}</p>;
   const controls = <div className="shuffle-controls">
+    {!midi && status.phase === 'playing' && <button type="button" onClick={runner.togglePause}>{status.paused ? 'Resume' : 'Pause'}</button>}
     <button type="button" onClick={runner.skip} disabled={!status.position}>Skip song</button>
     <button type="button" onClick={() => runner.stop()}>Stop shuffle</button>
   </div>;
-  const line = status.song ? `${status.phase === 'loading' ? 'Loading' : 'Playing'} ${status.position} of ${status.total}: ${book.shortName} #${revisedSettingNumber(book.id, status.song.id, status.song.number)}` : 'Preparing book shuffle.';
+  const songLabel = (song: SongbookPackage['songs'][number]) => `${book.shortName} #${revisedSettingNumber(book.id, song.id, song.number)}`;
+  const line = status.song ? `${status.phase === 'loading' ? 'Loading' : status.paused ? 'Paused' : 'Playing'} ${status.position} of ${status.total}: ${songLabel(status.song)}` : 'Preparing book shuffle.';
   const history = status.phase === 'done' && status.total
     ? `${status.message} ${status.played} played${status.skipped ? `, ${status.skipped} skipped` : ''}.` : status.message;
   return <>
@@ -83,7 +85,9 @@ export function BookShuffle({ book, tempo, stopShuffle, onShuffle }: ShuffleNavi
       {busy ? controls : <button type="button" disabled={!available || manualBusy}
         onClick={() => {
           setSoundNotice('');
-          runner.start(book, verses, () => midi ? createMidiShuffleOutput(runner.stop, tempo, style, setSoundNotice) : createShuffleOutput(tempo, setSoundNotice, style, runner), minutes ? minutes * 60_000 : null);
+          runner.start(book, verses, () => midi
+            ? createMidiShuffleOutput(runner.stop, tempo, style, setSoundNotice)
+            : createShuffleOutput(tempo, setSoundNotice, style, runner, songLabel), minutes ? minutes * 60_000 : null);
         }}>Shuffle book</button>}
       {notice}
       <p role="status">{busy ? line : manualBusy ? 'Stop playback to shuffle.' : history || (!available ? 'No playable songs in this book.' : '')}</p>

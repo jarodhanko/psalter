@@ -94,3 +94,14 @@ export async function loadOptionalBank(instrument: OptionalInstrument, signal: A
   }
   return { samples, offlineReady };
 }
+
+// Keep download-only copy in the same lazy chunk as the bank.
+export function bankProgressMessage(label: string, { completed, total, bytes, totalBytes }: BankProgress) {
+  return `Preparing ${label.toLowerCase()}: ${completed}/${total} samples (${(bytes / 1e6).toFixed(1)}/${(totalBytes / 1e6).toFixed(1)} MB).`;
+}
+
+export function bankReadyMessage(label: string, { offlineReady }: OptionalBank) {
+  return offlineReady
+    ? `${label} is ready offline. Your browser may clear downloaded sounds if storage is needed.`
+    : `${label} is ready for this session, but could not be saved for offline use.`;
+}

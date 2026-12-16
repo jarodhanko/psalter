@@ -24,15 +24,14 @@ export function useOptionalInstrument(instrument: Instrument, enabled: boolean) 
     active.current = request;
     const label = instruments[instrument].label;
     setState({ message: `Checking ${label.toLowerCase()} download…`, busy: true, retry: false });
-    const pending = import('./optionalInstrumentBank').then(({ loadOptionalBank }) => loadOptionalBank(instrument, request.controller.signal, ({ completed, total, bytes, totalBytes }) => {
-      if (active.current !== request || request.controller.signal.aborted) return;
-      setState({ message: `Preparing ${label.toLowerCase()}: ${completed}/${total} samples (${(bytes / 1e6).toFixed(1)}/${(totalBytes / 1e6).toFixed(1)} MB).`, busy: true, retry: false });
-    }, bank)).then(result => {
+    const pending = import('./optionalInstrumentBank').then(async ({ loadOptionalBank, bankProgressMessage, bankReadyMessage }) => {
+      const result = await loadOptionalBank(instrument, request.controller.signal, progress => {
+        if (active.current !== request || request.controller.signal.aborted) return;
+        setState({ message: bankProgressMessage(label, progress), busy: true, retry: false });
+      }, bank);
       if (active.current !== request || request.controller.signal.aborted) throw new DOMException('Instrument download cancelled.', 'AbortError');
       request.bank = result;
-      setState({ message: result.offlineReady
-        ? `${label} is ready offline. Your browser may clear downloaded sounds if storage is needed.`
-        : `${label} is ready for this session, but could not be saved for offline use.`, busy: false, retry: !result.offlineReady });
+      setState({ message: bankReadyMessage(label, result), busy: false, retry: !result.offlineReady });
       return result;
     }).catch((error: unknown) => {
       if (active.current === request && !request.controller.signal.aborted) {

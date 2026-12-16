@@ -44,13 +44,18 @@ export type ShuffleStatus = {
   played: number;
   skipped: number;
   message?: string;
+  paused?: boolean;
 };
 export const emptyShuffle: ShuffleStatus = { phase: 'idle', played: 0, skipped: 0 };
+
+export type ShufflePlan = { song: SongbookSong; count: number; limitMs?: number };
+export type Upcoming = (offset: number) => Promise<ShufflePlan | undefined>;
 
 export interface ShuffleOutput {
   unlock(): Promise<void>;
   play(song: SongbookSong, signal: AbortSignal, started: () => void, canStart?: () => boolean): Promise<void | false>;
-  playAll?(song: SongbookSong, signal: AbortSignal, started: () => void, verses: number, limitMs?: number): Promise<void>;
+  playAll?(song: SongbookSong, signal: AbortSignal, started: (paused?: boolean) => void, verses: number, limitMs?: number, peek?: Upcoming): Promise<void>;
+  togglePause?(): void;
   unlockMessage?: string;
   close(): void;
 }
@@ -86,6 +91,7 @@ export function createBookShuffle(
     stop(reason = 'Shuffle stopped.') {
       if (run) { end(run); show({ phase: 'stopped', played: status.played, skipped: status.skipped, message: reason }); }
     },
+    togglePause() { run?.output.togglePause?.(); },
     skip() { run?.current?.abort(); },
     start(book: SongbookPackage, verses: ShuffleVerses, output = makeOutput, timeLimit?: number | null) {
       if (run) return;
@@ -109,25 +115,41 @@ export function createBookShuffle(
         let played = 0, skipped = 0;
         try {
           await untilAbort(current.active.signal, () => unlocked);
+          const limit = timeLimit === null ? undefined : timeLimit ?? (verses === 'all' ? shuffleVerseLimitMs : undefined);
+          // The queue alone owns ordering and stanza policy. Native media can
+          // look ahead without advancing the score or consuming another draw.
+          const plans = new Map<number, Promise<ShufflePlan>>();
+          const plan = (index: number) => {
+            const cached = plans.get(index);
+            if (cached) return cached;
+            const load = untilAbort(current.active.signal, async () => {
+              const entry = deck[index];
+              const song = await book.loadSong(entry.id);
+              if (!song?.abc || song.id !== entry.id || song.unavailableReason || !song.voices.length) throw Error('No playable notation');
+              const authored = authoredVerseCount(song);
+              return { song, count: verses === 'all' ? authored : Math.min(authored, verses), limitMs: limit };
+            });
+            plans.set(index, load);
+            void load.catch(() => plans.delete(index));
+            return load;
+          };
           for (const [index, entry] of deck.entries()) {
+            plans.delete(index - 1);
             if (run !== current) return;
             const item = new AbortController();
             current.current = item;
             const details = { song: entry, position: index + 1, total: deck.length, played, skipped };
             show({ ...details, phase: 'loading' });
             try {
-              const song = await untilAbort(item.signal, () => book.loadSong(entry.id));
-              if (!song?.abc || song.id !== entry.id || song.unavailableReason || !song.voices.length) throw Error('No playable notation');
-              const authored = authoredVerseCount(song);
-              const count = verses === 'all' ? authored : Math.min(authored, verses);
-              const limit = timeLimit === null ? undefined : timeLimit ?? (verses === 'all' ? shuffleVerseLimitMs : undefined);
+              const { song, count } = await untilAbort(item.signal, () => plan(index));
+              const peek: Upcoming = async offset => index + offset < deck.length ? plan(index + offset) : undefined;
               let first: number | undefined;
-              const started = () => {
+              const started = (paused = false) => {
                 first ??= performance.now();
-                if (run === current && !item.signal.aborted) show({ ...details, phase: 'playing' });
+                if (run === current && !item.signal.aborted) show({ ...details, phase: 'playing', paused });
               };
               const canStart = () => first === undefined || canStartShuffleVerse(first, performance.now(), limit);
-              if (current.output.playAll) await untilAbort(item.signal, () => current.output.playAll!(song, item.signal, started, count, limit));
+              if (current.output.playAll) await untilAbort(item.signal, () => current.output.playAll!(song, item.signal, started, count, limit, peek));
               else for (let verse = 0; verse < count && canStart(); verse++) {
                 if (await untilAbort(item.signal, () => current.output.play(song, item.signal, started, canStart)) === false) break;
               }

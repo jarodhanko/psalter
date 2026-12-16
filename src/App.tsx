@@ -5,6 +5,7 @@ import { isRevisedSettingCode, revisedPsalterBookId, revisedSettingNumber } from
 import { getInstalledSongbook, installedSongbooks, loadRevisedSongbook } from './songbooks/registry';
 import { useScreenWakeLock } from './features/pwa/useScreenWakeLock';
 import { ViewerDrawer } from './features/viewer/ViewerDrawer';
+import { needsScreenAdapters } from './features/viewer/screenAdapterCatalog';
 import { ScorePending } from './features/viewer/ScorePending';
 import { NumberNavigation, NavigationArrow, type NumberFavorite } from './features/viewer/NumberNavigation';
 import type { DrawerSection } from './features/viewer/ViewerDrawer';
@@ -30,7 +31,8 @@ const BookShelf = lazy(() => import('./features/viewer/BookShelf'));
 const ServiceBooklet = lazy(() => import('./features/booklet/ServiceBooklet').then(module => ({ default: module.ServiceBooklet })));
 type Viewer = typeof import('./features/viewer/ScoreViewer').ScoreViewer;
 const loadScore = (book: SongbookPackage, id: string) =>
-  Promise.all([book.loadSong(id), import('./features/viewer/ScoreViewer')]);
+  Promise.all([book.loadSong(id), import('./features/viewer/ScoreViewer'),
+    needsScreenAdapters(id) && import('./features/viewer/screenAdapters')]);
 const warmScore = (id: string) => import('./features/viewer/PreviewEngraving')
   .then(module => module.warmPreview(id)).catch(() => {});
 // Recording catalogs are only needed when the footer is visible. A missing

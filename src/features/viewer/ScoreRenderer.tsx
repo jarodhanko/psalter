@@ -1,30 +1,17 @@
+import { needsScreenAdapters } from './screenAdapterCatalog';
 import type { EditorialStanzaUnderlay } from '../../domain/editorialStanzaUnderlay';
 import { hasOLoveOpeningSource } from './oLoveOpeningSource';
 import { newOLoveSession, disposeOLoveSession, releaseOLoveFrame, clearOLoveReflow } from './oLoveSession';
-import { newRollInteriorSession, disposeRollInteriorSession, releaseRollInteriorFrame, captureRollInteriorFrame, reflowRollInterior, clearRollInteriorReflow } from './rollInteriorReflow';
 import type { RollInteriorSession } from './rollInteriorReflow';
 import type { RollGroupingBaseline } from './rollGroupingWrap';
-import { PSALTER44_GROUPED_ID, PSALTER47_GROUPED_ID, ALL_CREATURES_OPENING_ID, HIDETH_OPENING_ID, GOD_LEADS_OPENING_ID, MIGHTY_FORTRESS_OPENING_ID, CHURCH_OPENING_ID, HE_LEADETH_OPENING_ID, OH_HOW_OPENING_ID, PSALTER39_OPENING_ID, PSALTER46_LYRIC_ID, PSALTER_BEAT_ID, SAVIORS_LOVE_OPENING_ID, THOUSAND_OPENING_ID, newOpeningBeatSession, captureOpeningBeatFrame, reflowOpeningBeats, clearOpeningBeatReflow } from './openingBeatReflow';
 import { hasMightyFortressOpeningSource } from './mightyFortressOpeningSource';
 import type { BeatFrame } from './openingBeatReflow';
-import { reflowAllCreaturesOpeningScreenScore } from './hymnOpeningWrap';
-import { clearItIsWellOpeningWrap, reportItIsWellOpeningSettings, reflowItIsWellOpeningScreenScore } from './hymnOpeningWrap';
-import { clearOLoveOpeningWrap, reportOLoveOpeningSettings, reflowOLoveOpeningScreenScore } from './hymnOpeningWrap';
-import { hasRollGroupingSource, renderRollGroupingScreenScore } from './rollGroupingWrap';
 import { projectHymnLyrics } from '../../domain/hymnLyricPolicy';
 import type { HymnOpeningSettings } from './hymnOpeningWrap';
-import { clearOhHowOpeningWrap, reportOhHowOpeningSettings, reflowOhHowOpeningScreenScore, clearSandsOpeningWrap, reportSandsOpeningSettings, reflowSandsOpeningScreenScore, clearGodLeadsOpeningWrap, reportGodLeadsOpeningSettings, reflowGodLeadsOpeningScreenScore, clearSweetHourOpeningWrap, reportSweetHourOpeningSettings, reflowSweetHourOpeningScreenScore, clearOnlyTrustOpeningWrap, reportOnlyTrustOpeningSettings, reflowOnlyTrustOpeningScreenScore, clearHeLeadethOpeningWrap, reportHeLeadethOpeningSettings, reflowHeLeadethOpeningScreenScore, clearMightyFortressOpeningWrap, reportMightyFortressOpeningSettings, reflowMightyFortressOpeningScreenScore, clearMelitaOpeningWrap, reportMelitaOpeningSettings, reflowMelitaOpeningScreenScore, clearCoronationOpeningWrap, reportCoronationOpeningSettings, reflowCoronationOpeningScreenScore, clearSaviorsLoveOpeningWrap, reportSaviorsLoveOpeningSettings, reflowSaviorsLoveOpeningScreenScore, clearFaithOpeningWrap, reportFaithOpeningSettings, reflowFaithOpeningScreenScore, clearHymnOpeningWrap, reportHymnOpeningSettings, reflowHymnOpeningScreenScore, clearHidethOpeningWrap, reportHidethOpeningSettings, reflowHidethOpeningScreenScore } from './hymnOpeningWrap';
 import { extractUnderlayModel } from '../../domain/underlayIdentity';
 import type { UnderlayIdentityWitness } from '../../domain/underlayIdentity';
 import { getReviewedUnderlay, presentReviewedChorus, qualifyAllCreaturesUnderlayParts } from '../../domain/reviewedUnderlay';
 import { getPublishedStanzaVariant } from '../../domain/publishedStanzaVariant';
-import { refineWondrousGroupingScreenScore } from './wondrousGroupingWrap';
-import { refineAllCreaturesGroupingScreenScore } from './allCreaturesGroupingWrap';
-import { clearChurchSizeWrap, refineChurchSizeScreenScore } from './churchSizeWrap';
-import { clearTwoHymnSizeWrap, refineTwoHymnSizeScreenScore } from './twoHymnSizeWrap';
-import { refineHeKeepsSizeScreenScore } from './heKeepsSizeWrap';
-import { hasHeKeepsSizeSource } from './heKeepsSizeSource';
-import { reflowHeKeepsDefault, clearHeKeepsDefaultWrap } from './heKeepsDefaultWrap';
 import { getReportedDuplicateCarriers, presentReportedDuplicateCarriers } from '../../domain/reportedDuplicateCarriers';
 import type { ReportedDuplicateCarriers } from '../../domain/reportedDuplicateCarriers';
 import type { ReviewedUnderlay } from '../../domain/reviewedUnderlay';
@@ -33,15 +20,7 @@ export type { UnderlayModel, UnderlaySourceRow } from '../../domain/underlayIden
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import abcjs from 'abcjs';
 import { renderScreenScore } from './isolatedChordWrap';
-import { clearPsalter46OpeningWrap } from './psalter46OpeningWrap';
-import { clearPsalterGroupedOpeningWrap, hasPsalterGroupedOpeningSource, reflowPsalterGroupedOpeningScreenScore } from './psalter47OpeningWrap';
-import { hasOhHowPickupSource } from './hymnPickupSource';
-import { hasCompleteInTheeWidthSource, hasOLoveWidthSource, hasWhateerWidthSource, hasSoftlyWidthSource, hasOldRuggedCrossWidthSource, renderCompleteInTheeScreenScore } from './completeInTheeWrap';
 import type { CompleteInTheeScreenFit } from './completeInTheeWrap';
-import { clearSoftlyMusicOnlyWrap, reflowSoftlyMusicOnlyScreenScore } from './softlyMusicOnlyWrap';
-import { hasDayByDayWrapSource, reflowDayByDayScreenScore, reflowDayByDayEndingScreenScore } from './dayByDayWrap';
-import { clearNearPickupWrap, reportNearPickupSettings, reflowNearScreenScore } from './nearPickupWrap';
-import { clearSaviorWidthProbe, observeSaviorWidthProbe, reflowSaviorScreenScore } from './saviorWidthProbe';
 import { withInheritedHymnClefs } from './inheritedHymnClefs';
 import { withHymnVocalPlacement } from './hymnVocalPlacement';
 import { hasHymnAboveResponseSource, hasHymnBelowResponseSource, prepareHymnResponseRows, restoreHymnResponseRows } from './hymnAboveResponseRows';
@@ -112,11 +91,11 @@ const SCORE_MIN_PADDING = 6;
 const SCORE_SVG_OPTIONS = { oneSvgPerLine: true, minPadding: SCORE_MIN_PADDING, responsive: 'resize' as const, scale: 1 };
 
 // The same probe-owned diagnostics are reset before rendering and on failure.
-function clearSizeOpeningWraps(probeHost: HTMLElement | null) {
+function clearSizeOpeningWraps(probeHost: HTMLElement | null, adapters?: ScreenAdapters) {
   probeHost?.removeAttribute('data-psalter211-repeat-wrap');
-  clearChurchSizeWrap(probeHost);
-  clearTwoHymnSizeWrap(probeHost);
-  clearPsalter46OpeningWrap(probeHost);
+  adapters?.clearChurchSizeWrap(probeHost);
+  adapters?.clearTwoHymnSizeWrap(probeHost);
+  adapters?.clearPsalter46OpeningWrap(probeHost);
   probeHost?.removeAttribute('data-psalter433-opening-wrap');
 }
 
@@ -324,9 +303,10 @@ export function hasGroupedStanzas(abc: string, stanzasPerGroup = 5, identity?: U
   return splitUnderlaidStanzas(abc, stanzasPerGroup, identity).length > 0;
 }
 
-function ScoreGroupCanvas({ abc, songId, rollGroupingSource, rollSession, rollGeneration, rollMetricsRevision, allCreaturesGroupingSource, heKeepsSizeSource, openingSource, openingSettings, lyricExtenders, hymnSlurClearance, accessibleLabel, scale, transpose, width, stanzasPerGroup, repeatLyricSpacing = false, hymnAboveResponse = false, hymnBelowResponse = false, dottedRests81 = false, sourceHeads, sourceLayers, sharedRests133 = false, sharedQuarterRests, keySignatures143, keySignatures226, onNoteClick, registerVisible, trackingSupported, copy }: {
+function ScoreGroupCanvas({ adapters, abc, songId, rollGroupingSource, rollSession, rollGeneration, rollMetricsRevision, allCreaturesGroupingSource, heKeepsSizeSource, openingSource, openingSettings, lyricExtenders, hymnSlurClearance, accessibleLabel, scale, transpose, width, stanzasPerGroup, repeatLyricSpacing = false, hymnAboveResponse = false, hymnBelowResponse = false, dottedRests81 = false, sourceHeads, sourceLayers, sharedRests133 = false, sharedQuarterRests, keySignatures143, keySignatures226, onNoteClick, registerVisible, trackingSupported, copy }: {
   abc: string;
   songId?: string;
+  adapters?: ScreenAdapters;
   rollGroupingSource?: string;
   rollSession?: RollInteriorSession;
   rollGeneration?: { current: number };
@@ -359,24 +339,24 @@ function ScoreGroupCanvas({ abc, songId, rollGroupingSource, rollSession, rollGe
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const onNoteClickRef = useRef(onNoteClick);
-  const openingSession = useRef(newOpeningBeatSession()).current;
+  const openingSession = useMemo(() => adapters?.newOpeningBeatSession(), [adapters]);
   const openingGeneration = useRef(0);
   onNoteClickRef.current = onNoteClick;
 
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
-    clearPsalterGroupedOpeningWrap(host);
-    clearOpeningBeatReflow(host);
-    const groupedBeat = (songId === PSALTER47_GROUPED_ID || songId === PSALTER44_GROUPED_ID) && !!openingSource && scale === 1;
+    adapters?.clearPsalterGroupedOpeningWrap(host);
+    adapters?.clearOpeningBeatReflow(host);
+    const groupedBeat = adapters && (songId === adapters.PSALTER47_GROUPED_ID || songId === adapters.PSALTER44_GROUPED_ID) && !!openingSource && scale === 1;
     const openingRevision = ++openingGeneration.current;
     let openingFrame: BeatFrame | undefined, openingSealed = false;
-    clearRollInteriorReflow(host);
+    adapters?.clearRollInteriorReflow(host);
     host.replaceChildren();
     const generation = rollGeneration?.current;
     const current = () => host.isConnected && host === hostRef.current &&
       openingGeneration.current === openingRevision && rollGeneration?.current === generation;
-    releaseRollInteriorFrame(rollSession);
+    adapters?.releaseRollInteriorFrame(rollSession);
     const settled: { baseline?: RollGroupingBaseline } = {};
     let tune: abcjs.TuneObject | undefined;
     let keysRecognized143 = false;
@@ -395,9 +375,9 @@ function ScoreGroupCanvas({ abc, songId, rollGroupingSource, rollSession, rollGe
           prepareHymnResponseRows(tune, hymnAboveResponse, hymnBelowResponse);
           reserveHymnSlurClearance(tune, hymnSlurClearance);
           if (rollSession && rollGroupingSource && scale === 1 && stanzasPerGroup === 1)
-            captureRollInteriorFrame(rollSession, tune, source, abc);
-          if (groupedBeat && !openingSealed)
-            openingFrame = captureOpeningBeatFrame(openingSession, tune, source, abc, songId);
+            adapters?.captureRollInteriorFrame(rollSession, tune, source, abc);
+          if (groupedBeat && openingSession && !openingSealed)
+            openingFrame = adapters.captureOpeningBeatFrame(openingSession, tune, source, abc, songId);
           return tune;
         },
         accentAbove: true,
@@ -414,20 +394,24 @@ function ScoreGroupCanvas({ abc, songId, rollGroupingSource, rollSession, rollGe
         viewportHorizontal: false,
         wrap: { minSpacing: repeatLyricSpacing ? 1.6 : 1.5, maxSpacing: repeatLyricSpacing ? 3.2 : 2.7, preferredMeasuresPerLine: 0 },
       }, lyricExtenders);
-      const groupedRender = refineAllCreaturesGroupingScreenScore(host, abc, songId, options,
-        refineWondrousGroupingScreenScore(host, abc, songId, options,
-          renderRollGroupingScreenScore(host, abc, songId, options, rollGroupingSource, settled)), allCreaturesGroupingSource);
+      const groupedRender = adapters ? adapters.refineAllCreaturesGroupingScreenScore(host, abc, songId, options,
+        adapters.refineWondrousGroupingScreenScore(host, abc, songId, options,
+          adapters.renderRollGroupingScreenScore(host, abc, songId, options, rollGroupingSource, settled)), allCreaturesGroupingSource)
+        : renderScreenScore(host, abc, songId, options);
       openingSealed = true;
-      const interiorRender = reflowRollInterior({ host, canonical: rollGroupingSource, prepared: abc, options, original: groupedRender,
-        baseline: settled.baseline, session: rollSession, scale, stanzasPerGroup, current });
-      if (heKeepsSizeSource) { preserveBlankLyricRows(host); containScreenSvgSystems(host); }
-      const sizeRender = refineHeKeepsSizeScreenScore(host, heKeepsSizeSource, abc, songId, options, interiorRender,
-        { requestedScale: scale, scoreWidth: width, transpose, stanzasPerGroup });
-      const openingRender = reflowAllCreaturesOpeningScreenScore(host, abc, songId, options, sizeRender,
-        allCreaturesGroupingSource, scale, width, stanzasPerGroup);
-      let rendered = reflowPsalterGroupedOpeningScreenScore(host, openingSource, abc, songId, options, openingRender,
-        { requestedScale: scale, scoreWidth: width, transpose, stanzasPerGroup });
-      if (groupedBeat && openingSource) rendered = reflowOpeningBeats({ diagnosticHost: host, host,
+      let openingRender = groupedRender;
+      if (adapters) {
+        const interiorRender = adapters.reflowRollInterior({ host, canonical: rollGroupingSource, prepared: abc, options, original: groupedRender,
+          baseline: settled.baseline, session: rollSession, scale, stanzasPerGroup, current });
+        if (heKeepsSizeSource) { preserveBlankLyricRows(host); containScreenSvgSystems(host); }
+        const sizeRender = adapters.refineHeKeepsSizeScreenScore(host, heKeepsSizeSource, abc, songId, options, interiorRender,
+          { requestedScale: scale, scoreWidth: width, transpose, stanzasPerGroup });
+        openingRender = adapters.reflowAllCreaturesOpeningScreenScore(host, abc, songId, options, sizeRender,
+          allCreaturesGroupingSource, scale, width, stanzasPerGroup);
+      }
+      let rendered = adapters?.reflowPsalterGroupedOpeningScreenScore(host, openingSource, abc, songId, options, openingRender,
+        { requestedScale: scale, scoreWidth: width, transpose, stanzasPerGroup }) ?? openingRender;
+      if (groupedBeat && openingSource) rendered = adapters.reflowOpeningBeats({ diagnosticHost: host, host,
         source: openingSource, prepared: abc, options, original: rendered, song: songId!,
         settings: openingSettings, frame: openingFrame, current });
       openingFrame = undefined;
@@ -446,7 +430,7 @@ function ScoreGroupCanvas({ abc, songId, rollGroupingSource, rollSession, rollGe
           tune = undefined;
           openingFrame = undefined;
           openingGeneration.current++;
-          clearOpeningBeatReflow(host);
+          adapters?.clearOpeningBeatReflow(host);
           unregister?.();
         };
       }
@@ -454,16 +438,16 @@ function ScoreGroupCanvas({ abc, songId, rollGroupingSource, rollSession, rollGe
       openingGeneration.current++;
       openingFrame = undefined;
       tune = undefined;
-      clearOpeningBeatReflow(host);
-      clearPsalterGroupedOpeningWrap(host);
-      clearRollInteriorReflow(host);
+      adapters?.clearOpeningBeatReflow(host);
+      adapters?.clearPsalterGroupedOpeningWrap(host);
+      adapters?.clearRollInteriorReflow(host);
       host.replaceChildren();
       const alert = document.createElement('p');
       alert.setAttribute('role', 'alert');
       alert.textContent = error instanceof Error ? `Unable to render this score: ${error.message}` : 'Unable to render this score.';
       host.appendChild(alert);
-    } finally { releaseRollInteriorFrame(rollSession); }
-  }, [openingSession, openingSettings, abc, songId, rollGroupingSource, rollSession, rollGeneration, rollMetricsRevision, allCreaturesGroupingSource, heKeepsSizeSource, openingSource, lyricExtenders, hymnSlurClearance, hymnAboveResponse, hymnBelowResponse, dottedRests81, sourceHeads, sourceLayers, sharedRests133, sharedQuarterRests, keySignatures143, keySignatures226, repeatLyricSpacing, scale, transpose, width, stanzasPerGroup, registerVisible, trackingSupported, copy]);
+    } finally { adapters?.releaseRollInteriorFrame(rollSession); }
+  }, [adapters, openingSession, openingSettings, abc, songId, rollGroupingSource, rollSession, rollGeneration, rollMetricsRevision, allCreaturesGroupingSource, heKeepsSizeSource, openingSource, lyricExtenders, hymnSlurClearance, hymnAboveResponse, hymnBelowResponse, dottedRests81, sourceHeads, sourceLayers, sharedRests133, sharedQuarterRests, keySignatures143, keySignatures226, repeatLyricSpacing, scale, transpose, width, stanzasPerGroup, registerVisible, trackingSupported, copy]);
 
   return <div className="score-canvas" ref={hostRef} role="img" aria-label={accessibleLabel} />;
 }
@@ -1332,9 +1316,22 @@ function scorePreparationError(error: unknown) {
   return error instanceof Error ? error : new Error('Unable to prepare this score.');
 }
 
+type ScreenAdapters = typeof import('./screenAdapters');
+
 /** Direct renderer callers cannot bypass the known-edition loading boundary. */
 export function ScoreRenderer(props: ScoreRendererProps) {
-  const ready = isSourceTimingReady(props.songId, props.sourceTimingContext);
+  // App warms these in parallel with the score. Direct callers, including
+  // service booklets, must wait for the same adapters or fail visibly.
+  const required = needsScreenAdapters(props.songId);
+  const [layout, setLayout] = useState<ScreenAdapters | null>();
+  useEffect(() => {
+    if (!required || layout !== undefined) return;
+    let active = true;
+    void import('./screenAdapters').then(module => { if (active) setLayout(module); },
+      () => { if (active) setLayout(null); });
+    return () => { active = false; };
+  }, [required, layout]);
+  const ready = (!required || layout !== null) && isSourceTimingReady(props.songId, props.sourceTimingContext);
   useEffect(() => {
     if (ready) return;
     props.onRendered(undefined);
@@ -1342,7 +1339,8 @@ export function ScoreRenderer(props: ScoreRendererProps) {
     props.onScreenFit?.(undefined);
     props.onPrintReady?.('This score could not be loaded.');
   }, [ready, props.onRendered, props.onScreenAbc, props.onScreenFit, props.onPrintReady]);
-  return ready ? <ReadyScoreRenderer {...props} />
+  if (ready && required && !layout) return <ScorePending quiet />;
+  return ready ? <ReadyScoreRenderer {...props} adapters={required ? layout ?? undefined : undefined} />
     : <p className="notice error" role="alert">This score could not be loaded.</p>;
 }
 
@@ -1369,7 +1367,7 @@ function preparePrintOnDemand(immediate: boolean, render: () => void | (() => vo
   };
 }
 
-function ReadyScoreRenderer({ abc, songId, sourceTimingContext, accessibleLabel, scale, transpose, learnerAccidentals = false, stanzasPerGroup = 5, printStanzaNumbers, preparePrint, showOriginalLyrics, visibleVoiceIndexes, repeatUnderlay, editorialUnderlay, onRendered, onScreenAbc, onScreenFit, onNoteClick, onPrintReady, registerVisible }: ScoreRendererProps) {
+function ReadyScoreRenderer({ adapters, abc, songId, sourceTimingContext, accessibleLabel, scale, transpose, learnerAccidentals = false, stanzasPerGroup = 5, printStanzaNumbers, preparePrint, showOriginalLyrics, visibleVoiceIndexes, repeatUnderlay, editorialUnderlay, onRendered, onScreenAbc, onScreenFit, onNoteClick, onPrintReady, registerVisible }: ScoreRendererProps & { adapters?: ScreenAdapters }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const measureRef = useRef<HTMLDivElement>(null);
   const experimentalRenderer = usePreviewRenderer();
@@ -1401,8 +1399,8 @@ function ReadyScoreRenderer({ abc, songId, sourceTimingContext, accessibleLabel,
     }).catch(() => undefined);
     return () => { active = false; };
   }, [songId]);
-  const beatOpening = ([ALL_CREATURES_OPENING_ID, HIDETH_OPENING_ID, GOD_LEADS_OPENING_ID, MIGHTY_FORTRESS_OPENING_ID, SAVIORS_LOVE_OPENING_ID, PSALTER39_OPENING_ID, PSALTER46_LYRIC_ID, OH_HOW_OPENING_ID, HE_LEADETH_OPENING_ID, CHURCH_OPENING_ID, THOUSAND_OPENING_ID, PSALTER_BEAT_ID] as readonly (string | undefined)[]).includes(songId);
-  const rollInterior = hasRollGroupingSource(songId, abc) && visibleKey === '0,1,2,3' && transpose === 0 && !learnerAccidentals && stanzasPerGroup === 1 && scale === 1;
+  const beatOpening = adapters && adapters.beatOpenings.includes(songId);
+  const rollInterior = !!adapters && adapters.hasRollGroupingSource(songId, abc) && visibleKey === '0,1,2,3' && transpose === 0 && !learnerAccidentals && stanzasPerGroup === 1 && scale === 1;
   const oLoveInterior = hasOLoveOpeningSource(songId, abc) && visibleKey === '0,1,2,3' && transpose === 0 && !learnerAccidentals && stanzasPerGroup === 4 && scale === 1;
   const [oLoveReflow, setOLoveReflow] = useState<typeof import('./oLoveInteriorReflow') | null>();
   useEffect(() => {
@@ -1412,15 +1410,15 @@ function ReadyScoreRenderer({ abc, songId, sourceTimingContext, accessibleLabel,
       () => { if (current) setOLoveReflow(null); });
     return () => { current = false; };
   }, [oLoveInterior, oLoveReflow]);
-  const heKeepsDefault = hasHeKeepsSizeSource(songId, abc) && visibleKey === '0,1,2,3' && transpose === 0 && !learnerAccidentals && stanzasPerGroup === 5 && scale === 1;
+  const heKeepsDefault = !!adapters && adapters.hasHeKeepsSizeSource(songId, abc) && visibleKey === '0,1,2,3' && transpose === 0 && !learnerAccidentals && stanzasPerGroup === 5 && scale === 1;
   const ordinaryOwner = !beatOpening && !oLoveInterior && !heKeepsDefault;
   const oLoveSession = useMemo(newOLoveSession, [abc, songId, transpose, learnerAccidentals, visibleKey, stanzasPerGroup, scale, showOriginalLyrics]);
   useEffect(() => () => disposeOLoveSession(oLoveSession), [oLoveSession]);
   const coalesceScoreResize = beatOpening || rollInterior || oLoveInterior || heKeepsDefault;
   const settleScoreResize = useMemo(() => hasMightyFortressOpeningSource(songId, abc) || heKeepsDefault, [songId, abc, heKeepsDefault]);
-  const rollSession = useMemo(newRollInteriorSession, [abc, songId, transpose, learnerAccidentals, visibleKey, stanzasPerGroup, scale, showOriginalLyrics]);
-  useEffect(() => () => disposeRollInteriorSession(rollSession), [rollSession]);
-  const beatSession = useMemo(newOpeningBeatSession, [abc, songId, transpose, learnerAccidentals, visibleKey, stanzasPerGroup, showOriginalLyrics]);
+  const rollSession = useMemo(() => adapters?.newRollInteriorSession(), [adapters, abc, songId, transpose, learnerAccidentals, visibleKey, stanzasPerGroup, scale, showOriginalLyrics]);
+  useEffect(() => () => { if (rollSession) adapters?.disposeRollInteriorSession(rollSession); }, [adapters, rollSession]);
+  const beatSession = useMemo(() => adapters?.newOpeningBeatSession(), [adapters, abc, songId, transpose, learnerAccidentals, visibleKey, stanzasPerGroup, showOriginalLyrics]);
   const beatGeneration = useRef(0);
   const [beatMetricsRevision, setBeatMetricsRevision] = useState(0);
   const lyricProjection = useMemo(() => showOriginalLyrics === undefined ? undefined
@@ -1428,16 +1426,16 @@ function ReadyScoreRenderer({ abc, songId, sourceTimingContext, accessibleLabel,
   const lyricFiltered = !!lyricProjection && lyricProjection.status !== 'original';
   const musicOnly = stanzasPerGroup === 0 || (lyricFiltered && lyricProjection.allowedStanzaNumbers.length === 0);
   // Bind the original edition before any part, stanza, or display transform.
-  const ohHowPickupSource = useMemo(() => hasOhHowPickupSource(songId, abc), [songId, abc]);
+  const ohHowPickupSource = useMemo(() => !!adapters && adapters.hasOhHowPickupSource(songId, abc), [adapters, songId, abc]);
   const hymnAboveResponse = hasHymnAboveResponseSource(songId, abc);
   const hymnBelowResponse = hasHymnBelowResponseSource(songId, abc);
   const lyricExtenders = hasDoesJesusLyricExtenderSource(songId, abc);
   const hymnSlurClearance = useMemo(() => getHymnSlurClearance(songId, abc), [songId, abc]);
-  const completeInTheeWidth = (hasCompleteInTheeWidthSource(songId, abc) ||
-    (hasOLoveWidthSource(songId, abc) && stanzasPerGroup >= 4) ||
-    (hasWhateerWidthSource(songId, abc) && stanzasPerGroup >= 5) ||
-    (hasSoftlyWidthSource(songId, abc) && stanzasPerGroup === 1 && scale >= 0.95 && scale <= 1.75) ||
-    (hasOldRuggedCrossWidthSource(songId, abc) && stanzasPerGroup === 1 && scale >= 0.95 && scale <= 1.25)) && !musicOnly && !learnerAccidentals &&
+  const completeInTheeWidth = !!adapters && (adapters.hasCompleteInTheeWidthSource(songId, abc) ||
+    (adapters.hasOLoveWidthSource(songId, abc) && stanzasPerGroup >= 4) ||
+    (adapters.hasWhateerWidthSource(songId, abc) && stanzasPerGroup >= 5) ||
+    (adapters.hasSoftlyWidthSource(songId, abc) && stanzasPerGroup === 1 && scale >= 0.95 && scale <= 1.75) ||
+    (adapters.hasOldRuggedCrossWidthSource(songId, abc) && stanzasPerGroup === 1 && scale >= 0.95 && scale <= 1.25)) && !musicOnly && !learnerAccidentals &&
     transpose === 0 && visibleKey === '0,1,2,3';
   const combinedCarrier = hasCarrierWitness(songId ?? '', abc, psalter26UnderlayCarrier) ? psalter26UnderlayCarrier : undefined;
   const carrier31 = hasPsalter31CarrierSource(songId ?? '', abc, psalter31UnderlayCarrier) ? psalter31UnderlayCarrier : undefined;
@@ -1523,7 +1521,7 @@ function ReadyScoreRenderer({ abc, songId, sourceTimingContext, accessibleLabel,
   // Day's source has legitimate short partial bars. This conservative pilot
   // keeps all three source stanzas and supplemental voices, and only joins
   // separately measured adjacent short systems near the default screen size.
-  const dayByDayWrap = hasDayByDayWrapSource(songId, abc) && !musicOnly && !learnerAccidentals &&
+  const dayByDayWrap = !!adapters && adapters.hasDayByDayWrapSource(songId, abc) && !musicOnly && !learnerAccidentals &&
     transpose === 0 && visibleKey === '0,1,2,3' && stanzasPerGroup === 3 && !grouped &&
     !repeatUnderlay && !reviewedUnderlay && scale >= 0.95 && scale <= 1.05;
   // Screen engraving and ABC export consume these exact same prepared inputs.
@@ -1662,28 +1660,21 @@ function ReadyScoreRenderer({ abc, songId, sourceTimingContext, accessibleLabel,
     let ordinaryFrameSealed = false;
     releaseOLoveFrame(oLoveSession);
     clearOLoveReflow(host);
-    clearHeKeepsDefaultWrap(host);
-    clearOpeningBeatReflow(probeHost);
+    adapters?.clearHeKeepsDefaultWrap(host);
+    adapters?.clearOpeningBeatReflow(probeHost);
     const probeSettings = { requestedScale: scale, scoreWidth: width, transpose, learnerAccidentals, visibleKey,
       stanzasPerGroup, grouped, musicOnly, repeatUnderlay: !!repeatUnderlay, reviewedUnderlay: !!reviewedUnderlay };
-    clearSizeOpeningWraps(probeHost);
+    clearSizeOpeningWraps(probeHost, adapters);
     // Clear stale source-bound reflow evidence for unsupported/grouped states too.
-    observeSaviorWidthProbe(probeHost, null, abc, undefined, songId, undefined, undefined, probeSettings);
-    for (const report of [
-      reportNearPickupSettings, reportHymnOpeningSettings, reportOLoveOpeningSettings,
-      reportHidethOpeningSettings, reportFaithOpeningSettings, reportSaviorsLoveOpeningSettings,
-      reportMelitaOpeningSettings, reportCoronationOpeningSettings, reportMightyFortressOpeningSettings,
-      reportOnlyTrustOpeningSettings, reportHeLeadethOpeningSettings, reportSweetHourOpeningSettings,
-      reportGodLeadsOpeningSettings, reportItIsWellOpeningSettings, reportSandsOpeningSettings,
-      reportOhHowOpeningSettings,
-    ]) report(probeHost, songId, probeSettings);
+    adapters?.observeSaviorWidthProbe(probeHost, null, abc, undefined, songId, undefined, undefined, probeSettings);
+    if (adapters) for (const report of adapters.reports) report(probeHost, songId, probeSettings);
     // Only this synchronous screen render can publish a current limit. The
     // requested preference and independent print render are never changed.
     onScreenFitRef.current?.(undefined);
     if (!host && !grouped) return;
     setRenderError(undefined);
-    if (host) clearPsalterGroupedOpeningWrap(host);
-    clearSoftlyMusicOnlyWrap(host);
+    if (host) adapters?.clearPsalterGroupedOpeningWrap(host);
+    adapters?.clearSoftlyMusicOnlyWrap(host);
     host?.replaceChildren();
     try {
       if (preparation143.error) throw preparation143.error;
@@ -1753,23 +1744,26 @@ function ReadyScoreRenderer({ abc, songId, sourceTimingContext, accessibleLabel,
           if (musicOnly) omitEngravedLyrics(tune);
           prepareHymnResponseRows(tune, hymnAboveResponse, hymnBelowResponse);
           reserveHymnSlurClearance(tune, hymnSlurClearance);
-          if (beatOpening && !ordinaryFrameSealed) beatFrame = captureOpeningBeatFrame(beatSession, tune, source, notationOnlyAbc, songId);
+          if (beatOpening && beatSession && !ordinaryFrameSealed) beatFrame = adapters.captureOpeningBeatFrame(beatSession, tune, source, notationOnlyAbc, songId);
           if (oLoveInterior && !ordinaryFrameSealed) oLoveReflow?.captureOLoveFrame(oLoveSession, tune, source, notationOnlyAbc);
           return tune;
         },
       }, lyricExtenders);
-      let rendered = renderCompleteInTheeScreenScore(host!, notationOnlyAbc, songId, screenOptions,
-        completeInTheeWidth, ohHowPickup, fit => { screenFit = fit; });
+      let rendered = adapters ? adapters.renderCompleteInTheeScreenScore(host!, notationOnlyAbc, songId, screenOptions,
+        completeInTheeWidth, ohHowPickup, fit => { screenFit = fit; })
+        : renderScreenScore(host!, notationOnlyAbc, songId, screenOptions);
       // Freeze the last ordinary parse frame before any display-candidate
       // adapter can invoke this shared callback with provisional boundaries.
       ordinaryFrameSealed = true;
-      rendered = reflowSoftlyMusicOnlyScreenScore(host!, abc, notationOnlyAbc, songId, screenOptions, rendered,
-        { ...probeSettings, defaultLyricPolicy: lyricProjection?.status === 'filtered' && lyricProjection.sourceSupported });
-      rendered = reflowDayByDayScreenScore(host!, notationOnlyAbc, songId, screenOptions, rendered, dayByDayWrap);
-      rendered = reflowDayByDayEndingScreenScore(host!, notationOnlyAbc, songId, screenOptions, rendered, dayByDayWrap);
-      rendered = reflowOLoveOpeningScreenScore(probeHost, host!, abc, notationOnlyAbc, songId, screenOptions, rendered, probeSettings, screenFit);
+      if (adapters) {
+        rendered = adapters.reflowSoftlyMusicOnlyScreenScore(host!, abc, notationOnlyAbc, songId, screenOptions, rendered,
+          { ...probeSettings, defaultLyricPolicy: lyricProjection?.status === 'filtered' && lyricProjection.sourceSupported });
+        rendered = adapters.reflowDayByDayScreenScore(host!, notationOnlyAbc, songId, screenOptions, rendered, dayByDayWrap);
+        rendered = adapters.reflowDayByDayEndingScreenScore(host!, notationOnlyAbc, songId, screenOptions, rendered, dayByDayWrap);
+        rendered = adapters.reflowOLoveOpeningScreenScore(probeHost, host!, abc, notationOnlyAbc, songId, screenOptions, rendered, probeSettings, screenFit);
+      }
       restoreHymnResponseRows(rendered[0]);
-      rendered = reflowFaithOpeningScreenScore(probeHost, host!, abc, notationOnlyAbc, songId, screenOptions, rendered, probeSettings);
+      if (adapters) rendered = adapters.reflowFaithOpeningScreenScore(probeHost, host!, abc, notationOnlyAbc, songId, screenOptions, rendered, probeSettings);
       preserveBlankLyricRows(host!);
       presentPsalter81DottedRests(rendered[0], notationOnlyAbc, dottedRests81);
       presentSourceHeads(rendered[0], sourceHeads);
@@ -1777,29 +1771,24 @@ function ReadyScoreRenderer({ abc, songId, sourceTimingContext, accessibleLabel,
       if (notationOnlyAbc.includes('[K:') && !keysRecognized143 && !keysRecognized226) removeInlineKeySignatureArtifacts(host!);
       containScreenSvgSystems(host!);
       if (screenReflow) rendered = screenReflow(probeHost, host!, abc, notationOnlyAbc, songId, screenOptions, rendered, probeSettings);
-      const beforeChurchSize = rendered, beforeChurchFrame = beatFrame;
-      // This synchronous source-bound repair may accept a new whole-bar
-      // partition. Capture its clean parse, but retain that frame only on
-      // acceptance. Rejected probes cannot replace the sealed ordinary frame.
-      ordinaryFrameSealed = false;
-      rendered = refineChurchSizeScreenScore(probeHost, host!, abc, notationOnlyAbc, songId, screenOptions, rendered, probeSettings);
-      ordinaryFrameSealed = true;
-      if (rendered === beforeChurchSize) beatFrame = beforeChurchFrame;
-      // Preserve the existing synchronous order and pass each result to the next adapter.
-      for (const reflow of [
-        refineTwoHymnSizeScreenScore, reflowSaviorScreenScore, reflowNearScreenScore,
-        reflowHymnOpeningScreenScore, reflowHidethOpeningScreenScore, reflowSaviorsLoveOpeningScreenScore,
-        reflowMelitaOpeningScreenScore, reflowCoronationOpeningScreenScore, reflowMightyFortressOpeningScreenScore,
-        reflowOnlyTrustOpeningScreenScore, reflowHeLeadethOpeningScreenScore, reflowSweetHourOpeningScreenScore,
-        reflowGodLeadsOpeningScreenScore, reflowItIsWellOpeningScreenScore, reflowSandsOpeningScreenScore,
-        reflowOhHowOpeningScreenScore,
-      ]) rendered = reflow(probeHost, host!, abc, notationOnlyAbc, songId, screenOptions, rendered, probeSettings);
-      if ((['psalter50', 'psalter28', 'psalter25', 'psalter26'] as readonly (string | undefined)[]).includes(songId)) rendered = reflowPsalterGroupedOpeningScreenScore(host!, abc, notationOnlyAbc, songId, screenOptions, rendered, probeSettings);
+      if (adapters) {
+        const beforeChurchSize = rendered, beforeChurchFrame = beatFrame;
+        // This synchronous source-bound repair may accept a new whole-bar
+        // partition. Capture its clean parse, but retain that frame only on
+        // acceptance. Rejected probes cannot replace the sealed ordinary frame.
+        ordinaryFrameSealed = false;
+        rendered = adapters.refineChurchSizeScreenScore(probeHost, host!, abc, notationOnlyAbc, songId, screenOptions, rendered, probeSettings);
+        ordinaryFrameSealed = true;
+        if (rendered === beforeChurchSize) beatFrame = beforeChurchFrame;
+        // Preserve the existing synchronous order and pass each result to the next adapter.
+        for (const reflow of adapters.refinements) rendered = reflow(probeHost, host!, abc, notationOnlyAbc, songId, screenOptions, rendered, probeSettings);
+      }
+      if (adapters && (['psalter50', 'psalter28', 'psalter25', 'psalter26'] as readonly (string | undefined)[]).includes(songId)) rendered = adapters.reflowPsalterGroupedOpeningScreenScore(host!, abc, notationOnlyAbc, songId, screenOptions, rendered, probeSettings);
       const ordinaryRendered = rendered;
       // All three synchronous transactions use the same latest-frame predicate.
       const currentScreen = () => generation === beatGeneration.current && host === hostRef.current && host!.isConnected &&
           !!probeHost && Math.abs(Math.max(320, probeHost.getBoundingClientRect().width) - width) <= 1 / 32;
-      if (heKeepsDefault) rendered = reflowHeKeepsDefault({ host: host!, source: abc, prepared: notationOnlyAbc,
+      if (adapters && heKeepsDefault) rendered = adapters.reflowHeKeepsDefault({ host: host!, source: abc, prepared: notationOnlyAbc,
         songId, options: screenOptions, original: ordinaryRendered, settings: probeSettings,
         current: currentScreen });
       if (oLoveInterior && oLoveReflow) {
@@ -1811,7 +1800,7 @@ function ReadyScoreRenderer({ abc, songId, sourceTimingContext, accessibleLabel,
         if (rendered !== ordinaryRendered) screenFit = undefined;
       }
       let restSelectionView: abcjs.TuneObject | undefined;
-      if (beatOpening) rendered = reflowOpeningBeats({ diagnosticHost: probeHost, host: host!, source: abc,
+      if (beatOpening) rendered = adapters.reflowOpeningBeats({ diagnosticHost: probeHost, host: host!, source: abc,
         prepared: notationOnlyAbc, options: screenOptions, original: ordinaryRendered, settings: probeSettings,
         frame: beatFrame, song: songId,
         onRestProjection: tune => { restSelectionView = tune; },
@@ -1864,28 +1853,21 @@ function ReadyScoreRenderer({ abc, songId, sourceTimingContext, accessibleLabel,
       currentRenderedTune = undefined;
       beatFrame = undefined;
       clearOLoveReflow(host);
-      clearHeKeepsDefaultWrap(host);
-      clearOpeningBeatReflow(probeHost);
-      clearSizeOpeningWraps(probeHost);
-      for (const clear of [
-        clearSaviorWidthProbe, clearNearPickupWrap, clearHymnOpeningWrap,
-        clearOLoveOpeningWrap, clearHidethOpeningWrap, clearFaithOpeningWrap,
-        clearSaviorsLoveOpeningWrap, clearMelitaOpeningWrap, clearCoronationOpeningWrap,
-        clearMightyFortressOpeningWrap, clearOnlyTrustOpeningWrap, clearHeLeadethOpeningWrap,
-        clearSweetHourOpeningWrap, clearGodLeadsOpeningWrap, clearItIsWellOpeningWrap,
-        clearSandsOpeningWrap, clearOhHowOpeningWrap,
-      ]) clear(probeHost);
+      adapters?.clearHeKeepsDefaultWrap(host);
+      adapters?.clearOpeningBeatReflow(probeHost);
+      clearSizeOpeningWraps(probeHost, adapters);
+      if (adapters) for (const clear of adapters.resets) clear(probeHost);
       host?.removeAttribute('data-psalter26-terminal-wrap');
       host?.removeAttribute('data-psalter28-opening-wrap');
       host?.removeAttribute('data-psalter50-opening-wrap');
-      clearSoftlyMusicOnlyWrap(host);
+      adapters?.clearSoftlyMusicOnlyWrap(host);
       host?.replaceChildren();
       onScreenFitRef.current?.(undefined);
       if (keySignatures143 || keySignatures226 || preparation143.error || preparation226.error) fullTuneRef.current = null;
       setRenderError(error instanceof Error ? `Unable to render this score: ${error.message}` : 'Unable to render this score.');
       onRendered(undefined);
     } finally { releaseOLoveFrame(oLoveSession); }
-  }, [abc, songId, grouped, musicOnly, lyricProjection, stanzasPerGroup, completeInTheeWidth, dayByDayWrap, ohHowPickup, hymnAboveResponse, hymnBelowResponse, lyricExtenders, hymnSlurClearance, timingCarrier, sourceTimingContext, sourceHeads, sourceLayers, carrier226, sharedRests133, sharedQuarterRests, keySignatures143, keySignatures226, preparation143.error, preparation226.error, renderingAbc, underlayAbc, underlayIdentity, reviewedUnderlay, duplicateCarriers, engravingTranspose, learnerAccidentals, onRendered, repeatActive, repeatUnderlay, scale, transpose, visibleKey, width, registerVisible, trackingSupported, beatOpening, beatSession, beatMetricsRevision, oLoveInterior, oLoveSession, oLoveReflow, screenReflow, previewKey]);
+  }, [adapters, abc, songId, grouped, musicOnly, lyricProjection, stanzasPerGroup, completeInTheeWidth, dayByDayWrap, ohHowPickup, hymnAboveResponse, hymnBelowResponse, lyricExtenders, hymnSlurClearance, timingCarrier, sourceTimingContext, sourceHeads, sourceLayers, carrier226, sharedRests133, sharedQuarterRests, keySignatures143, keySignatures226, preparation143.error, preparation226.error, renderingAbc, underlayAbc, underlayIdentity, reviewedUnderlay, duplicateCarriers, engravingTranspose, learnerAccidentals, onRendered, repeatActive, repeatUnderlay, scale, transpose, visibleKey, width, registerVisible, trackingSupported, beatOpening, beatSession, beatMetricsRevision, oLoveInterior, oLoveSession, oLoveReflow, screenReflow, previewKey]);
 
   useEffect(() => {
     const host = printHostRef.current;
@@ -2046,21 +2028,21 @@ function ReadyScoreRenderer({ abc, songId, sourceTimingContext, accessibleLabel,
               const groupAbc = group.abc;
               return <section className="score-verse-group" key={`${first}-${index}`} aria-label={`Tune and stanzas ${first} through ${last}`} data-preview-score={previewGroups ? true : undefined}>
                 {previewGroups && songId ? <PreviewEngraving sources={layoutSources} groupSize={stanzasPerGroup} canonical={abc} steps={engravingTranspose} mask={partMask} learner={learnerAccidentals} musicOnly={false} copy={index} source={groupAbc} songId={songId} scale={scale}
-                  label={`Tune and stanzas ${first} through ${last}`} registerVisible={registerVisible} onFailure={failPreview}/> : <ScoreGroupCanvas
+                  label={`Tune and stanzas ${first} through ${last}`} registerVisible={registerVisible} onFailure={failPreview}/> : <ScoreGroupCanvas adapters={adapters}
                   abc={groupAbc}
                   songId={songId}
-                  rollGroupingSource={hasRollGroupingSource(songId, abc) && visibleKey === '0,1,2,3' &&
+                  rollGroupingSource={adapters && adapters.hasRollGroupingSource(songId, abc) && visibleKey === '0,1,2,3' &&
                     transpose === 0 && !learnerAccidentals && !repeatUnderlay && !lyricFiltered &&
                     (stanzasPerGroup === 1 || stanzasPerGroup === 2) ? abc : undefined}
                   rollSession={rollInterior ? rollSession : undefined}
                   rollGeneration={rollInterior ? beatGeneration : undefined}
                   rollMetricsRevision={rollInterior ? beatMetricsRevision : undefined}
                   stanzasPerGroup={stanzasPerGroup}
-                  heKeepsSizeSource={hasHeKeepsSizeSource(songId, abc) && visibleKey === '0,1,2,3' &&
+                  heKeepsSizeSource={adapters && adapters.hasHeKeepsSizeSource(songId, abc) && visibleKey === '0,1,2,3' &&
                     transpose === 0 && !learnerAccidentals && !repeatUnderlay && !lyricFiltered &&
                     stanzasPerGroup === 1 && scale === 1 ? abc : undefined}
                   openingSettings={groupOpeningSettings}
-                  openingSource={hasPsalterGroupedOpeningSource(songId, abc) && visibleKey === '0,1,2,3' &&
+                  openingSource={adapters?.hasPsalterGroupedOpeningSource(songId, abc) && visibleKey === '0,1,2,3' &&
                     transpose === 0 && !learnerAccidentals && !repeatUnderlay && !lyricFiltered && !reviewedUnderlay &&
                     stanzasPerGroup === (songId === 'psalter44' ? 1 : 5) ? abc : undefined}
                   allCreaturesGroupingSource={publishedVariant && reviewedUnderlay && visibleVoiceIndexes.length === 4 &&

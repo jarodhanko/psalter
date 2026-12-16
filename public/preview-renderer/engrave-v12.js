@@ -238,6 +238,19 @@ function bindDeclaredClefs(voices,plan) {
     requireMatch(clef.clef_type===letter && clef.clef_line===line,'inconsistent-declared-clef');
   }
 }
+// Compensate for platform serif metrics on REST’s two dense opening words.
+// Clone each metric record: the painted face, lyric text, and other rows stay intact.
+function reserveRestOpeningWordSpace(voice) {
+  if (voice?.id !== 'T1') return;
+  const words = [];
+  for (let note = voice.sym; note && words.length < 2; note = note.next) {
+    if (note.a_ly) words.push(note.a_ly[1]);
+  }
+  if (words[0]?.t !== '2.&#x00a0;How' || words[1]?.t !== 'long,' ||
+      words.some(lyric => !(lyric.font?.swfac > 0) || lyric.ln)) return;
+  for (const lyric of words) lyric.font = {...lyric.font, swfac: lyric.font.swfac * 1.12};
+}
+
 function engrave({width, scale, id}) {
   const key = width+'/'+scale;
   if (firstModel && layouts.has(key)) {
@@ -255,6 +268,7 @@ function engrave({width, scale, id}) {
   const engine = new lib.Abc({
     read_file: () => null, errmsg: message => diagnostics.push(message), img_out: svg => pieces.push(svg),
     get_abcmodel(_first, voices) {
+      if (plan?.restPhoneLyrics && width / scale <= 440) reserveRestOpeningWordSpace(voices[0]);
       if (plan?.lyricRoom === 2 && width / scale < 410) {
         const notes = [];
         for (let note = voices[0].sym; note; note = note.next) if (note.type === lib.C.NOTE) notes.push(note);

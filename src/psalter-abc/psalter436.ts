@@ -8,6 +8,7 @@ N:Psalm 134. Tune Psalter No. 268.
 M:4/4
 L:1/4
 K:G
+%%score (T1 T2)(B1 B2)
 V:T1 clef=treble
 V:T2 clef=treble
 V:B1 clef=bass

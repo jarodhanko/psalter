@@ -13,11 +13,11 @@ V:T2 clef=treble
 V:B1 clef=bass
 V:B2 clef=bass
 [V:T1] c c c | c2 c | B2 A | d3 || c c c | c2 B | B2 A | B3 |
-w: God guards the good with watch-ful eye, His ear at-ten-tive to their cry,
-w: The right-eous cry, Je-ho-vah hears, And res-cues them from all their fears;
-w: Af-flic-tions on the good must fall, But God will bring them safe thro' all;
-w: By e-vil are the e-vil slain, The hope of sin-ful men is vain;
-w: The Lord re-demp-tion will pro-vide For all who in His grace con-fide;
+w: 1.~God guards the good with watch-ful eye, His ear at-ten-tive to their cry,
+w: 2.~The right-eous cry, Je-ho-vah hears, And res-cues them from all their fears;
+w: 3.~Af-flic-tions on the good must fall, But God will bring them safe thro' all;
+w: 4.~By e-vil are the e-vil slain, The hope of sin-ful men is vain;
+w: 5.~The Lord re-demp-tion will pro-vide For all who in His grace con-fide;
 [V:T2] E E E | E2 A | G2 A | G3 || E E A | F2 F | F2 =D | E3 |
 [V:B1] A, A, A, | (A, C) E | E2 E | E3 || A, C E | E2 D | B,2 B, | G,3 |
 [V:B2] A, A, A, | A,2 A, | D2 C | B,3 || A, A, A, | D,2 D, | D,2 F, | E,3 |

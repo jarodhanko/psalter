@@ -12,12 +12,12 @@ V:T2 clef=treble
 V:B1 clef=bass
 V:B2 clef=bass
 [V:T1] E E/ G/ | E3/2 E/ | F D | E3/2 || G/ | c/ G/ A/ G/ | G ^F | G z || E E/ G/ |
-w: Judge me, O God, and plead my cause A- gainst * a * god-less race; From men de-
-w: O Thou the God of all my strength, Why hast * Thou * cast me off? Why go I
-w: O send Thou forth Thy light and truth, Let them * be * guides to me, And bring me
-w: Then will I to God's al-tar go, To God, * my * bound-less joy; Yea, God, my
-w: Why art thou then cast down, my soul, What should * dis- * cour-age thee? And why with
-w: Hope thou in God; His praise shall yet My thank- * ful * lips em-ploy; He is the
+w: 1.~Judge me, O God, and plead my cause A- gainst * a * god-less race; From men de-
+w: 2.~O Thou the God of all my strength, Why hast * Thou * cast me off? Why go I
+w: 3.~O send Thou forth Thy light and truth, Let them * be * guides to me, And bring me
+w: 4.~Then will I to God's al-tar go, To God, * my * bound-less joy; Yea, God, my
+w: 5.~Why art thou then cast down, my soul, What should * dis- * cour-age thee? And why with
+w: 6.~Hope thou in God; His praise shall yet My thank- * ful * lips em-ploy; He is the
 [V:T2] C C/ E/ | C3/2 C/ | D B, | C3/2 || E/ | E F/ E/ | D D | D x || C C/ E/ |
 [V:B1] G, G,/ C/ | G,3/2 G,/ | G, G, | G,3/2 || C/ | C C | B, A, | B, z || G, G,/ C/ |
 [V:B2] C, C,/ C,/ | C,3/2 C,/ | G,, G,, | C,3/2 || C,/ | C, C, | D, D, | G,, x || C, C,/ C,/ |

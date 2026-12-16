@@ -2,6 +2,20 @@ import { readFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { deflateSync } from 'node:zlib';
 import { unzlibSync } from 'fflate';
+import { catalogRows } from '../src/data/legacyCatalogRows.mjs';
+
+// Keep neighboring values together for compression. Undefined optional fields
+// become null in the arrays; the reader omits them when rebuilding each entry.
+function catalogColumns(rows) {
+  const columns = {};
+  for (const key of ['variant', 'title', 'tune', 'composer', 'note', 'reference', 'psalmNumber', 'meter']) {
+    columns[key] = rows.map(row => row[key]);
+  }
+  const steps = rows.map((row, i) => row.number - (rows[i - 1]?.number ?? 0));
+  const parts = rows.map(row => JSON.stringify(row.voices));
+  const voices = [...new Set(parts)];
+  return { columns, steps, voices, voiceIndex: parts.map(value => voices.indexOf(value)) };
+}
 
 /** Pack large constant tables at build time. Match explicit data modules and
  * validate the decoded value against the source using the browser decoder. */
@@ -72,13 +86,22 @@ export function previewDataPacking() {
         if (!declaration) throw Error('Unrecognized static declaration in '+file);
         source=original.slice(declaration.index+declaration[0].length).trim().replace(/;$/,'').replace(/^\s*\/\/[^\n]*(?:\n|$)/gm,'');
       }
-      const value=JSON.stringify(JSON.parse(source)), compressed=deflateSync(value,{level:9});
-      if (new TextDecoder().decode(unzlibSync(compressed))!==value) throw Error('Packed data differs from '+file);
+      const catalog = table?.[1] === 'legacyPsalterMetadata';
+      const originalValue = JSON.parse(source);
+      const packed = JSON.stringify(catalog ? catalogColumns(originalValue) : originalValue);
+      const compressed = deflateSync(packed, { level: 9 });
+      const decoded = new TextDecoder().decode(unzlibSync(compressed));
+      if (decoded !== packed) throw Error('Packed data differs from '+file);
+      if (catalog && JSON.stringify(catalogRows(JSON.parse(decoded))) !== JSON.stringify(originalValue)) {
+        throw Error('Reconstructed catalog differs from '+file);
+      }
       const encoded = compressed.toString('base64');
       const kind = written ? 'psalter-data' : hymn ? 'hymn-notation' : file.includes('/hymns/editions/') ? 'hymn-editions' : null;
       if (kind) records.set(id, { id, kind, bytes: encoded.length + 110 });
-      const result='unpackPreviewValue('+JSON.stringify(encoded)+')';
+      const unpack = 'unpackPreviewValue(' + JSON.stringify(encoded) + ')';
+      const result = catalog ? 'catalogRows(' + unpack + ')' : unpack;
       return {code:"import { unpackPreviewValue } from '/src/data/packedPreviewValue.ts';\n"+
+        (catalog ? "import { catalogRows } from '/src/data/legacyCatalogRows.mjs';\n" : '')+
         (table?'export const '+table[1]+' = ':'export default ')+result+';',map:null};
     },
   };

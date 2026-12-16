@@ -3,7 +3,6 @@ import type { SongbookCatalogSong, SongbookSearchIndex, SongbookSong, SongVoice 
 import { listedSongbookSongs, type SongbookPackage } from './domain/songbookPackage';
 import { isRevisedSettingCode, revisedPsalterBookId, revisedSettingNumber } from './domain/revisedPsalterIdentity';
 import { getInstalledSongbook, installedSongbooks, loadRevisedSongbook } from './songbooks/registry';
-import { PsalmReader } from './features/psalms/PsalmReader';
 import { useScreenWakeLock } from './features/pwa/useScreenWakeLock';
 import { ViewerDrawer } from './features/viewer/ViewerDrawer';
 import { ScorePending } from './features/viewer/ScorePending';
@@ -18,18 +17,22 @@ import { PrintedHymnalContext } from './features/viewer/PrintedHymnalContext';
 import { TuneCredits } from './features/viewer/SongReading';
 import { HymnalComposer, HymnalSongLine, HymnalTuneOptions, sharedStanzaTune, tuneChoiceLabel } from './features/viewer/HymnalSongLine';
 import { BookmarkIcon } from './features/viewer/BookmarkIcon';
-import { experimentalPrintEnabled, selectPreviewRenderer, usePreviewRenderer } from './features/viewer/previewRenderer';
+import { experimentalPrintEnabled, previewRendererEnabled, selectPreviewRenderer, usePreviewRenderer } from './features/viewer/previewRenderer';
 import './App.css';
 import './printedHymnal.css';
 
+const PsalmReader = lazy(() => import('./features/psalms/PsalmReader').then(module => ({ default: module.PsalmReader })).catch(() => ({
+  default: () => <p role="alert">Unable to load the Psalm reader.</p>,
+})));
 const AddToList = lazy(() => import('./features/collections/AddToList').then(module => ({ default: module.AddToList })));
 const CollectionsPanel = lazy(() => import('./features/collections/CollectionsPanel').then(module => ({ default: module.CollectionsPanel })));
 const BookShelf = lazy(() => import('./features/viewer/BookShelf'));
 const ServiceBooklet = lazy(() => import('./features/booklet/ServiceBooklet').then(module => ({ default: module.ServiceBooklet })));
 type Viewer = typeof import('./features/viewer/ScoreViewer').ScoreViewer;
-// Give the small notation index first place on connection-limited browsers.
-// The viewer can then transfer while the index discovers the actual score.
-const nextTask = () => new Promise<void>(resolve => setTimeout(resolve, 0));
+const loadScore = (book: SongbookPackage, id: string) =>
+  Promise.all([book.loadSong(id), import('./features/viewer/ScoreViewer')]);
+const warmScore = (id: string) => import('./features/viewer/PreviewEngraving')
+  .then(module => module.warmPreview(id)).catch(() => {});
 // Recording catalogs are only needed when the footer is visible. A missing
 // optional link chunk must not take the score offline with it.
 const missingLink = () => ({ default: () => null });
@@ -102,14 +105,28 @@ const DisplaySettings = lazy(() => import('./features/viewer/DisplaySettings'));
 
 const placeholder = (text: string) => <p className="notice" role="status">{text}</p>;
 
-export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
+// Start only the requested score, in parallel with React building the two
+// book rails. Share the same promise with mount; a failed request is still
+// handled by the viewer, and an unavailable setting remains a notice only.
+export function openScore(selection = selectionFromLocation()) {
+  const { songbook, song, unavailableCode } = selection;
+  if (unavailableCode || song.unavailableReason) return { selection };
+  const loading = loadScore(songbook, song.id);
+  void loading.catch(() => {});
+  if (previewRendererEnabled()) void warmScore(song.id);
+  return { selection, loading };
+}
+
+export default function App({ opening, onUpdateFooterTarget, onUpdatePromptTarget }: {
+  opening: ReturnType<typeof openScore>;
   onUpdateFooterTarget?: (node: HTMLDivElement | null) => void;
   onUpdatePromptTarget?: (node: HTMLDivElement | null) => void;
 }) {
   const experimentalRenderer = usePreviewRenderer();
   const linkedNumberTrack = useRef<HTMLDivElement | null>(null);
   const screenWakeStatus = useScreenWakeLock();
-  const [selection, setSelection] = useState<AppSelection>(() => selectionFromLocation());
+  const [selection, setSelection] = useState<AppSelection>(opening.selection);
+  const firstLoad = useRef<typeof opening | undefined>(opening);
   const navigationPreferences = useRef<NavigationPreferences | undefined>(undefined);
   const { songbook, song: selectedSong } = selection;
   const [footerOpen, setFooterOpen] = useState(false);
@@ -203,6 +220,7 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
   const restoreDrawerPosition = useRef(true);
   const closeDrawer = (restore = true) => { restoreDrawerPosition.current = restore; setDrawerOpen(false); };
   const openDrawer = (section: DrawerSection, opener: HTMLElement) => {
+    pageTurn.current?.cancel();
     drawerOpener.current = opener; restoreDrawerPosition.current = true;
     setDrawerSection(section); setDrawerOpen(true); setLibraryVisited(true);
   };
@@ -216,6 +234,7 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
   const [addToListFocusRequest, setAddToListFocusRequest] = useState(0);
   const [collectionNotice, setCollectionNotice] = useState('');
   const [swipeHost, setSwipeHost] = useState<HTMLElement | null>(null);
+  const pageTurn = useRef<ReturnType<typeof import('./features/viewer/scoreSwipe').bindScoreSwipe> | undefined>(undefined);
   const swipeAction = useRef<(direction: number) => void>(() => undefined);
   useEffect(() => {
     if (!libraryVisited || revisedReady) return;
@@ -228,10 +247,13 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
     let active = true;
     setLoadedSelection(undefined);
     setLoadError('');
+    const initial = firstLoad.current;
+    firstLoad.current = undefined;
     if (heldNotice) return;
     // Fetch the viewer in parallel with the notation. Mount them together so
     // a second Suspense fallback cannot delay showing an already-ready score.
-    void Promise.all([songbook.loadSong(selectedSong.id), nextTask().then(() => import('./features/viewer/ScoreViewer'))])
+    void (initial?.loading && initial.selection.song.id === selectedSong.id && initial.selection.songbook === songbook
+      ? initial.loading : loadScore(songbook, selectedSong.id))
       .then(([song, { ScoreViewer }]) => {
         if (!active) return;
         const matching = song?.id === selectedSong.id ? song : undefined;
@@ -249,9 +271,7 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
   // the engraver still verifies it and owns the Standard fallback.
   useEffect(() => {
     if (!experimentalRenderer || heldNotice) return;
-    void nextTask().then(() => import('./features/viewer/PreviewEngraving'))
-      .then(module => module.readPreviewProof(selectedSong.id))
-      .catch(() => {});
+    void warmScore(selectedSong.id);
   }, [experimentalRenderer, selectedSong.id, heldNotice]);
 
   useEffect(() => {
@@ -267,6 +287,7 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
     const previousScrollRestoration = window.history.scrollRestoration;
     window.history.scrollRestoration = 'manual';
     const restoreLocation = () => {
+      pageTurn.current?.cancel();
       stopShuffle.current?.();
       const leavingSearch = searchSessionRef.current;
       if (leavingSearch?.view === 'results' && !pendingSearchRestore.current) searchSnapshots.current.set(leavingSearch.key, leavingSearch);
@@ -374,31 +395,42 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
     nextSongbook = songbook, settings, fromResults = false, notice, focusHeading = true, shuffle, swipe = shuffle,
   }: { nextSongbook?: SongbookPackage; settings?: ViewerSettings; fromResults?: boolean; notice?: string; focusHeading?: boolean; swipe?: boolean; shuffle?: boolean } = {}) => {
     if (!shuffle) stopShuffle.current?.();
-    const previousSearch = snapshotSearch(fromResults ? song.id : undefined);
-    if (previousSearch) searchSnapshots.current.set(previousSearch.key, previousSearch);
-    replaceSearchSession(previousSearch);
-    const nextSearch = previousSearch?.bookId === nextSongbook.id ? { ...previousSearch, view: 'song' as const } : undefined;
-    pendingSearchRestore.current = undefined;
-    if (nextSongbook.id !== songbook.id) {
-      setSearchIndex(undefined);
-      setSearchError('');
+    const commit = () => {
+      const previousSearch = snapshotSearch(fromResults ? song.id : undefined);
+      if (previousSearch) searchSnapshots.current.set(previousSearch.key, previousSearch);
+      replaceSearchSession(previousSearch);
+      const nextSearch = previousSearch?.bookId === nextSongbook.id ? { ...previousSearch, view: 'song' as const } : undefined;
+      pendingSearchRestore.current = undefined;
+      if (nextSongbook.id !== songbook.id) {
+        setSearchIndex(undefined);
+        setSearchError('');
+      }
+      setSelection({ songbook: nextSongbook, song, settings, notice,
+        preferences: settings === undefined ? navigationPreferences.current : undefined });
+      setViewerRevision(value => value + 1);
+      setCurrentSnapshot(undefined);
+      setBooklet(undefined);
+      setSearch(nextSearch);
+      setNumberError('');
+      setAddToListOpen(false);
+      setCollectionNotice('');
+      setPsalmOpen(false);
+      closeDrawer(false);
+      writeLocation(nextSongbook, song, settings, nextSearch, shuffle);
+      setFocusScoreHeading(focusHeading ? swipe ? 'swipe' : 'normal' : undefined);
+      const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+      // A swipe must finish moving the page before the next stroke can start.
+      window.scrollTo({ top: 0, behavior: swipe || swipeHost?.ariaBusy ? 'instant' : prefersReducedMotion ? 'auto' : 'smooth' });
+    };
+    if (pageTurn.current && nextSongbook === songbook && !fromResults && !drawerOpen && !shuffle &&
+        !song.unavailableReason && song.id !== selectedSong.id) {
+      // Start the requested download before the browser captures the old page.
+      firstLoad.current = openScore({ songbook, song });
+      pageTurn.current.turn(commit);
+    } else {
+      pageTurn.current?.cancel();
+      commit();
     }
-    setSelection({ songbook: nextSongbook, song, settings, notice,
-      preferences: settings === undefined ? navigationPreferences.current : undefined });
-    setViewerRevision(value => value + 1);
-    setCurrentSnapshot(undefined);
-    setBooklet(undefined);
-    setSearch(nextSearch);
-    setNumberError('');
-    setAddToListOpen(false);
-    setCollectionNotice('');
-    setPsalmOpen(false);
-    closeDrawer(false);
-    writeLocation(nextSongbook, song, settings, nextSearch, shuffle);
-    setFocusScoreHeading(focusHeading ? swipe ? 'swipe' : 'normal' : undefined);
-    const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-    // A swipe must finish moving the page before the next stroke can start.
-    window.scrollTo({ top: 0, behavior: swipe ? 'instant' : prefersReducedMotion ? 'auto' : 'smooth' });
   };
 
   const openSavedSong = async (saved: SavedSongSelection) => {
@@ -435,9 +467,9 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
     const next = songbook.getEntry(songbook.clampNumber(number))?.songs[0];
     if (next) chooseSong(next, { swipe });
   };
-  const chooseRevisedSlot = (slot?: number) => {
+  const chooseRevisedSlot = (slot?: number, swipe = false) => {
     const destination = slot && listedSongs[slot - 1];
-    if (destination) chooseSong(destination);
+    if (destination) chooseSong(destination, { swipe });
   };
   const previousRevised = revisedNeighbors ? revisedNeighbors.previous : revisedSlot > 1 ? revisedSlot - 1 : undefined;
   const nextRevised = revisedNeighbors ? revisedNeighbors.next : revisedSlot < listedSongs.length ? revisedSlot + 1 : undefined;
@@ -476,25 +508,25 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
   // A stroke on the newly committed DOM must see the corresponding number.
   useLayoutEffect(() => {
     swipeAction.current = direction => {
-      if (booklet || isRevised) return;
-      if (isPsalter) chooseNumber(selectedSong.number + direction, true);
+      if (booklet) return;
+      if (isRevised) {
+        chooseRevisedSlot(direction > 0 ? nextRevised : previousRevised, true);
+      } else if (isPsalter) chooseNumber(selectedSong.number + direction, true);
       else {
         const next = direction > 0 ? nextHymn : previousHymn;
-        if (next) chooseSong(next);
+        if (next) chooseSong(next, { swipe: true });
       }
     };
   });
-  const swipeSelection = isPsalter ? undefined : viewerIdentity;
   useEffect(() => {
     if (!swipeHost || booklet) return;
     let disposed = false;
-    let unbind: (() => void) | undefined;
     // Gesture tracking is independent of rendering and never blocks scrolling.
     void import('./features/viewer/scoreSwipe').then(({ bindScoreSwipe }) => {
-      if (!disposed) unbind = bindScoreSwipe(swipeHost, direction => swipeAction.current(direction));
+      if (!disposed) pageTurn.current = bindScoreSwipe(swipeHost, direction => swipeAction.current(direction));
     }).catch(() => undefined);
-    return () => { disposed = true; unbind?.(); };
-  }, [swipeHost, swipeSelection, booklet]);
+    return () => { disposed = true; pageTurn.current?.dispose(); pageTurn.current = undefined; };
+  }, [swipeHost, booklet]);
 
   const entry = songbook.getEntry(selectedSong.number)!;
   const hasCurrentBookSearchIndex = !normalize(query) || searchIndex?.songbookId === songbook.id;
@@ -513,6 +545,8 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
     });
     return () => cancelAnimationFrame(frame);
   }, [searchSession, songbook.id, query, hasCurrentBookSearchIndex, searchError, results]);
+  // Only an alternate tune changes the meaning of a strip bookmark.
+  const selectedAlternate = songbook.getEntry(selectedSong.number)?.songs[0]?.id === selectedSong.id ? undefined : selectedSong;
   const numberFavorites = useMemo(() => {
     if (!isRevised && !isPsalter) return undefined;
     const savedIds = new Map<number, Set<string>>();
@@ -528,7 +562,7 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
     for (const [number, ids] of savedIds) {
       const choices = songbook.getEntry(number)?.songs;
       if (!choices?.length) continue;
-      const target = number === selectedSong.number ? selectedSong : choices[0];
+      const target = number === selectedAlternate?.number ? selectedAlternate : choices[0];
       const filled = ids.has(target.id);
       const names = choices.filter(song => ids.has(song.id)).map(song => tuneChoiceLabel(song, choices, variantLabel)).join(', ');
       const description = choices.length === 1 ? 'Saved to Favorites.'
@@ -537,7 +571,7 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
       if (slot) marks.set(slot, { filled, description });
     }
     return marks;
-  }, [collections.collections.favorites, isPsalter, isRevised, listedSongs, selectedSong, songbook]);
+  }, [collections.collections.favorites, isPsalter, isRevised, listedSongs, selectedAlternate, songbook]);
   const savedFavorites = currentSelection ? collections.collections.favorites.filter(saved => sameResolvedSong(saved, currentSelection, installedSongbooks)) : [];
   const savedFavorite = savedFavorites.find(saved => saved.bookId === currentSelection?.bookId) ?? savedFavorites[0];
   const duplicateFavoriteLabel = savedFavorites.length > 1 ? `Remove favorite saved in ${savedFavorite.bookName}` : undefined;
@@ -594,7 +628,7 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="M3 20h18M5 5h4v15H5zM9 7h4v13H9zM14 6l4-1 3 14-4 1z" /></svg>
         </button>
         </div>
-        <form className="compact-search" role="search" onSubmit={submitSearch} noValidate>
+        <form className="compact-search" data-masthead={!query && !numberError || undefined} role="search" onSubmit={submitSearch} noValidate>
           <span className="hymnal-masthead" aria-hidden="true">
             <span><i>Old</i> Psalter</span>
             <span className="hymnal-search-cue">
@@ -656,7 +690,7 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
         </section>
 
         <section className="score-panel" aria-labelledby="score-title" ref={setSwipeHost}
-          data-score-swipe-pending={isPsalter && lastReadyBook.current === songbook.id ? '' : undefined}>
+          data-score-swipe-pending={!heldNotice && lastReadyBook.current === songbook.id ? '' : undefined}>
           <div className="song-frontmatter">
           <div className="score-heading">
             <p className="print-only">{songbook.shortName} <span className="print-selection-number">{settingCode}</span>{selectedSong.variant ? ` · ${variantLabel(selectedSong.variant)}` : ''}<span className="print-build-marker">· App v{__APP_VERSION__} · build {__APP_BUILD__}</span></p>
@@ -676,7 +710,7 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
             <p className="print-only">{[loadedSong?.tune ?? selectedSong.tune, loadedSong?.composer ?? selectedSong.composer].filter(Boolean).join(' · ')}{selectedSong.catalogId ? ` · Original catalog: ${selectedSong.catalogId}` : ''}</p>
             <p className="visually-hidden" role="status">Showing {numberLabel}: {scoreTitle}</p>
           </div>
-          {psalmOpen && selectedSong.psalmNumber && <PsalmReader number={selectedSong.psalmNumber} />}
+          {psalmOpen && selectedSong.psalmNumber && <Suspense fallback={placeholder('Loading Psalm…')}><PsalmReader number={selectedSong.psalmNumber} /></Suspense>}
 
           {songbook.id === 'psalter-1912' && unusualPlaybackScores.has(selectedSong.id) && (
             <p className="notice" role="status">This setting follows the photographed notes, but its unusual bar lengths are still under playback review.</p>

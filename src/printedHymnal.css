@@ -235,7 +235,8 @@
   [data-interface-theme="hymnal"] .compact-search-fields { max-width: none; }
   .hymnal-masthead { display: none; }
   /* The field itself is the target. A single tap brings up the keyboard. */
-  .compact-search:has(.hymnal-masthead):has(input:placeholder-shown):not(:focus-within):not(:has(input[aria-invalid="true"])) {
+  /* A :has() chain here rechecks every button on each SVG text measurement. */
+  .compact-search[data-masthead]:not(:focus-within) {
     .hymnal-masthead {
       position: absolute;
       inset: 0;
@@ -300,12 +301,22 @@
      colors on the canvas, not every SVG path: noteheads and rests share
      these glyphs with playing, selected and transparent hit targets. */
   [data-interface-theme="hymnal"] .score-panel { background: var(--cover); }
+  /* The wide layout already pairs its warnings with a burgundy background. */
+  @media (width < 1280px) {
+    [data-interface-theme="hymnal"] .song-frontmatter > p.notice:is([role="alert"], [role="status"]) { color: var(--sheet-ink); }
+  }
   [data-interface-theme="hymnal"] .playback-tracking-status { color: var(--sheet-ink); }
   [data-interface-theme="hymnal"] .playback-tracking-status .text-button { color: var(--accent-ink); }
   [data-interface-theme="hymnal"] .playback-overlapping-notes { background: var(--cover); }
   [data-interface-theme="hymnal"] .score-heading { color-scheme: only dark; }
   [data-interface-theme="hymnal"] .score-canvas { color: #29241f; background: #c6baa5; }
   [data-interface-theme="hymnal"] .score-canvas:empty { background: transparent; }
+  /* Keep the paper tone, even when a browser cannot hold the previous page. */
+  [data-interface-theme="hymnal"] .score-panel[data-score-swipe-pending] :is(.score-loading:not(.score-loading--overlay), .score-canvas[role]:empty) {
+    min-height: 100svh;
+    background: #c6baa5;
+  }
+  [data-interface-theme="hymnal"] .score-panel[data-score-swipe-pending] .score-loading { color: #29241f; }
   [data-interface-theme="hymnal"] .preview-renderer-note,
   [data-interface-theme="hymnal"] .source-rights-note { color: #d3c6b8; }
   [data-interface-theme="hymnal"] .source-rights-note a,
@@ -338,7 +349,7 @@
 }
 @media screen and (forced-colors: active) and (max-width: 700px) {
   /* In system contrast mode the native placeholder is visible. */
-  .compact-search:has(input:placeholder-shown) .hymnal-masthead { visibility: hidden; }
+  .compact-search[data-masthead] .hymnal-masthead { visibility: hidden; }
 }
 @media screen and (forced-colors: active) {
   [data-interface-theme="hymnal"] .number-navigation button[aria-current="page"] { outline: 2px solid Highlight; outline-offset: -4px; }
@@ -639,4 +650,16 @@
       box-shadow: none;
     }
   }
+}
+
+/* The snapshot is inert and static, including with reduced motion. A
+   short safety timeout reveals the normal loading/error UI on a slow link. */
+@media screen {
+  :root:has(.score-panel[aria-busy]) { view-transition-name: none; }
+  .score-panel[aria-busy] { view-transition-name: engraving; min-height: 100svh; }
+  .score-panel[aria-busy] > * { pointer-events: none; }
+  :root:has(.score-panel[aria-busy])::view-transition, ::view-transition-group(engraving), ::view-transition-image-pair(engraving) { pointer-events:none; animation:none; }
+  ::view-transition-old(engraving) { animation:none; opacity:1; mix-blend-mode:normal; object-fit:cover; object-position:center top; transform:translateY(var(--held-score-offset, 0)); }
+  ::view-transition-new(engraving) { opacity:0; animation:hold-score 3s step-end; }
+  @keyframes hold-score { from,to { opacity:0 } }
 }

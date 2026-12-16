@@ -1346,6 +1346,29 @@ export function ScoreRenderer(props: ScoreRendererProps) {
     : <p className="notice error" role="alert">This score could not be loaded.</p>;
 }
 
+// Print uses its own 900px-wide engraving. Don't pay for measuring and
+// laying it out on every swipe, pinch or transpose. The in-app print panel
+// and service booklets prepare immediately (including async abc2svg when
+// supported); browser print commands need the synchronous Standard path.
+function preparePrintOnDemand(immediate: boolean, render: () => void | (() => void)) {
+  if (immediate || !('onbeforeprint' in window)) return render();
+  const media = window.matchMedia('print');
+  let prepared = false;
+  function beforePrint() {
+    if (prepared) return;
+    prepared = true;
+    render();
+  }
+  function mediaChanged() { if (media.matches) beforePrint(); }
+  window.addEventListener('beforeprint', beforePrint);
+  media.addEventListener?.('change', mediaChanged);
+  mediaChanged();
+  return () => {
+    window.removeEventListener('beforeprint', beforePrint);
+    media.removeEventListener?.('change', mediaChanged);
+  };
+}
+
 function ReadyScoreRenderer({ abc, songId, sourceTimingContext, accessibleLabel, scale, transpose, learnerAccidentals = false, stanzasPerGroup = 5, printStanzaNumbers, preparePrint, showOriginalLyrics, visibleVoiceIndexes, repeatUnderlay, editorialUnderlay, onRendered, onScreenAbc, onScreenFit, onNoteClick, onPrintReady, registerVisible }: ScoreRendererProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const measureRef = useRef<HTMLDivElement>(null);
@@ -1868,145 +1891,147 @@ function ReadyScoreRenderer({ abc, songId, sourceTimingContext, accessibleLabel,
     const host = printHostRef.current;
     if (!host) { onPrintReadyRef.current?.('The print area is unavailable.'); return; }
     host.replaceChildren();
-    host.dataset.printRenderer = 'abcjs';
-    // The viewer verifies transcript content for a deliberately part-free entry.
-    if (visibleVoiceIndexes.length === 0) { onPrintReadyRef.current?.(); return; }
-    const preparationError = preparation143.error ?? preparation226.error;
-    if (preparationError) {
-      host.textContent = `Unable to render this score for printing: ${preparationError.message}`;
-      onPrintReadyRef.current?.(host.textContent);
-      return;
-    }
-    try {
-      const reviewedPrintEnding = getReviewedPrintEndingSource(songId, abc);
-      const model = extractUnderlayModel(underlayAbc, underlayIdentity);
-      // Verse selection controls the transcript only in music-only mode.
-      const engravedPrintStanzas = musicOnly ? undefined : printStanzaNumbers;
-      // Only a source-reviewed prose/underlay distinction may remove text-only
-      // selections from score grouping. The viewer retains the full selection
-      // for prose, while these numbers govern note-aligned words and endings.
-      const selectedNumbers = engravedPrintStanzas ? new Set(reviewedUnderlay?.textOnlyStanzaNumbers
-        ? engravedPrintStanzas.filter(number => model.stanzaNumbers.includes(number))
-        : engravedPrintStanzas) : undefined;
-      // A complete, ungrouped print needs no source split either. Selected
-      // verses and grouped copies continue using the exact shared-refrain rows.
-      const unsplitPrint = reviewedUnderlay?.lineSegmentation && !grouped && (!selectedNumbers ||
-        (selectedNumbers.size === model.stanzaNumbers.length && model.stanzaNumbers.every(number => selectedNumbers.has(number))));
-      const printIdentity = unsplitPrint ? undefined : underlayIdentity;
-      const noPrintLyrics = !!lyricProjection && printStanzaNumbers?.length === 0;
-      const printAbc = noPrintLyrics ? underlayAbc.replace(/^\s*w:[^\r\n]*(?:\r?\n|$)/gm, '')
-        : unsplitPrint ? renderingAbc : selectedNumbers && !model.ambiguous
-        ? underlayAbc.split(/\r?\n/).filter((line, index) => !/^\s*w:/.test(line) || model.rows.some((row) => row.sourceLineIndex === index && ((row.role === 'chorus' && selectedNumbers.size > 0) || selectedNumbers.has(row.stanzaNumber)))).join('\n')
-        : underlayAbc;
-      const cleanPrintAbc = notationAbc(repeatActive && repeatUnderlay ? withRepeatUnderlay(printAbc, repeatUnderlay, engravedPrintStanzas) : printAbc, songId);
-      const timingPrintAbc = presentPsalter226Carrier(
-        withSourceLayerHeads(withSourceHeads(presentSourceBoundTimingCarrier(cleanPrintAbc, visibleVoiceIndexes, timingCarrier, sourceTimingContext), sourceHeads), sourceLayers), visibleVoiceIndexes, carrier226,
-      );
-      const printVoiceWitness = { carrier: combinedCarrier, duplicateCarriers, carrier31, carrier99, carrier142, carrier226,
-        sharedFermatas, mixedFermata366, sharedFermata411, reviewedFermatas };
-      const selectedAbc = withSelectedSourceLayers(selectEngravedScoreVoices(
-        learnerAccidentals ? addLearnerAccidentals(timingPrintAbc) : timingPrintAbc,
-        engravedParts,
-        repeatActive && repeatUnderlay ? { model: repeatUnderlay, stanzaNumbers: engravedPrintStanzas } : undefined,
-        { ...printVoiceWitness, underlayIdentity: printIdentity, reviewedUnderlay: unsplitPrint ? undefined : reviewedUnderlay },
-      ), sourceLayers, learnerAccidentals);
-      if (!selectedAbc) throw new Error('The selected parts have no printable notation.');
-      const printGroups = repeatActive && repeatUnderlay && printStanzaNumbers && printStanzaNumbers.length > stanzasPerGroup && stanzasPerGroup > 0
-        ? Array.from({ length: Math.ceil(printStanzaNumbers.length / stanzasPerGroup) }, (_, index) => ({
-          stanzaNumbers: printStanzaNumbers.slice(index * stanzasPerGroup, (index + 1) * stanzasPerGroup),
-          abc: withRepeatUnderlay(printAbc, repeatUnderlay, printStanzaNumbers.slice(index * stanzasPerGroup, (index + 1) * stanzasPerGroup)),
-        }))
-        : lyricFiltered && !lyricProjection.underlaySelectionSupported ? [] : splitUnderlaidStanzas(printAbc, stanzasPerGroup, printIdentity);
-      // Prepare the current song ahead of the print dialog. A phone's measured
-      // screen width and zoom must never determine the printed system breaks.
-      // Responsive SVGs then scale this desktop engraving to the paper width.
-      let keysRecognized143 = false;
-      let keysRecognized226 = false;
-      const options: abcjs.AbcVisualParams = {
-        // Match the screen's lyric-free measurement without changing source ABC.
-        ...(musicOnly ? { format: { vocalfont: '0' } } : {}),
-        afterParsing: (tune, _number, source) => {
-          presentSharedQuarterRests(
-            presentPsalter133SharedRests(tune, source, sharedRests133), source, sharedQuarterRests,
-          );
-          prepareSourceHeads(tune, source, sourceHeads);
-          prepareSourceLayers(tune, source, sourceLayers);
-          keysRecognized143 = presentPsalter143KeySignatures(tune, source, keySignatures143);
-          keysRecognized226 = presentPsalter226KeySignatures(tune, source, keySignatures226);
-          if (keySignatures226 && !keysRecognized226) throw new Error('Unable to validate the Psalter 226 display keys.');
-          if (musicOnly) omitEngravedLyrics(tune);
-          prepareHymnResponseRows(tune, hymnAboveResponse, hymnBelowResponse);
-          reserveHymnSlurClearance(tune, hymnSlurClearance);
-          return tune;
-        },
-        accentAbove: true,
-        add_classes: true,
-        ...SCORE_SVG_OPTIONS,
-        staffwidth: 900,
-        visualTranspose: engravingTranspose,
-        viewportHorizontal: false,
-        wrap: { minSpacing: 1.1, maxSpacing: 2.7, preferredMeasuresPerLine: 0 },
-      };
-      const printSources: string[] = [];
-      if (printGroups.length) {
-        for (const group of printGroups) {
-          const part = document.createElement('div');
-          part.className = 'print-score-group';
-          // ABCJS measures its host while engraving. Attach each group first;
-          // rendering a detached node produces SVGs with a zero-height viewBox.
-          host.appendChild(part);
-          const cleanGroupAbc = notationAbc(group.abc, songId);
-          const timingGroupAbc = presentPsalter226Carrier(
-            withSourceLayerHeads(withSourceHeads(presentSourceBoundTimingCarrier(cleanGroupAbc, visibleVoiceIndexes, timingCarrier, sourceTimingContext), sourceHeads), sourceLayers), visibleVoiceIndexes, carrier226,
-          );
-          const groupAbc = withSelectedSourceLayers(selectEngravedScoreVoices(
-            learnerAccidentals ? addLearnerAccidentals(timingGroupAbc) : timingGroupAbc,
-            engravedParts,
-            repeatActive && repeatUnderlay ? { model: repeatUnderlay, stanzaNumbers: group.stanzaNumbers } : undefined,
-            { ...printVoiceWitness, underlayIdentity, reviewedUnderlay },
-          ), sourceLayers, learnerAccidentals);
-          printSources.push(groupAbc);
-          keysRecognized143 = false;
-          keysRecognized226 = false;
-          const rendered = abcjs.renderAbc(part, groupAbc, withDoesJesusLyricExtenders(part, groupAbc, options, lyricExtenders));
+    return preparePrintOnDemand(!!(preparePrint || onPrintReadyRef.current), () => {
+      host.dataset.printRenderer = 'abcjs';
+      // The viewer verifies transcript content for a deliberately part-free entry.
+      if (visibleVoiceIndexes.length === 0) { onPrintReadyRef.current?.(); return; }
+      const preparationError = preparation143.error ?? preparation226.error;
+      if (preparationError) {
+        host.textContent = `Unable to render this score for printing: ${preparationError.message}`;
+        onPrintReadyRef.current?.(host.textContent);
+        return;
+      }
+      try {
+        const reviewedPrintEnding = getReviewedPrintEndingSource(songId, abc);
+        const model = extractUnderlayModel(underlayAbc, underlayIdentity);
+        // Verse selection controls the transcript only in music-only mode.
+        const engravedPrintStanzas = musicOnly ? undefined : printStanzaNumbers;
+        // Only a source-reviewed prose/underlay distinction may remove text-only
+        // selections from score grouping. The viewer retains the full selection
+        // for prose, while these numbers govern note-aligned words and endings.
+        const selectedNumbers = engravedPrintStanzas ? new Set(reviewedUnderlay?.textOnlyStanzaNumbers
+          ? engravedPrintStanzas.filter(number => model.stanzaNumbers.includes(number))
+          : engravedPrintStanzas) : undefined;
+        // A complete, ungrouped print needs no source split either. Selected
+        // verses and grouped copies continue using the exact shared-refrain rows.
+        const unsplitPrint = reviewedUnderlay?.lineSegmentation && !grouped && (!selectedNumbers ||
+          (selectedNumbers.size === model.stanzaNumbers.length && model.stanzaNumbers.every(number => selectedNumbers.has(number))));
+        const printIdentity = unsplitPrint ? undefined : underlayIdentity;
+        const noPrintLyrics = !!lyricProjection && printStanzaNumbers?.length === 0;
+        const printAbc = noPrintLyrics ? underlayAbc.replace(/^\s*w:[^\r\n]*(?:\r?\n|$)/gm, '')
+          : unsplitPrint ? renderingAbc : selectedNumbers && !model.ambiguous
+          ? underlayAbc.split(/\r?\n/).filter((line, index) => !/^\s*w:/.test(line) || model.rows.some((row) => row.sourceLineIndex === index && ((row.role === 'chorus' && selectedNumbers.size > 0) || selectedNumbers.has(row.stanzaNumber)))).join('\n')
+          : underlayAbc;
+        const cleanPrintAbc = notationAbc(repeatActive && repeatUnderlay ? withRepeatUnderlay(printAbc, repeatUnderlay, engravedPrintStanzas) : printAbc, songId);
+        const timingPrintAbc = presentPsalter226Carrier(
+          withSourceLayerHeads(withSourceHeads(presentSourceBoundTimingCarrier(cleanPrintAbc, visibleVoiceIndexes, timingCarrier, sourceTimingContext), sourceHeads), sourceLayers), visibleVoiceIndexes, carrier226,
+        );
+        const printVoiceWitness = { carrier: combinedCarrier, duplicateCarriers, carrier31, carrier99, carrier142, carrier226,
+          sharedFermatas, mixedFermata366, sharedFermata411, reviewedFermatas };
+        const selectedAbc = withSelectedSourceLayers(selectEngravedScoreVoices(
+          learnerAccidentals ? addLearnerAccidentals(timingPrintAbc) : timingPrintAbc,
+          engravedParts,
+          repeatActive && repeatUnderlay ? { model: repeatUnderlay, stanzaNumbers: engravedPrintStanzas } : undefined,
+          { ...printVoiceWitness, underlayIdentity: printIdentity, reviewedUnderlay: unsplitPrint ? undefined : reviewedUnderlay },
+        ), sourceLayers, learnerAccidentals);
+        if (!selectedAbc) throw new Error('The selected parts have no printable notation.');
+        const printGroups = repeatActive && repeatUnderlay && printStanzaNumbers && printStanzaNumbers.length > stanzasPerGroup && stanzasPerGroup > 0
+          ? Array.from({ length: Math.ceil(printStanzaNumbers.length / stanzasPerGroup) }, (_, index) => ({
+            stanzaNumbers: printStanzaNumbers.slice(index * stanzasPerGroup, (index + 1) * stanzasPerGroup),
+            abc: withRepeatUnderlay(printAbc, repeatUnderlay, printStanzaNumbers.slice(index * stanzasPerGroup, (index + 1) * stanzasPerGroup)),
+          }))
+          : lyricFiltered && !lyricProjection.underlaySelectionSupported ? [] : splitUnderlaidStanzas(printAbc, stanzasPerGroup, printIdentity);
+        // Prepare the current song ahead of the print dialog. A phone's measured
+        // screen width and zoom must never determine the printed system breaks.
+        // Responsive SVGs then scale this desktop engraving to the paper width.
+        let keysRecognized143 = false;
+        let keysRecognized226 = false;
+        const options: abcjs.AbcVisualParams = {
+          // Match the screen's lyric-free measurement without changing source ABC.
+          ...(musicOnly ? { format: { vocalfont: '0' } } : {}),
+          afterParsing: (tune, _number, source) => {
+            presentSharedQuarterRests(
+              presentPsalter133SharedRests(tune, source, sharedRests133), source, sharedQuarterRests,
+            );
+            prepareSourceHeads(tune, source, sourceHeads);
+            prepareSourceLayers(tune, source, sourceLayers);
+            keysRecognized143 = presentPsalter143KeySignatures(tune, source, keySignatures143);
+            keysRecognized226 = presentPsalter226KeySignatures(tune, source, keySignatures226);
+            if (keySignatures226 && !keysRecognized226) throw new Error('Unable to validate the Psalter 226 display keys.');
+            if (musicOnly) omitEngravedLyrics(tune);
+            prepareHymnResponseRows(tune, hymnAboveResponse, hymnBelowResponse);
+            reserveHymnSlurClearance(tune, hymnSlurClearance);
+            return tune;
+          },
+          accentAbove: true,
+          add_classes: true,
+          ...SCORE_SVG_OPTIONS,
+          staffwidth: 900,
+          visualTranspose: engravingTranspose,
+          viewportHorizontal: false,
+          wrap: { minSpacing: 1.1, maxSpacing: 2.7, preferredMeasuresPerLine: 0 },
+        };
+        const printSources: string[] = [];
+        if (printGroups.length) {
+          for (const group of printGroups) {
+            const part = document.createElement('div');
+            part.className = 'print-score-group';
+            // ABCJS measures its host while engraving. Attach each group first;
+            // rendering a detached node produces SVGs with a zero-height viewBox.
+            host.appendChild(part);
+            const cleanGroupAbc = notationAbc(group.abc, songId);
+            const timingGroupAbc = presentPsalter226Carrier(
+              withSourceLayerHeads(withSourceHeads(presentSourceBoundTimingCarrier(cleanGroupAbc, visibleVoiceIndexes, timingCarrier, sourceTimingContext), sourceHeads), sourceLayers), visibleVoiceIndexes, carrier226,
+            );
+            const groupAbc = withSelectedSourceLayers(selectEngravedScoreVoices(
+              learnerAccidentals ? addLearnerAccidentals(timingGroupAbc) : timingGroupAbc,
+              engravedParts,
+              repeatActive && repeatUnderlay ? { model: repeatUnderlay, stanzaNumbers: group.stanzaNumbers } : undefined,
+              { ...printVoiceWitness, underlayIdentity, reviewedUnderlay },
+            ), sourceLayers, learnerAccidentals);
+            printSources.push(groupAbc);
+            keysRecognized143 = false;
+            keysRecognized226 = false;
+            const rendered = abcjs.renderAbc(part, groupAbc, withDoesJesusLyricExtenders(part, groupAbc, options, lyricExtenders));
+            restoreHymnResponseRows(rendered[0]);
+            if (!rendered[0] || !part.querySelector('svg')) throw new Error('Could not print the selected verses.');
+            preserveBlankLyricRows(part);
+            presentPsalter81DottedRests(rendered[0], groupAbc, dottedRests81);
+            presentSourceHeads(rendered[0], sourceHeads);
+            presentSourceLayers(rendered[0], sourceLayers);
+            if (groupAbc.includes('[K:') && !keysRecognized143 && !keysRecognized226) removeInlineKeySignatureArtifacts(part);
+            keepReviewedPrintEndingWithPrevious(part, rendered[0], reviewedPrintEnding);
+          }
+        } else {
+          printSources.push(selectedAbc);
+          const rendered = abcjs.renderAbc(host, selectedAbc, withDoesJesusLyricExtenders(host, selectedAbc, options, lyricExtenders));
           restoreHymnResponseRows(rendered[0]);
-          if (!rendered[0] || !part.querySelector('svg')) throw new Error('Could not print the selected verses.');
-          preserveBlankLyricRows(part);
-          presentPsalter81DottedRests(rendered[0], groupAbc, dottedRests81);
+          preserveBlankLyricRows(host);
+          presentPsalter81DottedRests(rendered[0], selectedAbc, dottedRests81);
           presentSourceHeads(rendered[0], sourceHeads);
           presentSourceLayers(rendered[0], sourceLayers);
-          if (groupAbc.includes('[K:') && !keysRecognized143 && !keysRecognized226) removeInlineKeySignatureArtifacts(part);
-          keepReviewedPrintEndingWithPrevious(part, rendered[0], reviewedPrintEnding);
+          if (selectedAbc.includes('[K:') && !keysRecognized143 && !keysRecognized226) removeInlineKeySignatureArtifacts(host);
+          keepReviewedPrintEndingWithPrevious(host, rendered[0], reviewedPrintEnding);
         }
-      } else {
-        printSources.push(selectedAbc);
-        const rendered = abcjs.renderAbc(host, selectedAbc, withDoesJesusLyricExtenders(host, selectedAbc, options, lyricExtenders));
-        restoreHymnResponseRows(rendered[0]);
-        preserveBlankLyricRows(host);
-        presentPsalter81DottedRests(rendered[0], selectedAbc, dottedRests81);
-        presentSourceHeads(rendered[0], sourceHeads);
-        presentSourceLayers(rendered[0], sourceLayers);
-        if (selectedAbc.includes('[K:') && !keysRecognized143 && !keysRecognized226) removeInlineKeySignatureArtifacts(host);
-        keepReviewedPrintEndingWithPrevious(host, rendered[0], reviewedPrintEnding);
+        containPrintSvgSystems(host);
+        const printSvgs = [...host.querySelectorAll('svg')];
+        if (onPrintReadyRef.current && (printSvgs.length === 0 || printSvgs.some(svg => {
+          const box = svg.getAttribute('viewBox')?.trim().split(/\s+/).map(Number);
+          return !box || box.length !== 4 || !box.every(Number.isFinite) || box[2] <= 0 || box[3] <= 0;
+        }))) throw new Error('Invalid print score dimensions.');
+        if (preparePrint && experimentalRenderer && experimentalPrintEnabled() &&
+            songId && transpose === engravingTranspose && !reviewedPrintEnding && !repeatActive) {
+          return beginExperimentalPrint(host, {
+            songId, abc, printSources, stanzasPerGroup, engravingTranspose, partMask, learnerAccidentals, musicOnly,
+          }, () => onPrintReadyRef.current?.());
+        }
+        onPrintReadyRef.current?.();
+      } catch (error) {
+        host.replaceChildren();
+        host.textContent = error instanceof Error ? `Unable to render this score for printing: ${error.message}` : 'Unable to render this score for printing.';
+        onPrintReadyRef.current?.(host.textContent);
       }
-      containPrintSvgSystems(host);
-      const printSvgs = [...host.querySelectorAll('svg')];
-      if (onPrintReadyRef.current && (printSvgs.length === 0 || printSvgs.some(svg => {
-        const box = svg.getAttribute('viewBox')?.trim().split(/\s+/).map(Number);
-        return !box || box.length !== 4 || !box.every(Number.isFinite) || box[2] <= 0 || box[3] <= 0;
-      }))) throw new Error('Invalid print score dimensions.');
-      if (preparePrint && experimentalRenderer && experimentalPrintEnabled() &&
-          songId && transpose === engravingTranspose && !reviewedPrintEnding && !repeatActive) {
-        return beginExperimentalPrint(host, {
-          songId, abc, printSources, stanzasPerGroup, engravingTranspose, partMask, learnerAccidentals, musicOnly,
-        }, () => onPrintReadyRef.current?.());
-      }
-      onPrintReadyRef.current?.();
-    } catch (error) {
-      host.replaceChildren();
-      host.textContent = error instanceof Error ? `Unable to render this score for printing: ${error.message}` : 'Unable to render this score for printing.';
-      onPrintReadyRef.current?.(host.textContent);
-    }
+    });
   }, [abc, songId, musicOnly, hymnAboveResponse, hymnBelowResponse, lyricExtenders, hymnSlurClearance, timingCarrier, sourceTimingContext, sourceHeads, sourceLayers, carrier226, sharedRests133, sharedQuarterRests, keySignatures143, keySignatures226, preparation143.error, preparation226.error, underlayAbc, underlayIdentity, reviewedUnderlay, duplicateCarriers, engravingTranspose, experimentalRenderer, partMask, learnerAccidentals, printStanzaKey, preparePrint, repeatActive, repeatUnderlay, stanzasPerGroup, transpose, visibleKey, lyricProjection, lyricFiltered]);
 
   return (

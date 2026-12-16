@@ -51,7 +51,8 @@ export function previewDataPacking() {
     },
     transform(_code,id) {
       const file=id.split('?')[0], table=tables.find(([suffix])=>file.endsWith(suffix));
-      const json=/\/src\/data\/(?:psalms\/kjvPsalms|hymns\/editions\/hymnEdition-[^/]+|hymns\/generated\/(?:hymnMetadata|hymnBook[12]Search))\.json$/.test(file);
+      const json=file.endsWith('/src/features/viewer/optionalInstrumentManifest.json') ||
+        /\/src\/data\/(?:psalms\/kjvPsalms|hymns\/editions\/hymnEdition-[^/]+|hymns\/generated\/(?:hymnMetadata|hymnBook[12]Search))\.json$/.test(file);
       const written = /\/src\/data\/generated\/abc\/psalter[0-9]+[a-z]*\.ts$/.test(file);
       const hymn = /\/src\/data\/hymns\/notation\/hymnAbc-[^/]+\.ts$/.test(file);
       if (!table && !json && !written && !hymn) return;

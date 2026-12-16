@@ -30,6 +30,8 @@ async function loadVerifiedPack(hash: string, folder: string, expectedCount: num
   return bytes;
 }
 
+export const hasPreviewProof = (song: string) => ordinals.has(song) || song === revisedPreview65A.id;
+
 export async function readPreviewProof(song: string): Promise<ArrayBuffer> {
   const index = ordinals.get(song);
   if (index === undefined && song === revisedPreview65A.id) {

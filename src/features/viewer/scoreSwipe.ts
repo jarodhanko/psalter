@@ -1,6 +1,9 @@
 /** Observe a single horizontal stroke without taking over native scrolling. */
 export function bindScoreSwipe(host: HTMLElement, onSwipe: (direction: number) => void) {
   let gesture: { id: number; x: number; y: number; direction: number } | undefined;
+  // During a view transition the compositor temporarily hit-tests the
+  // parent, not the captured score. Keep its swiping surface available.
+  const surface = host.parentElement ?? host;
   const options = { passive: true, capture: true };
   const hasSelection = () => window.getSelection()?.isCollapsed === false;
   const cancel = () => {
@@ -40,6 +43,10 @@ export function bindScoreSwipe(host: HTMLElement, onSwipe: (direction: number) =
   const onPendingSurface = (target: Element, touch: Touch) => {
     // Source loading and renderer startup can both show a notice. Touches
     // pass to that notice's parent, which survives when notation mounts.
+    if ((target === host || target === surface) && host.hasAttribute('aria-busy')) {
+      const rect = host.getBoundingClientRect();
+      return touch.clientY >= rect.top && touch.clientY <= rect.bottom;
+    }
     if (!host.hasAttribute('data-score-swipe-pending')) return false;
     return [...target.children].some(child => {
       if (!child.matches('.score-loading:not(.score-loading--overlay)')) return false;
@@ -62,15 +69,67 @@ export function bindScoreSwipe(host: HTMLElement, onSwipe: (direction: number) =
     window.addEventListener('scroll', cancel, options);
   };
   // Interruptions must not leave an old finger position armed for navigation.
-  host.addEventListener('touchstart', onStart, { passive: true });
+  surface.addEventListener('touchstart', onStart, { passive: true });
   window.addEventListener('blur', cancel);
   window.addEventListener('pagehide', cancel);
   document.addEventListener('visibilitychange', cancel);
-  return () => {
+  const frame = holdScore(host);
+  function dispose() {
+    frame.cancel();
     cancel();
-    host.removeEventListener('touchstart', onStart);
+    surface.removeEventListener('touchstart', onStart);
     window.removeEventListener('blur', cancel);
     window.removeEventListener('pagehide', cancel);
     document.removeEventListener('visibilitychange', cancel);
+  }
+  return { ...frame, dispose };
+}
+
+// Keep a read-only browser snapshot, not a second live renderer: old event
+// handlers, playback and note-selection state unmount on the normal path.
+// Repeated navigation replaces the destination without flashing the gap.
+function holdScore(host: HTMLElement) {
+  let pending: (() => void) | undefined;
+  let finish: (() => void) | undefined;
+  return {
+    cancel() { pending = undefined; finish?.(); },
+    turn(commit: () => void) {
+      if (pending) { pending = commit; return; }
+      const old = host.querySelector('.score-canvas svg');
+      if (finish || !old || !document.startViewTransition || document.hidden) return commit();
+      pending = commit;
+      // Chrome captures only a viewport-sized portion of very long scores.
+      // Keep that slice where it was when navigation scrolls back to the top.
+      const root = document.documentElement.style;
+      if (window.scrollY) root.setProperty('--held-score-offset', -window.scrollY + 'px');
+      host.setAttribute('aria-busy', 'true');
+      host.inert = true;
+      const transition = document.startViewTransition(() => {
+        if (finish !== done) return;
+        host.inert = false;
+        const update = pending;
+        pending = undefined;
+        update?.();
+      });
+      const observer = new MutationObserver(() => {
+        if (old.isConnected) return;
+        if (host.querySelector('[role=alert], .score-no-parts') ||
+            (host.querySelector('.score-canvas svg') && !host.querySelector('.score-canvas:empty, .score-canvas[aria-busy=true], .score-loading'))) done();
+      });
+      function done() {
+        if (finish !== done) return;
+        finish = undefined;
+        observer.disconnect();
+        transition.skipTransition();
+        host.inert = false;
+        root.removeProperty('--held-score-offset');
+        host.removeAttribute('aria-busy');
+      }
+      finish = done;
+      observer.observe(host, { childList: true, subtree: true, attributeFilter: ['aria-busy'] });
+      // Hidden tabs and unsupported snapshots use the ordinary navigation.
+      void transition.ready.catch(() => {});
+      void transition.finished.then(done, done);
+    },
   };
 }

@@ -3,10 +3,43 @@ import { bindDirectHeads } from './previewHeadBinding';
 import { clearSungInk, hasSungWordClearance } from './previewLyricClearance';
 import { fitOpeningSystems } from './previewOpeningFit';
 import { prepareQualifiedProjection } from './previewQualification';
-export { readPreviewProof } from './previewProofPack';
+import { hasPreviewProof, readPreviewProof } from './previewProofPack';
 import type { DirectScoreModel, RegisterVisibleScore } from './playbackTracking';
 import { PrintedHymnalContext } from './PrintedHymnalContext';
 import { useContext, useId, useLayoutEffect, useRef, useState } from 'react';
+
+// Reuse at most two fully idle engravers (the two most recent groups).
+// Each initialize message verifies the new source and resets the worker's
+// model, namespace, glyph cache and layouts. A busy or failed job must not
+// be recycled: a late event from it could otherwise reach another score.
+const idle = new Map<Worker, number>();
+let started = false;
+function acquireEngraver(): Worker {
+  const worker = idle.keys().next().value;
+  started = true;
+  if (!worker) return new Worker('/preview-renderer/engrave-v12.js');
+  window.clearTimeout(idle.get(worker));
+  idle.delete(worker);
+  return worker;
+}
+function parkEngraver(worker: Worker) {
+  worker.onmessage = null;
+  const discard = () => {
+    worker.terminate();
+    window.clearTimeout(idle.get(worker));
+    idle.delete(worker);
+  };
+  if (idle.size >= 2) return discard();
+  worker.onerror = worker.onmessageerror = discard;
+  idle.set(worker, window.setTimeout(discard, 60000));
+}
+
+export async function warmPreview(song: string) {
+  if (!hasPreviewProof(song)) return;
+  // Warm only the engine. No notation is sent until verification succeeds.
+  if (!started) parkEngraver(acquireEngraver());
+  await readPreviewProof(song);
+}
 
 type Size = { width: number; scale: number };
 export type PreviewEngravingProps = { canonical: string; sources: readonly string[]; groupSize: number; steps: number; mask: number; learner: boolean; source: string; musicOnly: boolean; copy?: number; songId: string; scale: number; label: string; onFailure: (source: string, layoutOnly?: boolean) => void; registerVisible?: RegisterVisibleScore };
@@ -78,7 +111,7 @@ export function PreviewEngraving({canonical, sources, groupSize, steps, mask, le
       layerSong=edition[3]?.layers?.id;
       courtesyAccidentals = learner || edition[3]?.c === 1;
       visualSource = musicOnly ? display.replace(/^[wW]:[^\r\n]*/gm, line => '%'.padEnd(line.length)) : display;
-      worker = new Worker('/preview-renderer/engrave-v12.js');
+      worker = acquireEngraver();
       worker.onerror = fail;
       worker.onmessageerror = fail;
       worker.onmessage = ({ data }) => {
@@ -127,10 +160,12 @@ export function PreviewEngraving({canonical, sources, groupSize, steps, mask, le
     observer.observe(host);
     measure();
     return () => {
+      const reusable = !stopped && workerReady && !inFlight && !!model;
       stopped = true;
       dispose?.();
       bind.current = () => {};
-      worker?.terminate();
+      if (worker && reusable) parkEngraver(worker);
+      else worker?.terminate();
       cancelAnimationFrame(frame);
       observer.disconnect();
       scheduleRef.current = () => {};

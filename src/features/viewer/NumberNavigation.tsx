@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { cloneElement, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent, RefObject } from 'react';
 import { BookmarkIcon } from './BookmarkIcon';
 
@@ -82,18 +82,32 @@ export function NumberNavigation({ bookName, first, last, selected, entries, una
   // Keep both strips stable during search, settings changes
   // and every tick of the jump slider. Delegate selection to the track
   // so it always uses the current history and songbook callback.
-  const buttons = useMemo(() => Array.from({ length: last - first + 1 }, (_, index) => {
+  const baseButtons = useMemo(() => Array.from({ length: last - first + 1 }, (_, index) => {
     const number = first + index;
     const entry = entries?.[index];
     const favorite = favorites?.get(number);
     const descriptionId = favorite ? `favorite-${placement}-${number}` : undefined;
-    return <button key={number} ref={number === selected ? activeRef : undefined} type="button" data-number={number}
-      tabIndex={number === focusedNumber ? 0 : -1} aria-label={`${bookName} ${entry?.label ?? number}${entry?.restricted ? ' (rights restricted)' : ''}`} aria-current={number === current ? 'page' : undefined}
+    return <button key={number} type="button" data-number={number}
+      tabIndex={-1} aria-label={`${bookName} ${entry?.label ?? number}${entry?.restricted ? ' (rights restricted)' : ''}`}
       data-restricted={entry?.restricted || undefined} aria-describedby={descriptionId} title={entry?.restricted ? 'Rights restricted: open notice' : favorite?.description}
       onFocus={() => setFocusedNumber(number)} onKeyDown={event => moveFocus(event, number)}>
       {entry?.label ?? number}{favorite && <><BookmarkIcon filled={favorite.filled} compact /><span className="visually-hidden" id={descriptionId}>{favorite.description}</span></>}
     </button>;
-  }), [bookName, current, entries, favorites, first, focusedNumber, last, moveFocus, placement, selected]);
+  }), [bookName, entries, favorites, first, last, moveFocus, placement]);
+
+  // Keep the other 449 button elements identical, not just their DOM nodes.
+  // Selection and keyboard focus can move separately on either strip.
+  const buttons = useMemo(() => {
+    const items = baseButtons.slice();
+    const chosen = selected - first, focused = focusedNumber - first;
+    if (items[chosen]) items[chosen] = cloneElement(items[chosen], {
+      ref: activeRef,
+      tabIndex: chosen === focused ? 0 : -1,
+      'aria-current': current === selected ? 'page' : undefined,
+    });
+    if (focused !== chosen && items[focused]) items[focused] = cloneElement(items[focused], { tabIndex: 0 });
+    return items;
+  }, [baseButtons, current, first, focusedNumber, selected]);
 
   return (
     <nav className={`number-navigation number-navigation--${placement}`} aria-label={`${bookName} ${item} navigation ${placement === 'top' ? 'above' : 'below'} the music`}>

@@ -1,18 +1,19 @@
 /** Observe a single horizontal stroke without taking over native scrolling. */
 export function bindScoreSwipe(host: HTMLElement, onSwipe: (direction: number) => void) {
   let gesture: { id: number; x: number; y: number; direction: number } | undefined;
-  // During a view transition the compositor temporarily hit-tests the
-  // parent, not the captured score. Keep its swiping surface available.
-  const surface = host.parentElement ?? host;
+  // Chrome may hit-test the root itself during snapshot capture. Accept
+  // only a score target or the held panel's own bounds, never a sibling.
+  const surface = document.documentElement;
   const options = { passive: true, capture: true };
   const hasSelection = () => window.getSelection()?.isCollapsed === false;
+  const onScroll = () => { if (window.scrollY || !host.ariaBusy) cancel(); };
   const cancel = () => {
     gesture = undefined;
     window.removeEventListener('touchstart', cancel, true);
     window.removeEventListener('touchmove', onMove, true);
     window.removeEventListener('touchend', onEnd, true);
     window.removeEventListener('touchcancel', cancel, true);
-    window.removeEventListener('scroll', cancel);
+    window.removeEventListener('scroll', onScroll);
   };
   const movement = (touch: Touch | undefined) => {
     if (!gesture || !touch || touch.identifier !== gesture.id) return cancel();
@@ -44,11 +45,11 @@ export function bindScoreSwipe(host: HTMLElement, onSwipe: (direction: number) =
   const onPendingSurface = (target: Element, touch: Touch) => {
     // Source loading and renderer startup can both show a notice. Touches
     // pass to that notice's parent, which survives when notation mounts.
-    if ((target === host || target === surface) && host.hasAttribute('aria-busy')) {
+    if (host.ariaBusy && target.contains(host)) {
       const rect = host.getBoundingClientRect();
-      return touch.clientY >= rect.top && touch.clientY <= rect.bottom;
+      return touch.clientX >= rect.left && touch.clientX <= rect.right && touch.clientY >= rect.top && touch.clientY <= rect.bottom;
     }
-    if (!host.hasAttribute('data-score-swipe-pending')) return false;
+    if (!host.contains(target) || !host.hasAttribute('data-score-swipe-pending')) return false;
     return [...target.children].some(child => {
       if (!child.matches('.score-loading:not(.score-loading--overlay)')) return false;
       const b = child.getBoundingClientRect();
@@ -60,16 +61,17 @@ export function bindScoreSwipe(host: HTMLElement, onSwipe: (direction: number) =
     const touch = event.touches[0];
     const target = event.target;
     if (event.touches.length !== 1 || !touch || event.defaultPrevented || hasSelection()
-      || !(target instanceof Element) || (!target.closest('.score-canvas, .lyrics-transcript') && !onPendingSurface(target, touch))
+      || !(target instanceof Element)
+      || (!(host.contains(target) && target.closest('.score-canvas, .lyrics-transcript')) && !onPendingSurface(target, touch))
       || target.closest('a, button, input, select, textarea, summary, [contenteditable], [role="button"]:not(.playback-selectable-head)')) return;
     gesture = { id: touch.identifier, x: touch.clientX, y: touch.clientY, direction: 0 };
     window.addEventListener('touchstart', cancel, options);
     window.addEventListener('touchmove', onMove, options);
     window.addEventListener('touchend', onEnd, options);
     window.addEventListener('touchcancel', cancel, options);
-    // Only page scrolls cancel. The two number strips recenter themselves
-    // during the next swipe; capturing their scroll events discards it.
-    window.addEventListener('scroll', cancel);
+    // Neither the page turn's instant scroll to top nor the number
+    // strips' own scroll events should cancel the following stroke.
+    window.addEventListener('scroll', onScroll);
   };
   // Interruptions must not leave an old finger position armed for navigation.
   surface.addEventListener('touchstart', onStart, { passive: true });

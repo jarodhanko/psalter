@@ -47,7 +47,12 @@ export function createMidiShuffleOutput(interrupt: (message: string) => void, te
         const player = prepareMidiPlayback(port!, audio, { qpm: tempo, chordsOff: song.id.startsWith('hymn-'), voicesOff: audio.voicesOff },
           measure, finish, disconnect, { count, limitMs, gapSeconds: 0, noteVelocityScale: 0.85, onRepeat() {} },
           arranger && style !== 'written' ? (tracks, measureMs) => {
+            const writtenTrackCount = tracks.length;
             actual = arranger.arrangeShuffleNotes(tracks, audio.tune, measureMs, style, tempo);
+            // Give generated fills a small lift without changing the written tracks.
+            for (const track of tracks.slice(writtenTrackCount)) for (const note of track) {
+              note.volume = Math.min(127, Math.round(note.volume * 1.12));
+            }
           } : undefined);
         function finish() { signal.removeEventListener('abort', cancel); resolve(); }
         function cancel() { player.stop(); finish(); }

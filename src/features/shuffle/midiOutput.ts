@@ -49,9 +49,10 @@ export function createMidiShuffleOutput(interrupt: (message: string) => void, te
           arranger && style !== 'written' ? (tracks, measureMs) => {
             const writtenTrackCount = tracks.length;
             actual = arranger.arrangeShuffleNotes(tracks, audio.tune, measureMs, style, tempo);
-            // Give generated fills a small lift without changing the written tracks.
+            // Chordal needs more lift because it leaves the written parts at full strength.
+            const fillVelocityScale = actual === 'Chordal' ? 1.30 : 1.12;
             for (const track of tracks.slice(writtenTrackCount)) for (const note of track) {
-              note.volume = Math.min(127, Math.round(note.volume * 1.12));
+              note.volume = Math.min(127, Math.round(note.volume * fillVelocityScale));
             }
           } : undefined);
         function finish() { signal.removeEventListener('abort', cancel); resolve(); }

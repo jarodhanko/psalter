@@ -10,7 +10,7 @@ import { BookShuffle, type ShuffleNavigation } from '../shuffle/BookShuffle';
 
 export interface CollectionsPanelProps extends ShuffleNavigation {
   book?: SongbookPackage;
-  playbackTempo: number;
+  playbackTempo?: number;
   controller: SongCollectionsController;
   currentSelection?: SavedSongSelection;
   songbooks: readonly SongbookPackage[];

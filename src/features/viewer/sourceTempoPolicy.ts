@@ -29,3 +29,9 @@ export function sourceTempoPolicy(
   const witness = getSourceTimingWitness(song.sourceTimingContext, song.id);
   return witness?.source === song.abc ? quarterNoteTempo : undefined;
 }
+
+// Absence alone means automatic. Old history, update snapshots, service
+// lists and shared links with an explicit 100 are still fixed at 100.
+export function playbackTempo(song: Pick<SongbookSong, 'defaultTempo'>, override?: number) {
+  return override ?? song.defaultTempo ?? 100;
+}

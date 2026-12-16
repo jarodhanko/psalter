@@ -1,11 +1,11 @@
 import type { ShuffleOutput } from './queue';
-import { playbackMeasureOverride, sourceTempoPolicy } from '../viewer/sourceTempoPolicy';
+import { playbackTempo, playbackMeasureOverride, sourceTempoPolicy } from '../viewer/sourceTempoPolicy';
 import { selectedMidiOutput } from '../viewer/midiSelection';
 
 import type { ShuffleStyle } from './river';
 import { keepShuffleAsWritten, shuffleStyleNotice } from './stylePolicy';
 
-export function createMidiShuffleOutput(interrupt: (message: string) => void, tempo: number,
+export function createMidiShuffleOutput(interrupt: (message: string) => void, tempoOverride: number | undefined,
   style: ShuffleStyle = 'written', notice: (message: string) => void = () => {}): ShuffleOutput {
   let port: MIDIOutput | undefined;
   let closed = false;
@@ -41,6 +41,7 @@ export function createMidiShuffleOutput(interrupt: (message: string) => void, te
       const ids = song.voices.map(voice => voice.id);
       const audio = prepareAudioPlayback(song.abc, ids, ids.map((_, i) => i), song.id, 0,
         song.sourceSha256);
+      const tempo = playbackTempo(song, tempoOverride);
       const measure = playbackMeasureOverride(audio.tune, tempo, sourceTempoPolicy(song));
       let actual = 'As written';
       await new Promise<void>((resolve, reject) => {

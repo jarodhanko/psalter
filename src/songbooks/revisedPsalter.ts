@@ -1,3 +1,4 @@
+import { reviewedTempo } from '../data/songTempo';
 import { legacyPsalterById, lyricTranscriptFromAbc } from '../data/legacyPsalterCatalog';
 import type { SongbookCatalogSong } from '../domain/songbook';
 import { validateSongbookPackage } from '../domain/songbookPackage';
@@ -60,6 +61,7 @@ export const revisedPsalter = validateSongbookPackage({
     const lyricTranscript = (id === '94A' || id === '102A' || id === '102B') ? originalTranscript.map(line => line.kind === 'underlay'
       ? { ...line, text: line.text.replace(/(^|[\s~])(?:₃ᶠ(?=How\b)|₁₅ᶠ(?=Thy\b)|₁₄ff(?=If\b))/g, '$1') } : line) : originalTranscript;
     return { ...song, abc: notation, lyrics: lyricTranscript.map(l=>l.text), lyricTranscript, sourceSha256: item.abcSha256, sourceTimingContext:null,
+      defaultTempo: reviewedTempo(song.id, item.abcSha256),
       provenance: { sourceId: id, collection:'Psalter 2025 (verified digital setting)', sourceUrls: item.witnesses,
         credits:[item.composer,item.tune], licenseUrls:[], rights:[
           'The revised edition’s Table of Copyright Permissions (printed edition, p. 688) does not list this setting.',

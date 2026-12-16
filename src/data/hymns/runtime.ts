@@ -1,3 +1,4 @@
+import { reviewedTempo } from '../songTempo';
 import { loadSourceTimingContext } from '../timingWitnesses';
 import type { SongbookCatalogSong, SongbookSong } from '../../domain/songbook';
 import type { SongProvenance } from '../../domain/songProvenance';
@@ -29,6 +30,7 @@ export async function loadHymnEdition(song: SongbookCatalogSong, book: 'book1' |
     ...edition.metadata,
     abc,
     sourceSha256: edition.sourceSha256,
+    defaultTempo: reviewedTempo(song.id, edition.sourceSha256),
     sourceTimingContext,
     lyricTranscript,
     lyrics: lyricTranscript.map(line => line.text),

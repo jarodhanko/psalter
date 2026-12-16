@@ -16,7 +16,7 @@ export interface ShuffleNavigation {
   onShuffle: (song: SongbookPackage['songs'][number]) => void;
 }
 
-export function BookShuffle({ book, tempo, stopShuffle, onShuffle }: ShuffleNavigation & { book: SongbookPackage; tempo: number }) {
+export function BookShuffle({ book, tempo, stopShuffle, onShuffle }: ShuffleNavigation & { book: SongbookPackage; tempo?: number }) {
   const [verses, setVerses] = useState<ShuffleVerses>(5);
   const [minutes, setMinutes] = useState(3);
   const [midi, setMidi] = useState(false);
@@ -70,7 +70,7 @@ export function BookShuffle({ book, tempo, stopShuffle, onShuffle }: ShuffleNavi
       </select></label>
       {style === 'river' && <p>Flowing broken chords. Falls back to Chordal, then As written.</p>}
       {style === 'chordal' && <p>Low bass and gentle chord tones between notes. Unsupported scores play as written.</p>}
-      <p>Uses the tempo{midi && ', keyboard, tone and sustain'} set in Settings at start.</p>
+      <p>{tempo === undefined ? 'Uses each song’s tempo.' : `Uses your fixed tempo of ${tempo} BPM.`}{midi && ' Uses the keyboard, tone and sustain selected at start.'}</p>
       <label>Verse limit <select value={verses} disabled={busy} onChange={e => setVerses(e.currentTarget.value === 'all' ? 'all' : Number(e.currentTarget.value))}>
         {[1, 2, 3, 4, 5, 6, 8, 10].map(n => <option key={n} value={n}>{n} {n === 1 ? 'verse' : 'verses'}</option>)}
         <option value="all">All verses</option>

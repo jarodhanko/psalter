@@ -45,7 +45,8 @@ interface ScoreSettingsControlsProps {
   tempo: number;
   tempoUnit: string;
   tempoAriaUnit: string;
-  setTempo: (value: number) => void;
+  autoTempo: boolean;
+  setTempo: (value: number | undefined) => void;
   sopranoVoiceId?: string;
   sopranoEmphasis: boolean;
   sopranoEmphasisHelpId: string;
@@ -68,7 +69,7 @@ export function ScoreSettingsControls({
   settingsId, displayedKey, transpose, transposeMin, transposeMax, setTranspose,
   learnerAccidentals, setLearnerAccidentals, hasLyrics, unsplitHymnLyrics,
   needsAllPartsForVerseGroups, displayedStanzasPerGroup, maxStanzasPerGroup, setStanzasPerGroup,
-  tempo, tempoUnit, tempoAriaUnit, setTempo, sopranoVoiceId, sopranoEmphasis, sopranoEmphasisHelpId,
+  tempo, autoTempo, tempoUnit, tempoAriaUnit, setTempo, sopranoVoiceId, sopranoEmphasis, sopranoEmphasisHelpId,
   setSopranoEmphasis, instrument, optionalInstrument, midi, changeInstrument,
   voices, voiceStructure, visibleVoices, allVoiceIndexes, setVisibleVoices, toggleVoice, stop,
 }: ScoreSettingsControlsProps) {
@@ -112,8 +113,9 @@ export function ScoreSettingsControls({
         {needsAllPartsForVerseGroups && <p className="print-verse-help">Verse grouping requires All parts. With fewer parts selected, the current lyrics stay together and the full text remains in the transcript.</p>}
       </div>}
       <div className="control-group range-control">
-        <label htmlFor="tempo">Tempo: {tempo} {tempoUnit}</label>
-        <input id="tempo" type="range" min="40" max="180" step="5" value={tempo} aria-valuetext={`${tempo} ${tempoAriaUnit}`} onChange={(event) => { stop(); setTempo(Number(event.target.value)); }} />
+        <label htmlFor="tempo">Tempo: {tempo} {tempoUnit} <span>{autoTempo ? 'Auto' : 'Fixed'}</span></label>
+        <input id="tempo" type="range" min="30" max="180" step="1" value={tempo} aria-valuetext={`${tempo} ${tempoAriaUnit}`} onChange={(event) => { stop(); setTempo(Number(event.target.value)); }} />
+        {!autoTempo && <button type="button" onClick={() => { stop(); setTempo(undefined); }}>Use song tempos</button>}
       </div>
       {sopranoVoiceId && <div className="soprano-emphasis-control">
         <label><input type="checkbox" checked={sopranoEmphasis} aria-describedby={sopranoEmphasisHelpId} onChange={event => { stop(); setSopranoEmphasis(event.target.checked); }} />Emphasize soprano</label>

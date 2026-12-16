@@ -1,5 +1,3 @@
-export const defaultPlaybackTempo = 100;
-
 import type { SongVoice } from '../../domain/songbook';
 import { isInstrument } from '../viewer/instrumentIds';
 import type { Instrument } from '../viewer/instrumentIds';
@@ -54,7 +52,7 @@ export function normalizeViewerSettings(input: unknown, context: ViewerSettingsC
     settings.transpose = input.transpose;
   }
   if (input.tempo !== undefined) {
-    if (!inRange(input.tempo, 40, 180)) return undefined;
+    if (!inRange(input.tempo, 30, 180)) return undefined;
     settings.tempo = input.tempo;
   }
   if (input.scale !== undefined) {

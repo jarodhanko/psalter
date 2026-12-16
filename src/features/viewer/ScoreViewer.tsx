@@ -1,5 +1,4 @@
-import { defaultPlaybackTempo } from '../sharing/viewerSettings';
-import { playbackMeasureOverride, sourceTempoPolicy } from './sourceTempoPolicy';
+import { playbackTempo, playbackMeasureOverride, sourceTempoPolicy } from './sourceTempoPolicy';
 import { sopranoEmphasisVoiceId } from './sopranoEmphasis';
 import { isSourceTimingReady } from '../../data/timingWitnesses';
 import { projectHymnLyrics } from '../../domain/hymnLyricPolicy';
@@ -223,7 +222,8 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
   const scoreSizeFitId = useId();
   const scorePinchRef = useScorePinch(scale, setScale, !presentationOnly);
   const [stanzasPerGroup, setStanzasPerGroup] = useState(restoredSettings.stanzasPerGroup ?? 5);
-  const [tempo, setTempo] = useState(restoredSettings.tempo ?? defaultPlaybackTempo);
+  const [tempoOverride, setTempo] = useState(restoredSettings.tempo);
+  const tempo = playbackTempo(song, tempoOverride);
   const tempoPolicy = useMemo(() => sourceTempoPolicy(song), [song.id, song.abc, song.sourceSha256, song.sourceTimingContext]);
   const tempoUnit = tempoPolicy?.label ?? 'BPM';
   const [instrument, setInstrument] = useState<Instrument>(() => restoredSettings.instrument ?? savedInstrument());
@@ -368,13 +368,13 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
     });
   }, [completeUnderlaidNumbers, musicOnly, underlaySourceVisible, selectedPrintVerses, printableVerseNumbers, lyrics, reviewedUnderlay]);
   const currentSettings = useMemo<ViewerSettings>(() => ({
-    transpose, learnerAccidentals, scale, stanzasPerGroup, tempo, instrument,
+    transpose, learnerAccidentals, scale, stanzasPerGroup, tempo: tempoOverride, instrument,
     ...(sopranoVoiceId ? { sopranoEmphasis } : {}),
     visibleVoiceIds: voiceIndexesToIds(visibleVoices, song.voices),
     selectedPrintVerses: savedPrintVerses,
     ...(lyricProjection ? { showOriginalLyrics } : {}),
     printVerseSelection: { version: 1, available: printableVerseNumbers },
-  }), [transpose, learnerAccidentals, scale, stanzasPerGroup, tempo, instrument, visibleVoices, song.voices, savedPrintVerses, printableVerseNumbers, !!lyricProjection, showOriginalLyrics, sopranoVoiceId, sopranoEmphasis]);
+  }), [transpose, learnerAccidentals, scale, stanzasPerGroup, tempoOverride, instrument, visibleVoices, song.voices, savedPrintVerses, printableVerseNumbers, !!lyricProjection, showOriginalLyrics, sopranoVoiceId, sopranoEmphasis]);
   const settingsCallbackRef = useRef(onSettingsChange);
   settingsCallbackRef.current = onSettingsChange;
   useEffect(() => { if (!presentationOnly) settingsCallbackRef.current?.(currentSettings); }, [currentSettings, presentationOnly]);
@@ -415,7 +415,7 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
     if (presentationOnly) return;
     const saveSettings = (event: Event) => {
       try {
-        saveViewerForUpdate(song.id, { transpose, learnerAccidentals, scale, stanzasPerGroup, tempo, instrument, visibleVoices, selectedPrintVerses: savedPrintVerses,
+        saveViewerForUpdate(song.id, { transpose, learnerAccidentals, scale, stanzasPerGroup, tempo: tempoOverride, instrument, visibleVoices, selectedPrintVerses: savedPrintVerses,
           ...(sopranoVoiceId ? { sopranoEmphasis } : {}),
           voiceSelection: song.sourceSha256 ? { version: 1, sourceSha256: song.sourceSha256, available: song.voices.map(voice => voice.id) } : null,
           ...(lyricProjection ? { showOriginalLyrics } : {}),
@@ -424,7 +424,7 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
     };
     window.addEventListener(UPDATE_PREPARE_EVENT, saveSettings);
     return () => window.removeEventListener(UPDATE_PREPARE_EVENT, saveSettings);
-  }, [presentationOnly, song.id, song.sourceSha256, song.voices, transpose, learnerAccidentals, scale, stanzasPerGroup, tempo, instrument, visibleVoices, savedPrintVerses, printableVerseNumbers, !!lyricProjection, showOriginalLyrics, sopranoVoiceId, sopranoEmphasis]);
+  }, [presentationOnly, song.id, song.sourceSha256, song.voices, transpose, learnerAccidentals, scale, stanzasPerGroup, tempoOverride, instrument, visibleVoices, savedPrintVerses, printableVerseNumbers, !!lyricProjection, showOriginalLyrics, sopranoVoiceId, sopranoEmphasis]);
 
   useEffect(() => {
     if (presentationOnly) return;
@@ -679,7 +679,7 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
           hasLyrics: underlayModel.rows.length > 0 || lyrics.length > 0, unsplitHymnLyrics,
           needsAllPartsForVerseGroups: !!sourceReviewedUnderlay?.textOnlyStanzaNumbers && !reviewedUnderlay && !lyricFiltered,
           displayedStanzasPerGroup, maxStanzasPerGroup, setStanzasPerGroup,
-          tempo, tempoUnit, tempoAriaUnit: tempoPolicy?.accessibleUnit ?? 'beats per minute', setTempo,
+          tempo, autoTempo: tempoOverride === undefined, tempoUnit, tempoAriaUnit: tempoPolicy?.accessibleUnit ?? 'beats per minute', setTempo,
           sopranoVoiceId, sopranoEmphasis, sopranoEmphasisHelpId, setSopranoEmphasis,
           instrument, optionalInstrument, midi,
           changeInstrument: (value: Instrument) => { stop(); setInstrument(value); setPlayback('idle'); },

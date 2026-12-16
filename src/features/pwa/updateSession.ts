@@ -24,7 +24,7 @@ export interface ViewerUpdateSettings {
   learnerAccidentals: boolean;
   scale: number;
   stanzasPerGroup: number;
-  tempo: number;
+  tempo?: number;
   instrument: Instrument;
   visibleVoices: readonly number[];
   voiceSelection?: VoiceSelection;
@@ -57,7 +57,7 @@ export function readViewerAfterUpdate(songId: string): Partial<ViewerUpdateSetti
       sopranoEmphasis: typeof s.sopranoEmphasis === 'boolean' ? s.sopranoEmphasis : undefined,
       scale: numberInRange(s.scale, MIN_SCORE_SCALE, MAX_SCORE_SCALE) ? s.scale : undefined,
       stanzasPerGroup: typeof s.stanzasPerGroup === 'number' && Number.isSafeInteger(s.stanzasPerGroup) && s.stanzasPerGroup >= 0 ? s.stanzasPerGroup : undefined,
-      tempo: numberInRange(s.tempo, 40, 180) ? s.tempo : undefined,
+      tempo: numberInRange(s.tempo, 30, 180) ? s.tempo : undefined,
       instrument: isInstrument(s.instrument) ? s.instrument : undefined,
       visibleVoices: numberList(s.visibleVoices) ? s.visibleVoices : undefined,
       voiceSelection: !Object.hasOwn(s, 'voiceSelection') ? undefined

@@ -1,3 +1,4 @@
+import { reviewedTempo } from './songTempo';
 import type { SongbookCatalogSong, SongbookSong } from '../domain/songbook';
 import { lyricTranscriptFromAbc, rightsNoticesFromAbc } from './legacyPsalterCatalog';
 import { loadSourceTimingContext } from './timingWitnesses';
@@ -15,6 +16,6 @@ export async function loadLegacyPsalterSource(song: SongbookCatalogSong, loadAbc
     ? await import('./rollandEditorialUnderlay').then(module => module.psalter233EditorialUnderlay(abc), () => undefined)
     : undefined;
   const lyricTranscript = lyricTranscriptFromAbc(abc, song.id);
-  return { ...song, abc, editorialUnderlay, sourceTimingContext, sourceSha256, lyricTranscript,
+  return { ...song, abc, editorialUnderlay, defaultTempo: reviewedTempo(song.id, sourceSha256), sourceTimingContext, sourceSha256, lyricTranscript,
     lyrics: lyricTranscript.map((line) => line.text), rightsNotices: rightsNoticesFromAbc(abc) };
 }

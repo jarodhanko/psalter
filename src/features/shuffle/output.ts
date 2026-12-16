@@ -1,6 +1,6 @@
 import type { SongbookSong } from '../../domain/songbook';
 import type { ShuffleOutput } from './queue';
-import { playbackMeasureOverride, sourceTempoPolicy } from '../viewer/sourceTempoPolicy';
+import { playbackTempo, playbackMeasureOverride, sourceTempoPolicy } from '../viewer/sourceTempoPolicy';
 import type { OptionalBank } from '../viewer/optionalInstrumentBank';
 import { instruments } from '../viewer/instruments';
 import type { ShuffleStyle } from './river';
@@ -8,7 +8,7 @@ import type { ShuffleStyle } from './river';
 import { keepShuffleAsWritten, shuffleStyleNotice } from './stylePolicy';
 
 type ShuffleMediaControls = { skip: () => void; stop: (reason?: string) => void };
-export function createShuffleOutput(tempo: number, notice: (message: string) => void = () => {},
+export function createShuffleOutput(tempoOverride: number | undefined, notice: (message: string) => void = () => {},
   style: ShuffleStyle = 'written', controls?: ShuffleMediaControls): ShuffleOutput {
   const audioContext = new window.AudioContext();
   // Play rendered verses through the browser's native media pipeline.
@@ -75,6 +75,7 @@ export function createShuffleOutput(tempo: number, notice: (message: string) => 
       const instrument = warm ? 'warmGrand' : 'piano';
       const config = instruments[instrument];
       const synth = new abcjs.synth.CreateSynth();
+      const tempo = playbackTempo(song, tempoOverride);
       const measure = playbackMeasureOverride(audio.tune, tempo, sourceTempoPolicy(song));
       let arrangement = keepWritten && style !== 'written' && warm ? 'As written' : '';
       await initBuiltInBuffer(synth, audioContext, audio.tune, measure, config, warm?.samples, {

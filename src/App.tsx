@@ -12,7 +12,7 @@ import type { DrawerSection } from './features/viewer/ViewerDrawer';
 import { useSongCollections } from './features/collections/useSongCollections';
 import { COLLECTION_LIMITS, normalizeSavedSong, resolveSavedSong, sameResolvedSong, type SavedSongSelection, type SavedSongList } from './features/collections/songCollections';
 import { clearSharedViewerSettings, createShareUrl, readSharedViewerSettings, readSongLocation } from './features/sharing/shareUrl';
-import { defaultPlaybackTempo, settingsForSongNavigation, type ViewerSettings } from './features/sharing/viewerSettings';
+import { settingsForSongNavigation, type ViewerSettings } from './features/sharing/viewerSettings';
 import { newSearchKey, parseTypedNumber, readSearchSession, replaceSearchSession, searchHistoryState, type SearchSession } from './features/search/searchHistory';
 import { PrintedHymnalContext, useInterfaceTheme } from './features/viewer/useInterfaceTheme';
 import { TuneCredits } from './features/viewer/SongReading';
@@ -748,7 +748,7 @@ export default function App({ onUpdateFooterTarget, onUpdatePromptTarget }: {
             <BookShelf books={installedSongbooks} currentId={songbook.id} onSelect={chooseSongbook} error={bookError} />
           </Suspense>}
           {libraryVisited && <Suspense fallback={placeholder('Loading saved library…')}>
-            <CollectionsPanel book={songbook} stopShuffle={stopShuffle} onShuffle={song => chooseSong(song, { shuffle: true })} playbackTempo={(currentSelection?.settings ?? selection.preferences?.settings ?? selection.settings)?.tempo ?? defaultPlaybackTempo} showCurrentActions={false} controller={collections} currentSelection={currentSelection} songbooks={installedSongbooks} onOpen={openSavedSong} onPrint={openBooklet} />
+            <CollectionsPanel book={songbook} stopShuffle={stopShuffle} onShuffle={song => chooseSong(song, { shuffle: true })} playbackTempo={(currentSelection?.settings ?? selection.preferences?.settings ?? selection.settings)?.tempo} showCurrentActions={false} controller={collections} currentSelection={currentSelection} songbooks={installedSongbooks} onOpen={openSavedSong} onPrint={openBooklet} />
           </Suspense>}
           <details className="library-help"><summary>About this book</summary>
             {isRevised ? <p>This partial book has {listedSongs.filter(song => !song.unavailableReason).length} reviewed scores. Listed rights restrictions are shown without notation or lyrics; the rest are not yet transcribed.</p> : <p>{songbook.displayName} is available locally: {isPsalter ? songbook.manifest.canonicalCount : listedSongs.length} {isPsalter ? 'numbered selections' : 'hymns'} and {songbook.manifest.arrangementCount - songbook.manifest.canonicalCount} alternate settings.</p>}

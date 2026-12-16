@@ -60,6 +60,8 @@ export interface SongbookSong extends SongbookCatalogSong {
   provenance?: SongProvenance;
   /** Native SHA-256 of this loaded ABC, used only by conservative update migration. */
   sourceSha256?: string;
+  /** Reviewed conducted beats per minute for this exact arrangement, if available. */
+  defaultTempo?: number;
   /** Legacy raw lyric strings, interpreted as underlay when no typed transcript is supplied. */
   lyrics: readonly string[];
   /** Source-tagged transcript rows. New loaders should always supply this field. */

@@ -345,7 +345,7 @@ function ScoreGroupCanvas({ adapters, abc, songId, rollGroupingSource, rollSessi
 
   useEffect(() => {
     const host = hostRef.current;
-    if (!host) return;
+    if (!host || !width) return;
     adapters?.clearPsalterGroupedOpeningWrap(host);
     adapters?.clearOpeningBeatReflow(host);
     const groupedBeat = adapters && (songId === adapters.PSALTER47_GROUPED_ID || songId === adapters.PSALTER44_GROUPED_ID) && !!openingSource && scale === 1;
@@ -1379,7 +1379,9 @@ function ReadyScoreRenderer({ adapters, abc, songId, sourceTimingContext, access
   onScreenFitRef.current = onScreenFit;
   useEffect(() => () => { onScreenFitRef.current?.(undefined); }, []);
   const fullTuneRef = useRef<{ key: string; tune: abcjs.TuneObject } | null>(null);
-  const [width, setWidth] = useState(900);
+  // Wait for the real screen width rather than first engraving a 900px
+  // print-size score, discarding it, and interrupting the next gesture.
+  const [width, setWidth] = useState(0);
   // The standard renderer clamps width; the experimental worker does not.
   const [previewOuterWidth, setPreviewOuterWidth] = useState(900);
   const [renderError, setRenderError] = useState<string | undefined>();
@@ -1612,7 +1614,7 @@ function ReadyScoreRenderer({ adapters, abc, songId, sourceTimingContext, access
     const schedule = (next: number, invalidate = false) => {
       if (!active) return;
       const effectiveWidth = Math.max(320, next);
-      if (!coalesceScoreResize) { setWidth(effectiveWidth); return; }
+      if (!coalesceScoreResize || !latestWidth) { latestWidth = effectiveWidth; setWidth(effectiveWidth); return; }
       if (effectiveWidth === latestWidth && !invalidate) return;
       latestWidth = effectiveWidth;
       invalidateMetrics ||= invalidate;
@@ -1652,7 +1654,7 @@ function ReadyScoreRenderer({ adapters, abc, songId, sourceTimingContext, access
 
   useEffect(() => {
     const host = hostRef.current;
-    if (previewKey || (oLoveInterior && oLoveReflow === undefined)) return;
+    if (!width || previewKey || (oLoveInterior && oLoveReflow === undefined)) return;
     const probeHost = measureRef.current;
     const generation = beatGeneration.current;
     let currentRenderedTune: abcjs.TuneObject | undefined;

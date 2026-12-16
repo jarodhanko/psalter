@@ -7,6 +7,7 @@ import { hymnLyricTranscriptFromAbc } from '../../data/hymns/lyrics';
 import { originalLyricsPreferenceKey, readOriginalLyricsPreference, saveOriginalLyricsPreference } from './originalLyricsPreference';
 import { useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
+import type { RegisterVisibleScore, VisibleScoreRegistration } from './playbackTracking';
 import abcjs from 'abcjs';
 import { useMidiOutput } from './useMidiOutput';
 import { createPortal } from 'react-dom';
@@ -62,6 +63,28 @@ const emptyTracking: PlaybackTrackingControllerValue = {
 
 const reportingEnabled = Boolean(readIssueReportingConfig());
 const loadIssueReporter = () => import('../issues/IssueReporter').then(module => module.IssueReporter);
+// The optional tracking controller can arrive after the music is visible.
+// Rebind its current score(s) in place instead of engraving every note again.
+function useVisibleScores(register: RegisterVisibleScore) {
+  const active = useRef(register);
+  const scores = useRef(new Map<VisibleScoreRegistration, () => void>());
+  useLayoutEffect(() => {
+    active.current = register;
+    for (const [score, dispose] of scores.current) {
+      dispose();
+      scores.current.set(score, register(score));
+    }
+  }, [register]);
+  return useCallback<RegisterVisibleScore>(score => {
+    const current = scores.current;
+    current.set(score, active.current(score));
+    return () => {
+      current.get(score)?.();
+      current.delete(score);
+    };
+  }, []);
+}
+
 const loadAbcDownload = () => import('../export/AbcDownload').then(module => module.AbcDownload);
 const loadShareSettings = () => import('../sharing/ShareSettingsContent').then(module => module.ShareSettingsContent);
 
@@ -401,6 +424,7 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
   const [trackingDeferred, setTrackingDeferred] = useState(false);
   const [tracking, setTracking] = useState<PlaybackTrackingControllerValue>(emptyTracking);
   const followToggleRef = useRef<HTMLButtonElement>(null);
+  const registerVisible = useVisibleScores(tracking.registerVisible);
   const trackingRef = useRef(tracking);
   trackingRef.current = tracking;
   const synthRef = useRef<{ stop(): void } | null>(null);
@@ -729,7 +753,7 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
         onRendered={setRenderedTune}
         onScreenFit={presentationOnly ? undefined : setScreenFit}
         onScreenAbc={exportOpened ? setPreparedScreenAbc : undefined}
-        registerVisible={presentationOnly ? undefined : tracking.registerVisible}
+        registerVisible={presentationOnly ? undefined : registerVisible}
         onPrintReady={onPrintReady ? reportPrintReady : undefined}
       /></div>}
       {!presentationOnly && navigation?.('bottom')}

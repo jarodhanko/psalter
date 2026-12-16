@@ -66,6 +66,7 @@ import type { PreparedScreenAbc } from '../export/abcExport';
 // a system. Apply the same event spacing to screen and print engraving.
 import type { PreviewEngravingProps } from './PreviewEngraving';
 import { ScorePending } from './ScorePending';
+import { hasPreviewProof } from './previewProofPack';
 import { beginExperimentalPrint, experimentalPrintEnabled, usePreviewRenderer } from './previewRenderer';
 function UnavailablePreview({source,onFailure}: PreviewEngravingProps) {
   useEffect(() => onFailure(source),[source,onFailure]);
@@ -1580,7 +1581,7 @@ function ReadyScoreRenderer({ adapters, abc, songId, sourceTimingContext, access
   useEffect(() => { if (!experimentalRenderer) setFailedPreview(undefined); }, [experimentalRenderer]);
   const rejected = failedPreview?.variant === variant && (!failedPreview.geometry || failedPreview.geometry === geometry) ? failedPreview.source : undefined;
   const candidate = experimentalRenderer && transpose === engravingTranspose && visibleVoiceIndexes.length > 0 &&
-    !!songId && Number.isInteger(engravingTranspose) && engravingTranspose >= -10 && engravingTranspose <= 12;
+    !!songId && hasPreviewProof(songId) && Number.isInteger(engravingTranspose) && engravingTranspose >= -10 && engravingTranspose <= 12;
   const partMask = visibleVoiceIndexes.reduce((mask, index) => mask + 2 ** index, 0);
   const previewSource = candidate && !grouped && screenPreparation.singleAbc !== rejected ? screenPreparation.singleAbc : undefined;
   const previewGroups = candidate && grouped && !screenPreparation.groups?.some(group => group.abc === rejected) ? screenPreparation.groups : undefined;

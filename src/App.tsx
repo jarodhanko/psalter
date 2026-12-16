@@ -33,7 +33,8 @@ type Viewer = typeof import('./features/viewer/ScoreViewer').ScoreViewer;
 const loadScore = (book: SongbookPackage, id: string) =>
   Promise.all([book.loadSong(id), import('./features/viewer/ScoreViewer'),
     needsScreenAdapters(id) && import('./features/viewer/screenAdapters')]);
-const warmScore = (id: string) => import('./features/viewer/PreviewEngraving')
+// The worker and proof fetch can start without waiting for abcjs and tracking.
+const warmScore = (id: string) => import('./features/viewer/previewEngraverPool')
   .then(module => module.warmPreview(id)).catch(() => {});
 // Recording catalogs are only needed when the footer is visible. A missing
 // optional link chunk must not take the score offline with it.

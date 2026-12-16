@@ -6,7 +6,8 @@ import { approvedAbc } from './render-approved-abc.mjs';
 import index from '../src/features/viewer/publicRendererIndex.json' with { type: 'json' };
 
 const folder = new URL('../public/preview-renderer/packs-v10/', import.meta.url);
-const approved = new Map(approvedAbc.map(row => [row.id, row.sourceSha256]));
+// The corrected #64 source has no approved engraving proof yet. Keep its public ABC but use Standard.
+const approved = new Map(approvedAbc.filter(row => row.id !== 'psalter64').map(row => [row.id, row.sourceSha256]));
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const { songs, packs } = index;
 const groupSize = 16;

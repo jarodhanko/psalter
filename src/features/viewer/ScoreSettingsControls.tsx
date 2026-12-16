@@ -8,6 +8,7 @@ import type { useOptionalInstrument } from './useOptionalInstrument';
 import type { useMidiOutput } from './useMidiOutput';
 import { isCasioPanelPort, midiModels, midiProfile, midiTone, midiToneGroups, resolvedMidiTone, setMidiProfile, setMidiTone } from './midiTones';
 import { midiSustain, setMidiSustain } from './midiSustain';
+import { panelEffectCopyEnabled, panelEffectLabels, setPanelEffectCopy } from './midiPanelEffects';
 import { panelToneSnapshot, selectPanelInput, startPanelFollowing, stopPanelFollowing, subscribePanelTone } from './midiPanelTone';
 
 import './midiSettings.css';
@@ -249,6 +250,17 @@ function MidiKeyboardControls({ access, output, stop }: {
           : panel.input ? 'Select or reselect a tone on the piano (Keyboard Channel 1).'
           : panel.choices?.length ? 'Choose your Casio input below.' : 'No matching tone input. Check the USB connection.'}</>}
       </div>
+      {tone === 'panel' && !!panel.input && <div className="midi-field">
+        <label><input type="checkbox" checked={panelEffectCopyEnabled(output)} onChange={event => {
+          setPanelEffectCopy(output, event.currentTarget.checked);
+          refresh(value => value + 1);
+        }} /> Copy Casio effects (experimental)</label>
+        {panelEffectCopyEnabled(output) && <small role="status">
+          {panelEffectLabels(output).length ? 'Captured: ' + panelEffectLabels(output).join(', ') + '.'
+            : 'Select the tone on the piano, then move the effect knobs you want to copy.'}
+          {' Only controls sent over USB are copied. Turning this off stops sending them; it does not reset the piano.'}
+        </small>}
+      </div>}
       {tone === 'panel' && !!panel.choices?.length && <div className="midi-field">
         <label htmlFor="midi-panel-input">Casio tone input</label>
         <select id="midi-panel-input" value={panel.input?.id ?? ''} onChange={event => selectPanelInput(output, event.target.value)}>

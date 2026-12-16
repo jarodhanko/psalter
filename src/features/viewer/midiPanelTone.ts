@@ -1,5 +1,7 @@
 import { capturedPanelTone, isCasioPanelPort, isMidiToneEcho, isPxS3000Name, midiTone, setCapturedPanelTone, type PanelTone } from './midiTones';
 
+import { capturePanelEffect, clearPanelEffects } from './midiPanelEffects';
+
 // A single foreground reader can select one MIDI output. The listener lives
 // across Settings close/open and song navigation; only opt-in opens an input.
 type Snapshot = { input?: MIDIInput; choices?: MIDIInput[]; captured?: PanelTone; opening?: boolean; failed?: boolean };
@@ -34,6 +36,7 @@ function detach(session: Session) {
   const previous = session.binding;
   session.binding = undefined;
   setCapturedPanelTone(session.output);
+  clearPanelEffects(session.output);
   previous?.dispose();
 }
 export function stopPanelFollowing() {
@@ -66,7 +69,12 @@ function observe(session: Session, input: MIDIInput): Binding {
     const now = performance.now();
     if (status === 0xb0 && data.length === 3) {
       if (a === 0) pending = b < 128 ? { msb: b, at: now } : undefined;
-      else if (a === 121 || (a === 32 && b !== 0)) pending = undefined;
+      else if (a === 121) {
+        pending = undefined;
+        clearPanelEffects(session.output);
+        publish({ ...state });
+      } else if (a === 32 && b !== 0) pending = undefined;
+      else if (capturePanelEffect(session.output, a, b)) publish({ ...state });
     } else if (status === 0xc0 && data.length === 2) {
       const bank = pending;
       pending = undefined;
@@ -75,6 +83,7 @@ function observe(session: Session, input: MIDIInput): Binding {
       if (prior?.msb === bank.msb && prior.program === a) return;
       const captured = { msb: bank.msb, program: a };
       if (isMidiToneEcho(session.output, captured, now)) return;
+      clearPanelEffects(session.output);
       setCapturedPanelTone(session.output, captured);
       publish({ ...state, captured });
     }

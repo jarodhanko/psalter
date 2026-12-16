@@ -1,6 +1,7 @@
 import type abcjs from 'abcjs';
 import type { prepareAudioPlayback } from './audioPlayback';
 import { markMidiToneSent, midiChannelIndex, midiProfile, resolvedMidiTone } from './midiTones';
+import { applyPanelEffects } from './midiPanelEffects';
 import { midiSustain, planMidiSustain } from './midiSustain';
 // Use the same note-map conversion as CreateSynth.prime, without fetching samples.
 // @ts-expect-error ABCJS 6.7.0 has no declaration for this internal module.
@@ -173,6 +174,7 @@ export function prepareMidiPlayback(output: MIDIOutput, audio: ReturnType<typeof
         }
         output.send([0xc0 | channel, tone.program]);
       }
+      applyPanelEffects(output, channel);
       if (sustain) pedal(0);
       const nextOrigin = () => performance.now() / 1000 + 0.04;
       readyAt = nextOrigin();

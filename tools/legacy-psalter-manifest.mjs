@@ -6,7 +6,7 @@ export const legacyPsalterManifestSchemaVersion = 1;
 export const legacyPsalterPackageId = "psalter-1912";
 export const legacyPsalterCorpusVersion = "1912.2";
 export const legacyPsalterCanonicalCount = 450;
-export const legacyPsalterArrangementCount = 474;
+export const legacyPsalterArrangementCount = 473;
 
 export const sha256 = (value) => createHash("sha256").update(value).digest("hex");
 

@@ -54,7 +54,7 @@ export function readSharedViewerSettings(search: string, context: ViewerSettings
   if (params.has('verses')) {
     const values = params.get('verses') === '' ? [] : params.get('verses')!.split(',');
     if (values.some(value => !/^[1-9]\d*$/.test(value))) return invalid('This link contains a malformed verse selection.');
-    input.selectedPrintVerses = values.map(Number);
+    input.selectedPrintVerses = values.map(Number).map(value => book === 'psalter-1912' && number === '64' && tune === 'psalter64b' && value >= 4 && value <= 6 ? value - 3 : value);
     // A shared subset is an explicit choice, even after the source gains new verses.
     input.printVerseSelection = null;
   }
@@ -100,7 +100,7 @@ export function readSongLocation(search: string, songbooks: readonly SongbookPac
   if (!entry) return invalid('This song number is not in the selected book.');
   const tune = params.get('tune');
   const song = tune === null ? entry.songs.find(candidate => candidate.variant === '') ?? entry.songs[0]
-    : entry.songs.find(candidate => candidate.id === tune);
+    : entry.songs.find(candidate => candidate.id === (songbook.id === 'psalter-1912' && number === 64 && tune === 'psalter64b' ? 'psalter64' : tune));
   if (!song) return invalid('This tune does not belong to the selected song.');
   const resolved = resolveSongbookSong(songbook, song, songbooks);
   return resolved ? { status: 'valid', ...resolved } : invalid('This hymn’s new songbook is not installed.');

@@ -8,7 +8,7 @@ const { publicRevision, exceptions, hashes, variants } = cohort;
 const originalSourceNotes = Object.freeze({
   1: 'MEDITATION: original printed setting, with archival and app keys differing.',
   psalter2: 'Primary REDEEMER; the alternate SARDIS is separately indexed.',
-  psalter64b: 'SPANISH HYMN for stanzas 4–6: app extraction and repeat expansion from the printed score, not a separately titled printed tune.',
+  64: 'Printed pp. 58–59: the three complete stanzas use A–A–B–A, expanded from repeat signs and D.C. al Fine.',
   3: 'Additional lower cue is supported by the original printed notation.',
   5: 'Additional lower cue is supported by the original printed notation.',
   226: 'Printed page 193 has a unison opening with organ parts and a later harmony section in the same tune.',

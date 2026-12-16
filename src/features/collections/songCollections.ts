@@ -79,6 +79,12 @@ export function normalizeSavedSong(value: unknown): SavedSongSelection | undefin
   const bookName = plainText(value.bookName, 160);
   const settings = normalizeViewerSettings(value.settings);
   if (title === undefined || !bookName || !settings) return undefined;
+  const split64 = value.bookId === 'psalter-1912' && value.number === 64 && value.songId === 'psalter64b';
+  const verse64 = (number: number) => number >= 4 && number <= 6 ? number - 3 : number;
+  if (split64 && settings.selectedPrintVerses) settings.selectedPrintVerses = settings.selectedPrintVerses.map(verse64);
+  if (split64 && settings.printVerseSelection) {
+    settings.printVerseSelection = { version: 1, available: settings.printVerseSelection.available.map(verse64) };
+  }
   return { bookId: value.bookId, songId: value.songId, number: value.number as number, title, bookName, settings };
 }
 
@@ -150,7 +156,8 @@ export function parseSongCollections(raw: string | null): SongCollections | unde
 export function resolveSavedSong(selection: SavedSongSelection, songbooks: readonly SongbookPackage[]):
   ResolvedSongbookSong | undefined {
   const songbook = songbooks.find((book) => book.id === selection.bookId);
-  const song = songbook?.songs.find((candidate) => candidate.id === selection.songId && candidate.number === selection.number);
+  const songId = selection.bookId === 'psalter-1912' && selection.number === 64 && selection.songId === 'psalter64b' ? 'psalter64' : selection.songId;
+  const song = songbook?.songs.find((candidate) => candidate.id === songId && candidate.number === selection.number);
   return songbook && song ? resolveSongbookSong(songbook, song, songbooks) : undefined;
 }
 

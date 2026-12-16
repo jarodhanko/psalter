@@ -180,7 +180,6 @@ export * from "./psalter-abc/psalter99";
 export * from "./psalter-abc/psalter59";
 export * from "./psalter-abc/psalter65";
 export * from "./psalter-abc/psalter64";
-export * from "./psalter-abc/psalter64b";
 export * from "./psalter-abc/psalter63";
 export * from "./psalter-abc/psalter62";
 export * from "./psalter-abc/psalter61";

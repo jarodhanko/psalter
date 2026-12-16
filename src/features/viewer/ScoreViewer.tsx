@@ -44,13 +44,13 @@ import { restorePrintVerseSelection } from '../pwa/printSelection';
 import type { ViewerUpdateSettings } from '../pwa/updateSession';
 import { normalizeViewerSettings, voiceIdsToIndexes, voiceIndexesToIds } from '../sharing/viewerSettings';
 import type { ViewerSettings } from '../sharing/viewerSettings';
-import { SongActions } from './SongActions';
 import type { SongActionPanel, SongCollectionActions } from './SongActions';
 import { DeferredFeature } from '../DeferredFeature';
 import '../sharing/ShareSettings.css';
 import type { PreparedScreenAbc } from '../export/abcExport';
 import './playbackTracking.css';
 
+const loadSongActions = () => import('./SongActions').then(module => module.SongActions);
 const loadScoreSettingsControls = () => import('./ScoreSettingsControls').then(module => module.ScoreSettingsControls);
 const loadPlaybackTracking = () => import('./PlaybackTrackingController').then(module => module.PlaybackTrackingController);
 const emptyTracking: PlaybackTrackingControllerValue = {
@@ -592,7 +592,11 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
   return (
     <div className={`score-viewer${presentationOnly ? ' score-presentation' : ''}`}>
       {initialState.error && !presentationOnly && <p className="notice error" role="alert">{initialState.error}</p>}
-      {!presentationOnly && <SongActions key={`${songbook?.id ?? ''}:${song.id}`} target={actionsTarget} inline={!!drawerSettings} triggerRef={actionsToggleRef} collectionActions={collectionActions} printDisabled={!!initialState.error || (!renderedTune && visibleVoices.length > 0)} shareDisabled={!songbook} onOpenPanel={openActionPanel} />}
+      {!presentationOnly && inDrawer(<DeferredFeature key={`${songbook?.id ?? ''}:${song.id}`} label="song actions" load={loadSongActions} featureProps={{
+        inline: !!drawerSettings, triggerRef: actionsToggleRef, collectionActions,
+        printDisabled: !!initialState.error || (!renderedTune && visibleVoices.length > 0),
+        shareDisabled: !songbook, onOpenPanel: openActionPanel,
+      }} />, actionsTarget)}
       {!presentationOnly && drawerSettings?.playbackTarget && (playback === 'loading' || playback === 'playing') && createPortal(<button type="button" className="drawer-stop" aria-label="Stop playback" onFocus={() => { drawerStopFocused.current = true; }} onBlur={() => { drawerStopFocused.current = false; }} onClick={() => { focusDrawerClose(); stop(); }}>Stop</button>, drawerSettings.playbackTarget)}
       {!presentationOnly && <section className={`viewer-controls viewer-controls--with-follow${playback === 'loading' || playback === 'playing' ? ' viewer-controls--active' : ''}`} aria-label="Score and playback controls">
         <div className="playback-control">

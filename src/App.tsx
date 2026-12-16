@@ -727,7 +727,7 @@ export default function App({ opening, onUpdateFooterTarget, onUpdatePromptTarge
             </nav>}
           </> : loadedSong && ScoreViewer ? (
               <ScoreViewer key={`${songbook.id}:${loadedSong.id}:${viewerRevision}`} song={loadedSong} songbook={songbook} initialSettings={selection.preferences
-                ? settingsForSongNavigation(selection.preferences.settings, selection.preferences.voices, loadedSong.voices) : selection.settings} onSettingsChange={captureSettings} actionsTarget={actionsTarget} drawerSettings={{ target: settingsTarget, playbackTarget: drawerPlaybackTarget, open: drawerOpen && drawerSection === 'settings', onOpen: opener => openDrawer('settings', opener) }} collectionActions={{
+                ? settingsForSongNavigation(selection.preferences.settings, selection.preferences.voices, loadedSong.voices) : selection.settings} onSettingsChange={captureSettings} actionsTarget={libraryVisited ? actionsTarget : null} drawerSettings={{ target: settingsTarget, playbackTarget: drawerPlaybackTarget, open: drawerOpen && drawerSection === 'settings', onOpen: opener => openDrawer('settings', opener) }} collectionActions={{
                 favorite, favoriteLabel: duplicateFavoriteLabel, addToListDisabled: !collections.ready || !currentSelection, favoriteDisabled,
                 onFavorite: toggleFavorite,
                 onAddToList: () => { if (collections.ready && currentSelection) { setAddToListOpen(true); setAddToListFocusRequest(value => value + 1); setCollectionNotice(''); } },

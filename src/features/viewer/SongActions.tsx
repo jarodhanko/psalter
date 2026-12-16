@@ -1,6 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { RefObject } from 'react';
-import { createPortal } from 'react-dom';
 import './SongActions.css';
 
 export type SongActionPanel = 'print' | 'share' | 'export';
@@ -14,8 +13,7 @@ export interface SongCollectionActions {
 }
 
 /** Both drawer and standalone menu use the same viewer-owned action callbacks. */
-export function SongActions({ target, inline = false, triggerRef, collectionActions, printDisabled, shareDisabled, onOpenPanel }: {
-  target?: HTMLElement | null;
+export function SongActions({ inline = false, triggerRef, collectionActions, printDisabled, shareDisabled, onOpenPanel }: {
   inline?: boolean;
   triggerRef: RefObject<HTMLButtonElement | null>;
   collectionActions?: SongCollectionActions;
@@ -93,6 +91,5 @@ export function SongActions({ target, inline = false, triggerRef, collectionActi
       <button type="button" role={inline ? undefined : 'menuitem'} tabIndex={inline ? undefined : -1} onClick={event => select(() => onOpenPanel('export'), event.currentTarget)}>Download current ABC</button>
     </div>}
   </div>;
-  if (inline && !target) return null;
-  return target ? createPortal(content, target) : <div className="song-actions-local">{content}</div>;
+  return inline ? content : <div className="song-actions-local">{content}</div>;
 }

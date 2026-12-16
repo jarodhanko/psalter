@@ -268,6 +268,13 @@ function engrave({width, scale, id}) {
   const engine = new lib.Abc({
     read_file: () => null, errmsg: message => diagnostics.push(message), img_out: svg => pieces.push(svg),
     get_abcmodel(_first, voices) {
+      // MAGNUS keeps stanza lyrics between the two staves in the 1912 print.
+      // Alto's independent chorus syllable otherwise lifts every soprano lyric
+      // above the treble staff, where it collides with the tempo marking.
+      if (source.includes('our God, Or un-to an') && source.includes('Al-might-y un-') && source.includes('^CHORUS')) {
+        const melody=voices.find(voice=>voice.id==='T1');
+        if (melody) melody.pos={...melody.pos,voc:lib.C.SL_BELOW};
+      }
       if (plan?.restPhoneLyrics && width / scale <= 440) reserveOpeningWordSpace(voices[0], 1, '2.&#x00a0;How', 'long,', 1.12);
       if (plan?.openingPairRoom === 1 && width / scale >= 350 && width / scale <= 440) reserveOpeningWordSpace(voices[0], 2, '3.&#x00a0;When', 'from', 1.04);
       if (plan?.openingPairRoom === 2 && width / scale <= 460) reserveOpeningWordSpace(voices[0], 1, '2.&#x00a0;Praise', 'Him', 1.04);

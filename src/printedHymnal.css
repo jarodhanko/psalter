@@ -301,6 +301,22 @@
      colors on the canvas, not every SVG path: noteheads and rests share
      these glyphs with playing, selected and transparent hit targets. */
   [data-interface-theme="hymnal"] .score-panel { background: var(--cover); }
+  [data-interface-theme="hymnal"] .psalm-reader,
+  [data-interface-theme="hymnal"] .song-frontmatter .psalm-reader,
+  [data-interface-theme="hymnal"] .hymn-title-picker {
+    color: var(--sheet-ink);
+    background: var(--cover);
+    border-color: var(--rule);
+    color-scheme: dark;
+  }
+  [data-interface-theme="hymnal"] .psalm-reader :is(.psalm-source, .psalm-superscription, h3 small) { color: #d3c6b8; }
+  [data-interface-theme="hymnal"] .psalm-reader .psalm-verses sup { color: var(--accent-ink); }
+  [data-interface-theme="hymnal"] .hymn-title-picker select {
+    color: var(--sheet-ink);
+    background: #37302c;
+    border-color: var(--rule);
+  }
+  [data-interface-theme="hymnal"] :is(.psalm-verses, .hymn-title-picker select):focus-visible { outline-color: var(--gilt); }
   /* The wide layout already pairs its warnings with a burgundy background. */
   @media (width < 1280px) {
     [data-interface-theme="hymnal"] .song-frontmatter > p.notice:is([role="alert"], [role="status"]) { color: var(--sheet-ink); }

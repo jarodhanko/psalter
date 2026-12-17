@@ -89,9 +89,9 @@ ${links}
 `;
     const dir = resolve(output, String(number));
     await mkdir(dir, { recursive: true });
-    // Drop source-only indentation before generated head tags. This preserves
-    // body whitespace and accessible names while keeping the distribution cap.
-    await writeFile(resolve(dir, 'index.html'), html.replace(/^ {2}(?=<(?:meta|link|title)\b)/gm, ''));
+    // Drop source-only indentation before generated tags. This preserves
+    // text and accessible names while keeping the distribution cap.
+    await writeFile(resolve(dir, 'index.html'), html.replace(/^[ \t]+(?=<)/gm, ''));
   }
   const paths = ['/', guidePath, indexPath, ...selections.map(({ number }) => sectionPath(number))];
   await writeFile(resolve(root, 'public/sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>

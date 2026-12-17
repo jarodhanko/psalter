@@ -1,5 +1,5 @@
 import {bindLayerSources} from './layerProjection';
-import { readWrittenScore, validateWrittenProjection, visibleNoteDescription, closeTrackingTime as close, unsupportedTracking as fail } from './playbackTracking';
+import { readWrittenScore, validateWrittenProjection, effectiveNotePitches, visibleNoteDescription, closeTrackingTime as close, unsupportedTracking as fail } from './playbackTracking';
 import type { DirectScoreModel, VisibleHead, WrittenScore, DirectRegistration as DirectRender } from './playbackTracking';
 
 type DirectIdentity = Omit<VisibleHead, 'element' | 'copy'>;
@@ -10,6 +10,7 @@ export function bindDirectHeads(canonical: WrittenScore, render: DirectRender): 
   if (!proof || proof.canonical !== canonical || proof.source !== render.source) {
     const projected = readWrittenScore(render.source, canonical.previewTuplets);
     const projection = render.layerSong ? bindLayerSources(canonical,projected,render.layerSong,render.steps??0,!!render.learner) : validateWrittenProjection(canonical, projected, {steps:render.steps ?? 0, learner:!!render.learner});
+    const effectivePitch = effectiveNotePitches(projected);
     const heads: DirectIdentity[] = [], voices = new Set<string>();
     for (const [voice, model] of render.model) {
       const overlay=voice.endsWith('o'),labelVoice=overlay?voice.slice(0,-1):voice.startsWith('SOURCE')?
@@ -27,7 +28,7 @@ export function bindDirectHeads(canonical: WrittenScore, render: DirectRender): 
           const g=event.grace,owned=g&&projection.get(g.span);
           if(!g?.note||!owned?.note||!grace || g.span!==grace[0]+':'+grace[1] || g.note.pitches?.[0].pitch!==grace[2] || g.stroke!==grace[3])return fail('unverified-grace-glyph');
           heads.push({key:owned.key,head:0,individual:true,voice,onset:Number(owned.note.currentTrackWholeNotes),
-            description:'grace note, '+visibleNoteDescription(g.note,g.note.pitches[0])});
+            description:'grace note, '+visibleNoteDescription(g.note,g.note.pitches[0],effectivePitch(g.key,0))});
         }
         const written = note.pitches ?? [];
         if (pitches.length !== written.length) return fail();
@@ -39,7 +40,7 @@ export function bindDirectHeads(canonical: WrittenScore, render: DirectRender): 
           if (head < 0) return fail();
           heads.push({ key:original.key, head, individual:true, voice,labelVoice,
             onset:Math.min(...[original.note.currentTrackWholeNotes].flat() as number[])+(original.grace?.effectiveDuration??0),
-            description:(overlay?'overlay, ':'')+visibleNoteDescription(note, written[head]) });
+            description:(overlay?'overlay, ':'')+visibleNoteDescription(note, written[head], effectivePitch(event.key,head)) });
         }
       }
     }

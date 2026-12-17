@@ -75,7 +75,12 @@ const parseMetadata = (abc, fallbackPsalmNumber) => {
   const lyrics = completeTranscripts ? transcripts : fieldValues(abc, "w");
   // Keep both syllabified and joined spellings searchable, but do not repeat
   // an already identical normalized W: line in the lazy index.
-  const joinedSyllables = (completeTranscripts ? [] : underlay).map((line) => line.replace(/-/g, ""))
+  const joinedSyllables = (completeTranscripts ? [] : underlay).map((line) => line
+    // Match the w: display formatter without changing literal W: prose.
+    .replace(/\\-/g, "\u0000")
+    .replace(/-\s*(?:[_*|]\s*)*/g, "")
+    .replace(/[~_*|]/g, " ")
+    .replace(/\u0000/g, "-"))
     .filter((joined, index) => normalizeSearchText([joined]) !== normalizeSearchText([underlay[index]]));
   return { ...(title ? { title } : {}), ...(tune ? { tune } : {}), ...(composer ? { composer } : {}), ...(note ? { note } : {}), ...(reference ? { reference } : {}), ...(psalmNumber ? { psalmNumber } : {}), ...(meter ? { meter } : {}), lyrics, voices: parseVoices(abc), searchText: normalizeSearchText([title, tune, composer, note, reference, psalmNumber ? `Psalm ${psalmNumber}` : undefined, meter, ...lyrics, ...joinedSyllables]) };
 };

@@ -258,13 +258,28 @@ export type VisibleHead = {
 const accidentals: Record<string, string> = { sharp: ' sharp', flat: ' flat', natural: ' natural', dblsharp: ' double sharp', dblflat: ' double flat', quartersharp: ' quarter sharp', quarterflat: ' quarter flat' };
 const durations: Record<number, string> = { 1: 'whole note', 0.75: 'dotted half note', 0.5: 'half note', 0.375: 'dotted quarter note', 0.25: 'quarter note', 0.1875: 'dotted eighth note', 0.125: 'eighth note', 0.0625: 'sixteenth note' };
 
+// Use the already-verified attacks, including tie continuations. When a
+// repeat gives the same written head different pitches, leave its spelling alone.
+export function effectiveNotePitches(score: WrittenScore): (key: string, head: number) => number | undefined {
+  const pitches = new Map<string, number | null>();
+  for (const attack of score.attacks) for (const segment of attack.segments) {
+    const id = segment.key + ':' + segment.head;
+    if (!pitches.has(id)) pitches.set(id, attack.pitch);
+    else if (pitches.get(id) !== attack.pitch) pitches.set(id, null);
+  }
+  return (key, head) => pitches.get(key + ':' + head) ?? undefined;
+}
+
 /** Describe the rendered note, including transposition and this copy's lyrics.
  * Written pitch/word context is useful without asking anyone to count notes. */
-export function visibleNoteDescription(note: abcjs.VoiceItemNote, pitch: NonNullable<abcjs.VoiceItemNote['pitches']>[number]): string {
+export function visibleNoteDescription(note: abcjs.VoiceItemNote, pitch: NonNullable<abcjs.VoiceItemNote['pitches']>[number], effectiveMidi?: number): string {
   const letter = 'CDEFGAB'[((pitch.pitch % 7) + 7) % 7];
   const octave = Math.floor(pitch.pitch / 7) + 4;
 
-  const accidental = accidentals[pitch.accidental ?? ''] ?? '';
+  const naturalMidi = 12 * (octave + 1) + [0, 2, 4, 5, 7, 9, 11]['CDEFGAB'.indexOf(letter)];
+  const difference = effectiveMidi === undefined ? 0 : effectiveMidi - naturalMidi;
+  const implied = ({ '-2': ' double flat', '-1': ' flat', 1: ' sharp', 2: ' double sharp' } as Record<number, string>)[difference];
+  const accidental = accidentals[pitch.accidental ?? ''] ?? implied ?? '';
 
   // Keep lyric row positions, including repeated words and skipped rows.
   // These are positions within the rendered copy, not global stanza numbers.
@@ -287,7 +302,9 @@ export function bindVisibleHeads(canonical: WrittenScore, registration: VisibleS
   if (registration.direct) return registration.bindHeads(canonical, registration);
   // Cautionaries may alter explicit ABC spellings, but pitch, duration, repeats
   // and ties must still match before mapping visible heads to playback.
-  const projection = validateWrittenProjection(canonical, readWrittenScore(registration.source, canonical.previewTuplets), { steps: 0, learner: registration.learner === true });
+  const visible = readWrittenScore(registration.source, canonical.previewTuplets);
+  const effectivePitch = effectiveNotePitches(visible);
+  const projection = validateWrittenProjection(canonical, visible, { steps: 0, learner: registration.learner === true });
   // ABCJS automatic wrapping reparses TuneBook's stripped source; a direct
   // render keeps the original prefix offset. Qualify this one exact source
   // relationship, then require the entire note-span set to match one convention.
@@ -334,7 +351,7 @@ export function bindVisibleHeads(canonical: WrittenScore, registration: VisibleS
       glyphs.add(element);
       heads.push({ key: written.key, head, element, copy: registration.copy,
         voice: written.voice, onset: Math.min(...[written.note.currentTrackWholeNotes].flat() as number[]),
-        description: visibleNoteDescription(item, renderedPitches[order]),
+        description: visibleNoteDescription(item, renderedPitches[order], effectivePitch(visible.notes.get(span)?.key ?? "", head)),
       });
     }
   }

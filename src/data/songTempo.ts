@@ -2,6 +2,13 @@
 // transport's conducted pulse, not quarter-note BPM. Shared hymn editions
 // have the same id and source in both books. Re-review changed sources.
 const reviewed: Readonly<Record<string, readonly [bpm: number, source: string]>> = {
+  // Publisher-performance and score-backed starts (conducted pulse).
+  'psalter102': [60, '9a9c3c29dc7905a81c170d077c9d8ae9661625489353bb1364db0bff88453138'],
+  'hymn-tt-supplemental-bringing-in-the-sheaves': [90, 'f9238fa3efb59de38a0a543c35d9d4b8f5d38e07a03af0d5d2179fb66de59384'],
+  'hymn-final-tt-higher-ground': [90, '5578087fdb3f768d3b45109e1e42c8da70b6421477ac7d50432edda03959288c'],
+  'hymn-final-htg-i-must-tell-jesus': [67, '17c44cc4a790dd46712f0f70f81ef25dfefa75f2ade73b855c286dec1ddb7faa'],
+  'hymn-final-htg-love-lifted-me': [67, '24267d538beba5b948c516e30c603b07eb8698c43430524cf0d8f7cdcbb2c54b'],
+  'hymn-ly_sands-of-time-rutherford': [48, '6d61697fefa5f51ca3b728179798713324d98f5d0bc91f47fc0f0c536846357b'],
   // 1912 · dotted half
   'psalter21': [64, '5d61ed01264bcff08ac12be42f756f9257347d4ab1a1c1342a308b64343f2a67'],
   'psalter28': [60, '2c7ad3294dc0d1a1793538bc8983495a60e12b4b0d81bfe9cdb02d78a283604f'],

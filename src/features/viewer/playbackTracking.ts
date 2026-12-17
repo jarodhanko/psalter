@@ -23,7 +23,7 @@ export type DirectRegistration = VisibleScore & {
   direct: true; layerSong?:string; hiddenHeads?:readonly number[]; tune?: never; model: DirectScoreModel; steps?: number; learner?: boolean; onUnsupported: () => void;
   bindHeads: (canonical: WrittenScore, registration: DirectRegistration) => VisibleHead[];
 };
-export type NativeRegistration = VisibleScore & { tune: abcjs.TuneObject; direct?: false; tiedParts?: (written: WrittenScore, registration: NativeRegistration) => { heads: VisibleHead[]; schedule: ScorePartSchedule } | undefined };
+export type NativeRegistration = VisibleScore & { tune: abcjs.TuneObject; direct?: false; learner?: boolean; tiedParts?: (written: WrittenScore, registration: NativeRegistration) => { heads: VisibleHead[]; schedule: ScorePartSchedule } | undefined };
 export type VisibleScoreRegistration = NativeRegistration | DirectRegistration;
 export type RegisterVisibleScore = (render: VisibleScoreRegistration) => () => void;
 
@@ -279,7 +279,9 @@ export type DirectScoreModel = readonly (readonly [
 export function bindVisibleHeads(canonical: WrittenScore, registration: VisibleScoreRegistration, silentCue = false): VisibleHead[] {
   if (!registration.supported || !registration.host.isConnected) return fail();
   if (registration.direct) return registration.bindHeads(canonical, registration);
-  const projection = validateWrittenProjection(canonical, readWrittenScore(registration.source, canonical.previewTuplets));
+  // Cautionaries may alter explicit ABC spellings, but pitch, duration, repeats
+  // and ties must still match before mapping visible heads to playback.
+  const projection = validateWrittenProjection(canonical, readWrittenScore(registration.source, canonical.previewTuplets), { steps: 0, learner: registration.learner === true });
   // ABCJS automatic wrapping reparses TuneBook's stripped source; a direct
   // render keeps the original prefix offset. Qualify this one exact source
   // relationship, then require the entire note-span set to match one convention.

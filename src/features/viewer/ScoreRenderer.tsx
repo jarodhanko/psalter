@@ -304,7 +304,7 @@ export function hasGroupedStanzas(abc: string, stanzasPerGroup = 5, identity?: U
   return splitUnderlaidStanzas(abc, stanzasPerGroup, identity).length > 0;
 }
 
-function ScoreGroupCanvas({ adapters, abc, songId, rollGroupingSource, rollSession, rollGeneration, rollMetricsRevision, allCreaturesGroupingSource, heKeepsSizeSource, openingSource, openingSettings, lyricExtenders, hymnSlurClearance, accessibleLabel, scale, transpose, width, stanzasPerGroup, repeatLyricSpacing = false, hymnAboveResponse = false, hymnBelowResponse = false, dottedRests81 = false, sourceHeads, sourceLayers, sharedRests133 = false, sharedQuarterRests, keySignatures143, keySignatures226, onNoteClick, registerVisible, trackingSupported, copy }: {
+function ScoreGroupCanvas({ adapters, abc, songId, rollGroupingSource, rollSession, rollGeneration, rollMetricsRevision, allCreaturesGroupingSource, heKeepsSizeSource, openingSource, openingSettings, lyricExtenders, hymnSlurClearance, accessibleLabel, scale, transpose, width, stanzasPerGroup, repeatLyricSpacing = false, hymnAboveResponse = false, hymnBelowResponse = false, dottedRests81 = false, sourceHeads, sourceLayers, sharedRests133 = false, sharedQuarterRests, keySignatures143, keySignatures226, onNoteClick, registerVisible, trackingSupported, learnerAccidentals, copy }: {
   abc: string;
   songId?: string;
   adapters?: ScreenAdapters;
@@ -336,6 +336,7 @@ function ScoreGroupCanvas({ adapters, abc, songId, rollGroupingSource, rollSessi
   onNoteClick?: ScoreRendererProps['onNoteClick'];
   registerVisible?: RegisterVisibleScore;
   trackingSupported: boolean;
+  learnerAccidentals: boolean;
   copy: number;
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -425,7 +426,7 @@ function ScoreGroupCanvas({ adapters, abc, songId, rollGroupingSource, rollSessi
       if (abc.includes('[K:') && !keysRecognized143 && !keysRecognized226) removeInlineKeySignatureArtifacts(host);
       containScreenSvgSystems(host);
       if (tune) {
-        const unregister = registerVisible?.({ host, tune, source: abc, copy, supported: trackingSupported });
+        const unregister = registerVisible?.({ host, tune, source: abc, copy, supported: trackingSupported, learner: learnerAccidentals });
         if (!groupedBeat) return unregister;
         return () => {
           tune = undefined;
@@ -448,7 +449,7 @@ function ScoreGroupCanvas({ adapters, abc, songId, rollGroupingSource, rollSessi
       alert.textContent = error instanceof Error ? `Unable to render this score: ${error.message}` : 'Unable to render this score.';
       host.appendChild(alert);
     } finally { adapters?.releaseRollInteriorFrame(rollSession); }
-  }, [adapters, openingSession, openingSettings, abc, songId, rollGroupingSource, rollSession, rollGeneration, rollMetricsRevision, allCreaturesGroupingSource, heKeepsSizeSource, openingSource, lyricExtenders, hymnSlurClearance, hymnAboveResponse, hymnBelowResponse, dottedRests81, sourceHeads, sourceLayers, sharedRests133, sharedQuarterRests, keySignatures143, keySignatures226, repeatLyricSpacing, scale, transpose, width, stanzasPerGroup, registerVisible, trackingSupported, copy]);
+  }, [adapters, openingSession, openingSettings, abc, songId, rollGroupingSource, rollSession, rollGeneration, rollMetricsRevision, allCreaturesGroupingSource, heKeepsSizeSource, openingSource, lyricExtenders, hymnSlurClearance, hymnAboveResponse, hymnBelowResponse, dottedRests81, sourceHeads, sourceLayers, sharedRests133, sharedQuarterRests, keySignatures143, keySignatures226, repeatLyricSpacing, scale, transpose, width, stanzasPerGroup, registerVisible, trackingSupported, learnerAccidentals, copy]);
 
   return <div className="score-canvas" ref={hostRef} role="img" aria-label={accessibleLabel} />;
 }
@@ -1842,7 +1843,7 @@ function ReadyScoreRenderer({ adapters, abc, songId, sourceTimingContext, access
         if (full[0]) fullTuneRef.current = { key: fullTuneKey, tune: full[0] };
       }
       onRendered(fullTuneRef.current?.key === fullTuneKey ? fullTuneRef.current.tune : sharedRests133 || sharedQuarterRests || keySignatures143 || keySignatures226 || reviewedFermatas || timingCarrier || sourceHeads || sourceLayers || lyricExtenders ? undefined : ordinaryRendered[0]);
-      let unregister = currentRenderedTune && registerVisible?.({ host: host!, tune: restSelectionView ?? currentRenderedTune, source: notationOnlyAbc, copy: 0, supported: trackingSupported, tiedParts: psalterLayout?.bindPsalter433Parts });
+      let unregister = currentRenderedTune && registerVisible?.({ host: host!, tune: restSelectionView ?? currentRenderedTune, source: notationOnlyAbc, copy: 0, supported: trackingSupported, learner: learnerAccidentals, tiedParts: psalterLayout?.bindPsalter433Parts });
       if (ordinaryOwner) return unregister;
       return () => {
         // The persistent ordinary owner retains this click listener. Retire
@@ -2070,6 +2071,7 @@ function ReadyScoreRenderer({ adapters, abc, songId, sourceTimingContext, access
                   onNoteClick={onNoteClick}
                   registerVisible={registerVisible}
                   trackingSupported={trackingSupported}
+                  learnerAccidentals={learnerAccidentals}
                   copy={index}
                 />}
               </section>;

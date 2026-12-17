@@ -266,9 +266,15 @@ export function visibleNoteDescription(note: abcjs.VoiceItemNote, pitch: NonNull
 
   const accidental = accidentals[pitch.accidental ?? ''] ?? '';
 
-  const lyrics = (note as abcjs.AbcElem).lyric?.map(lyric => lyric.syllable.trim()).filter(Boolean);
+  // Keep lyric row positions, including repeated words and skipped rows.
+  // These are positions within the rendered copy, not global stanza numbers.
+  const lyrics = (note as abcjs.AbcElem).lyric?.map((lyric, index) => ({ row: index + 1, syllable: lyric?.syllable.trim() ?? '' }));
+  const audible = lyrics?.filter(lyric => lyric.syllable);
+  const lyricDescription = !audible?.length ? undefined : lyrics?.length === 1
+    ? `lyrics ${audible[0].syllable}`
+    : `lyrics, ${audible.map(({ row, syllable }) => `row ${row}: ${syllable}`).join('; ')}`;
   return [`written ${letter}${accidental} ${octave}`, durations[note.duration] ?? 'note',
-    lyrics?.length ? `lyrics ${[...new Set(lyrics)].join(' / ')}` : undefined,
+    lyricDescription,
     pitch.endTie ? 'tied continuation' : undefined].filter(Boolean).join(', ');
 }
 /** Model captured before abc2svg applies clefs, line wrapping or unison merging.

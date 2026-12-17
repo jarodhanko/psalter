@@ -128,3 +128,7 @@ Please keep changes small and testable. Do not silently replace a transcription 
 ## Help improve the viewer
 
 Reproducible issue reports and focused pull requests are welcome, including AI-assisted investigations reviewed and authorized by their users. Search for duplicates, include the exact score/edition, build and settings, distinguish observed behavior from guesses, and protect personal data. Musical corrections need human verification against the authoritative source. See [Contributing](CONTRIBUTING.md#ai-assisted-contributions) and the issue and pull-request templates.
+
+### Glasses presenter
+
+Open [the glasses view](https://oldpsalter.com/glasses/) or visit `/glasses/` in a local Vite build. It presents the 1912 Psalter without opening the score viewer or installing the PWA. To test without hardware, size a desktop browser to **600 × 600**. Use ↑/↓ to pick a setting, ←/→ to jump in the picker, and Enter to open it. In a verse, use ←/→ or Select to change verses, ↓ for piano play/pause, and ↑ for part selection (or more lines on a long verse). Escape returns to the picker; the glasses’ system Back uses browser history instead. The Neural Band’s D-pad swipes and select pinch use the same actions. No gestures, microphone, or sensor permissions are requested.

@@ -498,8 +498,11 @@ for (const name of approvedRawNames) {
 const rawAbcMirror = await walkBytes(rawAbcDir);
 enforce('web-only raw ABC mirror size', rawAbcMirror, limits.rawAbcMirror);
 const totalDist = await walkBytes(dist);
-enforce('total hosted distribution size', totalDist, limits.hostedDistribution);
-const coreDist = totalDist - optionalAudio - staticDiscovery - rawAbcMirror;
+const glassesDist = await walkBytes(resolve(dist, 'glasses'));
+enforce('on-demand glasses view size', glassesDist, 80 * 1024);
+if (precacheUrls.some(url => url.startsWith('glasses/'))) failures.push('glasses view must not enter the main app offline precache');
+enforce('hosted main distribution size', totalDist - glassesDist, limits.hostedDistribution);
+const coreDist = totalDist - optionalAudio - staticDiscovery - rawAbcMirror - glassesDist;
 enforce('core offline distributable size', coreDist, limits.totalDist);
 
 console.log(`Initial app closure (including automatic scoreSwipe): ${initial.raw} bytes (${initial.gzip} gzip).`);

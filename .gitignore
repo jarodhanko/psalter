@@ -52,3 +52,5 @@ scripts
 # Produced from the checked-in upstream sources during the build.
 /public/preview-renderer/abc2svg-1.22.1-source.zip
 /public/preview-renderer/revised-v1/
+
+/public/glasses/catalog.json

@@ -132,4 +132,30 @@ await writeFile(resolve(generatedPath, "legacyPsalterManifest.ts"), `// Generate
 const approvedAbc = await renderApprovedAbc(root, songs);
 await writeFile(resolve(root, "public/psalter-index.html"), renderPsalterIndex(metadata, approvedAbc));
 await renderPsalterPages(root, metadata, approvedAbc);
+// The D-pad picker loads just the first-line catalog, not the application or notation.
+const glassesDir = resolve(root, 'public/glasses');
+await mkdir(glassesDir, { recursive: true });
+const glassesRows = songs.map(({ id, number, variant, title, meter, abc }) => {
+  const opening = exactFieldValues(abc, 'w')[0]?.replace(/^\s*\d+\.\s*/, '').trim();
+  const target = /^\s*(\d{1,2})(?=s?\b|[.\s])/i.exec(meter ?? '')?.[1]
+    ?? (/^S\.?\s*M\.?/i.test(meter ?? '') ? '6' : /^[CL]\.?\s*M\.?/i.test(meter ?? '') ? '8' : undefined);
+  const clean = (line) => line.replace(/\\-/g, '\u0000').replace(/-\s*(?:[_*|]\s*)*/g, '')
+    .replace(/[~_*|]/g, ' ').replace(/\u0000/g, '-').replace(/\s+/g, ' ').trim();
+  let first;
+  if (opening && target) {
+    const chunks = opening.split(/\s+/);
+    let syllables = 0;
+    for (let i = 0; i < chunks.length; i += 1) {
+      syllables += chunks[i].replace(/\\-/g, '').split('-').filter(piece => /\p{L}/u.test(piece)).length;
+      if (syllables >= Number(target) && !chunks[i].endsWith('-')) {
+        if (syllables === Number(target)) first = clean(chunks.slice(0, i + 1).join(' '));
+        break;
+      }
+    }
+  }
+  const preview = opening ? clean(opening).split(' ').slice(0, 10).join(' ') : '';
+  const label = variant && variant !== '_tune2' ? number + variant.toUpperCase() : variant ? number + ' · 2' : String(number);
+  return [id, label, first || preview || title || 'Psalter ' + number];
+});
+await writeFile(resolve(glassesDir, 'catalog.json'), JSON.stringify(glassesRows) + '\n');
 console.log(`Generated static Psalter number index and selection pages, compact metadata, one lazy search index, and ${songs.length} lazy ABC modules.`);

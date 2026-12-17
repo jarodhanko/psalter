@@ -86,7 +86,8 @@ export default defineConfig({
       name: 'preload-explicit-1912-score-viewer',
       transformIndexHtml: {
         order: 'post',
-        handler(_html, { bundle }) {
+        handler(_html, { bundle, path }) {
+          if (path !== '/index.html') return;
           const viewer = Object.values(bundle ?? {}).find(
             (chunk) => chunk.type === 'chunk' &&
               chunk.facadeModuleId?.replaceAll('\\', '/').endsWith('/src/features/viewer/ScoreViewer.tsx'),
@@ -135,7 +136,7 @@ export default defineConfig({
       workbox: {
         importScripts: [migrationFile],
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,mp3,txt}', 'preview-renderer/packs-v10/*.bin', 'preview-renderer/revised-v1/*.bin'],
-        globIgnores: [migrationFile, '**/soundfonts/FluidR3_Salamander_GM/**', '**/psalter/**', '**/abc/**','**/soundfonts/optional-v1/**', '**/psalter-icon.svg', '**/psalter-icon-192.png', '**/psalter-icon-512.png', '**/icons/hymnal-v1*'],
+        globIgnores: [migrationFile, '**/glasses/**', '**/glasses-*.*', '**/soundfonts/FluidR3_Salamander_GM/**', '**/psalter/**', '**/abc/**','**/soundfonts/optional-v1/**', '**/psalter-icon.svg', '**/psalter-icon-192.png', '**/psalter-icon-512.png', '**/icons/hymnal-v1*'],
         // Give Workbox the same content digest that the reader checks. This lets
         // it repair a missing proof on reconnect and reject corrupt installations.
         manifestTransforms: [async entries => ({
@@ -146,12 +147,36 @@ export default defineConfig({
           warnings: [],
         })],
         navigateFallback: 'index.html',
-        navigateFallbackDenylist: [/^\/psalter(?:[/?]|$)/, /^\/abc(?:[/?]|$)/, /^\/(?:about|psalter-index)\.html(?:\?|$)/],
+        navigateFallbackDenylist: [/^\/glasses(?:[/?]|$)/, /^\/psalter(?:[/?]|$)/, /^\/abc(?:[/?]|$)/, /^\/(?:about|psalter-index)\.html(?:\?|$)/],
       },
     }),
+    {
+      name: 'glasses-web-app-html',
+      enforce: 'post',
+      transformIndexHtml: {
+        order: 'post',
+        handler(html, { path }) {
+          if (!path.startsWith('/glasses')) return;
+          return html
+            .replace(/<link\b[^>]*rel=["']manifest["'][^>]*>/gi, '')
+            .replace(/<script\b[^>]*id=["']vite-plugin-pwa:register-sw["'][^>]*>[\s\S]*?<\/script>/gi, '');
+        },
+      },
+    },
   ],
   // Build validation follows emitted imports instead of one chunk filename.
-  build: { manifest: true },
+  build: {
+    manifest: true,
+    rolldownOptions: {
+      input: { index: resolve(import.meta.dirname, 'index.html'), glasses: resolve(import.meta.dirname, 'glasses/index.html') },
+      output: {
+        entryFileNames: chunk => chunk.name === 'glasses' ? 'glasses/assets/[name]-[hash].js' : 'assets/[name]-[hash].js',
+        chunkFileNames: chunk => chunk.facadeModuleId?.replaceAll('\\', '/').includes('/src/features/glasses/')
+          ? 'glasses/assets/[name]-[hash].js' : 'assets/[name]-[hash].js',
+        assetFileNames: asset => asset.names.includes('glasses.css') ? 'glasses/assets/[name]-[hash][extname]' : 'assets/[name]-[hash][extname]',
+      },
+    },
+  },
   server: {
     watch: {
       ignored: ['**/temp/**', '**/transcriptions/**', '**/psalter-work/**', '**/reference/**'],

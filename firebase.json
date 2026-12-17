@@ -7,12 +7,21 @@
       { "source": "/psalter{,/}", "destination": "/psalter-index.html", "type": 301 }
     ],
     "rewrites": [
+      { "source": "/glasses{,/}", "destination": "/glasses/index.html" },
       { "regex": "^/(?:|a|ab|abc[^/].*|a[^b].*|ab[^c].*|[^ap].*|p|ps|psa|psal|psalt|psalte|p[^s].*|ps[^a].*|psa[^l].*|psal[^t].*|psalt[^e].*|psalte[^r].*|psalter[^/].*)$", "destination": "/index.html" }
     ],
     "headers": [
       {
         "source": "**",
         "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+      },
+      {
+        "source": "/glasses{,/,/index.html,/catalog.json}",
+        "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+      },
+      {
+        "source": "/glasses/assets/**",
+        "headers": [{ "key": "Cache-Control", "value": "public,max-age=31536000,immutable" }]
       },
       {
         "source": "/",

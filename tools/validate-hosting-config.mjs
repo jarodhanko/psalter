@@ -23,9 +23,10 @@ assert.deepEqual(production, indexablePreview, 'production may differ only by om
 for (const [name, config] of Object.entries({ preview, production })) {
   const hosting = config.hosting;
   assert.equal(hosting?.public, 'dist', `${name}: Firebase Hosting must publish only dist/`);
-  assert.equal(hosting.rewrites?.length, 1);
-  assert.equal(hosting.rewrites[0].destination, '/index.html');
-  const fallback = new RegExp(hosting.rewrites[0].regex);
+  assert.equal(hosting.rewrites?.length, 2);
+  assert.deepEqual(hosting.rewrites[0], { source: '/glasses{,/}', destination: '/glasses/index.html' });
+  assert.equal(hosting.rewrites[1].destination, '/index.html');
+  const fallback = new RegExp(hosting.rewrites[1].regex);
   for (const path of ['/', '/deep/link', '/about.html', '/ab', '/abcde', '/psalter-old']) assert.ok(fallback.test(path));
   for (const path of ['/abc', '/abc/', '/abc/psalter-1912/253.abc', '/abc/psalter-1912/foo', '/abc/foo', '/psalter', '/psalter/', '/psalter/203/', '/psalter/999/']) assert.ok(!fallback.test(path));
   assert.deepEqual(hosting.redirects, [{ source: '/psalter{,/}', destination: '/psalter-index.html', type: 301 }]);

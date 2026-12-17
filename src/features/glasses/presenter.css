@@ -1,0 +1,22 @@
+:root { color-scheme: dark; background: #000; color: #fff; font: 24px/1.2 system-ui, sans-serif; }
+* { box-sizing: border-box; }
+html, body { width: 600px; height: 600px; margin: 0; overflow: hidden; overscroll-behavior: none; }
+#glasses { width: 600px; height: 600px; overflow: hidden; padding: 20px 28px 18px; display: grid; grid-template-rows: 82px 1fr 62px; background: #000; }
+header, footer { text-align: center; min-width: 0; }
+h1, p { margin: 0; }
+#kicker { color: #ffdd75; font-weight: 750; font-size: 20px; }
+h1 { font-size: 27px; margin-top: 4px; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+#screen { min-height: 0; overflow: hidden; display: grid; align-content: center; gap: 8px; }
+button { font: inherit; color: #fff; background: #000; border: 2px solid #535353; min-height: 88px; border-radius: 12px; width: 100%; }
+button:focus { outline: 3px solid #ffdd75; outline-offset: -4px; border-color: #ffdd75; }
+.pick { text-align: left; display: grid; align-items: center; grid-template-columns: 86px minmax(0, 1fr); padding: 8px 14px; height: 88px; }
+.part { height: 88px; }
+.number { color: #ffdd75; font-weight: 750; }
+.first { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+#lyrics { width: 100%; overflow: hidden; height: 279px; display: grid; align-items: center; text-align: center; }
+#verse { white-space: pre-line; font-size: 32px; line-height: 1.15; overflow-wrap: anywhere; }
+#preview { color: #a4a4a4; text-align: center; font-size: 22px; height: 31px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.verse-control { height: 88px; }
+#help, #status { font-size: 20px; line-height: 1.16; }
+#status { color: #ffdd75; margin-top: 4px; }
+.notice { text-align: center; }

@@ -82,6 +82,31 @@ export default defineConfig({
   },
   plugins: [
     canonicalPsalterSource,
+    {
+      name: 'preload-explicit-1912-score-viewer',
+      transformIndexHtml: {
+        order: 'post',
+        handler(_html, { bundle }) {
+          const viewer = Object.values(bundle ?? {}).find(
+            (chunk) => chunk.type === 'chunk' &&
+              chunk.facadeModuleId?.replaceAll('\\', '/').endsWith('/src/features/viewer/ScoreViewer.tsx'),
+          );
+          if (!viewer || viewer.type !== 'chunk') return;
+          // Only numbered 1912 links were measured; other books keep the
+          // original loading order and can fetch their own catalog first.
+          return [{
+            tag: 'script',
+            injectTo: 'head',
+            children: `{const params=new URLSearchParams(location.search);if(location.pathname==="/"&&
+              /^[0-9]+$/.test(params.get("number")??"")&&[null,"psalter-1912"].includes(params.get("book"))){
+                const link=document.createElement("link");link.rel="modulepreload";
+                link.crossOrigin="anonymous";link.fetchPriority="low";
+                link.href=${JSON.stringify('/' + viewer.fileName)};document.head.append(link);
+              }}`,
+          }];
+        },
+      },
+    },
     { name: 'concert-precache-migration', apply: 'build', generateBundle() {
       this.emitFile({ type: 'asset', fileName: migrationFile, source: migration });
     } },

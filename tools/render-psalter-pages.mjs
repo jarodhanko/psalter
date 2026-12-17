@@ -40,7 +40,7 @@ export async function renderPsalterPages(root, metadata, approvedAbc) {
     const links = settings.map((setting, j) => {
       const source = approvedAbc.get(setting.id);
       const label = setting.tune || (j ? `Alternate setting ${j}` : 'Main setting');
-      return `    <li><h3>${esc(label)}${j === 0 ? ' <small>· Main setting</small>' : ''}</h3>
+      return `    <li><h3>${esc(label)}${j === 0 && setting.tune ? ' <small>· Main setting</small>' : ''}</h3>
       ${setting.composer ? `<p>Composer or tune credit: ${esc(setting.composer)}</p>` : ''}
       ${setting.meter ? `<p>Meter: ${esc(setting.meter)}</p>` : ''}
       <p><a href="${esc(scoreUrl(setting))}">Open ${esc(label)} sheet music</a>${source ? ` · <a class="source-abc" href="/abc/psalter-1912/${esc(source.abc.slice(2))}">Download source ABC</a>` : ''}</p>

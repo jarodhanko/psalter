@@ -17,7 +17,7 @@ export function renderPsalterIndex(metadata, approvedAbc = new Map()) {
     abcLinksByNumber.get(item.number).push(item);
   }
   const sourceLinks = (number) => (abcLinksByNumber.get(number) ?? []).map(({ abc, variant }) =>
-    ` · <a class="source-abc" href="/abc/psalter-1912/${escape(abc.slice(2))}">${variant ? 'Alternate ABC' : 'Original ABC'}</a>`).join('');
+    ` · <a class="source-abc" href="/abc/psalter-1912/${escape(abc.slice(2))}" aria-label="${variant ? 'Alternate ABC' : 'Original ABC'} for Psalter ${number}${variant ? escape(variant) : ''}">${variant ? 'Alternate ABC' : 'Original ABC'}</a>`).join('');
   const groups = Array.from({ length: 9 }, (_, i) => entries.slice(i * 50, (i + 1) * 50));
   const heading = (group) => `${group[0].number}–${group.at(-1).number}`;
   return `<!doctype html>

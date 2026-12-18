@@ -18,7 +18,9 @@
 .service-booklet-song-heading { padding: 0.5rem; text-align: center; }
 .service-booklet-song-heading h3 { margin: 0.4rem 0; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(1.4rem, 3vw, 2rem); overflow-wrap: anywhere; }
 .service-booklet-song-heading p { margin: 0.35rem 0; font-size: 0.85rem; line-height: 1.4; }
-.service-booklet-song-heading .service-booklet-build { font-size: 0.7rem; color: #56645e; }
+@media screen {
+  .service-booklet-build { margin: 0; padding: 0.2rem 1rem 0.65rem; color: var(--ink, #17231f); font-size: 0.7rem; }
+}
 .service-booklet-row-status { padding: 1rem; text-align: center; color: #56645e; }
 .service-booklet-error { margin: 0.75rem 0; padding: 0.7rem; color: #7c1f1a; background: #fae8e6; border: 1px solid #c69089; border-radius: 0.35rem; line-height: 1.45; }
 /* The on-screen preview deliberately shows the same generated score and verse
@@ -40,7 +42,6 @@
   .service-booklet-song-heading { padding: 0 0 3mm; break-after: avoid; page-break-after: avoid; break-inside: avoid; page-break-inside: avoid; }
   .service-booklet-song-heading h3 { margin: 1mm 0; font-size: 18pt; }
   .service-booklet-song-heading p { margin: 1mm 0; font-size: 9pt; color: black; }
-  .service-booklet-song-heading .service-booklet-build { color: black; font-size: 7pt; }
   .service-booklet[data-ready='false'] .service-booklet-entries { display: none !important; }
   .service-booklet[data-ready='false'] .service-booklet-print-blocked { display: block !important; border: 1px solid black; padding: 4mm; }
 }

@@ -198,7 +198,6 @@ function BookletDocument({ list, songbooks, onClose }: ServiceBookletProps) {
             {!song?.tune && song?.composer && <p>{song.composer}</p>}
             <p>{verseLabel(settings)} · Key: {key || (transpose ? `${transpose > 0 ? '+' : ''}${transpose} semitones` : 'Original key')}</p>
             {selectedParts && <p>Parts: {selectedParts.length ? selectedParts.join(', ') : 'No parts selected'}</p>}
-            {typeof __APP_VERSION__ === 'string' && typeof __APP_BUILD__ === 'string' && <p className="service-booklet-build">App {__APP_VERSION__} · {__APP_BUILD__}</p>}
           </header>
           {row.status === 'loading' && <p className="service-booklet-row-status">Loading score…</p>}
           {row.status === 'loaded' && !row.renderStarted && <p className="service-booklet-row-status">Waiting to prepare print preview…</p>}
@@ -207,6 +206,7 @@ function BookletDocument({ list, songbooks, onClose }: ServiceBookletProps) {
         </article>;
       })}
     </div>
+    {ready && typeof __APP_VERSION__ === 'string' && typeof __APP_BUILD__ === 'string' && <p className="print-build-marker service-booklet-build">App v{__APP_VERSION__} · build {__APP_BUILD__}</p>}
   </section>;
 }
 

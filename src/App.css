@@ -190,7 +190,7 @@ button:disabled { cursor: not-allowed; opacity: 0.45; }
   @page { size: auto; margin: 12mm; }
   .experimental-print-staging { display: none !important; }
   html, body, #root, .app-shell { min-width: 0; min-height: 0; margin: 0; color: black !important; background: white !important; }
-  .viewer-controls, .score-settings, .print-verse-picker, .voice-controls, .variant-picker, .site-footer, .pwa-prompt, .audio-error, .visually-hidden, .psalm-reader, .score-canvas, .playback-edition-note, .playback-tracking-tools { display: none !important; }
+  .desktop-skip-links, .viewer-controls, .score-settings, .print-verse-picker, .voice-controls, .variant-picker, .site-footer, .pwa-prompt, .audio-error, .visually-hidden, .psalm-reader, .score-canvas, .playback-edition-note, .playback-tracking-tools { display: none !important; }
   .viewer-layout { display: block; width: 100%; max-width: none; margin: 0; padding: 0; }
   .score-panel { overflow: visible; border: 0; border-radius: 0; box-shadow: none; background: white; }
   .score-heading { padding: 0 0 3mm; break-inside: avoid; break-after: avoid; }
@@ -200,7 +200,8 @@ button:disabled { cursor: not-allowed; opacity: 0.45; }
   .print-only { display: block !important; }
   .score-heading .eyebrow { display: none; }
   .print-selection-number { font-family: Georgia, "Times New Roman", serif; font-size: 30pt; font-weight: 700; line-height: 1; }
-  .print-build-marker { margin-left: 0.35em; font-size: 7.5pt; font-weight: 400; white-space: nowrap; color: black; }
+  /* Keep build provenance with the final printed score instead of making a footnote-only page. */
+  .print-build-marker { margin: 0; font-size: 7pt; line-height: 1.2; color: black; break-before: avoid; page-break-before: avoid; }
   .print-score-canvas { display: block !important; position: static !important; left: auto !important; width: 100%; color: black; visibility: visible !important; pointer-events: auto; }
   /* ABCJS gives each system its own responsive wrapper; keep the staff and
      lyric underlay together, while allowing longer songs onto more pages. */

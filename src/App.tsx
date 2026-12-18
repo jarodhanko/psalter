@@ -748,7 +748,7 @@ export default function App({ opening, onUpdateFooterTarget, onUpdatePromptTarge
           data-score-swipe-pending={!heldNotice && lastReadyBook.current === songbook.id ? '' : undefined}>
           <div className="song-frontmatter">
           <div className="score-heading">
-            <p className="print-only">{songbook.shortName} <span className="print-selection-number">{settingCode}</span>{selectedSong.variant ? ` · ${variantLabel(selectedSong.variant)}` : ''}<span className="print-build-marker">· App v{__APP_VERSION__} · build {__APP_BUILD__}</span></p>
+            <p className="print-only">{songbook.shortName} <span className="print-selection-number">{settingCode}</span>{selectedSong.variant ? ` · ${variantLabel(selectedSong.variant)}` : ''}</p>
             <HymnalSongLine numberLabel={numberLabel} tune={heldNotice ? undefined : entry.songs.length === 1 ? tune : sharedStanzaTune(entry.songs)} scripture={heldNotice ? undefined : readPsalm} />
             {isRevised && !heldNotice && selectedSong.note && <p className="revised-coverage">Psalm coverage: {selectedSong.note}</p>}
             <div className="hymnal-title-row">
@@ -784,6 +784,7 @@ export default function App({ opening, onUpdateFooterTarget, onUpdatePromptTarge
                 onAddToList: () => { if (collections.ready && currentSelection) { setAddToListOpen(true); setAddToListFocusRequest(value => value + 1); setCollectionNotice(''); } },
               }} />
           ) : loadError ? <p className="notice error" role="alert">{loadError}</p> : <ScorePending key={selectedSong.id} quiet={lastReadyBook.current === songbook.id} />}
+          <p className="print-only print-build-marker">App v{__APP_VERSION__} · build {__APP_BUILD__}</p>
         </section>
         {isRevised && revisedRail('bottom')}
         {isPsalter && <NumberNavigation favorites={numberFavorites} linkedTrack={linkedNumberTrack} bookName={songbook.shortName} first={songbook.range.first} last={songbook.range.last} selected={selectedSong.number} placement="bottom" onSelect={chooseNumber} />}

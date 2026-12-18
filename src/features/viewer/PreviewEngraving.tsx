@@ -109,7 +109,7 @@ export function PreviewEngraving({canonical, sources, groupSize, steps, mask, le
           const focused = document.activeElement;
           const focusedHead = focused instanceof SVGElement && host.contains(focused) ? focused.dataset.p5Head : undefined;
           host.replaceChildren(template.content);
-          if (checkOpening && (!fitOpeningSystems(host) || edition[3]?.guardInk && !clearSungInk(host))) { fail(true); return; }
+          if (checkOpening && (!fitOpeningSystems(host) || edition[3]?.guardInk && !clearSungInk(host, !!edition[3].measureWordInk))) { fail(true); return; }
           if (edition[3]?.lyricEdge && !sungWordsFit(host)) { fail(true); return; }
           if (edition[3]?.minWordGap && !hasSungWordClearance(host, edition[3].minWordGap)) { fail(true); return; }
           if (!model) { fail(); return; }

@@ -278,6 +278,7 @@ function engrave({width, scale, id}) {
       if (plan?.restPhoneLyrics && width / scale <= 440) reserveOpeningWordSpace(voices[0], 1, '2.&#x00a0;How', 'long,', 1.12);
       if (plan?.openingPairRoom === 1 && width / scale >= 350 && width / scale <= 440) reserveOpeningWordSpace(voices[0], 2, '3.&#x00a0;When', 'from', 1.04);
       if (plan?.openingPairRoom === 2 && width / scale <= 460) reserveOpeningWordSpace(voices[0], 1, '2.&#x00a0;Praise', 'Him', 1.04);
+      if (plan?.openingPairRoom === 3 && width / scale >= 690 && width / scale <= 900) reserveOpeningWordSpace(voices[0], 3, '4.&#x00a0;They', 'warn', 1.08);
       if (plan?.lyricRoom === 2 && width / scale < 410) {
         const notes = [];
         for (let note = voices[0].sym; note; note = note.next) if (note.type === lib.C.NOTE) notes.push(note);
@@ -442,6 +443,7 @@ function engrave({width, scale, id}) {
   }
   engine.tosvg('display-format', ['%%pagewidth '+width,'%%leftmargin 6','%%rightmargin '+(plan?.lyricEdge&&width>=360&&width<=395?plan.lyricEdge:6),'%%topspace 0',
     // Respect the verified score's lyric density despite the platform's serif metrics.
+    ...(plan?.measureWordInk ? ['%%font Times-Bold 1.15'] : []),
     ...(plan?.lyricRoom === 2 ? ['%%font Times-Bold 1.24', '%%breaklimit .44']
       : plan?.lyricRoom ? ['%%maxshrink 0', '%%font Times-Bold 1.32'] : []),
     ...(plan?.keyInk?['%%cancelkey 1']:[]),...(plan?.vocalSpace?['%%vocalspace '+plan.vocalSpace]:[]),'%%pagescale '+1.14*scale,'%%vocalfont Times-Bold 13.3','%%writefields TCOW 0','%%breakoneoln 0',''].join('\n'));

@@ -603,11 +603,15 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
   // Portals preserve this viewer's state and audio owner across drawer changes.
   const drawerStopFocused = useRef(false);
   const audioActive = playback === 'loading' || playback === 'playing';
-  const focusDrawerClose = () => drawerSettings?.playbackTarget?.closest('[role="dialog"]')
-    ?.querySelector<HTMLButtonElement>('[aria-label="Close menu"]')?.focus({ preventScroll: true });
+  const focusDrawerHeader = () => {
+    const panel = drawerSettings?.playbackTarget?.closest('.viewer-drawer');
+    const target = panel?.querySelector<HTMLElement>('[aria-label="Close menu"]') ??
+      panel?.querySelector<HTMLElement>('[data-drawer-heading]');
+    target?.focus({ preventScroll: true });
+  };
   useLayoutEffect(() => {
     // Completion may remove the focused temporary control without a blur event.
-    if (!audioActive && drawerStopFocused.current) { drawerStopFocused.current = false; focusDrawerClose(); }
+    if (!audioActive && drawerStopFocused.current) { drawerStopFocused.current = false; focusDrawerHeader(); }
   }, [audioActive, drawerSettings?.playbackTarget]);
   const inDrawer = (content: ReactNode, target?: HTMLElement | null) => !drawerSettings ? content : target ? createPortal(content, target) : null;
 
@@ -621,7 +625,7 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
         printDisabled: !!initialState.error || (!renderedTune && visibleVoices.length > 0),
         shareDisabled: !songbook, onOpenPanel: openActionPanel,
       }} />, actionsTarget)}
-      {!presentationOnly && drawerSettings?.playbackTarget && (playback === 'loading' || playback === 'playing') && createPortal(<button type="button" className="drawer-stop" aria-label="Stop playback" onFocus={() => { drawerStopFocused.current = true; }} onBlur={() => { drawerStopFocused.current = false; }} onClick={() => { focusDrawerClose(); stop(); }}>Stop</button>, drawerSettings.playbackTarget)}
+      {!presentationOnly && drawerSettings?.playbackTarget && (playback === 'loading' || playback === 'playing') && createPortal(<button type="button" className="drawer-stop" aria-label="Stop playback" onFocus={() => { drawerStopFocused.current = true; }} onBlur={() => { drawerStopFocused.current = false; }} onClick={() => { focusDrawerHeader(); stop(); }}>Stop</button>, drawerSettings.playbackTarget)}
       {!presentationOnly && <section className={`viewer-controls viewer-controls--with-follow${playback === 'loading' || playback === 'playing' ? ' viewer-controls--active' : ''}`} aria-label="Score and playback controls">
         <div className="playback-control">
           <button

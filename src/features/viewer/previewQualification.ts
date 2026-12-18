@@ -1,7 +1,7 @@
 import { unzlibSync } from 'fflate';
 import { permitsRevisedPrint, readPreviewProof } from './previewProofPack';
 
-type Plan = { lyricEdge?:number; restPhoneLyrics?: 1; openingPairRoom?: 1 | 2; layers?:{id:string}; guardInk?: 1; minWordGap?: number; l?: number[][]; h?: number[][]; b?: number[][]; o?: 1; c?: 1 };
+type Plan = { lyricEdge?:number; restPhoneLyrics?: 1; openingPairRoom?: 1 | 2 | 3; layers?:{id:string}; guardInk?: 1; measureWordInk?: 1; minWordGap?: number; l?: number[][]; h?: number[][]; b?: number[][]; o?: 1; c?: 1 };
 type Edition = [string, number[], boolean?, Plan?];
 type Group = [input: number, output: number, voiceCounts: number, printed?: number, plan?: number];
 type Packed = [number[][], Group[], number[][], Plan[]];
@@ -63,9 +63,15 @@ export async function prepareQualifiedProjection(song: string, raw: string, sour
   // Match the verified SATB groups and do not modify the print or shared score.
   const openingPairRoom: Plan["openingPairRoom"] = intent === "screen" && copy === 0 && steps === 0 && mask === 15 && flags === 0
     ? song === "psalter207" && groupSize === 4 && proof.raw === "e4d09903dd5f215ec5287254e21e92b672e39ad736c3ca2369f121ee9637c96c" ? 1
-      : song === "psalter430" && groupSize === 3 && proof.raw === "8a36b48a3dc486136f0aa070870e996f26378ec1831da53c0c25169ca37e5ba8" ? 2 : undefined
+      : song === "psalter430" && groupSize === 3 && proof.raw === "8a36b48a3dc486136f0aa070870e996f26378ec1831da53c0c25169ca37e5ba8" ? 2
+        : song === "psalter42" && groupSize === 4 && proof.raw === "b0ea8583d79cb390ae686a9c52698119da88a7fc5986f52c55d512f6bedcb9d8" ? 3 : undefined
     : undefined;
-  const adjustedPlan: Plan | undefined = openingPairRoom ? {...screenPlan, openingPairRoom} : screenPlan;
+  // This 3-row setting needs a little more word space with the Android serif.
+  // The existing collision check remains active, using measured letter ink.
+  const measureWordInk = intent === "screen" && song === "psalter353" && copy === 0 && groupSize === 3 && steps === 0 && mask === 15 && flags === 0 &&
+    proof.raw === "5eebbd08333a9c580837d64faa907f7753de72958c4939dc5561e16dec60f58d";
+  const adjustedPlan: Plan | undefined = measureWordInk ? {...screenPlan, measureWordInk: 1}
+    : openingPairRoom ? {...screenPlan, openingPairRoom} : screenPlan;
   const edition: Edition = [proof.hashes[output], proof.counts[count], !!(guardFlags & 1), adjustedPlan];
   if (!edition[0] || !edition[1]) throw error();
   const source=sources[copy];

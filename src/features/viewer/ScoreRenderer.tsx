@@ -2087,7 +2087,7 @@ function ReadyScoreRenderer({ adapters, abc, songId, sourceTimingContext, access
       ) : (
         <div key="single-score" className="score-canvas" ref={hostRef} role={renderError || !visibleVoiceIndexes.length ? undefined : 'img'} aria-label={renderError || !visibleVoiceIndexes.length ? undefined : accessibleLabel} />
       )}
-      {experimentalRenderer && !previewKey && <p className="preview-renderer-note" role="status">Using Standard (abcjs) for this layout.</p>}
+      {experimentalRenderer && !previewKey && <p className="visually-hidden" role="status">Using a compatible score layout.</p>}
       </div>
       <div className="print-score-canvas" ref={printHostRef} aria-hidden="true" data-compact-opening-pair={songId === 'psalter425' && stanzasPerGroup === 2 && printStanzaNumbers?.length === 6 && visibleKey === '0,1,2,3' || undefined} />
       {screenPreparation.error && grouped && <p role="alert">Could not prepare this score: {screenPreparation.error.message}</p>}

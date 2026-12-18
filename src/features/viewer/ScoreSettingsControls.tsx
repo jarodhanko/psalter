@@ -74,6 +74,8 @@ export function ScoreSettingsControls({
   voices, voiceStructure, visibleVoices, allVoiceIndexes, setVisibleVoices, toggleVoice, stop,
 }: ScoreSettingsControlsProps) {
 
+  const displayedKeyLabel = displayedKey.replace(/^([A-G])([b#])(?=\s|$)/, (_, tonic: string, accidental: string) =>
+    tonic + (accidental === 'b' ? '♭' : '♯'));
   const displayedVerseCount = displayedStanzasPerGroup === 0 ? '0 · Music only'
     : unsplitHymnLyrics ? 'All lyric rows'
     : displayedStanzasPerGroup === maxStanzasPerGroup ? 'All (' + displayedStanzasPerGroup + ')'
@@ -82,13 +84,13 @@ export function ScoreSettingsControls({
     <div className="score-settings-grid">
       <div className="control-group displayed-key" aria-live="polite">
         <span>Displayed key</span>
-        <output>{displayedKey}</output>
+        <output>{displayedKeyLabel}</output>
       </div>
       <div className="control-group">
         <label htmlFor="transpose">Transpose</label>
         <div className="stepper">
           <button type="button" aria-label="Transpose down one semitone" disabled={transpose === transposeMin} onClick={() => { stop(); setTranspose((value) => Math.max(transposeMin, value - 1)); }}>−</button>
-          <output id="transpose">{transpose > 0 ? `+${transpose}` : transpose} semitones</output>
+          <output id="transpose">{transpose > 0 ? `+${transpose}` : transpose} {Math.abs(transpose) === 1 ? 'semitone' : 'semitones'}</output>
           <button type="button" aria-label="Transpose up one semitone" disabled={transpose === transposeMax} onClick={() => { stop(); setTranspose((value) => Math.min(transposeMax, value + 1)); }}>+</button>
         </div>
       </div>

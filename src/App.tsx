@@ -44,6 +44,7 @@ const HymnRecordingLink = lazy(() => import('./features/recordings/HymnRecording
 // The irregular printed bar groups in no. 326 still need playback review;
 // the final chord is source-verified as half notes.
 const unusualPlaybackScores = new Set(['psalter326']);
+const desktopMenuQuery = 'screen and (min-width: 75rem)';
 const printedCodeOrder = new Intl.Collator('en', { numeric: true }).compare;
 
 interface AppSelection {
@@ -85,6 +86,13 @@ const selectionFromLocation = (preferences?: NavigationPreferences): AppSelectio
 
 const normalize = (value: string) =>
   value.toLowerCase().normalize('NFKD').replace(/æ/g, 'ae').replace(/[^a-z0-9]+/g, ' ').trim();
+
+// A standalone scripture abbreviation uses the same index lookup as “Psalm 23”.
+// Leave phrases, titles and the text in the search box untouched.
+const normalizeSearchQuery = (value: string) => normalize(value).replace(/^ps ([0-9]{1,3})$/, 'psalm $1');
+
+const unmodifiedSearchKey = (event: KeyboardEvent<HTMLElement>) =>
+  !event.nativeEvent.isComposing && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
 
 const variantLabel = (variant: string) => {
   if (!variant) return '';
@@ -138,6 +146,15 @@ export default function App({ opening, onUpdateFooterTarget, onUpdatePromptTarge
   const settingCode = selection.unavailableCode ?? revisedSettingNumber(songbook.id, selectedSong.id, selectedSong.number);
   const heldNotice = isRevised ? selection.unavailableCode ? 'This setting is not yet in this partial book.' : selectedSong.unavailableReason : undefined;
   const hasNumberLabel = isPsalter || isRevised;
+  // The shipped HTML keeps its discovery title and metadata. In the viewer,
+  // use the selected catalog row so the tab updates before notation loads.
+  const tabSongTitle = selection.unavailableCode ? 'Setting not yet available' : selectedSong.title?.trim();
+  const tabBookTitle = isPsalter ? `Psalter ${settingCode} (1912)` : isRevised
+    ? `Psalter 2025 ${settingCode}` : songbook.displayName;
+  const tabTune = !heldNotice && selectedSong.variant && selectedSong.tune ? ` · ${selectedSong.tune}` : '';
+  const tabTitle = tabSongTitle ? hasNumberLabel ? `${tabBookTitle}: ${tabSongTitle}${tabTune}`
+    : `${tabSongTitle} · ${tabBookTitle}` : tabBookTitle;
+  useEffect(() => { document.title = `${tabTitle} | Old Psalter`; }, [tabTitle]);
   const listedSongs = useMemo(() => {
     const songs = listedSongbookSongs(songbook);
     return isRevised ? [...songs].sort((left, right) => printedCodeOrder(left.id, right.id)) : songs;
@@ -217,6 +234,20 @@ export default function App({ opening, onUpdateFooterTarget, onUpdatePromptTarge
   const [numberError, setNumberError] = useState('');
   const [psalmOpen, setPsalmOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [desktopMenu, setDesktopMenu] = useState(() => window.matchMedia(desktopMenuQuery).matches);
+  const [drawerFocusRequest, requestDrawerFocus] = useState(0);
+  const menuVisible = desktopMenu || drawerOpen;
+  const modalMenuOpen = !desktopMenu && drawerOpen;
+  useEffect(() => {
+    const media = window.matchMedia(desktopMenuQuery);
+    const sync = () => {
+      if (media.matches) setDrawerOpen(false);
+      setDesktopMenu(media.matches);
+    };
+    media.addEventListener('change', sync);
+    sync();
+    return () => media.removeEventListener('change', sync);
+  }, []);
   const [drawerSection, setDrawerSection] = useState<DrawerSection>('song');
   const drawerOpener = useRef<HTMLElement | null>(null);
   const stopShuffle = useRef<(() => void) | null>(null);
@@ -225,7 +256,10 @@ export default function App({ opening, onUpdateFooterTarget, onUpdatePromptTarge
   const openDrawer = (section: DrawerSection, opener: HTMLElement) => {
     pageTurn.current?.cancel();
     drawerOpener.current = opener; restoreDrawerPosition.current = true;
-    setDrawerSection(section); setDrawerOpen(true); setLibraryVisited(true);
+    setDrawerSection(section);
+    if (desktopMenu) requestDrawerFocus(value => value + 1);
+    else setDrawerOpen(true);
+    setLibraryVisited(true);
   };
   const [libraryVisited, setLibraryVisited] = useState(false);
   const [settingsTarget, setSettingsTarget] = useState<HTMLDivElement | null>(null);
@@ -384,7 +418,7 @@ export default function App({ opening, onUpdateFooterTarget, onUpdatePromptTarge
   }, [currentSelection, viewerIdentity, collections.collections.recent, collections.dispatch]);
 
   const results = useMemo(() => {
-    const needle = normalize(query);
+    const needle = normalizeSearchQuery(query);
     if (!needle) return [];
     const exactNumber = Number(needle);
     const bookSearchIndex = searchIndex?.songbookId === songbook.id ? searchIndex.index : undefined;
@@ -479,9 +513,19 @@ export default function App({ opening, onUpdateFooterTarget, onUpdatePromptTarge
   const nextRevised = revisedNeighbors ? revisedNeighbors.next : revisedSlot < listedSongs.length ? revisedSlot + 1 : undefined;
 
   const handleSearchKeys = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key !== 'ArrowDown' || event.nativeEvent.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.key !== 'ArrowDown' || !unmodifiedSearchKey(event)) return;
     const first = resultsRef.current?.querySelector<HTMLButtonElement>('.result-card');
     if (first && !numberError) { event.preventDefault(); first.focus(); }
+  };
+
+  const handleResultKeys = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (!unmodifiedSearchKey(event) || (event.key !== 'ArrowDown' && event.key !== 'ArrowUp')) return;
+    const card = (event.target as HTMLElement).closest<HTMLButtonElement>('.result-card');
+    if (!card || card.parentElement !== event.currentTarget) return;
+    event.preventDefault();
+    const sibling = event.key === 'ArrowDown' ? card.nextElementSibling : card.previousElementSibling;
+    if (sibling instanceof HTMLButtonElement && sibling.matches('.result-card')) sibling.focus();
+    else if (event.key === 'ArrowUp') searchInputRef.current?.focus();
   };
 
   const submitSearch = (event: FormEvent) => {
@@ -620,8 +664,18 @@ export default function App({ opening, onUpdateFooterTarget, onUpdatePromptTarge
       </>;
   return (
     <PrintedHymnalContext.Provider value={true}>
-    <div className="app-shell" data-interface-theme="hymnal">
-      <div className="app-page" inert={drawerOpen}>
+    <div className="app-shell" data-interface-theme="hymnal" data-desktop-menu={desktopMenu || undefined}>
+      <div className="app-page" inert={modalMenuOpen}>
+      {desktopMenu && <nav className="desktop-skip-links screen-only" aria-label="Skip links">
+        <a href="#viewer-menu-tabs" onClick={event => {
+          event.preventDefault();
+          document.querySelector<HTMLButtonElement>('#viewer-menu-tabs button[aria-current]')?.focus();
+        }}>Skip to menu</a>
+        <a href="#score-title" onClick={event => {
+          event.preventDefault();
+          scoreHeadingRef.current?.focus();
+        }}>Skip to score</a>
+      </nav>}
       <header className="compact-header">
         <h1 className="visually-hidden">{numberLabel}</h1>
         <div className="compact-header-actions">
@@ -643,7 +697,7 @@ export default function App({ opening, onUpdateFooterTarget, onUpdatePromptTarge
           <div className="compact-search-fields">
             <label className="visually-hidden" htmlFor="library-search">Search {hasNumberLabel ? songbook.shortName : 'hymns'}</label>
             <input id="library-search" ref={searchInputRef} type="search" onKeyDown={handleSearchKeys} aria-invalid={!!numberError} aria-describedby={`library-search-help${numberError ? ' number-error' : ''}`} placeholder={isRevised ? 'Setting (1A) or search…' : isPsalter ? 'Psalter number or search…' : 'Search hymn titles…'} value={query} onChange={event => updateQuery(event.target.value)} />
-            <span id="library-search-help" className="visually-hidden">{isRevised ? 'Enter a setting like 1A, or search by title, tune, or lyric.' : isPsalter ? 'Enter 1–450, or search by scripture, title, tune, composer, or lyric.' : 'Search by title, tune, composer, or lyric.'} Down Arrow: first result.</span>
+            <span id="library-search-help" className="visually-hidden">{isRevised ? 'Enter a setting like 1A, or search by title, tune, or lyric.' : isPsalter ? 'Enter 1–450, or search by scripture, title, tune, composer, or lyric.' : 'Search by title, tune, composer, or lyric.'} Down Arrow: first result. Up and Down move between results. Escape returns to search.</span>
             <button type="submit" aria-label={hasNumberLabel ? 'Go or search' : 'Search hymns'}>Go</button>
             {numberError && <p id="number-error" className="number-error" role="alert">{numberError}</p>}
           </div>
@@ -677,7 +731,7 @@ export default function App({ opening, onUpdateFooterTarget, onUpdatePromptTarge
             <button type="button" onClick={() => { updateQuery(''); searchInputRef.current?.focus(); }}>Clear search</button>
           </div>}
           {searchSession?.view === 'results' ? (
-            <div ref={resultsRef} className="search-results" role="region" aria-label="Search results">
+            <div ref={resultsRef} className="search-results" role="region" aria-label="Search results" onKeyDown={handleResultKeys}>
               {!hasCurrentBookSearchIndex && !searchError ? <p className="result-count" role="status">Loading the complete search index…</p> : searchError ? <p className="notice error" role="alert">{searchError}</p> : <p className="result-count" role="status">{results.length === 30 ? 'First 30 matches' : `${results.length} ${results.length === 1 ? 'match' : 'matches'}`}</p>}
               {results.map((song) => (
                 <button className={`result-card${hasNumberLabel ? '' : ' result-card--title'}`} type="button" aria-current={song.id === selectedSong.id ? 'true' : undefined} key={song.id} data-song-id={song.id} onClick={() => chooseSong(song, { fromResults: true })}>
@@ -731,7 +785,7 @@ export default function App({ opening, onUpdateFooterTarget, onUpdatePromptTarge
             </nav>}
           </> : loadedSong && ScoreViewer ? (
               <ScoreViewer key={`${songbook.id}:${loadedSong.id}:${viewerRevision}`} song={loadedSong} songbook={songbook} initialSettings={selection.preferences
-                ? settingsForSongNavigation(selection.preferences.settings, selection.preferences.voices, loadedSong.voices) : selection.settings} onSettingsChange={captureSettings} actionsTarget={libraryVisited ? actionsTarget : null} drawerSettings={{ target: settingsTarget, playbackTarget: drawerPlaybackTarget, open: drawerOpen && drawerSection === 'settings', onOpen: opener => openDrawer('settings', opener) }} collectionActions={{
+                ? settingsForSongNavigation(selection.preferences.settings, selection.preferences.voices, loadedSong.voices) : selection.settings} onSettingsChange={captureSettings} actionsTarget={desktopMenu || libraryVisited ? actionsTarget : null} drawerSettings={{ target: settingsTarget, playbackTarget: drawerPlaybackTarget, open: menuVisible && drawerSection === 'settings', onOpen: opener => openDrawer('settings', opener) }} collectionActions={{
                 favorite, favoriteLabel: duplicateFavoriteLabel, addToListDisabled: !collections.ready || !currentSelection, favoriteDisabled,
                 onFavorite: toggleFavorite,
                 onAddToList: () => { if (collections.ready && currentSelection) { setAddToListOpen(true); setAddToListFocusRequest(value => value + 1); setCollectionNotice(''); } },
@@ -750,7 +804,10 @@ export default function App({ opening, onUpdateFooterTarget, onUpdatePromptTarge
         </details>
       </footer>
       </div>
-      <ViewerDrawer playbackTargetRef={setDrawerPlaybackTarget} open={drawerOpen} section={drawerSection} onSection={setDrawerSection} onClose={() => closeDrawer()} opener={drawerOpener} restorePosition={restoreDrawerPosition}>
+      <ViewerDrawer playbackTargetRef={setDrawerPlaybackTarget} open={modalMenuOpen} docked={desktopMenu} focusRequest={drawerFocusRequest} section={drawerSection} onSection={section => {
+        if (section === 'library') setLibraryVisited(true);
+        setDrawerSection(section);
+      }} onClose={() => closeDrawer()} opener={drawerOpener} restorePosition={restoreDrawerPosition}>
         <section data-drawer-section="song" hidden={drawerSection !== 'song'}>
           <p className="drawer-song-title">{hasNumberLabel ? `${numberLabel} · ` : ''}{scoreTitle}</p>
           {!heldNotice && <TuneCredits tune={tune} composer={composer} catalog={selectedSong.catalogId} />}
@@ -764,7 +821,7 @@ export default function App({ opening, onUpdateFooterTarget, onUpdatePromptTarge
           {collectionNotice && <p className="notice collection-notice" role="status">{collectionNotice}{collections.storageNotice ? ` ${collections.storageNotice}` : ''}</p>}
         </section>
         <section data-drawer-section="library" hidden={drawerSection !== 'library'}>
-          {drawerOpen && drawerSection === 'library' && <Suspense fallback={placeholder('Loading songbooks.')}>
+          {menuVisible && drawerSection === 'library' && <Suspense fallback={placeholder('Loading songbooks.')}>
             <BookShelf books={installedSongbooks} currentId={songbook.id} onSelect={chooseSongbook} error={bookError} />
           </Suspense>}
           {libraryVisited && <Suspense fallback={placeholder('Loading saved library…')}>
@@ -779,7 +836,7 @@ export default function App({ opening, onUpdateFooterTarget, onUpdatePromptTarge
         </section>
         <section data-drawer-section="settings" hidden={drawerSection !== 'settings'}>
           <div ref={setSettingsTarget}>{!loadedSong && <p role="status">Settings are available when the score loads.</p>}</div>
-          {drawerOpen && drawerSection === 'settings' && <Suspense fallback={placeholder('Loading display settings.')}>
+          {menuVisible && drawerSection === 'settings' && <Suspense fallback={placeholder('Loading display settings.')}>
             <DisplaySettings experimentalRenderer={experimentalRenderer}
               selectPreviewRenderer={selectPreviewRenderer} printExperimental={experimentalPrintEnabled()} screenWakeStatus={screenWakeStatus} />
           </Suspense>}

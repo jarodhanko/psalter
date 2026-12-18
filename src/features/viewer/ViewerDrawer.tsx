@@ -3,10 +3,10 @@ import type { ReactNode, RefObject } from 'react';
 
 export type DrawerSection = 'song' | 'library' | 'settings';
 
-/** One modal surface. Its children stay mounted so drafts and viewer portals survive dismissal. */
-export function ViewerDrawer({ open, section, onSection, onClose, opener, restorePosition, playbackTargetRef, children }: {
+/** The same surface docks on desktop and becomes a modal on narrow screens. */
+export function ViewerDrawer({ open, docked, focusRequest, section, onSection, onClose, opener, restorePosition, playbackTargetRef, children }: {
   playbackTargetRef?: (element: HTMLDivElement | null) => void;
-  open: boolean; section: DrawerSection; onSection: (section: DrawerSection) => void; onClose: () => void;
+  open: boolean; docked: boolean; focusRequest: number; section: DrawerSection; onSection: (section: DrawerSection) => void; onClose: () => void;
   opener: RefObject<HTMLElement | null>; restorePosition: RefObject<boolean>; children: ReactNode;
 }) {
   const panel = useRef<HTMLDivElement>(null);
@@ -16,7 +16,10 @@ export function ViewerDrawer({ open, section, onSection, onClose, opener, restor
   useLayoutEffect(() => {
     if (!open) {
       // Run after React removes background inertness, not in effect cleanup.
-      if (focusAfterClose.current?.isConnected) focusAfterClose.current.focus({ preventScroll: true });
+      if (focusAfterClose.current?.isConnected) {
+        if (docked) panel.current?.querySelector<HTMLElement>('[data-drawer-heading]')?.focus({ preventScroll: true });
+        else focusAfterClose.current.focus({ preventScroll: true });
+      }
       focusAfterClose.current = null;
       return;
     }
@@ -61,23 +64,27 @@ export function ViewerDrawer({ open, section, onSection, onClose, opener, restor
         focusAfterClose.current = opener.current;
       }
     };
-  }, [open, opener, restorePosition]);
+  }, [open, docked, opener, restorePosition]);
+  const handledFocusRequest = useRef(focusRequest);
   useLayoutEffect(() => {
-    if (open) {
+    if (open || (docked && focusRequest !== handledFocusRequest.current)) {
       panel.current?.querySelector<HTMLElement>('[data-drawer-heading]')?.focus({ preventScroll: true });
+    }
+    handledFocusRequest.current = focusRequest;
+    if (open || docked) {
       const content = panel.current?.querySelector('.viewer-drawer-content');
       if (content) content.scrollTop = 0;
     }
-  }, [open, section]);
-  return <div className="viewer-drawer-backdrop" hidden={!open} onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
-    <div ref={panel} className="viewer-drawer" role="dialog" aria-modal="true" aria-label="Song, library, and score settings">
-      <nav className="viewer-drawer-tabs" aria-label="Menu sections">
+  }, [open, docked, focusRequest, section]);
+  return <div className="viewer-drawer-backdrop" hidden={!open && !docked} onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
+    <div ref={panel} className="viewer-drawer" role={docked ? 'complementary' : 'dialog'} aria-modal={docked ? undefined : true} aria-label="Song, library, and score settings">
+      <nav id="viewer-menu-tabs" className="viewer-drawer-tabs" aria-label="Menu sections">
         {(['song', 'library', 'settings'] as const).map(value => <button type="button" key={value} aria-current={value === section ? 'page' : undefined} onClick={() => onSection(value)}>{value === 'song' ? 'This song' : value === 'library' ? 'Library' : 'Settings'}</button>)}
       </nav>
       <div className="viewer-drawer-header">
         <h2 data-drawer-heading tabIndex={-1}>{section === 'song' ? 'This song' : section === 'library' ? 'Books & my library' : 'Settings'}</h2>
         <div className="drawer-playback" ref={playbackTargetRef} />
-        <button className="viewer-drawer-close" type="button" aria-label="Close menu" onClick={onClose}>×</button>
+        {!docked && <button className="viewer-drawer-close" type="button" aria-label="Close menu" onClick={onClose}>×</button>}
       </div>
       <div className="viewer-drawer-content">{children}</div>
     </div>

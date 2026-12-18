@@ -25,7 +25,9 @@
 .service-booklet-error { margin: 0.75rem 0; padding: 0.7rem; color: #7c1f1a; background: #fae8e6; border: 1px solid #c69089; border-radius: 0.35rem; line-height: 1.45; }
 /* The on-screen preview deliberately shows the same generated score and verse
    transcript that will print, not a full-verse interactive score. */
-.service-booklet .score-canvas, .service-booklet .lyrics-transcript:not(.print-lyrics-transcript), .service-booklet .source-edition-details { display: none !important; }
+/* The hidden interactive canvas also has a loading overlay. The booklet reports
+   preparation through its own status and shows the independent print canvas. */
+.service-booklet .score-canvas, .service-booklet .score-loading, .service-booklet .lyrics-transcript:not(.print-lyrics-transcript), .service-booklet .source-edition-details { display: none !important; }
 .service-booklet .print-score-canvas { display: block !important; position: static !important; left: auto !important; width: 100%; visibility: visible !important; pointer-events: none; }
 .service-booklet .print-score-canvas svg { max-width: 100%; height: auto; }
 .service-booklet .print-only { display: block !important; }

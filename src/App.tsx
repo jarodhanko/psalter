@@ -41,9 +41,6 @@ const warmScore = (id: string) => import('./features/viewer/previewEngraverPool'
 const missingLink = () => ({ default: () => null });
 const PsalterRecordingLink = lazy(() => import('./features/recordings/PsalterRecordingLink').catch(missingLink));
 const HymnRecordingLink = lazy(() => import('./features/recordings/HymnRecordingLink').then(module => ({ default: module.HymnRecordingLink })).catch(missingLink));
-// The irregular printed bar groups in no. 326 still need playback review;
-// the final chord is source-verified as half notes.
-const unusualPlaybackScores = new Set(['psalter326']);
 const desktopMenuQuery = 'screen and (min-width: 75rem)';
 const printedCodeOrder = new Intl.Collator('en', { numeric: true }).compare;
 
@@ -696,7 +693,7 @@ export default function App({ opening, onUpdateFooterTarget, onUpdatePromptTarge
           </span>
           <div className="compact-search-fields">
             <label className="visually-hidden" htmlFor="library-search">Search {hasNumberLabel ? songbook.shortName : 'hymns'}</label>
-            <input id="library-search" ref={searchInputRef} type="search" onKeyDown={handleSearchKeys} aria-invalid={!!numberError} aria-describedby={`library-search-help${numberError ? ' number-error' : ''}`} placeholder={isRevised ? 'Setting (1A) or search…' : isPsalter ? 'Psalter number or search…' : 'Search hymn titles…'} value={query} onChange={event => updateQuery(event.target.value)} />
+            <input id="library-search" ref={searchInputRef} type="search" onKeyDown={handleSearchKeys} aria-invalid={!!numberError} aria-describedby={`library-search-help${numberError ? ' number-error' : ''}`} placeholder="Search" value={query} onChange={event => updateQuery(event.target.value)} />
             <span id="library-search-help" className="visually-hidden">{isRevised ? 'Enter a setting like 1A, or search by title, tune, or lyric.' : isPsalter ? 'Enter 1–450, or search by scripture, title, tune, composer, or lyric.' : 'Search by title, tune, composer, or lyric.'} Down Arrow: first result. Up and Down move between results. Escape returns to search.</span>
             <button type="submit" aria-label={hasNumberLabel ? 'Go or search' : 'Search hymns'}>Go</button>
             {numberError && <p id="number-error" className="number-error" role="alert">{numberError}</p>}
@@ -770,10 +767,6 @@ export default function App({ opening, onUpdateFooterTarget, onUpdatePromptTarge
           </div>
           {psalmOpen && selectedSong.psalmNumber && <Suspense fallback={placeholder('Loading Psalm…')}><PsalmReader number={selectedSong.psalmNumber} /></Suspense>}
 
-          {songbook.id === 'psalter-1912' && unusualPlaybackScores.has(selectedSong.id) && (
-            <p className="notice" role="status">This setting follows the photographed notes, but its unusual bar lengths are still under playback review.</p>
-          )}
-
           {selection.warning && <p className="notice" role="alert">{selection.warning}</p>}
           {selection.notice && <p className="notice" role="status">{selection.notice}</p>}
           </div>
@@ -797,7 +790,7 @@ export default function App({ opening, onUpdateFooterTarget, onUpdatePromptTarge
       </main>
 
       <footer className="site-footer">
-          <nav className="hymnal-guide-links" aria-label="Psalter guides"><a href="/about.html">Guide</a><a href="/psalter-index.html">Number index</a></nav>
+          <nav className="hymnal-guide-links" aria-label="Help and reference"><a href="/about.html">Guide</a><a href="/psalter-index.html" aria-label="1912 index: Psalter by number">1912 index</a></nav>
           <details className="hymnal-footer-details" onToggle={event => setFooterOpen(event.currentTarget.open)}>
           <summary>More &amp; updates</summary>
           <div className="hymnal-footer-links">{footerLinks}<div ref={onUpdateFooterTarget}/></div>

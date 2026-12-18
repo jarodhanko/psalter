@@ -176,7 +176,7 @@ export function ScoreSettingsControls({
       <h3>Playing from a note</h3>
       <p>Tap a note to set the next Play start without interrupting playback.</p>
       <details className="playback-keyboard-help"><summary>Keyboard note selection</summary><p>{NOTATION_KEYBOARD_HELP} Changes apply the next time you press Play.</p></details>
-      <p>Follow scrolls with playback. If you scroll, tap Resume to rejoin. Pinch or use Score size to zoom.</p>
+      <p>Auto-scroll keeps the playing notes in view. If you scroll, tap Resume to rejoin. Pinch or use Score size to zoom.</p>
     </div>
   </>;
 }

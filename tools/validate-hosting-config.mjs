@@ -54,7 +54,7 @@ assert.ok(!production.hosting.headers.some((rule) => rule.headers.some((entry) =
 const landingPages = [
   ['index.html', 'https://oldpsalter.com/', '1912 Psalter Online: Sheet Music & Part Playback | Old Psalter'],
   ['public/about.html', 'https://oldpsalter.com/about.html', 'How to Use the 1912 Psalter Online | Old Psalter'],
-  ['public/psalter-index.html', 'https://oldpsalter.com/psalter-index.html', '1912 Psalter Index: Numbers 1–434 | Old Psalter'],
+  ['public/psalter-index.html', 'https://oldpsalter.com/psalter-index.html', '1912 Psalter Index and Later Additions | Old Psalter'],
 ];
 for (const [path, canonical, title] of landingPages) {
   const html = new JSDOM(await read(path)).window.document;
@@ -113,6 +113,16 @@ for (const [i, link] of scoreLinks.entries()) {
   const expected = approvedAbc.filter(row => row.number === number).map(row => `/abc/psalter-1912/${row.slug}.abc`).sort();
   assert.deepEqual(actual, expected, `#${number}: only reviewed ABC files may be exposed`);
   window.close();
+}
+const supplements = index.querySelector('section[aria-labelledby="numbers-435"]');
+assert.ok(supplements, 'Later viewer-only settings must be a separate section');
+assert.ok(index.querySelector('nav a[href="#numbers-435"]'), 'Later settings must have an index shortcut');
+const supplementLinks = [...supplements.querySelectorAll('a')];
+assert.equal(supplementLinks.length, 16);
+for (const [i, link] of supplementLinks.entries()) {
+  const number = 435 + i;
+  assert.equal(link.getAttribute('href'), `/?book=psalter-1912&number=${number}&tune=psalter${number}`);
+  assert.match(link.textContent, new RegExp(`^Psalter ${number}: .+`));
 }
 assert.equal(scoreLinks[218].textContent, 'Psalter 219: Restoration and Revival');
 assert.match(scoreLinks[432].textContent, /Lord.s Prayer/i);

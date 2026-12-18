@@ -9,7 +9,16 @@
 .viewer-controls.viewer-controls--with-follow { grid-template-columns: minmax(3.5rem, 6rem) minmax(4rem, 15rem) auto 2.75rem; align-items: end; }
 .playback-follow-control { display: contents; }
 .viewer-controls--with-follow .settings-toggle { grid-column: 4; grid-row: 1; }
-.follow-toggle { min-height: 2.75rem; grid-column: 3; grid-row: 1; min-width: 4.5rem; padding: .4rem .45rem; border: 1px solid var(--line); border-radius: .4rem; color: var(--forest); background: var(--paper, #fffdf5); font: inherit; font-weight: 700; }
+.follow-toggle { min-height: 2.75rem; grid-column: 3; grid-row: 1; min-width: 4.5rem; padding: .4rem .45rem; border: 1px solid var(--line); border-radius: .4rem; color: var(--forest); background: var(--paper, #fffdf5); font: inherit; font-weight: 700; white-space: nowrap; }
+@media screen and (max-width: 600px) {
+  .follow-toggle { padding-inline: .25rem; font-size: .8125rem; }
+}
+@media screen and (max-width: 350px) {
+  .viewer-controls.viewer-controls--with-follow {
+    grid-template-columns: 3.5rem minmax(0, 1fr) auto 2.75rem;
+    column-gap: .35rem;
+  }
+}
 .follow-toggle[aria-pressed="true"] { background: #e3ecdf; border-color: var(--forest); }
 .playback-follow-unavailable { grid-column: 1 / -1; color: var(--muted); font-size: .75rem; text-align: center; }
 .playback-follow-paused { grid-column: 1 / -1; display: flex; justify-content: center; align-items: center; gap: .45rem; white-space: nowrap; }

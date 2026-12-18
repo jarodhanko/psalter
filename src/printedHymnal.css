@@ -625,6 +625,14 @@
 
 .revised-coverage { grid-column: 1 / -1; font-size: .85rem; margin: .1rem 0 .4rem; }
 
+/* At very narrow widths, give an active search its own row rather than
+   shrinking the four navigation targets or the input's typing area. */
+@media screen and (max-width: 350px) {
+  .compact-header-actions { grid-area: 1 / 1; }
+  .compact-navigation { grid-area: 1 / 3; }
+  .compact-search:is(:focus-within, :not([data-masthead])) { grid-area: 2 / 1 / 3 / -1; }
+}
+
 /* Keep the drawer out of the score's light paper palette at night. */
 @media screen and (prefers-color-scheme: dark) {
   [data-interface-theme="hymnal"] .viewer-drawer {
@@ -740,6 +748,16 @@
   }
   .viewer-controls .score-size-control > input { grid-column: 2; grid-row: 1; width: 100%; }
   .viewer-controls .score-size-fit { grid-column: 1 / -1; }
+  /* An unavailable control has no action. Keep its visible status in the
+     same slot so a renderer handoff cannot add a second toolbar row. */
+  .viewer-controls .follow-toggle:disabled:has(+ .playback-follow-unavailable) { display: none; }
+  .viewer-controls .playback-follow-unavailable {
+    grid-column: 3;
+    grid-row: 1;
+    align-self: center;
+    inline-size: 6.5rem;
+    line-height: 1.15;
+  }
   html:has([data-interface-theme="hymnal"]) { scroll-padding-bottom: calc(4rem + env(safe-area-inset-bottom, 0px)); }
 
   /* The reading and its attribution share the document's scroll position. */

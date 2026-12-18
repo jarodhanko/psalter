@@ -42,7 +42,7 @@ export function createMidiShuffleOutput(interrupt: (message: string) => void, te
       const audio = prepareAudioPlayback(song.abc, ids, ids.map((_, i) => i), song.id, 0,
         song.sourceSha256);
       const tempo = playbackTempo(song, tempoOverride);
-      const measure = playbackMeasureOverride(audio.tune, tempo, sourceTempoPolicy(song));
+      const measure = playbackMeasureOverride(audio.tune, tempo, sourceTempoPolicy(song), tempoOverride !== undefined);
       let actual = 'As written';
       await new Promise<void>((resolve, reject) => {
         const player = prepareMidiPlayback(port!, audio, { qpm: tempo, chordsOff: song.id.startsWith('hymn-'), voicesOff: audio.voicesOff },

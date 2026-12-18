@@ -515,7 +515,7 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
       let config = instruments[piano];
       // ABCJS integer-parses qpm; preserve fractional beats (105 => 52.5)
       // in both transports, with identical source, part, and timing rules.
-      const measure = playbackMeasureOverride(audio.tune, tempo, tempoPolicy);
+      const measure = playbackMeasureOverride(audio.tune, tempo, tempoPolicy, tempoOverride !== undefined);
       const options = { program: config.program, midiTranspose: transpose, qpm: tempo,
         chordsOff: song.id.startsWith('hymn-'), voicesOff: audio.voicesOff };
       if (midiOutput) {
@@ -588,7 +588,7 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
       setAudioError(error instanceof Error ? error.message : 'Could not play this score.');
       setPlayback('error');
     }
-  }, [midiOutput, midi.count, stop, instrument, optionalInstrument.prepare, renderedTune, song.abc, song.id, song.sourceSha256, song.voices, tempo, tempoPolicy, transpose, visibleVoices, sopranoVoiceId, sopranoEmphasis]);
+  }, [midiOutput, midi.count, stop, instrument, optionalInstrument.prepare, renderedTune, song.abc, song.id, song.sourceSha256, song.voices, tempo, tempoOverride, tempoPolicy, transpose, visibleVoices, sopranoVoiceId, sopranoEmphasis]);
 
   const play = () => {
     if (audioActive) return stop();
@@ -647,8 +647,8 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
           <input id="score-size" type="range" min={MIN_SCORE_SCALE} max={MAX_SCORE_SCALE} step={SCORE_SCALE_STEP} value={scale} aria-valuetext={currentScreenFit ? `${requestedSize} requested; showing ${effectiveSize}, maximum size for this width` : requestedSize} aria-describedby={currentScreenFit ? scoreSizeFitId : undefined} onChange={(event) => setScale(Number(event.target.value))} />
         </div>
         <div className="playback-follow-control">
-          <button type="button" ref={followToggleRef} className="follow-toggle" aria-label="Follow playing notes with automatic scrolling" aria-pressed={tracking.follow} disabled={tracking === emptyTracking || !tracking.available} aria-describedby={tracking !== emptyTracking && !tracking.available ? 'follow-unavailable' : undefined} title="Automatic scrolling is remembered between songs. Manual scrolling pauses following without stopping audio." onClick={() => tracking.setAutoScroll(!tracking.follow)}>
-            <span aria-hidden="true">{tracking.follow ? '✓ ' : ''}Follow</span>
+          <button type="button" ref={followToggleRef} className="follow-toggle" aria-label="Auto-scroll to follow playing notes" aria-pressed={tracking.follow} disabled={tracking === emptyTracking || !tracking.available} aria-describedby={tracking !== emptyTracking && !tracking.available ? 'follow-unavailable' : undefined} title="Automatic scrolling is remembered between songs. Manual scrolling pauses following without stopping audio." onClick={() => tracking.setAutoScroll(!tracking.follow)}>
+            <span aria-hidden="true">{tracking.follow ? '✓ ' : ''}Auto-scroll</span>
           </button>
           {tracking !== emptyTracking && !tracking.available && <span id="follow-unavailable" className="playback-follow-unavailable" role="status">Following unavailable for this score</span>}
           {tracking.available && tracking.follow && tracking.suspended && (playback === 'loading' || playback === 'playing') && <div className="playback-follow-paused">

@@ -445,3 +445,30 @@ button:disabled { cursor: not-allowed; opacity: 0.45; }
     padding-inline: .9rem;
   }
 }
+
+/* Keep the menu beside the music instead of at the far edge of a wide display. */
+@media screen and (min-width: 75rem) {
+  .app-shell[data-desktop-menu] {
+    --desktop-workspace-width: 144rem;
+    --desktop-workspace-inset: max(0px, calc((100% - var(--desktop-workspace-width)) / 2));
+    grid-template-columns: var(--desktop-workspace-inset) var(--desktop-menu-width) minmax(0, 1fr) var(--desktop-workspace-inset);
+  }
+
+  [data-desktop-menu] .app-page { grid-column: 3; }
+
+  [data-desktop-menu] .viewer-drawer-backdrop {
+    inset-inline-start: var(--desktop-workspace-inset);
+  }
+
+  .desktop-skip-links a:focus {
+    inset-inline-start: calc(var(--desktop-workspace-inset) + var(--desktop-menu-width) + .6rem);
+  }
+
+  [data-desktop-menu] .viewer-layout { max-width: none; }
+
+  [data-desktop-menu] .site-footer {
+    width: auto;
+    max-width: none;
+    margin-inline: 1.25rem;
+  }
+}

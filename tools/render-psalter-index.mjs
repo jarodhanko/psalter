@@ -11,6 +11,11 @@ export function renderPsalterIndex(metadata, approvedAbc = new Map()) {
     number !== i + 1 || id !== `psalter${number}` || !title?.trim())) {
     throw new Error('Expected one titled primary setting for each 1912 Psalter number 1–434.');
   }
+  const supplements = metadata.filter(({ number, variant }) => number >= 435 && number <= 450 && variant === '');
+  if (supplements.length !== 16 || supplements.some(({ number, id, title }, i) =>
+    number !== i + 435 || id !== `psalter${number}` || !title?.trim())) {
+    throw new Error('Expected one titled viewer setting for every later addition, 435–450.');
+  }
   const abcLinksByNumber = new Map();
   for (const item of approvedAbc.values()) {
     if (!abcLinksByNumber.has(item.number)) abcLinksByNumber.set(item.number, []);
@@ -25,10 +30,10 @@ export function renderPsalterIndex(metadata, approvedAbc = new Map()) {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="Find 1912 Psalter numbers 1–434 by title, tune, or Psalm reference. Open the sheet music to hear parts, transpose, or print." />
+  <meta name="description" content="Browse 1912 Psalter numbers 1–434 by title, tune, or Psalm reference. Open later additions 435–450 directly in the score viewer." />
   <link rel="canonical" href="https://oldpsalter.com/psalter-index.html" />
   <link rel="icon" href="/icons/hymnal-v1.svg" type="image/svg+xml" />
-  <title>1912 Psalter Index: Numbers 1–434 | Old Psalter</title>
+  <title>1912 Psalter Index and Later Additions | Old Psalter</title>
   <style>
     :root { color: #18352d; background: #f7f4eb; font-family: system-ui, sans-serif; }
     body { max-width: 52rem; margin: 0 auto; padding: 1.25rem; line-height: 1.65; }
@@ -47,12 +52,13 @@ export function renderPsalterIndex(metadata, approvedAbc = new Map()) {
 <body>
   <header><a href="/">Old Psalter viewer</a> · <a href="/about.html">Guide and source notes</a></header>
   <main>
-    <h1>1912 Psalter index: Numbers 1–434</h1>
-    <p>Browse selections 1–434 in Old Psalter, a collection based on <cite>The Psalter</cite> (1912). Each number opens a page with tune and Psalm details and links to sheet music, practice playback, and printing. The collection also includes later material; additional settings and selections are available in the viewer.</p>
+    <h1>1912 Psalter index</h1>
+    <p>Browse selections 1–434 in Old Psalter, a collection based on <cite>The Psalter</cite> (1912). Each number opens a page with tune and Psalm details and links to sheet music, practice playback, and printing. Later additions 435–450 are listed separately and open directly in the viewer.</p>
     <p>This index works without JavaScript. The sheet music viewer requires JavaScript.</p>
     ${approvedAbc.size ? '<p><a href="/abc/psalter-1912/index.json">Machine-readable ABC source index</a> for the original-edition transcriptions and verified alternate settings.</p>' : ''}
     <nav aria-label="Jump to a number range"><ul>
       ${groups.map(group => `<li><a href="#numbers-${group[0].number}">${heading(group)}</a></li>`).join('\n      ')}
+      <li><a href="#numbers-435">Later additions 435–450</a></li>
     </ul></nav>
     ${groups.map(group => `<section aria-labelledby="numbers-${group[0].number}">
       <h2 id="numbers-${group[0].number}">Psalter numbers ${heading(group)}</h2>
@@ -60,6 +66,13 @@ export function renderPsalterIndex(metadata, approvedAbc = new Map()) {
         ${group.map(({ number, title, psalmNumber, tune }) => `<li class="psalter-entry"><a href="${sectionPath(number)}">Psalter ${number}: ${escape(displayTitle(number, title))}</a>${psalmNumber ? ` · Psalm ${psalmNumber}` : ''}${tune ? ` · Tune: ${escape(tune)}` : ''}${sourceLinks(number)}</li>`).join('\n')}
       </ul>
     </section>`).join('\n    ')}
+    <section aria-labelledby="numbers-435">
+      <h2 id="numbers-435">Later additions: Psalter numbers 435–450</h2>
+      <p>These later settings are available in the interactive viewer. They do not have separate selection pages or archival ABC downloads in this index.</p>
+      <ul>
+        ${supplements.map(({ number, id, title }) => `<li><a href="/?book=psalter-1912&amp;number=${number}&amp;tune=${id}">Psalter ${number}: ${escape(displayTitle(number, title))}</a></li>`).join('\n        ')}
+      </ul>
+    </section>
   </main>
 </body>
 </html>

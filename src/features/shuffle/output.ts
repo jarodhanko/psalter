@@ -192,7 +192,7 @@ export function createShuffleOutput(tempoOverride: number | undefined, notice: (
     const config = instruments[instrument];
     const synth = new abcjs.synth.CreateSynth();
     const tempo = playbackTempo(song, tempoOverride);
-    const measure = playbackMeasureOverride(audio.tune, tempo, sourceTempoPolicy(song));
+    const measure = playbackMeasureOverride(audio.tune, tempo, sourceTempoPolicy(song), tempoOverride !== undefined);
     let arrangement = keepWritten && style !== 'written' && warm ? 'As written' : '';
     await initBuiltInBuffer(synth, audioContext, audio.tune, measure, config, warm?.samples, {
       program: config.program, qpm: tempo, chordsOff: song.id.startsWith('hymn-'), voicesOff: audio.voicesOff,

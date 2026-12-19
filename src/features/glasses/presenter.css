@@ -8,7 +8,13 @@ h1, p { margin: 0; }
 h1 { font-size: 27px; margin-top: 4px; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 #screen { min-height: 0; overflow: hidden; display: grid; align-content: center; gap: 8px; }
 button { font: inherit; color: #fff; background: #000; border: 2px solid #535353; min-height: 88px; border-radius: 12px; width: 100%; }
-button:focus { outline: 3px solid #ffdd75; outline-offset: -4px; border-color: #ffdd75; }
+.picker-search {
+  font: inherit; color: #fff; background: #000; border: 2px solid #767676;
+  height: 88px; width: 100%; min-width: 0; border-radius: 12px; padding: 8px 14px;
+}
+.picker-search::placeholder { color: #c7c7c7; opacity: 1; }
+.picker-results { min-width: 0; display: grid; gap: 8px; }
+button:focus, .picker-search:focus { outline: 3px solid #ffdd75; outline-offset: -4px; border-color: #ffdd75; }
 .pick { text-align: left; display: grid; align-items: center; grid-template-columns: 86px minmax(0, 1fr); padding: 8px 14px; height: 88px; }
 .part { height: 88px; }
 .number { color: #ffdd75; font-weight: 750; }

@@ -11,6 +11,18 @@ const byId = (id: string) => document.getElementById(id)!;
 const screen = byId('screen');
 let mode: Mode = 'picker';
 let list: Entry[] = [];
+let matches: number[] = [];
+let resultPick = 0;
+let query = '';
+const pickerSearch = document.createElement('input');
+pickerSearch.type = 'search';
+pickerSearch.className = 'picker-search';
+pickerSearch.placeholder = 'Search by number or first line';
+pickerSearch.setAttribute('aria-label', 'Search by Psalter number or first line');
+pickerSearch.setAttribute('enterkeyhint', 'search');
+pickerSearch.autocomplete = 'off';
+const pickerResults = document.createElement('div');
+pickerResults.className = 'picker-results';
 let pick = 0, partPick = 0, verse = 0, lyricPage = 0;
 let song: SongbookSong | undefined;
 let stanzas: ReturnType<typeof getStanzas> = [];
@@ -50,20 +62,63 @@ function showList(size: number, current: number, selected: number, make: (i: num
 function renderPicker() {
   heading('OLDPSALTER · 1912', 'Choose a Psalter number');
   screen.setAttribute('aria-label', 'Psalter numbers');
-  byId('help').textContent = '↑ ↓ Choose · ← → Jump · Select Open';
+  byId('help').textContent = '↑ at first: Search · ← → Jump · Select Open';
   if (!list.length) {
     screen.replaceChildren(elem('p', error || 'Loading Psalter numbers…', 'notice'));
     notice('');
     return;
   }
-  showList(list.length, pick, pick, (i, active) => {
-    const [, number, firstLine] = list[i];
-    const button = control('', 'pick', active, () => { pick = i; void openSong(); });
+  if (!screen.contains(pickerSearch)) screen.replaceChildren(pickerSearch, pickerResults);
+  renderPickerResults(true);
+}
+const searchWords = (text: string) =>
+  text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/['’]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+
+function updateMatches() {
+  const numberQuery = query.match(/^(?:psal(?:m|ter)\s*)?#?\s*(\d+)$/i)?.[1];
+  const words = searchWords(query);
+  matches = [];
+  const prefixes: number[] = [];
+  list.forEach(([, number, firstLine], index) => {
+    if (numberQuery) {
+      const base = number.match(/^\d+/)?.[0];
+      if (base === numberQuery) matches.push(index);
+      else if (base?.startsWith(numberQuery)) prefixes.push(index);
+    } else if (!query || (words && searchWords(firstLine).includes(words))) matches.push(index);
+  });
+  matches = matches.concat(prefixes);
+}
+
+function renderPickerResults(focus: boolean) {
+  const pageSize = 3;
+  const start = Math.floor(resultPick / pageSize) * pageSize;
+  const rows = matches.slice(start, start + pageSize).map((index, row) => {
+    const [, number, firstLine] = list[index];
+    const button = control('', 'pick', start + row === resultPick, () => { pick = index; void openSong(); });
     button.append(elem('span', number, 'number'), elem('span', firstLine, 'first'));
     return button;
   });
-  notice(error || `${pick + 1} / ${list.length} settings`);
+  pickerResults.replaceChildren(...(rows.length ? rows : [elem('p', 'No matching Psalter settings.', 'notice')]));
+  if (focus) (pickerResults.querySelector<HTMLButtonElement>('[tabindex="0"]') ?? pickerSearch).focus({ preventScroll: true });
+  notice(error || (matches.length ? `${resultPick + 1} / ${matches.length} ${query ? 'matches' : 'settings'}` : ''));
 }
+
+function readSearch() {
+  const next = pickerSearch.value.trim();
+  if (mode !== 'picker' || next === query) return;
+  query = next;
+  error = '';
+  updateMatches();
+  resultPick = query ? 0 : clamp(pick, matches.length);
+  renderPickerResults(false);
+}
+function clearSearch() {
+  pickerSearch.value = '';
+  readSearch();
+  renderPickerResults(true);
+}
+pickerSearch.addEventListener('input', readSearch);
+pickerSearch.addEventListener('change', readSearch);
 async function openSong() {
   if (mode !== 'picker' || !list[pick]) return;
   const entry = list[pick];
@@ -226,6 +281,7 @@ window.addEventListener('popstate', () => {
     stopAudio();
     song = undefined;
     mode = 'picker';
+    resultPick = clamp(matches.indexOf(pick), matches.length);
     renderPicker();
   }
 });
@@ -240,15 +296,42 @@ document.addEventListener('visibilitychange', () => {
 document.addEventListener('keydown', event => {
   if (event.altKey || event.ctrlKey || event.metaKey || !['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', 'Escape'].includes(event.key)) return;
   const key = event.key;
+  if (mode === 'picker' && list.length) {
+    if (event.defaultPrevented || event.isComposing || event.keyCode === 229) return;
+    if (event.target === pickerSearch) {
+      // The composer and browser own text editing, including left/right caret movement.
+      if (key === 'Enter' || key === 'Escape' || key === 'ArrowDown') {
+        event.preventDefault();
+        if (event.repeat) return;
+        readSearch();
+        if (key === 'Escape') clearSearch();
+        else if (key === 'ArrowDown' && matches.length) renderPickerResults(true);
+        else if (key === 'Enter' && matches.length) { pick = matches[resultPick]; void openSong(); }
+      }
+      return;
+    }
+    if (key === 'Enter' && event.target instanceof HTMLButtonElement && !event.repeat) return;
+    event.preventDefault();
+    if ((key === 'Enter' || key === 'Escape') && event.repeat) return;
+    if (key === 'Escape') clearSearch();
+    else if (key === 'ArrowUp' && resultPick === 0) pickerSearch.focus({ preventScroll: true });
+    else if (key === 'Enter' && matches.length) { pick = matches[resultPick]; void openSong(); }
+    else {
+      const delta = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -24, ArrowRight: 24 }[key];
+      if (delta && matches.length) {
+        resultPick = clamp(resultPick + delta, matches.length);
+        if (!query) pick = matches[resultPick];
+        error = '';
+        renderPickerResults(true);
+      }
+    }
+    return;
+  }
   if (key === 'Enter' && event.target instanceof HTMLButtonElement && !event.repeat) return; // Native Select, exactly once.
   event.preventDefault();
   if ((key === 'Enter' || key === 'Escape' || (mode === 'verse' && key === 'ArrowDown')) && event.repeat) return;
   if (key === 'Escape') return goBack();
-  if (mode === 'picker') {
-    const delta = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -24, ArrowRight: 24 }[key];
-    if (delta && list.length) { pick = clamp(pick + delta, list.length); error = ''; renderPicker(); }
-    else if (key === 'Enter') void openSong();
-  } else if (mode === 'parts') {
+  if (mode === 'parts') {
     if (key === 'ArrowUp' || key === 'ArrowDown') {
       partPick = clamp(partPick + (key === 'ArrowUp' ? -1 : 1), parts().length);
       renderParts();
@@ -272,7 +355,7 @@ if (backState()) history.replaceState(null, '', location.pathname + location.sea
 fetch('/glasses/catalog.json').then(response => {
   if (!response.ok) throw new Error('Catalog unavailable');
   return response.json() as Promise<Entry[]>;
-}).then(rows => { list = rows; renderPicker(); }, () => {
+}).then(rows => { list = rows; updateMatches(); renderPicker(); }, () => {
   error = 'Psalter numbers unavailable. Reopen to retry.';
   renderPicker();
 });

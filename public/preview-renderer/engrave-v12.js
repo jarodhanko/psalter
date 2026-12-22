@@ -289,6 +289,13 @@ function engrave({width, scale, id}) {
       if (plan?.openingPairRoom === 1 && width / scale >= 350 && width / scale <= 440) reserveOpeningWordSpace(voices[0], 2, '3.&#x00a0;When', 'from', 1.04);
       if (plan?.openingPairRoom === 2 && width / scale <= 460) reserveOpeningWordSpace(voices[0], 1, '2.&#x00a0;Praise', 'Him', 1.04);
       if (plan?.openingPairRoom === 3 && width / scale >= 690 && width / scale <= 900) reserveOpeningWordSpace(voices[0], 3, '4.&#x00a0;They', 'warn', 1.08);
+      // Keep the reviewed first phrase's last three notes together on narrow screens.
+      if (plan?.cadence91b && width / scale <= 440) {
+        const notes=[];
+        for(let n=voices[0].sym;n;n=n.next)if(n.type===lib.C.NOTE)notes.push(n);
+        requireMatch(notes.length===32,'unproved-91b-cadence');
+        notes[13].soln=true;
+      }
       if (plan?.lyricRoom === 2 && width / scale < 410) {
         const notes = [];
         for (let note = voices[0].sym; note; note = note.next) if (note.type === lib.C.NOTE) notes.push(note);

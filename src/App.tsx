@@ -28,6 +28,7 @@ const PsalmReader = lazy(() => import('./features/psalms/PsalmReader').then(modu
 })));
 const AddToList = lazy(() => import('./features/collections/AddToList').then(module => ({ default: module.AddToList })));
 const CollectionsPanel = lazy(() => import('./features/collections/CollectionsPanel').then(module => ({ default: module.CollectionsPanel })));
+const BookShuffle = lazy(() => import('./features/shuffle/BookShuffle').then(module => ({ default: module.BookShuffle })));
 const BookShelf = lazy(() => import('./features/viewer/BookShelf'));
 const ServiceBooklet = lazy(() => import('./features/booklet/ServiceBooklet').then(module => ({ default: module.ServiceBooklet })));
 type Viewer = typeof import('./features/viewer/ScoreViewer').ScoreViewer;
@@ -43,6 +44,7 @@ const missingLink = () => ({ default: () => null });
 const PsalterRecordingLink = lazy(() => import('./features/recordings/PsalterRecordingLink').catch(missingLink));
 const HymnRecordingLink = lazy(() => import('./features/recordings/HymnRecordingLink').then(module => ({ default: module.HymnRecordingLink })).catch(missingLink));
 const desktopMenuQuery = 'screen and (min-width: 75rem)';
+const desktopReaderQuery = 'screen and (min-width: 100rem) and (min-height: 55rem)';
 const printedCodeOrder = new Intl.Collator('en', { numeric: true }).compare;
 
 interface AppSelection {
@@ -233,20 +235,35 @@ export default function App({ opening, onUpdateFooterTarget, onUpdatePromptTarge
   const [psalmOpen, setPsalmOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [desktopMenu, setDesktopMenu] = useState(() => window.matchMedia(desktopMenuQuery).matches);
+  const [desktopReader, setDesktopReader] = useState(() => window.matchMedia(desktopReaderQuery).matches);
+  const [readingTarget, setReadingTarget] = useState<HTMLElement | null>(null);
+  useLayoutEffect(() => { if (readingTarget) readingTarget.scrollTop = 0; }, [readingTarget, songbook.id, selectedSong.id]);
   const [drawerFocusRequest, requestDrawerFocus] = useState(0);
   const menuVisible = desktopMenu || drawerOpen;
   const modalMenuOpen = !desktopMenu && drawerOpen;
   useEffect(() => {
     const media = window.matchMedia(desktopMenuQuery);
+    const reader = window.matchMedia(desktopReaderQuery);
+    const syncReader = () => {
+      const active = document.activeElement;
+      const disappearing = !reader.matches && active instanceof Element &&
+        (active.closest('.desktop-reading') || (!media.matches && active.closest('.viewer-drawer')));
+      setDesktopReader(reader.matches);
+      if (disappearing) requestAnimationFrame(() => {
+        const target = media.matches ? scoreHeadingRef.current : document.querySelector<HTMLElement>('.menu-toggle');
+        target?.focus({ preventScroll: true });
+      });
+    };
     const sync = () => {
       if (media.matches) setDrawerOpen(false);
       setDesktopMenu(media.matches);
     };
     media.addEventListener('change', sync);
-    sync();
-    return () => media.removeEventListener('change', sync);
+    reader.addEventListener('change', syncReader);
+    sync(); syncReader();
+    return () => { media.removeEventListener('change', sync); reader.removeEventListener('change', syncReader); };
   }, []);
-  const [drawerSection, setDrawerSection] = useState<DrawerSection>('song');
+  const [drawerSection, setDrawerSection] = useState<DrawerSection>(() => desktopReader ? 'library' : 'settings');
   const drawerOpener = useRef<HTMLElement | null>(null);
   const stopShuffle = useRef<(() => void) | null>(null);
   const restoreDrawerPosition = useRef(true);
@@ -255,11 +272,27 @@ export default function App({ opening, onUpdateFooterTarget, onUpdatePromptTarge
     pageTurn.current?.cancel();
     drawerOpener.current = opener; restoreDrawerPosition.current = true;
     setDrawerSection(section);
-    if (desktopMenu) requestDrawerFocus(value => value + 1);
+    if (desktopReader && section === 'settings') requestAnimationFrame(() => document.getElementById('desktop-settings-tab')?.focus());
+    else if (desktopMenu) requestDrawerFocus(value => value + 1);
     else setDrawerOpen(true);
-    setLibraryVisited(true);
+    if (section === 'library') setLibraryVisited(true);
   };
   const [libraryVisited, setLibraryVisited] = useState(false);
+  const [shuffleVisited, setShuffleVisited] = useState(false);
+  useEffect(() => {
+    if (!desktopReader || libraryVisited) return;
+    // Do not compete with the first reading surface for network/CPU. The shelf
+    // is already usable; saved collections and their catalog follow the score.
+    let timer = 0;
+    const finish = () => { observer.disconnect(); clearTimeout(fallback); timer = window.setTimeout(() => setLibraryVisited(true), 350); };
+    const ready = () => { if (document.querySelector('.score-canvas:not([aria-busy=true]) svg')) finish(); };
+    const observer = new MutationObserver(ready);
+    const fallback = window.setTimeout(finish, 6000);
+    const layout = document.querySelector('.viewer-layout');
+    if (layout) observer.observe(layout, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-busy'] });
+    ready();
+    return () => { observer.disconnect(); clearTimeout(fallback); clearTimeout(timer); };
+  }, [desktopReader, libraryVisited]);
   const [settingsTarget, setSettingsTarget] = useState<HTMLDivElement | null>(null);
   const [drawerPlaybackTarget, setDrawerPlaybackTarget] = useState<HTMLDivElement | null>(null);
   const [focusScoreHeading, setFocusScoreHeading] = useState(false);
@@ -667,7 +700,7 @@ export default function App({ opening, onUpdateFooterTarget, onUpdatePromptTarge
       </>;
   return (
     <PrintedHymnalContext.Provider value={true}>
-    <div className="app-shell" data-interface-theme="hymnal" data-desktop-menu={desktopMenu || undefined}>
+    <div className="app-shell" data-interface-theme="hymnal" data-desktop-menu={desktopMenu || undefined} data-desktop-reader={desktopReader || undefined}>
       <div className="app-page" inert={modalMenuOpen}>
       {desktopMenu && <nav className="desktop-skip-links screen-only" aria-label="Skip links">
         <a href="#viewer-menu-tabs" onClick={event => {
@@ -678,11 +711,12 @@ export default function App({ opening, onUpdateFooterTarget, onUpdatePromptTarge
           event.preventDefault();
           scoreHeadingRef.current?.focus();
         }}>Skip to score</a>
+        {desktopReader && <a href="#desktop-lyrics-tab" onClick={event => { event.preventDefault(); document.getElementById('desktop-lyrics-tab')?.focus({ preventScroll:true }); }}>Skip to reading and settings</a>}
       </nav>}
       <header className="compact-header">
         <h1 className="visually-hidden">{numberLabel}</h1>
         <div className="compact-header-actions">
-        <button className="compact-icon-button menu-toggle" type="button" aria-label="Open menu" title="Song, library, and settings" aria-haspopup="dialog" aria-expanded={drawerOpen && drawerSection !== 'library'} onClick={event => openDrawer('song', event.currentTarget)}>
+        <button className="compact-icon-button menu-toggle" type="button" aria-label="Open score settings" title="Score settings" aria-haspopup="dialog" aria-expanded={drawerOpen && drawerSection !== 'library'} onClick={event => openDrawer('settings', event.currentTarget)}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
         </button>
         <button className="compact-icon-button library-toggle" type="button" aria-label="Library" title="Library" aria-haspopup="dialog" aria-expanded={drawerOpen && drawerSection === 'library'} onClick={event => openDrawer('library', event.currentTarget)}>
@@ -784,7 +818,7 @@ export default function App({ opening, onUpdateFooterTarget, onUpdatePromptTarge
             </nav>}
           </> : loadedSong && ScoreViewer ? (
               <ScoreViewer key={`${songbook.id}:${loadedSong.id}:${viewerRevision}`} song={loadedSong} songbook={songbook} initialSettings={selection.preferences
-                ? settingsForSongNavigation(selection.preferences.settings, selection.preferences.voices, loadedSong.voices) : selection.settings} onSettingsChange={captureSettings} actionsTarget={desktopMenu || libraryVisited ? actionsTarget : null} drawerSettings={{ target: settingsTarget, playbackTarget: drawerPlaybackTarget, open: menuVisible && drawerSection === 'settings', onOpen: opener => openDrawer('settings', opener) }} collectionActions={{
+                ? settingsForSongNavigation(selection.preferences.settings, selection.preferences.voices, loadedSong.voices) : selection.settings} onSettingsChange={captureSettings} desktopReader={desktopReader} readingTarget={readingTarget} actionsTarget={menuVisible || libraryVisited ? actionsTarget : null} drawerSettings={{ target: settingsTarget, playbackTarget: drawerPlaybackTarget, open: menuVisible && drawerSection === 'settings', onOpen: opener => openDrawer('settings', opener) }} collectionActions={{
                 favorite, favoriteLabel: duplicateFavoriteLabel, addToListDisabled: !collections.ready || !currentSelection, favoriteDisabled,
                 onFavorite: toggleFavorite,
                 onAddToList: () => { if (collections.ready && currentSelection) { setAddToListOpen(true); setAddToListFocusRequest(value => value + 1); setCollectionNotice(''); } },
@@ -804,11 +838,23 @@ export default function App({ opening, onUpdateFooterTarget, onUpdatePromptTarge
         </details>
       </footer>
       </div>
-      <ViewerDrawer playbackTargetRef={setDrawerPlaybackTarget} open={modalMenuOpen} docked={desktopMenu} focusRequest={drawerFocusRequest} section={drawerSection} onSection={section => {
+      {desktopReader && <aside className="desktop-reading screen-only" aria-label="Reading and score settings">
+        <header className="desktop-reading-heading"><p>{numberLabel}</p>
+          <nav className="viewer-drawer-tabs" aria-label="Reading and score settings">
+            <button id="desktop-lyrics-tab" aria-controls="desktop-reading-scroll" aria-current={drawerSection === 'library' ? 'page' : undefined} onClick={() => setDrawerSection('library')}>Full lyrics</button>
+            <button id="desktop-settings-tab" aria-controls="song-settings-pane" aria-current={drawerSection === 'settings' ? 'page' : undefined} onClick={() => { setDrawerSection('settings'); requestAnimationFrame(() => document.getElementById('song-settings-heading')?.focus({ preventScroll:true })); }}>Score settings</button>
+          </nav>
+        </header>
+        <div id="desktop-reading-scroll" className="desktop-reading-scroll" ref={setReadingTarget} tabIndex={0} hidden={drawerSection === 'settings'} aria-label="Scrollable lyrics">
+          {heldNotice ? <p>Lyrics are unavailable for this setting.</p> : !loadedSong ? <p role="status">Loading lyrics.</p> : null}
+        </div>
+      </aside>}
+      <ViewerDrawer playbackTargetRef={setDrawerPlaybackTarget} open={modalMenuOpen} docked={desktopMenu} wideReader={desktopReader} focusRequest={drawerFocusRequest} section={drawerSection} onSection={section => {
         if (section === 'library') setLibraryVisited(true);
-        setDrawerSection(section);
+        if (!desktopReader) setDrawerSection(section);
       }} onClose={() => closeDrawer()} opener={drawerOpener} restorePosition={restoreDrawerPosition}>
-        <section data-drawer-section="song" hidden={drawerSection !== 'song'}>
+        <section id="song-settings-pane" aria-labelledby="song-settings-heading" data-drawer-section="settings" hidden={drawerSection !== 'settings'}>
+          <h2 className="visually-hidden" id="song-settings-heading" tabIndex={-1}>Song and playback settings</h2>
           <p className="drawer-song-title">{hasNumberLabel ? `${numberLabel} · ` : ''}{scoreTitle}</p>
           {!heldNotice && <TuneCredits tune={tune} composer={composer} catalog={selectedSong.catalogId} />}
           <div className="song-actions-target" ref={setActionsTarget}>{!loadedSong && <p role="status">{heldNotice ?? 'Song actions are available when the score loads.'}</p>}</div>
@@ -819,13 +865,24 @@ export default function App({ opening, onUpdateFooterTarget, onUpdatePromptTarge
             }} />
           </Suspense>}
           {collectionNotice && <p className="notice collection-notice" role="status">{collectionNotice}{collections.storageNotice ? ` ${collections.storageNotice}` : ''}</p>}
+          <details className="shuffle-settings" onToggle={event => { if (event.currentTarget.open) setShuffleVisited(true); }}>
+            <summary>Book Shuffle playback</summary>
+            {shuffleVisited && <Suspense fallback={placeholder('Loading shuffle playback.')}>
+              <BookShuffle book={songbook} stopShuffle={stopShuffle} onShuffle={song => chooseSong(song, { shuffle: true })} tempo={(currentSelection?.settings ?? selection.preferences?.settings ?? selection.settings)?.tempo} />
+            </Suspense>}
+          </details>
+          <div ref={setSettingsTarget}>{!loadedSong && <p role="status">Settings are available when the score loads.</p>}</div>
+          {menuVisible && drawerSection === 'settings' && <Suspense fallback={placeholder('Loading display settings.')}>
+            <DisplaySettings experimentalRenderer={experimentalRenderer}
+              selectPreviewRenderer={selectPreviewRenderer} printExperimental={experimentalPrintEnabled()} screenWakeStatus={screenWakeStatus} />
+          </Suspense>}
         </section>
-        <section data-drawer-section="library" hidden={drawerSection !== 'library'}>
-          {menuVisible && drawerSection === 'library' && <Suspense fallback={placeholder('Loading songbooks.')}>
+        <section data-drawer-section="library" hidden={!desktopReader && drawerSection !== 'library'}>
+          {menuVisible && (desktopReader || drawerSection === 'library') && <Suspense fallback={placeholder('Loading songbooks.')}>
             <BookShelf books={installedSongbooks} currentId={songbook.id} onSelect={chooseSongbook} error={bookError} />
           </Suspense>}
           {libraryVisited && <Suspense fallback={placeholder('Loading saved library…')}>
-            <CollectionsPanel book={songbook} stopShuffle={stopShuffle} onShuffle={song => chooseSong(song, { shuffle: true })} playbackTempo={(currentSelection?.settings ?? selection.preferences?.settings ?? selection.settings)?.tempo} showCurrentActions={false} controller={collections} currentSelection={currentSelection} songbooks={installedSongbooks} onOpen={openSavedSong} onPrint={openBooklet} />
+            <CollectionsPanel showCurrentActions={false} controller={collections} currentSelection={currentSelection} songbooks={installedSongbooks} onOpen={openSavedSong} onPrint={openBooklet} />
           </Suspense>}
           <details className="library-help"><summary>About this book</summary>
             {isRevised ? <p>This partial book has {listedSongs.filter(song => !song.unavailableReason).length} reviewed scores. Listed rights restrictions are shown without notation or lyrics; the rest are not yet transcribed.</p> : <p>{songbook.displayName} is available locally: {isPsalter ? songbook.manifest.canonicalCount : listedSongs.length} {isPsalter ? 'numbered selections' : 'hymns'} and {songbook.manifest.arrangementCount - songbook.manifest.canonicalCount} alternate settings.</p>}
@@ -834,13 +891,7 @@ export default function App({ opening, onUpdateFooterTarget, onUpdatePromptTarge
             {songbook.playlistUrl && <p><a href={songbook.playlistUrl} target="_blank" rel="noreferrer">{songbook.displayName} on Spotify</a></p>}
           </details>
         </section>
-        <section data-drawer-section="settings" hidden={drawerSection !== 'settings'}>
-          <div ref={setSettingsTarget}>{!loadedSong && <p role="status">Settings are available when the score loads.</p>}</div>
-          {menuVisible && drawerSection === 'settings' && <Suspense fallback={placeholder('Loading display settings.')}>
-            <DisplaySettings experimentalRenderer={experimentalRenderer}
-              selectPreviewRenderer={selectPreviewRenderer} printExperimental={experimentalPrintEnabled()} screenWakeStatus={screenWakeStatus} />
-          </Suspense>}
-        </section>
+
       </ViewerDrawer>
     </div></PrintedHymnalContext.Provider>
   );

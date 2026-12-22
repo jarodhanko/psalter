@@ -8,5 +8,6 @@
   width: min(26rem, calc(100% - 1.2rem)); box-sizing: border-box; padding: .6rem .75rem; border: 1px solid; border-radius: .6rem;
   color: #fff5e5; background: #512b36; display: grid; gap: .4rem; box-shadow: 0 .2rem .8rem #0005; }
 .book-shuffle-bar p { overflow-wrap: anywhere; }
-body:has(.viewer-drawer-backdrop:not([hidden])) > .book-shuffle-bar { display: none; }
+body:has(.viewer-drawer-backdrop:not([hidden]) [aria-modal="true"]) > .book-shuffle-bar { display: none; }
+body:has(.viewer-drawer-backdrop:not([hidden]) [data-drawer-section="settings"]:not([hidden]) .shuffle-settings[open]) > .book-shuffle-bar { display: none; }
 @media print { .book-shuffle, .book-shuffle-bar { display: none; } }

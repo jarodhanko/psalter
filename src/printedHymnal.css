@@ -790,3 +790,53 @@
   .viewer-drawer[aria-modal="true"] .viewer-drawer-close { inset-inline-end: .4rem; }
   .viewer-drawer[aria-modal="true"] .drawer-playback { inset-inline-end: 3.45rem; }
 }
+
+/* A full-width desktop reader: the original controls remain in the left dock,
+   the score stays in the middle, and the already available transcript moves
+   into a reading pane instead of consuming the bottom of the score. */
+@media screen and (min-width: 100rem) and (min-height: 55rem) {
+  .app-shell[data-desktop-reader] {
+    --desktop-workspace-inset: 0px;
+    --desktop-menu-width: clamp(18rem, 20vw, 21rem);
+    --desktop-reading-width: clamp(16rem, 19vw, 23rem);
+    grid-template-columns: var(--desktop-menu-width) minmax(0, 1fr) var(--desktop-reading-width);
+  }
+  [data-desktop-reader] .app-page { grid-column: 2; }
+  [data-desktop-reader] .viewer-drawer-backdrop { inset-inline-start: 0; }
+  [data-desktop-reader] .desktop-skip-links a:focus { inset-inline-start: calc(var(--desktop-menu-width) + .6rem); }
+  [data-desktop-reader] .viewer-layout { padding-inline: .8rem; gap: .65rem; }
+  [data-desktop-reader] .compact-header { padding-block: .35rem; }
+  [data-desktop-reader] .score-panel { border-radius: .45rem; }
+  [data-desktop-reader] .score-heading { padding: .65rem 1.1rem; }
+  [data-desktop-reader] .score-heading h2 { font-size: 1.95rem; line-height: 1.15; }
+  [data-desktop-reader] .score-heading::after { display: none; }
+  [data-desktop-reader] .number-navigation .number-carousel button { font: 600 1rem/1.15 system-ui,sans-serif; }
+  [data-desktop-reader] .number-navigation button[aria-current="page"]::before { clip-path: none; border-radius: .3rem; inset: .18rem; }
+  [data-desktop-reader] .viewer-drawer-tabs button { font-size: .85rem; }
+  [data-desktop-reader] .site-footer { margin-inline: .8rem; }
+  .desktop-reading {
+    display:flex; flex-direction:column; grid-column:3; grid-row:1;
+    align-self:start; position:sticky; inset-block-start:0;
+    height:calc(100dvh / var(--reader-zoom, 1)); min-width:0;
+    background:var(--cover); color:var(--sheet-ink);
+    border-inline-start:1px solid var(--rule);
+  }
+  .desktop-reading-heading {
+    height: 5.6rem; flex:none; box-sizing:border-box; padding: .65rem .8rem; border-block-start:3px solid var(--binding);
+    border-block-end:1px solid var(--rule);
+  }
+  .desktop-reading-heading p { margin:0 0 .3rem; color:var(--accent-ink); font-size:.72rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+  .desktop-reading-heading .viewer-drawer-tabs { padding:0; border:0; }
+  [data-desktop-reader] #viewer-menu-tabs { grid-template-columns: 1fr; }
+  .desktop-reading-scroll[hidden] { display:none; }
+  [data-desktop-reader] .viewer-drawer-content > [data-drawer-section="settings"]:not([hidden]) {
+    position:fixed; inset-block:5.6rem 0; inset-inline-end:0; width:var(--desktop-reading-width);
+    box-sizing:border-box; padding: .8rem 1.1rem 1.5rem; overflow:auto; overscroll-behavior:contain;
+    background:var(--cover); border-inline-start:1px solid var(--rule);
+  }
+  .desktop-reading-scroll { flex:1; min-height:0; overflow:auto; overscroll-behavior:contain; scrollbar-gutter:stable; padding: .8rem 1.1rem 1.5rem; }
+  .desktop-reading-scroll:focus-visible { outline: 3px solid var(--accent-ink); outline-offset:-3px; }
+  [data-desktop-reader] .desktop-lyrics-transcript:not(.print-only) { margin:0; border:0; background:transparent; }
+  .desktop-lyrics-transcript p { margin:0; padding:.65rem 0; border-block-end:1px solid var(--rule); font:1.04rem/1.5 Georgia,serif; }
+}
+@media print { .desktop-reading { display:none !important; } }

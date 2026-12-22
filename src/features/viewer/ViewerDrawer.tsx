@@ -1,12 +1,12 @@
 import { useLayoutEffect, useRef } from 'react';
 import type { ReactNode, RefObject } from 'react';
 
-export type DrawerSection = 'song' | 'library' | 'settings';
+export type DrawerSection = 'library' | 'settings';
 
 /** The same surface docks on desktop and becomes a modal on narrow screens. */
-export function ViewerDrawer({ open, docked, focusRequest, section, onSection, onClose, opener, restorePosition, playbackTargetRef, children }: {
+export function ViewerDrawer({ open, docked, wideReader, focusRequest, section, onSection, onClose, opener, restorePosition, playbackTargetRef, children }: {
   playbackTargetRef?: (element: HTMLDivElement | null) => void;
-  open: boolean; docked: boolean; focusRequest: number; section: DrawerSection; onSection: (section: DrawerSection) => void; onClose: () => void;
+  open: boolean; docked: boolean; wideReader?: boolean; focusRequest: number; section: DrawerSection; onSection: (section: DrawerSection) => void; onClose: () => void;
   opener: RefObject<HTMLElement | null>; restorePosition: RefObject<boolean>; children: ReactNode;
 }) {
   const panel = useRef<HTMLDivElement>(null);
@@ -77,17 +77,17 @@ export function ViewerDrawer({ open, docked, focusRequest, section, onSection, o
     }
   }, [open, docked, focusRequest, section]);
   return <div className="viewer-drawer-backdrop" hidden={!open && !docked} onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
-    <div ref={panel} className="viewer-drawer" role={docked ? 'complementary' : 'dialog'} aria-modal={docked ? undefined : true} aria-label="Song, library, and score settings">
+    <div ref={panel} className="viewer-drawer" role={docked ? 'complementary' : 'dialog'} aria-modal={docked ? undefined : true} aria-label="Library and score settings">
       <nav id="viewer-menu-tabs" className="viewer-drawer-tabs" aria-label="Menu sections">
-        {(['song', 'library', 'settings'] as const).map(value => <button type="button" key={value} aria-current={value === section ? 'page' : undefined} onClick={() => onSection(value)}>{value === 'song' ? 'This song' : value === 'library' ? 'Library' : 'Score settings'}</button>)}
+        {(wideReader ? ['library'] as const : ['library', 'settings'] as const).map(value => <button type="button" key={value} aria-current={wideReader || value === section ? 'page' : undefined} onClick={() => { onSection(value); if (wideReader) panel.current?.querySelector<HTMLElement>('[data-drawer-heading]')?.focus({ preventScroll: true }); }}>{value === 'library' ? 'Library' : 'Score settings'}</button>)}
       </nav>
       <div className="viewer-drawer-header">
-        <h2 data-drawer-heading tabIndex={-1}>{section === 'song' ? 'This song' : section === 'library' ? 'Books & my library' : 'Settings'}</h2>
+        <h2 data-drawer-heading tabIndex={-1}>{wideReader || section === 'library' ? 'Books & my library' : 'Score settings'}</h2>
         <div className="drawer-playback" ref={playbackTargetRef} />
         {!docked && <button className="viewer-drawer-close" type="button" aria-label="Close menu" onClick={onClose}>×</button>}
       </div>
       <div className="viewer-drawer-content">
-        {!docked && section === 'song' && <p className="viewer-control-hint">On the score, the bookmark saves a favorite. The gear opens score and playback settings.</p>}
+        {!docked && section === 'settings' && <p className="viewer-control-hint">On the score, the bookmark saves a favorite. The gear opens score and playback settings.</p>}
         {children}
       </div>
     </div>

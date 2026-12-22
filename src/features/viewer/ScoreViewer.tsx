@@ -97,6 +97,8 @@ interface ScoreViewerProps {
   presentationOnly?: boolean;
   onPrintReady?: (error?: string) => void;
   actionsTarget?: HTMLElement | null;
+  desktopReader?: boolean;
+  readingTarget?: HTMLElement | null;
   collectionActions?: SongCollectionActions;
   drawerSettings?: { target: HTMLElement | null; playbackTarget?: HTMLElement | null; open: boolean; onOpen: (opener: HTMLButtonElement) => void };
 }
@@ -145,7 +147,7 @@ export function ScoreViewer(props: ScoreViewerProps) {
     : <p className="notice error" role="alert">This score could not be loaded. Try opening the score again.</p>;
 }
 
-function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSettingsChange, presentationOnly = false, onPrintReady, actionsTarget, collectionActions, drawerSettings }: ScoreViewerProps) {
+function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSettingsChange, presentationOnly = false, onPrintReady, actionsTarget, collectionActions, drawerSettings, desktopReader, readingTarget }: ScoreViewerProps) {
   const printed = useContext(PrintedHymnalContext);
   const repeatUnderlay = song.id === 'psalter211' && hasRepeatUnderlaySource(song.abc, psalter211RepeatUnderlay)
     ? psalter211RepeatUnderlay
@@ -804,8 +806,11 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
         onPrintReady={onPrintReady ? reportPrintReady : undefined}
       /></div>}
       {!presentationOnly && navigation?.('bottom')}
-      {!presentationOnly && <SongReading title={song.title || `Psalter ${song.number}`} lyrics={printed ? lyrics : transcriptLyrics}
-        printed={printed} visibleReading={visibleReading} collapsible={!printed && allLyricsUnderlaid} />}
+      {!presentationOnly && (desktopReader
+        ? readingTarget && createPortal(<SongReading title={song.title || `Psalter ${song.number}`} lyrics={printed ? lyrics : transcriptLyrics}
+          printed={printed} visibleReading={visibleReading} collapsible={false} desktop />, readingTarget)
+        : <SongReading title={song.title || `Psalter ${song.number}`} lyrics={printed ? lyrics : transcriptLyrics}
+          printed={printed} visibleReading={visibleReading} collapsible={!printed && allLyricsUnderlaid} />)}
       {!bookletError && printTranscriptLyrics.length > 0 && <section className="lyrics-transcript print-lyrics-transcript print-only" aria-label="Selected verses for printing">
         <h2>Lyrics transcript</h2>
         {printTranscriptLyrics.map((line, index) => <p key={`${index}-${line.kind}-${line.text}`}>{formatLyricTranscriptLine(line)}</p>)}

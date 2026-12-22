@@ -39,16 +39,18 @@ export function EditionCredits({song, publishedVariant, inSongMenu}: {song: Song
 
 // Both reading styles use the edition's projected words, including any
 // deliberate omissions. Print has a separate, verse-selected transcript.
-export function SongReading({ title, lyrics, printed, collapsible, visibleReading }: {
+export function SongReading({ title, lyrics, printed, collapsible, visibleReading, desktop }: {
   title: string;
   lyrics: readonly LyricTranscriptLine[];
   printed: boolean;
   collapsible: boolean;
   visibleReading: readonly LyricTranscriptLine[];
+  desktop?: boolean;
 }) {
   const [expanded, setExpanded] = useState(false);
-  if (!lyrics.length) return null;
+  if (!lyrics.length) return desktop ? <p>No lyrics to display for these settings.</p> : null;
   const paragraphs = (lines: readonly LyricTranscriptLine[]) => lines.map((line, index) => <p key={index}>{formatLyricTranscriptLine(line)}</p>);
+  if (desktop) return <section className="lyrics-transcript desktop-lyrics-transcript" aria-label={`Lyrics transcript for ${title}`}>{paragraphs(lyrics)}</section>;
   const summary = printed && visibleReading.length < lyrics.length;
   return <section className={`lyrics-transcript${collapsible ? ' print-duplicate-lyrics' : ''}`} aria-label={`Lyrics transcript for ${title}`}>
     {summary ? <>

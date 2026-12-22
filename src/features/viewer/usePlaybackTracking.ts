@@ -262,17 +262,18 @@ export function usePlaybackTracking(song: string, abc: string, enabled: boolean,
   }, [song, abc, enabled, clearActive, paint]);
   useEffect(() => {
     if (!enabled) return;
-    const suspend = interruptFollowing;
+    const inReader = (event: Event) => event.target instanceof Element && (() => { const pane = event.target.closest(".desktop-reading-scroll"); return !!pane && pane.scrollHeight > pane.clientHeight; })();
+    const suspend = (event: Event) => { if (!inReader(event)) interruptFollowing(); };
     const key = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || (event.target instanceof Element && event.target.closest('input,select,textarea,[contenteditable]'))) return;
-      if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) suspend();
+      if (inReader(event) || event.defaultPrevented || (event.target instanceof Element && event.target.closest('input,select,textarea,[contenteditable]'))) return;
+      if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) suspend(event);
     };
     const focus = (event: FocusEvent) => {
-      if (event.target instanceof Element && event.target.closest('.compact-header, .viewer-drawer, .viewer-controls, .score-settings, .playback-tracking-status, .song-actions, .song-action-panel, .add-to-list-panel')) suspend();
+      if (event.target instanceof Element && event.target.closest('.compact-header, .viewer-drawer, .viewer-controls, .score-settings, .playback-tracking-status, .song-actions, .song-action-panel, .add-to-list-panel')) suspend(event);
     };
     const touch = (event: TouchEvent) => {
       // A two-finger gesture consumed by the score is an engraving resize.
-      if (event.touches.length === 1 || !event.defaultPrevented) suspend();
+      if (event.touches.length === 1 || !event.defaultPrevented) suspend(event);
     };
     const listeners: Record<string, EventListener> = { focusin: focus as EventListener, wheel: suspend, touchmove: touch as EventListener, keydown: key as EventListener };
     for (const [event, listener] of Object.entries(listeners)) window.addEventListener(event, listener, {passive:true});

@@ -7,11 +7,8 @@ import {
 } from './songCollections';
 import type { SongCollectionsController } from './useSongCollections';
 import './CollectionsPanel.css';
-import { BookShuffle, type ShuffleNavigation } from '../shuffle/BookShuffle';
 
-export interface CollectionsPanelProps extends ShuffleNavigation {
-  book?: SongbookPackage;
-  playbackTempo?: number;
+export interface CollectionsPanelProps {
   controller: SongCollectionsController;
   currentSelection?: SavedSongSelection;
   songbooks: readonly SongbookPackage[];
@@ -140,7 +137,7 @@ function ListEditor({ list, props, announce }: { list: SavedSongList; props: Col
     {list.entries.length >= COLLECTION_LIMITS.entries && <p className="collections-hint">This list has reached its {COLLECTION_LIMITS.entries}-song limit.</p>}
     {list.entries.length ? <ol className="collections-list">
       {list.entries.map((entry, index) => <ListEntry key={entry.id} entry={entry} index={index} list={list} props={props} announce={announce} />)}
-    </ol> : <p className="collections-hint">{props.showCurrentActions === false ? 'Your list is empty. Open This song and choose Add this song to a list.' : 'Your list is empty. Find a song, choose its verses, and add it here.'}</p>}
+    </ol> : <p className="collections-hint">{props.showCurrentActions === false ? 'Your list is empty. Open Score settings and choose Add this song to a list.' : 'Your list is empty. Find a song, choose its verses, and add it here.'}</p>}
     <button className="collections-primary" type="button" disabled={!list.entries.length || unavailable || printBusy} onClick={() => onPrint(list)}>
       {printBusy ? 'Preparing booklet…' : 'Print list booklet'}
     </button>
@@ -193,7 +190,6 @@ export function CollectionsPanel(props: CollectionsPanelProps) {
   </section>;
 
   return <section className="collections-panel" aria-labelledby={`${id}-title`}>
-    {props.book && <BookShuffle stopShuffle={props.stopShuffle} onShuffle={props.onShuffle} book={props.book} tempo={props.playbackTempo} />}
     <h2 id={`${id}-title`}>My library</h2>
     <p className="collections-hint">Saved only in this browser on this website. Other devices, browsers, and website addresses have separate libraries. Clearing site data removes these saves.</p>
     {storageNotice && <p className="collections-storage-notice" role="status">{storageNotice}</p>}

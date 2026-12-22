@@ -16,9 +16,11 @@ const printedNumber = ({book,song}: TopicMatch) => revisedSettingNumber(book.id,
 /** The catalog is already available to Library. A public/subset build simply
  * omits unavailable members; never fetch other books or reveal held text here. */
 export function matchTopics(books: readonly SongbookPackage[]): TopicMatch[] {
+  const catalog = new Map(books.map(book => [book.id, {book, songs: new Map(book.songs.map(song=>[song.id,song]))}]));
   return topicSeeds.flatMap(seed => {
-    const book = books.find(b => b.id === seed[0]);
-    const song = book?.songs.find(s => s.id === seed[1]);
+    const source = catalog.get(seed[0]);
+    const book = source?.book;
+    const song = source?.songs.get(seed[1]);
     return book && song && topicEligible(song) && !book.movedSongs?.some(move => move.songId === song.id)
       ? [{ book, song, seed }] : [];
   });
@@ -33,6 +35,7 @@ export function TopicsPanel({ books, visible, onOpen, onPrepareShuffle }: {
   const [topic,setTopic] = useState<TopicId|'all'>('all');
   const [bookId,setBookId] = useState('all');
   const [sort,setSort] = useState<'number'|'title'>('number');
+  const [visibleCount,setVisibleCount] = useState(50);
   const [busy,setBusy] = useState<string>();
   const [rejected,setRejected] = useState<ReadonlySet<string>>(() => new Set());
   const [notice,setNotice] = useState('');
@@ -42,7 +45,8 @@ export function TopicsPanel({ books, visible, onOpen, onPrepareShuffle }: {
   const matches = useMemo(() => matchTopics(books).filter(row => !rejected.has(keyOf(row))), [books,rejected]);
   const rows = useMemo(() => matches.filter(row => (topic==='all' || row.seed[3].includes(topic)) && (bookId==='all' || row.book.id===bookId))
     .sort((a,b) => (sort==='title' ? collator.compare(a.song.title??'',b.song.title??'') : 0) || bookOrder.indexOf(a.book.id)-bookOrder.indexOf(b.book.id) || collator.compare(printedNumber(a),printedNumber(b)) || collator.compare(a.song.id,b.song.id)), [matches,topic,bookId,sort]);
-  const invalidate = () => { request.current++; setBusy(undefined); setNotice(''); };
+  const shuffleCount = useMemo(() => new Set(rows.map(row => row.seed[2])).size, [rows]);
+  const invalidate = () => { request.current++; setBusy(undefined); setNotice(''); setVisibleCount(50); };
   const open = async (row: TopicMatch) => {
     const ticket = ++request.current, href = location.href;
     setNotice(''); setBusy(keyOf(row));
@@ -60,11 +64,11 @@ export function TopicsPanel({ books, visible, onOpen, onPrepareShuffle }: {
     } finally { if (ticket===request.current) setBusy(undefined); }
   };
   return <section className="topics-panel" aria-label="Curated topics">
-    <p className="topics-description">A starting collection of reviewed song themes across books. Each opens its original score; untagged songs are still in their books.</p>
+    <p className="topics-description">Browse {matches.length} reviewed settings across books. Each opens its original score; untagged songs are still available in Books.</p>
     <div className="topics-filters">
       <div className="topics-field"><label htmlFor="topics-filter">Topic</label><select id="topics-filter" value={topic} onChange={e => { invalidate(); setTopic(e.target.value as TopicId|'all'); }}>
         <option value="all">All topics</option>
-        {Object.entries(topicLabels).map(([id,label]) => <option key={id} value={id}>{label} ({matches.filter(row=>row.seed[3].includes(id as TopicId)).length})</option>)}
+        {Object.entries(topicLabels).filter(([id])=>matches.some(row=>row.seed[3].includes(id as TopicId))).map(([id,label]) => <option key={id} value={id}>{label} ({matches.filter(row=>row.seed[3].includes(id as TopicId)).length})</option>)}
       </select></div>
       <div className="topics-field"><label htmlFor="topics-book">Book</label><select id="topics-book" value={bookId} onChange={e => { invalidate(); setBookId(e.target.value); }}>
         <option value="all">All books</option>
@@ -73,14 +77,14 @@ export function TopicsPanel({ books, visible, onOpen, onPrepareShuffle }: {
       <div className="topics-field"><label htmlFor="topics-sort">Sort by</label><select id="topics-sort" value={sort} onChange={e=>{invalidate();setSort(e.target.value as 'number'|'title')}}><option value="number">Book and number</option><option value="title">Title A–Z</option></select></div>
       <button type="button" className="text-button" disabled={topic==='all'&&bookId==='all'&&sort==='number'} onClick={()=>{invalidate();setTopic('all');setBookId('all');setSort('number');}}>Clear filters</button>
     </div>
-    <p className="topics-count" role="status">{rows.length} {rows.length===1?'setting':'settings'}{topic!=='all'||bookId!=='all' ? ` of ${matches.length}` : ''}</p>
+    <p className="topics-count" role="status">{rows.length} {rows.length===1?'setting':'settings'}{topic!=='all'||bookId!=='all' ? ` of ${matches.length}` : ''}{shuffleCount !== rows.length ? ` · ${shuffleCount} distinct scores` : ''}</p>
     {rows.length > 0 && <button className="topic-shuffle-button" type="button" disabled={shuffleBusy} onClick={event => {
       onPrepareShuffle({ label: (topic === 'all' ? 'All curated topics' : topicLabels[topic]) + (bookId === 'all' ? '' : ` · ${rows[0].book.shortName}`),
         entries: rows.map(row => ({book: row.book, song: row.song, sourceSha256: row.seed[2]})) }, event.currentTarget);
-    }}>Shuffle these {rows.length} settings…</button>}
+    }}>Shuffle {shuffleCount === rows.length ? `these ${rows.length} settings` : `${shuffleCount} distinct settings`}…</button>}
     {shuffleBusy && <p className="topics-description">Stop the active shuffle to start another.</p>}
     {notice && <p className="notice" role="status">{notice}</p>}
-    <ul className="topics-results">{rows.map(row=><li key={keyOf(row)}>
+    <ul className="topics-results">{rows.slice(0,visibleCount).map(row=><li key={keyOf(row)}>
       <button className="topic-song" type="button" data-topic-entry={keyOf(row)} aria-busy={busy===keyOf(row)} aria-disabled={busy===keyOf(row)} onClick={()=>{if(busy!==keyOf(row))void open(row)}}>
         <small>{row.book.shortName} #{printedNumber(row)}</small>
         <strong>{row.song.title || `Song ${printedNumber(row)}`}</strong>
@@ -90,6 +94,7 @@ export function TopicsPanel({ books, visible, onOpen, onPrepareShuffle }: {
         {busy===keyOf(row)&&<small role="status">Verifying score…</small>}
       </button>
     </li>)}</ul>
+    {rows.length > visibleCount && <button type="button" className="topic-more-button" onClick={()=>setVisibleCount(n=>n+50)}>Show {Math.min(50,rows.length-visibleCount)} more ({Math.min(visibleCount,rows.length)} of {rows.length})</button>}
     {!rows.length && <p className="topics-description">No curated settings match. Clear filters or browse the books directly.</p>}
   </section>;
 }

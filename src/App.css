@@ -493,3 +493,10 @@ button:disabled { cursor: not-allowed; opacity: 0.45; }
 
 .shuffle-settings { margin-block: .75rem; border-block: 1px solid var(--rule, var(--line)); }
 .shuffle-settings > summary { min-height: 2.75rem; padding: .75rem .4rem; cursor: pointer; font-weight: 700; }
+
+.library-navigation { position:sticky; top:0; z-index:2; background:var(--cover,var(--paper)); box-shadow:0 -.25rem 0 var(--cover,var(--paper)); padding-block:.2rem; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.25rem; margin:0 0 .75rem; }
+.viewer-drawer-content:has([data-drawer-section="library"]:not([hidden])) { scroll-padding-block-start:3.25rem; }
+.library-navigation button { min-height:2.75rem; padding:.35rem .2rem; border:1px solid var(--rule,var(--line)); background:var(--cover,var(--paper)); color:inherit; font:600 .78rem/1.15 system-ui,sans-serif; border-radius:.35rem; }
+.library-navigation button[aria-current=page] { background:var(--binding); color:#fff7e8; border-color:var(--binding); }
+.library-navigation button:focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
+.topic-library-pane .topics-panel { margin-top:0; }

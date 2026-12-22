@@ -27,7 +27,6 @@ import './printedHymnal.css';
 const PsalmReader = lazy(() => import('./features/psalms/PsalmReader').then(module => ({ default: module.PsalmReader })).catch(() => ({
   default: () => <p role="alert">Unable to load the Psalm reader.</p>,
 })));
-const AddToList = lazy(() => import('./features/collections/AddToList').then(module => ({ default: module.AddToList })));
 const TopicsPanel = lazy(() => import('./features/topics/TopicsPanel').then(module => ({ default: module.TopicsPanel })));
 const CollectionsPanel = lazy(() => import('./features/collections/CollectionsPanel').then(module => ({ default: module.CollectionsPanel })));
 const BookShuffle = lazy(() => import('./features/shuffle/BookShuffle').then(module => ({ default: module.BookShuffle })));
@@ -307,7 +306,13 @@ export default function App({ opening, onUpdateFooterTarget, onUpdatePromptTarge
   };
   const [libraryVisited, setLibraryVisited] = useState(false);
   const [topicsVisited, setTopicsVisited] = useState(false);
-  const [topicsOpen, setTopicsOpen] = useState(false);
+  const [libraryPane, setLibraryPane] = useState<'books'|'topics'|'favorites'|'lists'>('books');
+  const [collectionsVisited, setCollectionsVisited] = useState(false);
+  const chooseLibraryPane = (pane: typeof libraryPane) => {
+    setLibraryPane(pane);
+    if (pane === 'topics') { setTopicsVisited(true); setLibraryVisited(true); }
+    if (pane === 'favorites' || pane === 'lists') { setCollectionsVisited(true); setLibraryVisited(true); }
+  };
   const [topicShuffle, setTopicShuffle] = useState<TopicShuffleScope>();
   const [shuffleVisited, setShuffleVisited] = useState(false);
   const shuffleDetails = useRef<HTMLDetailsElement>(null);
@@ -370,7 +375,6 @@ export default function App({ opening, onUpdateFooterTarget, onUpdatePromptTarge
   const [focusScoreHeading, setFocusScoreHeading] = useState(false);
   const scoreHeadingRef = useRef<HTMLHeadingElement>(null);
   const [actionsTarget, setActionsTarget] = useState<HTMLDivElement | null>(null);
-  const [addToListOpen, setAddToListOpen] = useState(false);
   const [addToListFocusRequest, setAddToListFocusRequest] = useState(0);
   const [collectionNotice, setCollectionNotice] = useState('');
   const [swipeHost, setSwipeHost] = useState<HTMLElement | null>(null);
@@ -442,7 +446,6 @@ export default function App({ opening, onUpdateFooterTarget, onUpdatePromptTarge
       pendingSearchRestore.current = restoredSearch?.view === 'results' ? restoredSearch : undefined;
       setSearch(restoredSearch);
       setNumberError('');
-      setAddToListOpen(false);
       setCollectionNotice('');
       setSearchIndex(undefined);
       setSearchError('');
@@ -552,7 +555,6 @@ export default function App({ opening, onUpdateFooterTarget, onUpdatePromptTarge
       setBooklet(undefined);
       setSearch(nextSearch);
       setNumberError('');
-      setAddToListOpen(false);
       setCollectionNotice('');
       setPsalmOpen(false);
       closeDrawer(false);
@@ -894,7 +896,7 @@ export default function App({ opening, onUpdateFooterTarget, onUpdatePromptTarge
                 displayOptions: <Suspense fallback={placeholder('Loading display settings.')}><DisplaySettings experimentalRenderer={experimentalRenderer} selectPreviewRenderer={selectPreviewRenderer} printExperimental={experimentalPrintEnabled()} screenWakeStatus={screenWakeStatus} /></Suspense> }} collectionActions={{
                 favorite, favoriteLabel: duplicateFavoriteLabel, addToListDisabled: !collections.ready || !currentSelection, favoriteDisabled,
                 onFavorite: toggleFavorite,
-                onAddToList: () => { if (collections.ready && currentSelection) { setAddToListOpen(true); setAddToListFocusRequest(value => value + 1); setCollectionNotice(''); } },
+                onAddToList: () => { if (collections.ready && currentSelection) { chooseLibraryPane('lists'); setAddToListFocusRequest(value => value + 1); setCollectionNotice(''); if (!desktopReader) openDrawer('library', document.querySelector<HTMLElement>('.library-toggle') ?? scoreHeadingRef.current!); } },
               }} />
           ) : loadError ? <p className="notice error" role="alert">{loadError}</p> : <ScorePending key={selectedSong.id} quiet={lastReadyBook.current === songbook.id} />}
           <p className="print-only print-build-marker">App v{__APP_VERSION__} · build {__APP_BUILD__}</p>
@@ -931,12 +933,6 @@ export default function App({ opening, onUpdateFooterTarget, onUpdatePromptTarge
           <p className="drawer-song-title">{hasNumberLabel ? `${numberLabel} · ` : ''}{scoreTitle}</p>
           {!heldNotice && <TuneCredits tune={tune} composer={composer} catalog={selectedSong.catalogId} />}
           <div className="song-actions-target" ref={setActionsTarget}>{!loadedSong && <p role="status">{heldNotice ?? 'Song actions are available when the score loads.'}</p>}</div>
-          {addToListOpen && <Suspense fallback={placeholder('Loading song lists…')}>
-            <AddToList focusRequest={addToListFocusRequest} controller={collections} currentSelection={currentSelection} onClose={() => {
-              setAddToListOpen(false);
-              actionsTarget?.querySelector<HTMLButtonElement>('[data-add-to-list]')?.focus({ preventScroll: true });
-            }} />
-          </Suspense>}
           {collectionNotice && <p className="notice collection-notice" role="status">{collectionNotice}{collections.storageNotice ? ` ${collections.storageNotice}` : ''}</p>}
           <div ref={setSettingsTarget}>{!loadedSong && <p role="status">Settings are available when the score loads.</p>}</div>
           {!loadedSong && menuVisible && drawerSection === 'settings' && <section className="settings-group" aria-label="Display settings"><h3 className="settings-group-title">Display</h3><Suspense fallback={placeholder('Loading display settings.')}><DisplaySettings experimentalRenderer={experimentalRenderer} selectPreviewRenderer={selectPreviewRenderer} printExperimental={experimentalPrintEnabled()} screenWakeStatus={screenWakeStatus} /></Suspense></section>}
@@ -948,17 +944,13 @@ export default function App({ opening, onUpdateFooterTarget, onUpdatePromptTarge
           </details>
         </section>
         <section data-drawer-section="library" hidden={!desktopReader && drawerSection !== 'library'}>
+          <nav className="library-navigation" aria-label="Library sections">
+            {([['books','Books'],['topics','Topics'],['favorites','Favorites'],['lists','Service lists']] as const).map(([pane,label])=>
+              <button key={pane} type="button" aria-current={libraryPane === pane ? 'page' : undefined} aria-controls={pane === 'favorites' || pane === 'lists' ? 'library-collections' : `library-${pane}`} onClick={event=>{chooseLibraryPane(pane); const scroll = event.currentTarget.closest<HTMLElement>('.viewer-drawer-content'); if (scroll) scroll.scrollTop = 0;}}>{label}</button>)}
+          </nav>
+          <div id="library-books" hidden={libraryPane !== 'books'}>
           {menuVisible && (desktopReader || drawerSection === 'library') && <Suspense fallback={placeholder('Loading songbooks.')}>
             <BookShelf books={installedSongbooks} currentId={songbook.id} onSelect={chooseSongbook} error={bookError} />
-          </Suspense>}
-          <details className="topics-library" onToggle={event => { const details = event.currentTarget; setTopicsOpen(details.open); if (details.open) { setTopicsVisited(true); setLibraryVisited(true); if (!desktopMenu) requestAnimationFrame(() => { if (details.open) details.querySelector('summary')?.scrollIntoView({ block: 'start', behavior: 'instant' }); }); } }}>
-            <summary>Topics</summary>
-            {topicsVisited && <Suspense fallback={placeholder('Loading curated topics.')}>
-              <TopicsPanel books={installedSongbooks} visible={topicsOpen && menuVisible && (desktopReader || drawerSection === 'library')} onOpen={(nextSongbook, song) => chooseSong(song, { nextSongbook })} onPrepareShuffle={(scope, opener) => { setTopicShuffle(scope); openShuffle(desktopMenu ? opener : document.querySelector<HTMLButtonElement>('.library-toggle') ?? opener); }} />
-            </Suspense>}
-          </details>
-          {libraryVisited && <Suspense fallback={placeholder('Loading saved library…')}>
-            <CollectionsPanel showCurrentActions={false} controller={collections} currentSelection={currentSelection} songbooks={installedSongbooks} onOpen={openSavedSong} onPrint={openBooklet} />
           </Suspense>}
           <details className="library-help"><summary>About this book</summary>
             {isRevised ? <p>This partial book has {listedSongs.filter(song => !song.unavailableReason).length} reviewed scores. Listed rights restrictions are shown without notation or lyrics; the rest are not yet transcribed.</p> : <p>{songbook.displayName} is available locally: {isPsalter ? songbook.manifest.canonicalCount : listedSongs.length} {isPsalter ? 'numbered selections' : 'hymns'} and {songbook.manifest.arrangementCount - songbook.manifest.canonicalCount} alternate settings.</p>}
@@ -966,6 +958,15 @@ export default function App({ opening, onUpdateFooterTarget, onUpdatePromptTarge
             {!hasNumberLabel && <p>Original catalog IDs, source credits, and edition notes stay with each hymn. Rights vary by source and territory.</p>}
             {songbook.playlistUrl && <p><a href={songbook.playlistUrl} target="_blank" rel="noreferrer">{songbook.displayName} on Spotify</a></p>}
           </details>
+          </div>
+          <div id="library-topics" className="topic-library-pane" hidden={libraryPane !== 'topics'}>
+            {topicsVisited && <Suspense fallback={placeholder('Loading curated topics.')}>
+              <TopicsPanel books={installedSongbooks} visible={libraryPane === 'topics' && menuVisible && (desktopReader || drawerSection === 'library')} onOpen={(nextSongbook, song) => chooseSong(song, { nextSongbook })} onPrepareShuffle={(scope, opener) => { setTopicShuffle(scope); openShuffle(desktopMenu ? opener : document.querySelector<HTMLButtonElement>('.library-toggle') ?? opener); }} />
+            </Suspense>}
+          </div>
+          <div id="library-collections" hidden={libraryPane !== 'favorites' && libraryPane !== 'lists'}>{collectionsVisited && <Suspense fallback={placeholder('Loading saved library.')}>
+            <CollectionsPanel section={libraryPane === 'lists' ? 'lists' : 'favorites'} focusRequest={addToListFocusRequest} controller={collections} currentSelection={currentSelection} songbooks={installedSongbooks} onOpen={openSavedSong} onPrint={openBooklet} />
+          </Suspense>}</div>
         </section>
 
       </ViewerDrawer>

@@ -1,4 +1,4 @@
-.collections-panel { margin-top: 1.2rem; padding-top: 1rem; border-top: 1px solid var(--line, #d9d4c7); min-width: 0; }
+.collections-panel { margin-top: .25rem; padding-top: .4rem; border-top: 1px solid var(--line, #d9d4c7); min-width: 0; }
 .collections-panel h2 { margin: 0 0 0.5rem; font-family: Georgia, 'Times New Roman', serif; font-size: 1.4rem; }
 .collections-panel button, .collections-panel input, .collections-panel select { font: inherit; }
 .collections-panel button { min-height: 2.75rem; border: 1px solid var(--line, #d9d4c7); border-radius: 0.35rem; padding: 0.45rem 0.65rem; color: var(--forest, #18352d); background: white; overflow-wrap: anywhere; }
@@ -12,7 +12,7 @@
 .collections-storage-notice, .collections-delete-confirmation { border: 1px solid #ac8139; padding: 0.6rem; color: #634718; background: #fff8e8; font-size: 0.85rem; line-height: 1.45; }
 .collections-delete-confirmation { margin: 0.6rem 0; }
 .collections-delete-confirmation p { margin: 0 0 0.5rem; }
-.collections-section { border-top: 1px solid var(--line, #d9d4c7); margin-top: 0.85rem; padding-top: 0.65rem; }
+.collections-section { border-top: 1px solid var(--line, #d9d4c7); margin-top: .5rem; padding-top: .5rem; }
 .collections-panel summary { cursor: pointer; min-height: 2.75rem; padding: 0.5rem 0; font-weight: 700; line-height: 1.4; }
 .collections-form { display: grid; gap: 0.4rem; margin: 0.5rem 0 0.8rem; }
 .collections-form label, .collections-field-label { font-size: 0.85rem; font-weight: 700; }

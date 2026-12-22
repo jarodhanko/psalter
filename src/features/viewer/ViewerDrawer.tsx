@@ -82,7 +82,7 @@ export function ViewerDrawer({ open, docked, wideReader, focusRequest, section, 
         {(wideReader ? ['library'] as const : ['library', 'settings'] as const).map(value => <button type="button" key={value} aria-current={wideReader || value === section ? 'page' : undefined} onClick={() => { onSection(value); if (wideReader) panel.current?.querySelector<HTMLElement>('[data-drawer-heading]')?.focus({ preventScroll: true }); }}>{value === 'library' ? 'Library' : 'Score settings'}</button>)}
       </nav>
       <div className="viewer-drawer-header">
-        <h2 data-drawer-heading tabIndex={-1}>{wideReader || section === 'library' ? 'Books & my library' : 'Score settings'}</h2>
+        <h2 data-drawer-heading tabIndex={-1}>{wideReader || section === 'library' ? 'Library' : 'Score settings'}</h2>
         <div className="drawer-playback" ref={playbackTargetRef} />
         {!docked && <button className="viewer-drawer-close" type="button" aria-label="Close menu" onClick={onClose}>×</button>}
       </div>

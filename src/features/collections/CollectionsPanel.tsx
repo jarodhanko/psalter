@@ -1,5 +1,5 @@
 import { sharedServiceListUrl } from './serviceListUrl';
-import { useId, useState, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import type { SongbookPackage } from '../../domain/songbookPackage';
 import {
   COLLECTION_LIMITS, newCollectionId, resolveSavedSong, sameResolvedSong, savedSongKey,
@@ -15,7 +15,8 @@ export interface CollectionsPanelProps {
   onOpen: (selection: SavedSongSelection) => void;
   onPrint: (list: SavedSongList) => void;
   printBusy?: boolean;
-  showCurrentActions?: boolean;
+  section: 'favorites' | 'lists';
+  focusRequest?: number;
 }
 
 function verseSummary(selection: SavedSongSelection): string {
@@ -128,16 +129,10 @@ function ListEditor({ list, props, announce }: { list: SavedSongList; props: Col
         <button type="button" onClick={() => setDeleting(false)}>Keep list</button>
       </div>
     </div>}
-    {props.showCurrentActions !== false && <><button className="collections-primary" type="button" disabled={!currentSelection || list.entries.length >= COLLECTION_LIMITS.entries} onClick={() => {
-      if (!currentSelection) return;
-      dispatch({ type: 'list/add', id: list.id, entryId: newCollectionId(), song: currentSelection });
-      announce(`Added ${currentSelection.title || currentSelection.number} to ${list.name}.`);
-    }}>Add current song to list</button>
-    <p className="collections-hint">Saves this song’s current key, parts, tempo, and print verse selection.</p></>}
     {list.entries.length >= COLLECTION_LIMITS.entries && <p className="collections-hint">This list has reached its {COLLECTION_LIMITS.entries}-song limit.</p>}
     {list.entries.length ? <ol className="collections-list">
       {list.entries.map((entry, index) => <ListEntry key={entry.id} entry={entry} index={index} list={list} props={props} announce={announce} />)}
-    </ol> : <p className="collections-hint">{props.showCurrentActions === false ? 'Your list is empty. Open Score settings and choose Add this song to a list.' : 'Your list is empty. Find a song, choose its verses, and add it here.'}</p>}
+    </ol> : <p className="collections-hint">Your list is empty. Find a song, choose its verses, and add it above.</p>}
     <button className="collections-primary" type="button" disabled={!list.entries.length || unavailable || printBusy} onClick={() => onPrint(list)}>
       {printBusy ? 'Preparing booklet…' : 'Print list booklet'}
     </button>
@@ -169,37 +164,39 @@ export function CollectionsPanel(props: CollectionsPanelProps) {
   const [announcement, setAnnouncement] = useState('');
   const id = useId();
   const selectedList = collections.lists.find((list) => list.id === selectedListId) ?? collections.lists[0];
-  const savedFavorites = currentSelection ? collections.favorites.filter(saved => sameResolvedSong(saved, currentSelection, songbooks)) : [];
-  const savedFavorite = savedFavorites.find(saved => saved.bookId === currentSelection?.bookId) ?? savedFavorites[0];
-  const favorite = !!savedFavorite;
   const favoriteFull = collections.favorites.length >= COLLECTION_LIMITS.favorites;
+  const panel = useRef<HTMLElement>(null);
+  const handled = useRef(0);
+  useEffect(() => {
+    if (!controller.ready || props.section !== 'lists' || !props.focusRequest || handled.current === props.focusRequest) return;
+    handled.current = props.focusRequest;
+    const target = panel.current?.querySelector<HTMLElement>('[data-add-current]:not(:disabled)') ?? panel.current?.querySelector<HTMLElement>('input');
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView({block:'nearest',behavior:'auto'});
+  }, [controller.ready, props.section, props.focusRequest]);
 
   const createList = (event: FormEvent) => {
     event.preventDefault();
     if (!newName.trim() || collections.lists.length >= COLLECTION_LIMITS.lists) return;
     const listId = newCollectionId();
-    dispatch({ type: 'list/create', id: listId, name: newName.trim() });
+    const add = (event.nativeEvent as SubmitEvent).submitter?.getAttribute('data-create-and-add') === 'true';
+    if (add && !currentSelection) return;
+    dispatch(add && currentSelection ? { type: 'list/create-with-entry', id: listId, name: newName.trim(), entryId: newCollectionId(), song: currentSelection } : { type: 'list/create', id: listId, name: newName.trim() });
     setSelectedListId(listId);
     setNewName('');
-    setAnnouncement('List created.');
+    setAnnouncement(add ? 'List created and current song added.' : 'List created.');
   };
 
-  if (!controller.ready) return <section className="collections-panel" aria-labelledby={`${id}-title`}>
-    <h2 id={`${id}-title`}>My library</h2>
+  if (!controller.ready) return <section ref={panel} className="collections-panel" aria-labelledby={`${id}-title`}>
+    <h2 id={`${id}-title`}>{props.section === 'lists' ? 'Service lists' : 'Favorites and recent'}</h2>
     <p role="status">Loading saved library…</p>
   </section>;
 
-  return <section className="collections-panel" aria-labelledby={`${id}-title`}>
-    <h2 id={`${id}-title`}>My library</h2>
+  return <section ref={panel} className="collections-panel" aria-labelledby={`${id}-title`}>
+    <h2 id={`${id}-title`}>{props.section === 'lists' ? 'Service lists' : 'Favorites and recent'}</h2>
     <p className="collections-hint">Saved only in this browser on this website. Other devices, browsers, and website addresses have separate libraries. Clearing site data removes these saves.</p>
     {storageNotice && <p className="collections-storage-notice" role="status">{storageNotice}</p>}
-    {props.showCurrentActions !== false && <button className="collections-primary" type="button" aria-pressed={favorite} disabled={!currentSelection || (!favorite && favoriteFull)} onClick={() => {
-      if (!currentSelection) return;
-      dispatch(savedFavorite ? { type: 'favorite/remove', bookId: savedFavorite.bookId, songId: savedFavorite.songId }
-        : { type: 'favorite/add', song: currentSelection });
-      setAnnouncement(savedFavorites.length > 1 ? `Removed the favorite saved in ${savedFavorite.bookName}. Another saved version remains in favorites.`
-        : favorite ? 'Removed from favorites.' : 'Added to favorites.');
-    }}>{savedFavorites.length > 1 ? `Remove favorite saved in ${savedFavorite.bookName}` : favorite ? 'Remove current song from favorites' : 'Favorite current song'}</button>}
+    {props.section === 'favorites' && <>
     {favoriteFull && <p className="collections-hint">Your {COLLECTION_LIMITS.favorites} favorites are full. Remove one to add another.</p>}
     <details className="collections-section">
       <summary>View favorites ({collections.favorites.length})</summary>
@@ -227,22 +224,32 @@ export function CollectionsPanel(props: CollectionsPanelProps) {
         <button type="button" onClick={() => { dispatch({ type: 'recent/clear' }); setAnnouncement('Recent songs cleared.'); }}>Clear recent songs</button>
       </> : <p className="collections-hint">The last {COLLECTION_LIMITS.recent} songs you open will appear here.</p>}
     </details>
-    <details className="collections-section" open>
-      <summary>Manage lists ({collections.lists.length})</summary>
+    </>}
+    {props.section === 'lists' && <section className="collections-section" aria-label={`Manage lists (${collections.lists.length})`}>
+      {selectedList && <>
+        <label className="collections-field-label" htmlFor={`${id}-selected-list`}>Saved list</label>
+        <select id={`${id}-selected-list`} value={selectedList.id} onChange={event => setSelectedListId(event.target.value)}>
+          {collections.lists.map(list => <option key={list.id} value={list.id}>{list.name} ({list.entries.length})</option>)}
+        </select>
+        <button data-add-current className="collections-primary" type="button" disabled={!currentSelection || selectedList.entries.length >= COLLECTION_LIMITS.entries} onClick={() => {
+          if (!currentSelection) return;
+          dispatch({ type: 'list/add', id: selectedList.id, entryId: newCollectionId(), song: currentSelection });
+          setAnnouncement(`Added ${currentSelection.title || currentSelection.number} to ${selectedList.name}.`);
+        }}>Add current song to list</button>
+        <p className="collections-hint">Saves the current key, parts, tempo, and print verse selection.</p>
+      </>}
+
       <form className="collections-form" onSubmit={createList}>
         <label htmlFor={`${id}-new-list`}>New list name</label>
         <input id={`${id}-new-list`} maxLength={COLLECTION_LIMITS.name} value={newName} required onChange={(event) => setNewName(event.target.value)} placeholder="Sunday service" />
         <button type="submit" disabled={!newName.trim() || collections.lists.length >= COLLECTION_LIMITS.lists}>Create list</button>
+        <button data-create-and-add="true" type="submit" disabled={!currentSelection || !newName.trim() || collections.lists.length >= COLLECTION_LIMITS.lists}>Create list and add song</button>
       </form>
       {collections.lists.length >= COLLECTION_LIMITS.lists && <p className="collections-hint">You have reached the {COLLECTION_LIMITS.lists}-list limit.</p>}
       {selectedList && <>
-        <label className="collections-field-label" htmlFor={`${id}-choose-list`}>Saved list</label>
-        <select id={`${id}-choose-list`} value={selectedList.id} onChange={(event) => setSelectedListId(event.target.value)}>
-          {collections.lists.map((list) => <option key={list.id} value={list.id}>{list.name} ({list.entries.length})</option>)}
-        </select>
         <ListEditor key={selectedList.id} list={selectedList} props={props} announce={setAnnouncement} />
       </>}
-    </details>
+    </section>}
     <p className="collections-announcement" role="status" aria-live="polite">{announcement}</p>
   </section>;
 }

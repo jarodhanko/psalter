@@ -15,12 +15,12 @@ function supportsDeployedReportContext(context: IssueContext) {
     && ['piano', 'concertGrand', 'warmGrand', 'organ', 'guitar', 'harpsichord'].includes(context.instrument);
 }
 
-interface Props { context: IssueContext; lyricDisplayNote?: string; }
+export interface IssueReporterProps { context: IssueContext; lyricDisplayNote?: string; initialOpen?: boolean; }
 
-export function IssueReporter({ context, lyricDisplayNote }: Props) {
-  const [open, setOpen] = useState(false);
-  const [captured, setCaptured] = useState<IssueContext>();
-  const [capturedLyricNote, setCapturedLyricNote] = useState<string>();
+export function IssueReporter({ context, lyricDisplayNote, initialOpen }: IssueReporterProps) {
+  const [open, setOpen] = useState(!!initialOpen);
+  const [captured, setCaptured] = useState(() => initialOpen ? structuredClone(context) : undefined);
+  const [capturedLyricNote, setCapturedLyricNote] = useState(initialOpen ? lyricDisplayNote : undefined);
   const descriptionLimit = 2000 - (capturedLyricNote ? capturedLyricNote.length + 2 : 0);
   const [description, setDescription] = useState('');
   const [displayName, setDisplayName] = useState('');
@@ -91,7 +91,7 @@ export function IssueReporter({ context, lyricDisplayNote }: Props) {
         <h2 id="issue-reporter-heading">Help improve this score</h2>
         <p>Spotted a wrong note, missing word, or playback problem? Let us know.</p>
       </div>
-      <button type="button" className="issue-report-trigger" ref={trigger} disabled={sending} aria-expanded={open} aria-controls="issue-report-panel" onClick={() => {
+      <button type="button" className="issue-report-trigger" ref={trigger} autoFocus={initialOpen} disabled={sending} aria-expanded={open} aria-controls="issue-report-panel" onClick={() => {
         if (open) close();
         else { if (!captured || (!draftDirty.current && !pending.current && !receipt)) { setCaptured(structuredClone(context)); setCapturedLyricNote(lyricDisplayNote); } setOpen(true); }
       }}>Report an issue</button>

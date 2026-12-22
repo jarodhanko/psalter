@@ -5,3 +5,23 @@
 # License integrity checks compare exact notice text; keep repository LF on Windows.
 /LICENSE text eol=lf
 /public/THIRD_PARTY_NOTICES.txt text eol=lf
+
+# Preserve reviewed hymn and directly hosted bytes across checkouts.
+/src/data/hymns/abc/*.abc -text
+/src/data/hymns/source/selected_editions.json -text
+/src/data/hymns/editions/*.json -text
+/src/data/hymns/notation/*.ts -text
+/src/data/hymns/generated/*.json -text
+/public/preview-renderer/*.js -text
+/public/preview-renderer/*.txt -text
+/vendor/abc2svg-1.22.1/** -text
+/tools/migrate-concert.js -text
+/public/about.html -text
+/public/404.html -text
+/public/llms.txt -text
+/public/psalter-icon.svg -text
+/public/icons/hymnal-v1.svg -text
+/public/robots.txt -text
+/public/BingSiteAuth.xml -text
+/index.html -text
+/glasses/index.html -text

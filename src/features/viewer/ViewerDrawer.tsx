@@ -79,14 +79,17 @@ export function ViewerDrawer({ open, docked, focusRequest, section, onSection, o
   return <div className="viewer-drawer-backdrop" hidden={!open && !docked} onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
     <div ref={panel} className="viewer-drawer" role={docked ? 'complementary' : 'dialog'} aria-modal={docked ? undefined : true} aria-label="Song, library, and score settings">
       <nav id="viewer-menu-tabs" className="viewer-drawer-tabs" aria-label="Menu sections">
-        {(['song', 'library', 'settings'] as const).map(value => <button type="button" key={value} aria-current={value === section ? 'page' : undefined} onClick={() => onSection(value)}>{value === 'song' ? 'This song' : value === 'library' ? 'Library' : 'Settings'}</button>)}
+        {(['song', 'library', 'settings'] as const).map(value => <button type="button" key={value} aria-current={value === section ? 'page' : undefined} onClick={() => onSection(value)}>{value === 'song' ? 'This song' : value === 'library' ? 'Library' : 'Score settings'}</button>)}
       </nav>
       <div className="viewer-drawer-header">
         <h2 data-drawer-heading tabIndex={-1}>{section === 'song' ? 'This song' : section === 'library' ? 'Books & my library' : 'Settings'}</h2>
         <div className="drawer-playback" ref={playbackTargetRef} />
         {!docked && <button className="viewer-drawer-close" type="button" aria-label="Close menu" onClick={onClose}>×</button>}
       </div>
-      <div className="viewer-drawer-content">{children}</div>
+      <div className="viewer-drawer-content">
+        {!docked && section === 'song' && <p className="viewer-control-hint">On the score, the bookmark saves a favorite. The gear opens score and playback settings.</p>}
+        {children}
+      </div>
     </div>
   </div>;
 }

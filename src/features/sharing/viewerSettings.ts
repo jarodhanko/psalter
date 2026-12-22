@@ -7,6 +7,7 @@ import { MIN_SCORE_SCALE, MAX_SCORE_SCALE } from '../viewer/scoreScale';
 export interface ViewerSettings {
   transpose?: number;
   tempo?: number;
+  playbackCount?: number;
   visibleVoiceIds?: readonly string[];
   selectedPrintVerses?: readonly number[];
   stanzasPerGroup?: number;
@@ -28,7 +29,7 @@ export interface ViewerSettingsContext {
 }
 
 const settingNames = new Set([
-  'transpose', 'tempo', 'visibleVoiceIds', 'selectedPrintVerses', 'stanzasPerGroup',
+  'transpose', 'tempo', 'playbackCount', 'visibleVoiceIds', 'selectedPrintVerses', 'stanzasPerGroup',
   'scale', 'learnerAccidentals', 'instrument', 'printVerseSelection', 'showOriginalLyrics', 'sopranoEmphasis',
 ]);
 const isRecord = (value: unknown): value is Record<string, unknown> => value !== null
@@ -54,6 +55,10 @@ export function normalizeViewerSettings(input: unknown, context: ViewerSettingsC
   if (input.tempo !== undefined) {
     if (!inRange(input.tempo, 30, 180)) return undefined;
     settings.tempo = input.tempo;
+  }
+  if (input.playbackCount !== undefined) {
+    if (!inRange(input.playbackCount, 1, 10) || !Number.isInteger(input.playbackCount)) return undefined;
+    settings.playbackCount = input.playbackCount;
   }
   if (input.scale !== undefined) {
     if (!inRange(input.scale, MIN_SCORE_SCALE, MAX_SCORE_SCALE)) return undefined;

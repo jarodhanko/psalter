@@ -3,14 +3,15 @@ import { createShareUrl } from './shareUrl';
 import type { SongLocation } from './shareUrl';
 import type { ViewerSettings } from './viewerSettings';
 
-export function ShareSettingsContent({ location, settings }: { location: SongLocation; settings: ViewerSettings }) {
+export function ShareSettingsContent({ location, settings, playbackCount }: { location: SongLocation; settings: ViewerSettings; playbackCount?: number }) {
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const [feedback, setFeedback] = useState<{ url: string; message: string }>();
+  const [includePlaybackCount, setIncludePlaybackCount] = useState(false);
   const share = useMemo(() => {
-    try { return { url: createShareUrl(window.location.href, location, settings) }; }
+    try { return { url: createShareUrl(window.location.href, location, includePlaybackCount ? { ...settings, playbackCount } : settings) }; }
     catch (error) { return { error: error instanceof Error ? error.message : 'Unable to create this share link.' }; }
-  }, [location.bookId, location.number, location.songId, settings]);
+  }, [location.bookId, location.number, location.songId, settings, includePlaybackCount, playbackCount]);
   const url = share.url ?? '';
   const copy = async () => {
     try {
@@ -26,6 +27,7 @@ export function ShareSettingsContent({ location, settings }: { location: SongLoc
   return <>
     <p>The link keeps this song, key, parts, tempo, verse choices, and display settings.</p>
     {share.error ? <p role="alert">{share.error}</p> : <>
+      {playbackCount !== undefined && <label><input type="checkbox" checked={includePlaybackCount} onChange={event => setIncludePlaybackCount(event.currentTarget.checked)} /> Include playback count ({playbackCount})</label>}
       <label htmlFor={inputId}>Link to this setting</label>
       <div className="share-settings-row">
         <input ref={inputRef} id={inputId} type="url" readOnly value={url} onFocus={event => event.currentTarget.select()} />

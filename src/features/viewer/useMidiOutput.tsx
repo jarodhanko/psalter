@@ -1,16 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { rememberMidiOutput, selectedMidiOutput } from './midiSelection';
 
-// Preserve choices across songs, but never across app launches or share links.
+// Preserve local choices across songs; a shared count only overrides the linked setting.
 let session: { access: MIDIAccess } | undefined;
 let sessionCount = 1;
 const connected = (access: MIDIAccess) => [...access.outputs.values()].filter(o => o.state === 'connected');
 
-export function useMidiOutput(stop: () => void, presentationOnly: boolean) {
+export function useMidiOutput(stop: () => void, presentationOnly: boolean, sharedCount?: number) {
   const [access, setAccess] = useState(presentationOnly ? undefined : session?.access);
   const [outputs, setOutputs] = useState(() => access ? connected(access) : []);
   const [output, setOutput] = useState(() => outputs.find(o => o === selectedMidiOutput()));
-  const [count, setCount] = useState(presentationOnly ? 1 : sessionCount);
+  const [count, setCount] = useState(presentationOnly ? 1 : sharedCount ?? sessionCount);
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState('');
   const request = useRef(0);

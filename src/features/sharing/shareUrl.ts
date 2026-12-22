@@ -5,7 +5,7 @@ import type { ViewerSettings, ViewerSettingsContext } from './viewerSettings';
 
 export interface SongLocation { bookId: string; number: number; songId: string; }
 export const MAX_SHARE_QUERY_LENGTH = 8192;
-const viewerParameters = ['view', 'transpose', 'tempo', 'parts', 'verses', 'stanzas', 'scale', 'accidentals', 'instrument', 'originalLyrics', 'sopranoEmphasis'] as const;
+const viewerParameters = ['view', 'transpose', 'tempo', 'plays', 'parts', 'verses', 'stanzas', 'scale', 'accidentals', 'instrument', 'originalLyrics', 'sopranoEmphasis'] as const;
 const reservedParameters = new Set<string>(['book', 'number', 'tune', ...viewerParameters]);
 const invalid = (reason: string) => ({ status: 'invalid' as const, reason });
 
@@ -43,7 +43,7 @@ export function readSharedViewerSettings(search: string, context: ViewerSettings
     return invalid('This settings link is missing its song identity.');
   }
   const input: Record<string, unknown> = {};
-  const numericParameters = { transpose: 'transpose', tempo: 'tempo', stanzas: 'stanzasPerGroup', scale: 'scale' } as const;
+  const numericParameters = { transpose: 'transpose', tempo: 'tempo', plays: 'playbackCount', stanzas: 'stanzasPerGroup', scale: 'scale' } as const;
   for (const [parameter, setting] of Object.entries(numericParameters)) {
     if (!params.has(parameter)) continue;
     const value = numericValue(params.get(parameter)!);
@@ -131,6 +131,7 @@ export function createShareUrl(
   url.searchParams.set('view', '1');
   if (settings.transpose !== undefined) url.searchParams.set('transpose', String(settings.transpose));
   if (settings.tempo !== undefined) url.searchParams.set('tempo', String(settings.tempo));
+  if (settings.playbackCount !== undefined) url.searchParams.set('plays', String(settings.playbackCount));
   if (settings.visibleVoiceIds !== undefined) url.searchParams.set('parts', settings.visibleVoiceIds.join(','));
   if (settings.selectedPrintVerses !== undefined) url.searchParams.set('verses', settings.selectedPrintVerses.join(','));
   if (settings.stanzasPerGroup !== undefined) url.searchParams.set('stanzas', String(settings.stanzasPerGroup));

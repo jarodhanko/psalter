@@ -3,7 +3,7 @@
 importScripts('./abc2svg-1.22.1.js', './notehead-glyphs-v5.js');
 
 let source, edition, firstModel;
-let namespace = '', embeddedFont;
+let namespace = '', embeddedFont, singleSyllableHyphen = false;
 const layouts = new Map();
 let cacheChars = 0;
 function remember(key, svg) {
@@ -49,6 +49,7 @@ async function initialize(data) {
   const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
   layouts.clear(); cacheChars=0; firstModel=undefined; embeddedFont=undefined;
   edition = data.edition;
+  singleSyllableHyphen = data.singleSyllableHyphen === true;
   requireMatch(Array.isArray(edition) && edition[0] === hash && Array.isArray(edition[1]));
   namespace = /^[a-z0-9]+$/i.test(data.namespace ?? '') ? '-'+data.namespace : '';
   source = data.musicOnly ? data.source.replace(/^[wW]:[^\r\n]*/gm, line => '%'.padEnd(line.length)) : data.source;
@@ -251,6 +252,15 @@ function reserveOpeningWordSpace(voice, row, first, second, factor) {
   for (const lyric of words) lyric.font = {...lyric.font, swfac: lyric.font.swfac * factor};
 }
 
+// abc2svg paints widely spaced syllable separators as one dashed path.
+// These two screen settings use a single centered dash; other ink and
+// the protected ABC/source coordinates are not changed.
+function collapseSyllableHyphens(svg) {
+  return svg.replace(/(<path class="stroke" stroke-width="1\.2"\s+stroke-dasharray="5,\d+"\s+d="m)(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)h(\d+(?:\.\d+)?)("\/>)/g,
+    (match, start, x, y, span, end) => Number(span) > 5
+      ? start + (Number(x) + (Number(span) - 5) / 2).toFixed(1) + ' ' + y + 'h5' + end : match);
+}
+
 function engrave({width, scale, id}) {
   const key = width+'/'+scale;
   if (firstModel && layouts.has(key)) {
@@ -442,6 +452,7 @@ function engrave({width, scale, id}) {
     };
   }
   engine.tosvg('display-format', ['%%pagewidth '+width,'%%leftmargin 6','%%rightmargin '+(plan?.lyricEdge&&width>=360&&width<=395?plan.lyricEdge:6),'%%topspace 0',
+    ...(singleSyllableHyphen ? ['%%hyphencont 0'] : []),
     // Respect the verified score's lyric density despite the platform's serif metrics.
     ...(plan?.measureWordInk ? ['%%font Times-Bold 1.15'] : []),
     ...(plan?.lyricRoom === 2 ? ['%%font Times-Bold 1.24', '%%breaklimit .44']
@@ -487,7 +498,7 @@ function engrave({width, scale, id}) {
   let drawn = 0;
   const svg = pieces.map((piece,system) => {
     const name = 'ph'+id+'s'+system, used = new Set();
-    const rendered = piece.replace(/<!--psalter-face-(\d+)-->/g,(_all,index) => {
+    const rendered = (singleSyllableHyphen ? collapseSyllableHyphens(piece) : piece).replace(/<!--psalter-face-(\d+)-->/g,(_all,index) => {
       const f=faces[Number(index)];
       requireMatch(f); drawn++;
       used.add(f.glyph);

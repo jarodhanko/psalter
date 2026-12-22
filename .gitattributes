@@ -2,3 +2,6 @@
 /src/psalter-abc.ts text eol=lf
 /src/psalter-abc/*.ts text eol=lf
 /src/data/revisedPsalter/abc/*.abc text eol=lf
+# License integrity checks compare exact notice text; keep repository LF on Windows.
+/LICENSE text eol=lf
+/public/THIRD_PARTY_NOTICES.txt text eol=lf

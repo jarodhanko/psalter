@@ -91,7 +91,9 @@ ${links}
     await mkdir(dir, { recursive: true });
     // Drop source-only indentation before generated tags. This preserves
     // text and accessible names while keeping the distribution cap.
-    await writeFile(resolve(dir, 'index.html'), html.replace(/^[ \t]+(?=<)/gm, ''));
+    // Join adjacent head tags only; text, metadata, and body markup are unchanged.
+    const compactHtml = html.replace(/<head>[\s\S]*?<\/head>/, head => head.replace(/>\n[ \t]*(?=<)/g, '>'));
+    await writeFile(resolve(dir, 'index.html'), compactHtml.replace(/^[ \t]+(?=<)/gm, ''));
   }
   const paths = ['/', guidePath, indexPath, ...selections.map(({ number }) => sectionPath(number))];
   await writeFile(resolve(root, 'public/sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>

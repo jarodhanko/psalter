@@ -13,7 +13,7 @@ service cloud.firestore {
         && c.printVerses is list && c.printVerses.size() <= 40 && c.printVerses.hasOnly([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40])
         && bounded(c.key, 80) && c.transpose is int && c.transpose >= -10 && c.transpose <= 12
         && c.learnerAccidentals is bool && c.scale is number && c.scale >= 0.5 && c.scale <= 1.75
-        && c.tempo is int && c.tempo >= 40 && c.tempo <= 180 && c.instrument in ['piano', 'concertGrand', 'warmGrand', 'organ', 'guitar', 'harpsichord']
+        && c.tempo is int && c.tempo >= 30 && c.tempo <= 180 && c.instrument in ['piano', 'concertGrand', 'warmGrand', 'organ', 'guitar', 'harpsichord']
         && bounded(c.appVersion, 30) && bounded(c.build, 40) && bounded(c.corpusVersion, 40)
         && c.sourceSha256 is string && c.sourceSha256.matches('^[a-f0-9]{64}$');
     }
@@ -31,7 +31,7 @@ service cloud.firestore {
         && c.printVerses is list && c.printVerses.size() <= 40 && c.printVerses.hasOnly([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40])
         && bounded(c.key, 80) && c.transpose is int && c.transpose >= -10 && c.transpose <= 12
         && c.learnerAccidentals is bool && c.scale is number && c.scale >= 0.5 && c.scale <= 1.75
-        && c.tempo is int && c.tempo >= 40 && c.tempo <= 180 && c.instrument in ['piano', 'concertGrand', 'warmGrand', 'organ', 'guitar', 'harpsichord']
+        && c.tempo is int && c.tempo >= 30 && c.tempo <= 180 && c.instrument in ['piano', 'concertGrand', 'warmGrand', 'organ', 'guitar', 'harpsichord']
         && bounded(c.appVersion, 30) && bounded(c.build, 40) && bounded(c.corpusVersion, 40)
         && c.sourceSha256 is string && c.sourceSha256.matches('^[a-f0-9]{64}$');
     }

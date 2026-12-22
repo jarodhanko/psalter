@@ -1,3 +1,4 @@
+import { voiceName, formatScoreKey } from '../../domain/scoreLabels';
 import { Component, useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import type { SongbookSong } from '../../domain/songbook';
 import type { SongbookPackage } from '../../domain/songbookPackage';
@@ -187,8 +188,8 @@ function BookletDocument({ list, songbooks, onClose }: ServiceBookletProps) {
         const key = song ? psalter143DisplayKey(song.id, song.abc, transpose)
           ?? psalter226DisplayKey(song.id, song.abc, transpose) ?? displayKey(song.abc, transpose) : undefined;
         const title = song?.title || row.entry.song.title || `${row.entry.song.bookName} ${row.entry.song.number}`;
-        const selectedParts = song ? (settings.visibleVoiceIds ?? song.voices.map((voice) => voice.id))
-          .map((voiceId) => song.voices.find((voice) => voice.id === voiceId)?.name || voiceId) : undefined;
+        const selectedParts = song ? song.voices.flatMap((voice, i) =>
+          !settings.visibleVoiceIds || settings.visibleVoiceIds.includes(voice.id) ? [voiceName(voice.id, voice.name, i)] : []) : undefined;
         return <article key={`${generation}-${row.entry.id}`} className="service-booklet-entry" aria-labelledby={`${id}-song-${index}`}>
           <header className="service-booklet-song-heading">
             <p>{index + 1}. {row.songbook?.displayName ?? row.entry.song.bookName} · No. <span className="print-selection-number">{row.songbook?.id === "psalter-revised-2025" ? song?.id ?? row.entry.song.songId : song?.number ?? row.entry.song.number}</span></p>
@@ -196,7 +197,7 @@ function BookletDocument({ list, songbooks, onClose }: ServiceBookletProps) {
             {row.notice && <p>{row.notice}</p>}
             {song?.tune && <p>Tune: {song.tune}{song.composer ? ` · ${song.composer}` : ''}</p>}
             {!song?.tune && song?.composer && <p>{song.composer}</p>}
-            <p>{verseLabel(settings)} · Key: {key || (transpose ? `${transpose > 0 ? '+' : ''}${transpose} semitones` : 'Original key')}</p>
+            <p>{verseLabel(settings)} · Key: {(key && formatScoreKey(key)) || (transpose ? `${transpose > 0 ? '+' : ''}${transpose} semitones` : 'Original key')}</p>
             {selectedParts && <p>Parts: {selectedParts.length ? selectedParts.join(', ') : 'No parts selected'}</p>}
           </header>
           {row.status === 'loading' && <p className="service-booklet-row-status">Loading score…</p>}

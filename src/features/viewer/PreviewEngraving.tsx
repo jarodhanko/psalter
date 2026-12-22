@@ -120,7 +120,8 @@ export function PreviewEngraving({canonical, sources, groupSize, steps, mask, le
         }
         send();
       };
-      worker.postMessage({ source:display, edition, printed, musicOnly, namespace });
+      worker.postMessage({ source:display, edition, printed, musicOnly, namespace,
+        singleSyllableHyphen: songId === 'psalter1' || songId === 'psalter450' });
     }).catch(fail);
     scheduleRef.current = schedule;
     const observer = new ResizeObserver(schedule);

@@ -1,3 +1,4 @@
+import { sharedServiceListUrl } from './serviceListUrl';
 import { useId, useState, type FormEvent } from 'react';
 import type { SongbookPackage } from '../../domain/songbookPackage';
 import {
@@ -99,6 +100,7 @@ function ListEditor({ list, props, announce }: { list: SavedSongList; props: Col
   const [renaming, setRenaming] = useState(false);
   const [name, setName] = useState(list.name);
   const [deleting, setDeleting] = useState(false);
+  const [manualShare, setManualShare] = useState('');
   const nameId = useId();
   const unavailable = list.entries.some((entry) => !resolveSavedSong(entry.song, songbooks));
   const rename = (event: FormEvent) => {
@@ -142,6 +144,21 @@ function ListEditor({ list, props, announce }: { list: SavedSongList; props: Col
     <button className="collections-primary" type="button" disabled={!list.entries.length || unavailable || printBusy} onClick={() => onPrint(list)}>
       {printBusy ? 'Preparing booklet…' : 'Print list booklet'}
     </button>
+    <button type="button" disabled={!list.entries.length || unavailable} onClick={async () => {
+      setManualShare('');
+      const url = sharedServiceListUrl(list, window.location);
+      if (!url) { announce('This list is too large for one link. Split it into smaller lists to share.'); return; }
+      try {
+        await navigator.clipboard.writeText(url);
+        announce('Service list link copied. Anyone with the link can open this snapshot.');
+      } catch {
+        setManualShare(url);
+        announce('Select and copy the service list link.');
+      }
+    }}>Copy service list link</button>
+    {manualShare && <label>Service list link (anyone with the link can open it)
+      <input value={manualShare} readOnly onFocus={event => event.currentTarget.select()} />
+    </label>}
     {unavailable && <p className="collections-hint">Printing is unavailable while this list contains a missing book or tune.</p>}
   </div>;
 }

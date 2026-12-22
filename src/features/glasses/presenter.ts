@@ -55,9 +55,12 @@ function control(label: string, className: string, active: boolean, action: () =
   return button;
 }
 function showList(size: number, current: number, selected: number, make: (i: number, active: boolean) => HTMLButtonElement) {
-  const first = Math.floor(selected / 4) * 4;
-  screen.replaceChildren(...Array.from({ length: Math.min(4, size - first) }, (_, i) => make(first + i, first + i === current)));
+  const pageSize = 4;
+  const first = Math.floor(selected / pageSize) * pageSize;
+  const end = Math.min(first + pageSize, size);
+  screen.replaceChildren(...Array.from({ length: end - first }, (_, i) => make(first + i, first + i === current)));
   screen.querySelector<HTMLButtonElement>('[tabindex="0"]')?.focus({ preventScroll: true });
+  return { first, end };
 }
 function renderPicker() {
   heading('OLDPSALTER · 1912', 'Choose a Psalter number');
@@ -203,13 +206,15 @@ function renderParts() {
   screen.setAttribute('aria-label', 'Playback parts');
   byId('help').textContent = '↑ ↓ Choose · Select Apply · Back';
   const available = parts();
-  showList(available.length, partPick, partPick, (index, active) =>
+  const { first, end } = showList(available.length, partPick, partPick, (index, active) =>
     control(available[index].label + (available[index].index === voice ? ' · Current' : ''), 'part', active, () => {
       const choice = available[index].index;
       if (choice !== voice) { stopAudio(); voice = choice; }
       goBack();
     }));
-  notice('');
+  const range = end - first === 1 ? String(end) : `${first + 1}–${end}`;
+  notice(end < available.length ? `${range} of ${available.length} · ↓ More parts`
+    : first > 0 ? `${range} of ${available.length} · ↑ Previous parts` : '');
 }
 function stopAudio() {
   audioVersion++;

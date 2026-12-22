@@ -178,7 +178,7 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
     }),
   ])].sort((left, right) => left - right), [sourceLyrics, sourceUnderlayModel.stanzaNumbers, repeatUnderlay]);
   const allVoiceIndexes = useMemo(() => song.voices.map((_, index) => index), [song.voices]);
-  const [initialState] = useState<{ settings: Partial<ViewerUpdateSettings>; error?: string }>(() => {
+  const [initialState] = useState<{ settings: Partial<ViewerUpdateSettings> & Pick<ViewerSettings, 'playbackCount'>; error?: string }>(() => {
     // An approved update snapshot captures newer choices than an older share URL.
     // Presentation-only copies must neither consume nor overwrite this tab state.
     const afterUpdate = presentationOnly ? {} : restoreSourceEditionUpdateVoices(
@@ -254,7 +254,7 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
   const [sopranoEmphasis, setSopranoEmphasis] = useState(restoredSettings.sopranoEmphasis ?? false);
   const sopranoEmphasisHelpId = useId();
   const stopRef = useRef<() => void>(() => {});
-  const midi = useMidiOutput(useCallback(() => stopRef.current(), []), !!presentationOnly);
+  const midi = useMidiOutput(useCallback(() => stopRef.current(), []), !!presentationOnly, restoredSettings.playbackCount);
   const midiOutput = midi.output;
   const optionalInstrument = useOptionalInstrument(instrument, !presentationOnly && !midiOutput);
   const [renderedTune, setRenderedTune] = useState<abcjs.TuneObject>();
@@ -694,7 +694,7 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
             {underlayModel.ambiguous && !musicOnly && <p className="notice">This setting’s note-aligned lyrics cannot yet be separated reliably; all currently enabled score lyrics will print, with only the selected transcript verses below.</p>}
           </section> : <button className="print-button" type="button" onClick={printPreparedScore}>Print song</button>}
         </>}
-        {actionPanel === 'share' && songbook && <div className="share-settings"><DeferredFeature load={loadShareSettings} featureProps={{ location: { bookId: songbook.id, number: song.number, songId: song.id }, settings: currentSettings }} label="Share link" /></div>}
+        {actionPanel === 'share' && songbook && <div className="share-settings"><DeferredFeature load={loadShareSettings} featureProps={{ location: { bookId: songbook.id, number: song.number, songId: song.id }, settings: currentSettings, playbackCount: midi.count }} label="Share link" /></div>}
         {actionPanel === 'export' && <div className="share-settings abc-export"><DeferredFeature load={loadAbcDownload} featureProps={{ song, songbook, prepared: preparedScreenAbc, settings: { transpose, learnerAccidentals, stanzasPerGroup: displayedStanzasPerGroup, visibleVoiceIndexes: visibleVoices, tempo, instrument, chordsOff: song.id.startsWith('hymn-'), ...(lyricProjection ? { showOriginalLyrics } : {}) } }} label="ABC export" /></div>}
       </section>, actionsTarget)}
       {!presentationOnly && inDrawer(<section ref={settingsPanelRef} className="score-settings" id={settingsId} hidden={!drawerSettings && !settingsOpen} aria-label="Score settings" onKeyDown={(event) => {

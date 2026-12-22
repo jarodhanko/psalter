@@ -331,6 +331,7 @@ button:disabled { cursor: not-allowed; opacity: 0.45; }
 .viewer-drawer-tabs button { min-width: 0; min-height: 2.75rem; border: 0; border-radius: .4rem; padding: .4rem; color: var(--forest); background: transparent; font-weight: 700; }
 .viewer-drawer-tabs button[aria-current] { background: #e4e9e5; }
 .viewer-drawer-content { min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; padding: .25rem .75rem max(1rem, env(safe-area-inset-bottom, 0px)); }
+.viewer-control-hint { margin: .25rem 0 .5rem; font-size: .875rem; line-height: 1.35; }
 .viewer-drawer-content > section[hidden] { display: none; }
 .viewer-drawer-header h2 { min-width: 0; margin: 0; font-size: 1.15rem; }
 .drawer-song-title { margin: 0 0 .8rem; font-family: Georgia, 'Times New Roman', serif; line-height: 1.4; overflow-wrap: anywhere; }

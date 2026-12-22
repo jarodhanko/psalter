@@ -9,6 +9,7 @@ import { needsScreenAdapters } from './features/viewer/screenAdapterCatalog';
 import { ScorePending } from './features/viewer/ScorePending';
 import { NumberNavigation, NavigationArrow, type NumberFavorite } from './features/viewer/NumberNavigation';
 import type { DrawerSection } from './features/viewer/ViewerDrawer';
+import { readSharedServiceList } from './features/collections/serviceListUrl';
 import { useSongCollections } from './features/collections/useSongCollections';
 import { COLLECTION_LIMITS, normalizeSavedSong, resolveSavedSong, sameResolvedSong, type SavedSongSelection, type SavedSongList } from './features/collections/songCollections';
 import { clearSharedViewerSettings, createShareUrl, readSharedViewerSettings, readSongLocation } from './features/sharing/shareUrl';
@@ -179,7 +180,7 @@ export default function App({ opening, onUpdateFooterTarget, onUpdatePromptTarge
   const collections = useSongCollections();
   const [viewerRevision, setViewerRevision] = useState(0);
   const [currentSnapshot, setCurrentSnapshot] = useState<{ viewer: string; song: SavedSongSelection }>();
-  const [booklet, setBooklet] = useState<SavedSongList>();
+  const [booklet, setBooklet] = useState<SavedSongList | undefined>(() => readSharedServiceList(window.location.hash));
   const viewerIdentity = `${viewerRevision}:${songbook.id}:${selectedSong.id}`;
   const activeViewer = useRef(viewerIdentity);
   activeViewer.current = booklet ? '' : viewerIdentity;
@@ -329,7 +330,7 @@ export default function App({ opening, onUpdateFooterTarget, onUpdatePromptTarge
       setSelection(nextSelection);
       setViewerRevision(value => value + 1);
       setCurrentSnapshot(undefined);
-      setBooklet(undefined);
+      setBooklet(readSharedServiceList(window.location.hash));
       const historySearch = readSearchSession(window.history.state, nextSelection.songbook.id);
       const cachedSearch = historySearch && searchSnapshots.current.get(historySearch.key);
       const restoredSearch = historySearch && cachedSearch ? { ...cachedSearch, view: historySearch.view } : historySearch;
@@ -634,6 +635,11 @@ export default function App({ opening, onUpdateFooterTarget, onUpdatePromptTarge
   if (booklet) return <div className="app-shell booklet-shell">
     <Suspense fallback={placeholder('Loading booklet preview…')}>
       <ServiceBooklet list={booklet} songbooks={installedSongbooks} onClose={() => {
+        if (window.location.hash.startsWith('#service=')) {
+          const url = new URL(window.location.href);
+          url.hash = '';
+          window.history.replaceState(window.history.state, '', url);
+        }
         setBooklet(undefined); setViewerRevision(value => value + 1); setCurrentSnapshot(undefined); setFocusScoreHeading(true);
       }} />
     </Suspense>

@@ -670,20 +670,7 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
         shareDisabled: !songbook, onOpenPanel: openActionPanel,
       }} />, actionsTarget)}
       {!presentationOnly && drawerSettings?.playbackTarget && audioActive && createPortal(<button type="button" className="drawer-stop" aria-label="Stop playback" onFocus={() => { drawerStopFocused.current = true; }} onBlur={() => { drawerStopFocused.current = false; }} onClick={() => { focusDrawerHeader(); stop(); }}>Stop</button>, drawerSettings.playbackTarget)}
-      {!presentationOnly && songbook && reportIdentity && <LazyIssueReporter key={`issue-report:${songbook.id}:${song.id}`} lyricDisplayNote={ [lyricDisplayNote, sopranoVoiceId && sopranoEmphasis ? 'Soprano emphasis: on.' : undefined].filter(Boolean).join('\n') || undefined} context={{
-        ...reportIdentity,
-        parts: visibleVoices.map((index) => song.voices[index].id), versesPerTune: displayedStanzasPerGroup,
-        printVerses: selectedPrintVerses, key: psalter143DisplayKey(song.id, song.abc, transpose) ?? psalter226DisplayKey(song.id, song.abc, transpose) ?? displayKey(song.abc, transpose) ?? 'Unknown',
-        transpose, learnerAccidentals, scale, tempo, instrument,
-        appVersion: __APP_VERSION__, build: __APP_BUILD__, corpusVersion: songbook.manifest.corpusVersion,
-        sourceSha256: song.sourceSha256 ?? '',
-      }} />}
-      {reportingEnabled && !presentationOnly && songbook && !reportIdentity && <aside className="issue-reporter" aria-label="Issue reporting">
-        <div className="issue-reporter-intro">
-          <h2>Issue reporting</h2>
-          <p>Reporting is unavailable for this book or edition.</p>
-        </div>
-      </aside>}
+
 
       {!presentationOnly && <section className={`viewer-controls viewer-controls--with-follow${audioActive ? ' viewer-controls--active' : ''}`} aria-label="Score and playback controls">
         <div className="playback-control">
@@ -851,6 +838,20 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
         : <EditionCredits song={song} publishedVariant={publishedVariant} />)}
       {printNotes.length > 0 && <p className="source-rights-note print-only">Notes: {printNotes.join(' · ')}</p>}
       </div>
+      {!presentationOnly && songbook && reportIdentity && <LazyIssueReporter key={`issue-report:${songbook.id}:${song.id}`} lyricDisplayNote={ [lyricDisplayNote, sopranoVoiceId && sopranoEmphasis ? 'Soprano emphasis: on.' : undefined].filter(Boolean).join('\n') || undefined} context={{
+        ...reportIdentity,
+        parts: visibleVoices.map((index) => song.voices[index].id), versesPerTune: displayedStanzasPerGroup,
+        printVerses: selectedPrintVerses, key: psalter143DisplayKey(song.id, song.abc, transpose) ?? psalter226DisplayKey(song.id, song.abc, transpose) ?? displayKey(song.abc, transpose) ?? 'Unknown',
+        transpose, learnerAccidentals, scale, tempo, instrument,
+        appVersion: __APP_VERSION__, build: __APP_BUILD__, corpusVersion: songbook.manifest.corpusVersion,
+        sourceSha256: song.sourceSha256 ?? '',
+      }} />}
+      {reportingEnabled && !presentationOnly && songbook && !reportIdentity && <aside className="issue-reporter" aria-label="Issue reporting">
+        <div className="issue-reporter-intro">
+          <h2>Issue reporting</h2>
+          <p>Reporting is unavailable for this book or edition.</p>
+        </div>
+      </aside>}
     </div>
   );
 }

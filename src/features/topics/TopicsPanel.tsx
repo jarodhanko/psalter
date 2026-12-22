@@ -43,8 +43,14 @@ export function TopicsPanel({ books, visible, onOpen, onPrepareShuffle }: {
   useEffect(() => () => { request.current++; }, []);
   useEffect(() => { if (!visible) { request.current++; setBusy(undefined); } }, [visible]);
   const matches = useMemo(() => matchTopics(books).filter(row => !rejected.has(keyOf(row))), [books,rejected]);
-  const rows = useMemo(() => matches.filter(row => (topic==='all' || row.seed[3].includes(topic)) && (bookId==='all' || row.book.id===bookId))
-    .sort((a,b) => (sort==='title' ? collator.compare(a.song.title??'',b.song.title??'') : 0) || bookOrder.indexOf(a.book.id)-bookOrder.indexOf(b.book.id) || collator.compare(printedNumber(a),printedNumber(b)) || collator.compare(a.song.id,b.song.id)), [matches,topic,bookId,sort]);
+  const bookMatches = useMemo(() => bookId === 'all' ? matches : matches.filter(row => row.book.id === bookId), [matches,bookId]);
+  const topicCounts = useMemo(() => {
+    const counts = new Map<TopicId,number>();
+    for (const row of bookMatches) for (const id of row.seed[3]) counts.set(id,(counts.get(id) ?? 0) + 1);
+    return counts;
+  }, [bookMatches]);
+  const rows = useMemo(() => bookMatches.filter(row => topic==='all' || row.seed[3].includes(topic))
+    .sort((a,b) => (sort==='title' ? collator.compare(a.song.title??'',b.song.title??'') : 0) || bookOrder.indexOf(a.book.id)-bookOrder.indexOf(b.book.id) || collator.compare(printedNumber(a),printedNumber(b)) || collator.compare(a.song.id,b.song.id)), [bookMatches,topic,sort]);
   const shuffleCount = useMemo(() => new Set(rows.map(row => row.seed[2])).size, [rows]);
   const invalidate = () => { request.current++; setBusy(undefined); setNotice(''); setVisibleCount(50); };
   const open = async (row: TopicMatch) => {
@@ -67,8 +73,8 @@ export function TopicsPanel({ books, visible, onOpen, onPrepareShuffle }: {
     <p className="topics-description">Browse {matches.length} reviewed settings across books. Each opens its original score; untagged songs are still available in Books.</p>
     <div className="topics-filters">
       <div className="topics-field"><label htmlFor="topics-filter">Topic</label><select id="topics-filter" value={topic} onChange={e => { invalidate(); setTopic(e.target.value as TopicId|'all'); }}>
-        <option value="all">All topics</option>
-        {Object.entries(topicLabels).filter(([id])=>matches.some(row=>row.seed[3].includes(id as TopicId))).map(([id,label]) => <option key={id} value={id}>{label} ({matches.filter(row=>row.seed[3].includes(id as TopicId)).length})</option>)}
+        <option value="all">All topics ({bookMatches.length})</option>
+        {Object.entries(topicLabels).filter(([id])=>matches.some(row=>row.seed[3].includes(id as TopicId))).map(([id,label]) => <option key={id} value={id}>{label} ({topicCounts.get(id as TopicId) ?? 0})</option>)}
       </select></div>
       <div className="topics-field"><label htmlFor="topics-book">Book</label><select id="topics-book" value={bookId} onChange={e => { invalidate(); setBookId(e.target.value); }}>
         <option value="all">All books</option>
@@ -77,7 +83,7 @@ export function TopicsPanel({ books, visible, onOpen, onPrepareShuffle }: {
       <div className="topics-field"><label htmlFor="topics-sort">Sort by</label><select id="topics-sort" value={sort} onChange={e=>{invalidate();setSort(e.target.value as 'number'|'title')}}><option value="number">Book and number</option><option value="title">Title A–Z</option></select></div>
       <button type="button" className="text-button" disabled={topic==='all'&&bookId==='all'&&sort==='number'} onClick={()=>{invalidate();setTopic('all');setBookId('all');setSort('number');}}>Clear filters</button>
     </div>
-    <p className="topics-count" role="status">{rows.length} {rows.length===1?'setting':'settings'}{topic!=='all'||bookId!=='all' ? ` of ${matches.length}` : ''}{shuffleCount !== rows.length ? ` · ${shuffleCount} distinct scores` : ''}</p>
+    <p className="topics-count" role="status">{rows.length} {rows.length===1?'setting':'settings'}{topic!=='all' ? ` of ${bookMatches.length}` : ''}{shuffleCount !== rows.length ? ` · ${shuffleCount} distinct scores` : ''}</p>
     {rows.length > 0 && <button className="topic-shuffle-button" type="button" disabled={shuffleBusy} onClick={event => {
       onPrepareShuffle({ label: (topic === 'all' ? 'All curated topics' : topicLabels[topic]) + (bookId === 'all' ? '' : ` · ${rows[0].book.shortName}`),
         entries: rows.map(row => ({book: row.book, song: row.song, sourceSha256: row.seed[2]})) }, event.currentTarget);

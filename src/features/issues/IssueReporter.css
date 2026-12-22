@@ -1,4 +1,4 @@
-/* A single direct score action, above the notation, rather than a large footer banner. */
+/* A compact direct score action below the score content, rather than a large footer banner. */
 .issue-reporter { margin: .25rem .65rem; color: var(--ink); }
 .issue-reporter-header { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem; justify-content:flex-end; }
 .issue-reporter-intro { flex:1 1 16rem; min-width:0; }

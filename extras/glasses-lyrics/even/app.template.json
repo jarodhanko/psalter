@@ -1,0 +1,15 @@
+{
+  "package_id": "REPLACE_WITH_OWNED_PACKAGE_ID",
+  "edition": "202601",
+  "name": "Old Psalter Lyrics",
+  "version": "0.1.0",
+  "app_version": "0.1.0",
+  "min_app_version": "2.2.10",
+  "tagline": "Read Psalter lyrics on your glasses",
+  "description": "Choose a hymn on your phone and read its verses on your display.",
+  "author": "REPLACE_WITH_DEVELOPER_NAME",
+  "permissions": [],
+  "entrypoint": "index.html",
+  "min_sdk_version": "0.0.16",
+  "supported_languages": ["en"]
+}

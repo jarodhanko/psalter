@@ -1,0 +1,11 @@
+{
+  "id": "REPLACE_WITH_OWNED_PACKAGE_ID",
+  "name": "Old Psalter Lyrics",
+  "version": "0.1.0",
+  "entry": "index.html",
+  "bridgeVersion": "2.0",
+  "schemaVersion": 2,
+  "permissionPolicyVersion": 1,
+  "permissions": [{"name":"display","required":true},{"name":"device.events","required":false,"scope":{"types":["button"]}}],
+  "deviceRequirements": {"preferredPluginId":"com.gm.example.web-bridge","protocols":[{"id":"gm.scene","minVersion":"1.0"},{"id":"gm.device-events","minVersion":"1.0"}]}
+}

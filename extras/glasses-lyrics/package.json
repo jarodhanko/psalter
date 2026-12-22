@@ -1,0 +1,20 @@
+{
+  "name": "oldpsalter-glasses-lyrics-examples",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "catalog": "node build-catalog.mjs",
+    "test": "node test.mts && node test-catalog.mjs && node test-all-pages.mts",
+    "pack": "node build.mjs"
+  },
+  "dependencies": {
+    "@evenrealities/even_hub_sdk": "0.0.16"
+  },
+  "devDependencies": {
+    "@evenrealities/evenhub-cli": "0.3.1"
+  }
+}

@@ -1,0 +1,7 @@
+# Private, local build inputs/outputs only.
+node_modules/
+vendor-memo/
+data/
+output/
+*.ehpk
+*.mmpkg

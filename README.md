@@ -34,6 +34,10 @@ Alternate tunes and their credits appear in the song header. A bookmark saves th
 
 The historical score is the transcription authority. Generated or public music files may help with checking, but they do not override the photographed pages.
 
+## Experimental glasses companions
+
+[Even G2 and MemoMind lyrics: build and sideload](extras/glasses-lyrics/README.md). These are optional phone-controlled lyric presenters. Source only; no hardware-tested release or store listing.
+
 ## Additional hymnbooks
 
 The Psalter remains the default book on the home page and for routes without a valid book selection. The Library offers the two additional hymnbooks; explicit hymn links and saved selections open their chosen book. Saved libraries remain specific to each browser and exact website origin.

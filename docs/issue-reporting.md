@@ -20,10 +20,10 @@ An origin allowlist prevents accidental cross-deployment reporting. It is not ac
 
 ## Data and privacy
 
-- `issueReports/{uuid}` stores `schemaVersion`, description (10–2,000 characters), `status: open`, server `createdAt`, and bounded score context.
+- `issueReports/{uuid}` stores `schemaVersion`, description (10–2,000 characters), `status: open`, server `createdAt`, and bounded score context. Optional `reportType` is Issue, Feature request, or Comment; optional `displayName` is a bounded 1–48 character self-asserted name without contact details. Existing records with no type remain Uncategorized in maintenance triage; old clients may omit both.
 - Psalter clients use schema version 1. Hymn clients use schema version 2 with the selected book, book-local display number, stable catalog ID, score/source-edition ID, title and tune. Shared editions keep their selected book and catalog identity.
 - Context includes score/tune identity, parts, verse selections, displayed key/transposition, learner accidentals, size, tempo/instrument, and app/build/corpus/source revisions.
-- The client does not send a full URL, search history, user agent, email, account identifier, saved library or score contents. The form asks visitors not to include personal information. Google Firebase processes the network request as the infrastructure provider.
+- The client does not send a full URL, search history, user agent, email, account identifier, saved library or score contents. The form offers an optional name field, and asks visitors not to include contact details or other personal information. Name and type are held in page memory and never public. Google Firebase processes the network request as the infrastructure provider.
 - Rules prohibit all browser reads, listing, updates and deletes, including a submitter's own report. Unrelated paths are denied.
 - Descriptions exist only in page memory until submitted. There is no persistent draft, offline queue, automatic retry or background transmission. Closing/reopening on the same score keeps the draft; navigation/reload clears it.
 
@@ -47,6 +47,6 @@ An authorized administrator can review the default database's `issueReports` col
 
 `firebase.json` references `firestore.rules`, but all documented Hosting commands use `--only hosting`. They do not publish Firestore rules. Never run an unrestricted deployment just to publish the viewer.
 
-Before enabling intake, test the reviewed rules in a disposable local Firestore Emulator: accepted legacy/v2 reports, both hymn identities, actual two-write REST payloads, read/list denial, unrelated collections, malformed fields, duplicate/replayed reports, unpaired writes, throttling, counter tampering and cap boundaries. The app build is not a rules-emulator test suite. A rules-emulator pass is not claimed by `npm run build:release`. An administrator must separately validate and publish rules before dependent clients.
+Before enabling intake, test the reviewed rules in a disposable local Firestore Emulator: accepted legacy/v2 reports, both hymn identities, actual two-write REST payloads, read/list denial, unrelated collections, malformed fields, duplicate/replayed reports, unpaired writes, throttling, counter tampering and cap boundaries. The app build is not a rules-emulator test suite. A rules-emulator pass is not claimed by `npm run build:release`. An administrator must separately validate and publish rules before dependent clients. Publish the backward-compatible rules first; an older client remains supported and no old records need migration.
 
 References: [Firestore REST authorization](https://firebase.google.com/docs/firestore/use-rest-api), [atomic rule validation](https://firebase.google.com/docs/firestore/manage-data/transactions#data_validation_for_atomic_operations), [REST write transforms](https://firebase.google.com/docs/firestore/reference/rest/v1/Write).

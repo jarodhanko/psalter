@@ -18,7 +18,10 @@ export type IssueContext = IssueIdentity & {
   sourceSha256: string;
 }
 
+export type ReportType = 'issue' | 'feature-request' | 'comment';
 export interface IssueSubmission {
+  reportType?: ReportType;
+  displayName?: string;
   id: string;
   description: string;
   context: IssueContext;
@@ -42,13 +45,16 @@ export function issueCooldown(): number {
   catch { return 0; }
 }
 
-export function createIssueSubmission(description: string, context: IssueContext, displayNote?: string): IssueSubmission {
+export function createIssueSubmission(description: string, context: IssueContext, displayNote?: string, reportType: ReportType = 'issue', displayName = ''): IssueSubmission {
+  const name = displayName.trim();
+  if (name.length > 48 || /[@\x00-\x1f\x7f]/.test(name)) throw new IssueSubmissionError('Use a name up to 48 characters, without contact details.');
+  if (!['issue', 'feature-request', 'comment'].includes(reportType)) throw new IssueSubmissionError('Choose a report type.');
   const clean = description.trim();
-  if (clean.length < 10 || clean.length > 2000) throw new IssueSubmissionError('Describe the issue in 10–2,000 characters.');
+  if (clean.length < 10 || clean.length > 2000) throw new IssueSubmissionError('Describe your feedback in 10–2,000 characters.');
   const combined = displayNote ? `${clean}\n\n${displayNote}` : clean;
   if (combined.length > 2000) throw new IssueSubmissionError('Shorten the description so it and the displayed score settings fit within 2,000 characters.');
   if (!globalThis.crypto?.randomUUID) throw new IssueSubmissionError('This browser cannot create a safe report reference. Please use an up-to-date browser.');
-  return { id: crypto.randomUUID(), description: combined, context: structuredClone(context) };
+  return { id: crypto.randomUUID(), description: combined, context: structuredClone(context), reportType, ...(name ? { displayName: name } : {}) };
 }
 
 type FirestoreValue = { stringValue: string } | { integerValue: string } | { doubleValue: number }
@@ -68,6 +74,8 @@ export function issueCommit(submission: IssueSubmission) {
     {
       update: { name: `${documents}/issueReports/${submission.id}`, fields: {
         schemaVersion: value(submission.context.bookId === 'psalter-1912' ? 1 : 2), description: value(submission.description), context: value(submission.context), status: value('open'),
+        ...(submission.reportType ? { reportType: value(submission.reportType) } : {}),
+        ...(submission.displayName ? { displayName: value(submission.displayName) } : {}),
       } },
       currentDocument: { exists: false },
       updateTransforms: [{ fieldPath: 'createdAt', setToServerValue: 'REQUEST_TIME' }],

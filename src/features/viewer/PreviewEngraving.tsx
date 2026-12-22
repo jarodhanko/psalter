@@ -124,7 +124,17 @@ export function PreviewEngraving({canonical, sources, groupSize, steps, mask, le
         singleSyllableHyphen: songId === 'psalter1' || songId === 'psalter450' });
     }).catch(fail);
     scheduleRef.current = schedule;
-    const observer = new ResizeObserver(schedule);
+    // The SVG insertion changes height even when geometry is already known.
+    // Only a width change can affect engraving; keep the first observation
+    // and all scale-triggered and in-flight safeguards unchanged.
+    let observedWidth: number | undefined;
+    const observer = new ResizeObserver(entries => {
+      const width = entries[0]?.contentRect.width;
+      if (width === undefined || width !== observedWidth) {
+        observedWidth = width;
+        schedule();
+      }
+    });
     observer.observe(host);
     measure();
     return () => {

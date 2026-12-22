@@ -100,7 +100,7 @@ interface ScoreViewerProps {
   collectionActions?: SongCollectionActions;
   drawerSettings?: { target: HTMLElement | null; playbackTarget?: HTMLElement | null; open: boolean; onOpen: (opener: HTMLButtonElement) => void };
 }
-type PlaybackState = 'idle' | 'loading' | 'playing' | 'stopped' | 'finished' | 'error';
+type PlaybackState = 'idle' | 'loading' | 'playing' | 'paused' | 'stopped' | 'finished' | 'error';
 const instrumentPreferenceKey = 'psalter.instrument';
 const savedInstrument = (): Instrument => {
   try {
@@ -123,6 +123,7 @@ const playbackStatus = (state: PlaybackState, instrument: Instrument, download: 
   const downloadResult = isOptionalInstrument(instrument) && download.instrument === instrument && download.message ? ` ${download.message}` : '';
   if (state === 'loading') return `${name} is loading.`;
   if (state === 'playing') return `${name} is playing.`;
+  if (state === 'paused') return `${name} paused. Resume or stop playback.`;
   if (state === 'stopped') return `${name} stopped.${downloadResult}`;
   if (state === 'finished') return `${name} playback finished.${downloadResult}`;
   if (state === 'error') return `${name} playback could not start.${downloadResult}`;
@@ -263,7 +264,7 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
   const setPlayback = useCallback((state: PlaybackState) => {
     // Update the reload guard in the same task as the playback request, before
     // React's passive effects can run or a worker activation can be delivered.
-    playbackActiveRef.current = state === 'loading' || state === 'playing';
+    playbackActiveRef.current = state === 'loading' || state === 'playing' || state === 'paused';
     if (!presentationOnly) setUpdateBusy('playback', playbackActiveRef.current);
     setPlaybackState(state);
   }, [presentationOnly]);
@@ -456,9 +457,15 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
   }, [instrument, presentationOnly]);
 
   const cancelRepeat = useRef<(() => void) | undefined>(undefined);
+  const pauseTransport = useRef<{ pause(): Promise<void>; resume(): Promise<void> } | undefined>(undefined);
+  const [pauseBusy, setPauseBusy] = useState(false);
+  const pauseBusyRef = useRef(false);
   const stop = useCallback(() => {
     cancelRepeat.current?.();
     cancelRepeat.current = undefined;
+    pauseTransport.current = undefined;
+    pauseBusyRef.current = false;
+    setPauseBusy(false);
     trackingRef.current.clearActive();
     playRequestRef.current += 1;
     optionalInstrument.cancel();
@@ -500,6 +507,9 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
         if (playRequestRef.current !== requestId) return;
         synthRef.current = null;
         cancelRepeat.current = undefined;
+        pauseTransport.current = undefined;
+        pauseBusyRef.current = false;
+        setPauseBusy(false);
         trackingRef.current.clearActive();
         setPlayback('finished');
       };
@@ -560,6 +570,12 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
           }
         });
         cancelRepeat.current = repeat.cancel;
+        // The score's own context is the same clock that drives note following.
+        // Suspending it avoids seeking, rebuilding samples or restarting a verse.
+        pauseTransport.current = {
+          pause: async () => { repeat.hold(); await audioContext!.suspend(); },
+          resume: async () => { await audioContext!.resume(); repeat.resume(); },
+        };
         await initBuiltInBuffer(synth, audioContext!, audio.tune, measure, config, optionalBank?.samples,
           { ...options, onEnded: repeat.ended, sequenceCallback: audio.withPedal(piano, measure, tempo) });
         if (playRequestRef.current !== requestId) return synth.stop();
@@ -584,6 +600,7 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
       if (playRequestRef.current !== requestId) return;
       synthRef.current?.stop();
       synthRef.current = null;
+      pauseTransport.current = undefined;
       trackingRef.current.clearActive();
       setAudioError(error instanceof Error ? error.message : 'Could not play this score.');
       setPlayback('error');
@@ -595,6 +612,29 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
     void beginPlayback();
   };
 
+  const togglePause = async () => {
+    const transport = pauseTransport.current;
+    if (!transport || pauseBusyRef.current || (playback !== 'playing' && playback !== 'paused')) return;
+    const requestId = playRequestRef.current;
+    const resuming = playback === 'paused';
+    pauseBusyRef.current = true;
+    setPauseBusy(true);
+    try {
+      await (resuming ? transport.resume() : transport.pause());
+      if (playRequestRef.current === requestId && pauseTransport.current === transport)
+        setPlayback(resuming ? 'playing' : 'paused');
+    } catch (error) {
+      if (playRequestRef.current !== requestId) return;
+      stop();
+      setAudioError(error instanceof Error ? error.message : 'Could not pause or resume playback.');
+      setPlayback('error');
+    } finally {
+      if (playRequestRef.current === requestId) {
+        pauseBusyRef.current = false;
+        setPauseBusy(false);
+      }
+    }
+  };
   const toggleVoice = (index: number) => {
     stop();
     setVisibleVoices((current) => current.includes(index) ? current.filter((voice) => voice !== index) : [...current, index].sort((a, b) => a - b));
@@ -602,7 +642,7 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
 
   // Portals preserve this viewer's state and audio owner across drawer changes.
   const drawerStopFocused = useRef(false);
-  const audioActive = playback === 'loading' || playback === 'playing';
+  const audioActive = playback === 'loading' || playback === 'playing' || playback === 'paused';
   const focusDrawerHeader = () => {
     const panel = drawerSettings?.playbackTarget?.closest('.viewer-drawer');
     const target = panel?.querySelector<HTMLElement>('[aria-label="Close menu"]') ??
@@ -625,21 +665,24 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
         printDisabled: !!initialState.error || (!renderedTune && visibleVoices.length > 0),
         shareDisabled: !songbook, onOpenPanel: openActionPanel,
       }} />, actionsTarget)}
-      {!presentationOnly && drawerSettings?.playbackTarget && (playback === 'loading' || playback === 'playing') && createPortal(<button type="button" className="drawer-stop" aria-label="Stop playback" onFocus={() => { drawerStopFocused.current = true; }} onBlur={() => { drawerStopFocused.current = false; }} onClick={() => { focusDrawerHeader(); stop(); }}>Stop</button>, drawerSettings.playbackTarget)}
-      {!presentationOnly && <section className={`viewer-controls viewer-controls--with-follow${playback === 'loading' || playback === 'playing' ? ' viewer-controls--active' : ''}`} aria-label="Score and playback controls">
+      {!presentationOnly && drawerSettings?.playbackTarget && audioActive && createPortal(<button type="button" className="drawer-stop" aria-label="Stop playback" onFocus={() => { drawerStopFocused.current = true; }} onBlur={() => { drawerStopFocused.current = false; }} onClick={() => { focusDrawerHeader(); stop(); }}>Stop</button>, drawerSettings.playbackTarget)}
+      {!presentationOnly && <section className={`viewer-controls viewer-controls--with-follow${audioActive ? ' viewer-controls--active' : ''}`} aria-label="Score and playback controls">
         <div className="playback-control">
           <button
             className="play-button"
             type="button"
-            aria-label={playback === 'loading' ? 'Stop loading' : playback === 'playing' ? 'Stop' : midiOutput ? 'Play on MIDI keyboard' : playButtonLabel(instrument)}
+            aria-label={playback === 'loading' ? 'Stop loading' : playback === 'playing' || playback === 'paused' ? 'Stop' : midiOutput ? 'Play on MIDI keyboard' : playButtonLabel(instrument)}
             aria-pressed={audioActive}
             disabled={midi.pending || !renderedTune || visibleVoices.length === 0}
             onClick={play}
           >
             {audioActive ? 'Stop' : midiOutput ? 'MIDI ▶' : 'Play'}
           </button>
+          {!midiOutput && pauseTransport.current && (playback === 'playing' || playback === 'paused') && <button type="button"
+            className="pause-playback-button text-button" disabled={pauseBusy} aria-label={playback === 'paused' ? 'Resume playback' : 'Pause playback'}
+            onClick={() => void togglePause()}>{playback === 'paused' ? 'Resume' : 'Pause'}</button>}
           <p className="visually-hidden" role="status" aria-live="polite">{midiOutput ? 'MIDI: ' + playback : playbackStatus(playback, instrument, optionalInstrument)}</p>
-          <span className="playback-caption" aria-hidden="true">{playback === 'loading' ? 'Loading audio…' : playback === 'playing' ? `Playing · ${tempo} ${tempoUnit}` : midiOutput ? 'MIDI' : instruments[instrument].label}</span>
+          <span className="playback-caption" aria-hidden="true">{playback === 'loading' ? 'Loading audio…' : playback === 'playing' ? `Playing · ${tempo} ${tempoUnit}` : playback === 'paused' ? 'Paused' : midiOutput ? 'MIDI' : instruments[instrument].label}</span>
         </div>
         <div className={`control-group range-control score-size-control${currentScreenFit ? ' score-size-control--limited' : ''}`}>
           <label htmlFor="score-size">Score size <span aria-hidden="true">{requestedSize}{currentScreenFit ? ' requested' : ''}</span></label>

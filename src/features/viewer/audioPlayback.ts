@@ -140,21 +140,45 @@ export function prepareAudioPlayback(abc: string, voiceIds: readonly string[], v
 // A primed built-in buffer can restart without redownloading or re-rendering audio.
 // Aborted play requests must never start another verse, even after an ended event.
 export function repeatBuiltInPlayback(count: number, isCurrent: () => boolean, done: () => void, pause: () => void, restart: () => void) {
-  let timer: number | undefined;
+  let timer: number | undefined, remaining: number | undefined, deadline = 0;
+  let held = false;
+  const queue = (delay: number) => {
+    remaining = delay;
+    if (held) return;
+    deadline = performance.now() + delay;
+    timer = window.setTimeout(() => {
+      timer = undefined;
+      remaining = undefined;
+      if (isCurrent()) restart();
+    }, delay);
+  };
   return {
     ended() {
-      if (!isCurrent() || timer !== undefined || count <= 0) return;
+      if (!isCurrent() || remaining !== undefined || count <= 0) return;
       if (--count === 0) return done();
       pause();
-      timer = window.setTimeout(() => {
+      queue(500);
+    },
+    hold() {
+      if (held) return;
+      held = true;
+      if (timer !== undefined) {
+        window.clearTimeout(timer);
         timer = undefined;
-        if (isCurrent()) restart();
-      }, 500);
+        remaining = Math.max(0, deadline - performance.now());
+      }
+    },
+    resume() {
+      if (!held) return;
+      held = false;
+      if (remaining !== undefined && isCurrent()) queue(remaining);
     },
     cancel() {
       count = 0;
       window.clearTimeout(timer);
       timer = undefined;
+      remaining = undefined;
+      held = false;
     },
   };
 }

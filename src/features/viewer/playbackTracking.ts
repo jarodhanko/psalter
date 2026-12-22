@@ -23,7 +23,7 @@ export type DirectRegistration = VisibleScore & {
   direct: true; layerSong?:string; hiddenHeads?:readonly number[]; tune?: never; model: DirectScoreModel; steps?: number; learner?: boolean; onUnsupported: () => void;
   bindHeads: (canonical: WrittenScore, registration: DirectRegistration) => VisibleHead[];
 };
-export type NativeRegistration = VisibleScore & { tune: abcjs.TuneObject; direct?: false; learner?: boolean; tiedParts?: (written: WrittenScore, registration: NativeRegistration) => { heads: VisibleHead[]; schedule: ScorePartSchedule } | undefined };
+export type NativeRegistration = VisibleScore & { tune: abcjs.TuneObject; transpose?: number; direct?: false; learner?: boolean; tiedParts?: (written: WrittenScore, registration: NativeRegistration) => { heads: VisibleHead[]; schedule: ScorePartSchedule } | undefined };
 export type VisibleScoreRegistration = NativeRegistration | DirectRegistration;
 export type RegisterVisibleScore = (render: VisibleScoreRegistration) => () => void;
 
@@ -304,6 +304,11 @@ export function bindVisibleHeads(canonical: WrittenScore, registration: VisibleS
   // and ties must still match before mapping visible heads to playback.
   const visible = readWrittenScore(registration.source, canonical.previewTuplets);
   const effectivePitch = effectiveNotePitches(visible);
+  // Keep note identity based on source; speak the native visual pitch.
+  const requested = registration.transpose ?? 0;
+  const labelShift = Number.isInteger(requested)
+    && ((registration.tune as { visualTranspose?: number }).visualTranspose ?? 0) === requested
+    ? requested : 0;
   const projection = validateWrittenProjection(canonical, visible, { steps: 0, learner: registration.learner === true });
   // ABCJS automatic wrapping reparses TuneBook's stripped source; a direct
   // render keeps the original prefix offset. Qualify this one exact source
@@ -349,9 +354,10 @@ export function bindVisibleHeads(canonical: WrittenScore, registration: VisibleS
       // or choose an arbitrary owner on a tap.
       if (!element || !registration.host.contains(element) || glyphs.has(element)) return fail();
       glyphs.add(element);
+      const midi = effectivePitch(visible.notes.get(span)?.key ?? "", head);
       heads.push({ key: written.key, head, element, copy: registration.copy,
         voice: written.voice, onset: Math.min(...[written.note.currentTrackWholeNotes].flat() as number[]),
-        description: visibleNoteDescription(item, renderedPitches[order], effectivePitch(visible.notes.get(span)?.key ?? "", head)),
+        description: visibleNoteDescription(item, renderedPitches[order], midi === undefined ? midi : midi + labelShift),
       });
     }
   }

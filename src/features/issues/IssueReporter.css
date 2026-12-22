@@ -28,9 +28,10 @@
 .issue-report-panel h2 { font-size: 1.15rem; margin-top: 0; }
 .issue-report-panel p { line-height: 1.5; }
 .issue-report-panel label { display: block; font-weight: 600; }
-.issue-report-panel textarea { display: block; box-sizing: border-box; width: 100%; margin: .4rem 0; border: 1px solid #7b8c80; border-radius: .4rem; padding: .65rem; font: inherit; line-height: 1.5; color: #18352d; background: white; resize: vertical; }
-.issue-report-panel textarea:focus-visible { outline: 3px solid #3f7861; outline-offset: 2px; }
-.issue-report-panel textarea:read-only { background: #f2f3ed; }
+.issue-report-panel :is(textarea, input[type="text"], select) { display: block; box-sizing: border-box; width: 100%; margin: .4rem 0; border: 1px solid #7b8c80; border-radius: .4rem; padding: .65rem; font: inherit; line-height: 1.5; color: #18352d; background: white; }
+.issue-report-panel textarea { resize: vertical; }
+.issue-report-panel :is(textarea, input[type="text"], select):focus-visible { outline: 3px solid #3f7861; outline-offset: 2px; }
+.issue-report-panel :is(textarea, input[type="text"]):read-only { background: #f2f3ed; }
 .issue-context { margin: .8rem 0; }
 .issue-context summary { cursor: pointer; }
 .issue-context p, .issue-reference, .issue-draft-note { font-size: .85rem; overflow-wrap: anywhere; }
@@ -49,12 +50,12 @@
     border-color: #a9947f;
     color-scheme: dark;
   }
-  .issue-report-panel :is(textarea, button) {
+  .issue-report-panel :is(textarea, input[type="text"], select, button) {
     color: var(--sheet-ink, #f8edda);
     background: #3b322d;
     border-color: #a9947f;
   }
-  .issue-report-panel :is(textarea:read-only, button:hover:not(:disabled)) { background: #503b36; }
-  .issue-report-panel :is(textarea, button, summary):focus-visible { outline: 3px solid #e6c68e; outline-offset: 2px; box-shadow: none; }
+  .issue-report-panel :is(textarea:read-only, input[type="text"]:read-only, button:hover:not(:disabled)) { background: #503b36; }
+  .issue-report-panel :is(textarea, input[type="text"], select, button, summary):focus-visible { outline: 3px solid #e6c68e; outline-offset: 2px; box-shadow: none; }
   .issue-report-panel .notice.error { color: #ffccc7; background: #532d2a; }
 }

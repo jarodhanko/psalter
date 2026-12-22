@@ -4,12 +4,13 @@ import { issueIdentityLabel } from './issueIdentity';
 interface Props {
   receipt: string;
   description: string;
+  hasDraft?: boolean;
   pendingId?: string;
   close: () => void;
   another: () => void;
   discardDraft: () => void;
 }
-export default function IssueStatusPanel({receipt, description, pendingId, close, another, discardDraft}: Props) {
+export default function IssueStatusPanel({receipt, description, hasDraft, pendingId, close, another, discardDraft}: Props) {
   return receipt ? <div role="status">
         <h2>Report received</h2>
         <p>Thank you. Your report is in the private review queue.</p>
@@ -18,12 +19,12 @@ export default function IssueStatusPanel({receipt, description, pendingId, close
       </div> : <div role="status">
         <h2>Issue reporting temporarily unavailable</h2>
         <p>The report queue accepts score sizes from 50% to 175% and the Piano, Concert grand, Warm grand, Organ, Nylon guitar, or Harpsichord instruments. This report’s settings are not supported.</p>
-        {description || pendingId ? <>
+        {hasDraft || description || pendingId ? <>
           <p>Keep this page open to preserve your draft and its original settings.</p>
           <label>Saved description<textarea readOnly rows={5} value={description} /></label>
           {pendingId && <p className="issue-reference">Retry reference: {pendingId}. An earlier attempt may already have reached the queue.</p>}
         </> : <p>Close this panel and reopen it after changing the score settings.</p>}
-        <div className="issue-actions"><button type="button" onClick={close}>Close</button>{(description || pendingId) && <button type="button" className="text-button" onClick={discardDraft}>Discard draft</button>}</div>
+        <div className="issue-actions"><button type="button" onClick={close}>Close</button>{(hasDraft || description || pendingId) && <button type="button" className="text-button" onClick={discardDraft}>Discard draft</button>}</div>
       </div>;
 }
 

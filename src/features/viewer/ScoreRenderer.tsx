@@ -426,7 +426,7 @@ function ScoreGroupCanvas({ adapters, abc, songId, rollGroupingSource, rollSessi
       if (abc.includes('[K:') && !keysRecognized143 && !keysRecognized226) removeInlineKeySignatureArtifacts(host);
       containScreenSvgSystems(host);
       if (tune) {
-        const unregister = registerVisible?.({ host, tune, source: abc, copy, supported: trackingSupported, learner: learnerAccidentals });
+        const unregister = registerVisible?.({ host, tune, source: abc, copy, supported: trackingSupported, learner: learnerAccidentals, transpose });
         if (!groupedBeat) return unregister;
         return () => {
           tune = undefined;
@@ -1843,7 +1843,7 @@ function ReadyScoreRenderer({ adapters, abc, songId, sourceTimingContext, access
         if (full[0]) fullTuneRef.current = { key: fullTuneKey, tune: full[0] };
       }
       onRendered(fullTuneRef.current?.key === fullTuneKey ? fullTuneRef.current.tune : sharedRests133 || sharedQuarterRests || keySignatures143 || keySignatures226 || reviewedFermatas || timingCarrier || sourceHeads || sourceLayers || lyricExtenders ? undefined : ordinaryRendered[0]);
-      let unregister = currentRenderedTune && registerVisible?.({ host: host!, tune: restSelectionView ?? currentRenderedTune, source: notationOnlyAbc, copy: 0, supported: trackingSupported, learner: learnerAccidentals, tiedParts: psalterLayout?.bindPsalter433Parts });
+      let unregister = currentRenderedTune && registerVisible?.({ host: host!, tune: restSelectionView ?? currentRenderedTune, source: notationOnlyAbc, copy: 0, supported: trackingSupported, learner: learnerAccidentals, transpose: engravingTranspose, tiedParts: psalterLayout?.bindPsalter433Parts });
       if (ordinaryOwner) return unregister;
       return () => {
         // The persistent ordinary owner retains this click listener. Retire

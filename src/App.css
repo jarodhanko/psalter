@@ -73,6 +73,7 @@ button:disabled { cursor: not-allowed; opacity: 0.45; }
 .viewer-controls--active { position: sticky; top: 0; z-index: 4; padding-top: max(0.65rem, env(safe-area-inset-top, 0px)); box-shadow: 0 4px 12px rgb(32 45 39 / 12%); }
 .playback-control { min-width: 0; text-align: center; }
 .playback-control .play-button { width: 100%; min-height: 2.75rem; }
+.playback-control .pause-playback-button { width: 100%; min-height: 2.75rem; margin-top: .2rem; }
 .playback-caption { display: block; margin-top: 0.2rem; color: var(--muted); font-size: 0.7rem; line-height: 1.3; }
 .viewer-controls .range-control { min-width: 0; }
 .viewer-controls .range-control label { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.2rem; }
@@ -473,4 +474,18 @@ button:disabled { cursor: not-allowed; opacity: 0.45; }
     max-width: none;
     margin-inline: 1.25rem;
   }
+}
+
+/* Give the desktop reader a comfortable physical scale on high-resolution panels.
+   The app page fills its grid row; the fixed menu keeps its own scroll area. */
+@media screen and (min-width: 120rem) and (min-height: 60rem) {
+  html:has(.app-shell[data-desktop-menu]) { --reader-zoom: 1.125; zoom: var(--reader-zoom); }
+  .app-shell[data-desktop-menu] { --desktop-workspace-width: 112rem; }
+  .app-shell[data-desktop-menu], [data-desktop-menu] .app-page { min-height: calc(100vh / var(--reader-zoom)); min-height: calc(100dvh / var(--reader-zoom)); }
+}
+@media screen and (min-width: 150rem) and (min-height: 75rem) {
+  html:has(.app-shell[data-desktop-menu]) { --reader-zoom: 1.375; }
+}
+@media screen and (min-width: 200rem) and (min-height: 100rem) {
+  html:has(.app-shell[data-desktop-menu]) { --reader-zoom: 1.875; }
 }

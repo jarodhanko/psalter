@@ -93,13 +93,13 @@ export default defineConfig({
               chunk.facadeModuleId?.replaceAll('\\', '/').endsWith('/src/features/viewer/ScoreViewer.tsx'),
           );
           if (!viewer || viewer.type !== 'chunk') return;
-          // Only numbered 1912 links were measured; other books keep the
+          // Bare home and numbered 1912 links were measured; other books keep the
           // original loading order and can fetch their own catalog first.
           return [{
             tag: 'script',
             injectTo: 'head',
             children: `{const params=new URLSearchParams(location.search);if(location.pathname==="/"&&
-              /^[0-9]+$/.test(params.get("number")??"")&&[null,"psalter-1912"].includes(params.get("book"))){
+              (!params.has("number")||/^[0-9]+$/.test(params.get("number")??""))&&[null,"psalter-1912"].includes(params.get("book"))){
                 const link=document.createElement("link");link.rel="modulepreload";
                 link.crossOrigin="anonymous";link.fetchPriority="low";
                 link.href=${JSON.stringify('/' + viewer.fileName)};document.head.append(link);

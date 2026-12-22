@@ -244,24 +244,49 @@ export default function App({ opening, onUpdateFooterTarget, onUpdatePromptTarge
   useEffect(() => {
     const media = window.matchMedia(desktopMenuQuery);
     const reader = window.matchMedia(desktopReaderQuery);
-    const syncReader = () => {
+    let wasDesktop = media.matches, wasReader = reader.matches;
+    let lostPaneFocus = false;
+    const disappearing = (target: EventTarget | null) => target instanceof Element &&
+      ((wasReader && !reader.matches && target.closest('.desktop-reading')) ||
+       (wasDesktop && !media.matches && target.closest('.viewer-drawer')));
+    // Some browsers blur CSS-hidden controls before delivering matchMedia change.
+    // Track only a focus loss during that exact breakpoint crossing.
+    const rememberBlur = (event: FocusEvent) => {
+      if (!event.relatedTarget && disappearing(event.target)) lostPaneFocus = true;
+    };
+    const clearBlur = () => { lostPaneFocus = false; };
+    const restoreFocus = () => {
       const active = document.activeElement;
-      const disappearing = !reader.matches && active instanceof Element &&
-        (active.closest('.desktop-reading') || (!media.matches && active.closest('.viewer-drawer')));
-      setDesktopReader(reader.matches);
-      if (disappearing) requestAnimationFrame(() => {
+      const restore = disappearing(active) || (active === document.body && lostPaneFocus);
+      lostPaneFocus = false;
+      if (restore) requestAnimationFrame(() => {
+        if (document.activeElement !== document.body && document.activeElement !== active) return;
         const target = media.matches ? scoreHeadingRef.current : document.querySelector<HTMLElement>('.menu-toggle');
         target?.focus({ preventScroll: true });
       });
     };
+    const syncReader = () => {
+      restoreFocus();
+      wasReader = reader.matches;
+      setDesktopReader(reader.matches);
+    };
     const sync = () => {
+      restoreFocus();
+      wasDesktop = media.matches;
       if (media.matches) setDrawerOpen(false);
       setDesktopMenu(media.matches);
     };
+    document.addEventListener('focusout', rememberBlur);
+    document.addEventListener('focusin', clearBlur);
     media.addEventListener('change', sync);
     reader.addEventListener('change', syncReader);
     sync(); syncReader();
-    return () => { media.removeEventListener('change', sync); reader.removeEventListener('change', syncReader); };
+    return () => {
+      document.removeEventListener('focusout', rememberBlur);
+      document.removeEventListener('focusin', clearBlur);
+      media.removeEventListener('change', sync);
+      reader.removeEventListener('change', syncReader);
+    };
   }, []);
   const [drawerSection, setDrawerSection] = useState<DrawerSection>(() => desktopReader ? 'library' : 'settings');
   const drawerOpener = useRef<HTMLElement | null>(null);

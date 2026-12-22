@@ -1,22 +1,24 @@
-import { useImperativeHandle, type Ref, useLayoutEffect, useMemo, useState } from 'react';
+import { useImperativeHandle, type Ref, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { revisedSettingNumber } from '../../domain/revisedPsalterIdentity';
 import { createPortal } from 'react-dom';
 import type { SongbookPackage } from '../../domain/songbookPackage';
 import { isUpdateBusy, setUpdateBusy, subscribeUpdateBusy } from '../pwa/updateSession';
-import { createBookShuffle, emptyShuffle, playableDeck, type ShuffleVerses } from './queue';
+import { createBookShuffle, emptyShuffle, playableDeck, topicDeck, type ShuffleVerses } from './queue';
 import { createShuffleOutput } from './output';
 import { createMidiShuffleOutput } from './midiOutput';
 import type { ShuffleStyle } from './river';
+import type { TopicShuffleScope } from '../topics/topicSource';
+import { topicSourceKey } from '../topics/topicSource';
 import './bookShuffle.css';
 
 const manualPlayback = () => isUpdateBusy('playback');
 
 export interface ShuffleNavigation {
   stopShuffle: Ref<() => void>;
-  onShuffle: (song: SongbookPackage['songs'][number]) => void;
+  onShuffle: (song: SongbookPackage['songs'][number], book: SongbookPackage) => void;
 }
 
-export function BookShuffle({ book, tempo, stopShuffle, onShuffle }: ShuffleNavigation & { book: SongbookPackage; tempo?: number }) {
+export function BookShuffle({ book, tempo, stopShuffle, onShuffle, topic, clearTopic }: ShuffleNavigation & { book: SongbookPackage; tempo?: number; topic?: TopicShuffleScope; clearTopic?: () => void }) {
   const [verses, setVerses] = useState<ShuffleVerses>(5);
   const [minutes, setMinutes] = useState(3);
   const [midi, setMidi] = useState(false);
@@ -25,13 +27,15 @@ export function BookShuffle({ book, tempo, stopShuffle, onShuffle }: ShuffleNavi
   const [manualBusy, setManualBusy] = useState(manualPlayback);
   const [soundNotice, setSoundNotice] = useState('');
   const [runner] = useState(() => createBookShuffle(() => { throw Error('Missing output'); }, setStatus));
+  const activeTopic = useRef(false);
+  const lastBook = useRef(book);
   useImperativeHandle(stopShuffle, () => runner.stop, [runner]);
   // A track keeps the same catalog entry across verses. Don't jump back to
   // the heading on a repeat, or follow a canceled/failed load.
   useLayoutEffect(() => {
-    if (status.phase === 'playing' && status.song && runner.running) onShuffle(status.song);
-  }, [status.phase, status.song]);
-  const available = useMemo(() => playableDeck(book, () => 0).length, [book]);
+    if (status.phase === 'playing' && status.song && runner.running) onShuffle(status.song, status.book ?? book);
+  }, [status.phase, status.song, status.book]);
+  const available = useMemo(() => topic ? topicDeck(topic.entries, () => 0).length : playableDeck(book, () => 0).length, [book,topic]);
   const busy = status.phase === 'loading' || status.phase === 'playing';
   useLayoutEffect(() => {
     const update = () => {
@@ -46,21 +50,24 @@ export function BookShuffle({ book, tempo, stopShuffle, onShuffle }: ShuffleNavi
     setUpdateBusy('shuffle', busy);
     return () => setUpdateBusy('shuffle', false);
   }, [busy]);
-  useLayoutEffect(() => () => runner.stop('Book changed.'), [book, runner]);
+  useLayoutEffect(() => () => runner.stop('Shuffle closed.'), [runner]);
+  useLayoutEffect(() => { if (lastBook.current !== book) { lastBook.current = book; if (!activeTopic.current) runner.stop('Book changed.'); } }, [book,runner]);
   const notice = soundNotice && status.phase === 'playing' && <p role="status">{soundNotice}</p>;
   const controls = <div className="shuffle-controls">
     {!midi && status.phase === 'playing' && <button type="button" onClick={runner.togglePause}>{status.paused ? 'Resume' : 'Pause'}</button>}
     <button type="button" onClick={runner.skip} disabled={!status.position}>Skip song</button>
     <button type="button" onClick={() => runner.stop()}>Stop shuffle</button>
   </div>;
-  const songLabel = (song: SongbookPackage['songs'][number]) => `${book.shortName} #${revisedSettingNumber(book.id, song.id, song.number)}`;
-  const line = status.song ? `${status.phase === 'loading' ? 'Loading' : status.paused ? 'Paused' : 'Playing'} ${status.position} of ${status.total}: ${songLabel(status.song)}` : 'Preparing book shuffle.';
+  const sourceLabel = (song: SongbookPackage['songs'][number], origin: SongbookPackage) => `${origin.shortName} #${revisedSettingNumber(origin.id, song.id, song.number)}`;
+  const songLabel = (song: SongbookPackage['songs'][number], key?: string) => sourceLabel(song, topic?.entries.find(entry => topicSourceKey(entry) === key)?.book ?? book);
+  const line = status.song ? `${status.phase === 'loading' ? 'Loading' : status.paused ? 'Paused' : 'Playing'} ${status.position} of ${status.total}: ${sourceLabel(status.song, status.book ?? book)}` : 'Preparing book shuffle.';
   const history = status.phase === 'done' && status.total
     ? `${status.message} ${status.played} played${status.skipped ? `, ${status.skipped} skipped` : ''}.` : status.message;
   return <>
     <section className="book-shuffle" aria-label="Book shuffle">
-      <h3>Shuffle this book</h3>
-      <p>Each number plays once in random order.{!midi && ' Warm Grand, Strong sustain.'}</p>
+      <h3>{topic ? 'Shuffle topics' : 'Shuffle this book'}</h3>
+      {topic && <p><strong>{topic.label}</strong> · {available} settings. <button type="button" className="text-button" disabled={busy} onClick={clearTopic}>Use current book instead</button></p>}
+      <p>{topic ? 'Each selected setting plays once in random order across its original books.' : 'Each number plays once in random order.'}{!midi && ' Warm Grand, Strong sustain.'}</p>
       <label>Playback output <select aria-label="Shuffle playback output" value={midi ? 'midi' : 'piano'} disabled={busy} onChange={e => setMidi(e.currentTarget.value === 'midi')}>
         <option value="piano">Built-in piano</option><option value="midi">MIDI keyboard</option>
       </select></label>
@@ -85,12 +92,13 @@ export function BookShuffle({ book, tempo, stopShuffle, onShuffle }: ShuffleNavi
       {busy ? controls : <button type="button" disabled={!available || manualBusy}
         onClick={() => {
           setSoundNotice('');
+          activeTopic.current = !!topic;
           runner.start(book, verses, () => midi
             ? createMidiShuffleOutput(runner.stop, tempo, style, setSoundNotice)
-            : createShuffleOutput(tempo, setSoundNotice, style, runner, songLabel), minutes ? minutes * 60_000 : null);
-        }}>Shuffle book</button>}
+            : createShuffleOutput(tempo, setSoundNotice, style, runner, songLabel), minutes ? minutes * 60_000 : null, topic?.entries);
+        }}>{topic ? 'Shuffle these settings' : 'Shuffle book'}</button>}
       {notice}
-      <p role="status">{busy ? line : manualBusy ? 'Stop playback to shuffle.' : history || (!available ? 'No playable songs in this book.' : '')}</p>
+      <p role="status">{busy ? line : manualBusy ? 'Stop playback to shuffle.' : history || (!available ? topic ? 'No playable settings in these topics.' : 'No playable songs in this book.' : '')}</p>
     </section>
     {busy && createPortal(<aside className="book-shuffle-bar" aria-label="Shuffle now playing">
       <p role="status">{line}</p>{notice}{controls}

@@ -31,13 +31,13 @@ async function prepare(first: ShufflePlan, signal: AbortSignal, render: Render, 
     try {
       const plan = i === 0 ? first : peek && await lookAhead(peek, i);
       if (!plan || signal.aborted) break;
-      const { song, count, limitMs } = plan;
+      const { song, count, limitMs, key } = plan;
       const result = await render(song, signal);
       if (!result || signal.aborted) return;
       const verse = pianoVerse(result.audio, count, limitMs);
       if (frames && (verse.stride !== verses[0].stride || verse.sampleRate !== verses[0].sampleRate ||
         (frames + verse.frames) * verse.stride > waveBudget)) break;
-      cues.push({ id: song.id, start: frames / verse.sampleRate, duration: verse.frames / verse.sampleRate, arrangement: result.arrangement });
+      cues.push({ id: key ?? song.id, start: frames / verse.sampleRate, duration: verse.frames / verse.sampleRate, arrangement: result.arrangement });
       verses.push(verse);
       frames += verse.frames;
       if (frames * verse.stride >= waveBudget) break;
@@ -57,7 +57,7 @@ async function prepare(first: ShufflePlan, signal: AbortSignal, render: Render, 
 
 type ShuffleMediaControls = { skip: () => void; stop: (reason?: string) => void };
 export function createShuffleOutput(tempoOverride: number | undefined, notice: (message: string) => void = () => {},
-  style: ShuffleStyle = 'written', controls?: ShuffleMediaControls, title = (song: SongbookSong) => `Psalter #${song.number}`): ShuffleOutput {
+  style: ShuffleStyle = 'written', controls?: ShuffleMediaControls, title = (song: SongbookSong, _key?: string) => `Psalter #${song.number}`): ShuffleOutput {
   const audioContext = new window.AudioContext();
   // Play rendered verses through the browser's native media pipeline.
   const media = new Audio();
@@ -208,23 +208,24 @@ export function createShuffleOutput(tempoOverride: number | undefined, notice: (
     if (signal.aborted) return;
     return { audio: synth.getAudioBuffer(), arrangement };
   }
-  async function playAll(song: SongbookSong, signal: AbortSignal, started: (paused?: boolean) => void, count: number, limitMs?: number, peek?: Upcoming) {
+  async function playAll(song: SongbookSong, signal: AbortSignal, started: (paused?: boolean) => void, count: number, limitMs?: number, peek?: Upcoming, key?: string) {
     if (signal.aborted) return;
     let fresh = false;
-    if (!active?.cues.some(c => c.id === song.id)) {
+    const cueId = key ?? song.id;
+    if (!active?.cues.some(c => c.id === cueId)) {
       release(held);
       let recording = await pending;
       if (signal.aborted) return;
       pending = undefined;
       // A user can skip while the next group is being rendered.
-      if (recording?.cues[0].id !== song.id) recording = await prepare({ song, count, limitMs }, signal, render, peek);
+      if (recording?.cues[0].id !== cueId) recording = await prepare({ song, count, limitMs, key }, signal, render, peek);
       if (!recording || signal.aborted) return;
       active = recording;
       queuedTime = 0;
       fresh = true;
     }
     const group = active;
-    const index = group.cues.findIndex(c => c.id === song.id);
+    const index = group.cues.findIndex(c => c.id === cueId);
     cue = group.cues[index];
     const next = group.cues[index + 1];
     // timeupdate reconciles the screen and media notification only. No
@@ -249,7 +250,7 @@ export function createShuffleOutput(tempoOverride: number | undefined, notice: (
     try {
       if (advanced()) return;
       if (session && typeof MediaMetadata !== 'undefined') {
-        session.metadata = new MediaMetadata({ title: title(song), artist: 'OldPsalter', album: 'Book Shuffle' });
+        session.metadata = new MediaMetadata({ title: title(song, key), artist: 'OldPsalter', album: 'Book Shuffle' });
       }
       if (cue.arrangement && style !== 'written') notice(shuffleStyleNotice(cue.arrangement, style));
       report = started;

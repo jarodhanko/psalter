@@ -404,7 +404,7 @@ for (const url of precacheUrls) {
   } catch { failures.push('precache URL is missing from dist: ' + url); }
 }
 enforce('actual Workbox precache payload', actualPrecache, limits.totalDist);
-if (precacheUrls.some(url => /(?:^|\/)psalter\//.test(url))) failures.push('discovery selection pages must not bloat the PWA precache');
+if (precacheUrls.some(url => /(?:^|\/)(?:psalter|topics)\//.test(url))) failures.push('discovery selection pages must not bloat the PWA precache');
 for (const name of ['psalter/1/index.html', 'psalter/203/index.html', 'psalter/434/index.html', 'sitemap.xml']) {
   try { await stat(resolve(dist, name)); } catch { failures.push(`static discovery file is missing from dist: ${name}`); }
 }
@@ -479,7 +479,7 @@ const optionalFiles = await Promise.all((await readdir(optionalDirectory)).map(a
 if (optionalFiles.length !== 3 || optionalFiles.some(count => count !== 89)) failures.push('expected three optional banks of 89 samples');
 if (precacheUrls.some(url => url.includes('soundfonts/optional-v1/') || url.includes('soundfonts/FluidR3_Salamander_GM/'))) failures.push('optional audio must not be downloaded during initial offline installation');
 /* Dedicated text landing pages are web-only; keep the previous reader budget. */
-const staticDiscovery = await walkBytes(resolve(dist, 'psalter')) + (await stat(resolve(dist, 'sitemap.xml'))).size;
+const staticDiscovery = await walkBytes(resolve(dist, 'psalter')) + await walkBytes(resolve(dist, 'topics')) + (await stat(resolve(dist, 'sitemap.xml'))).size;
 enforce('static discovery payload size', staticDiscovery, 1.5 * 1024 * 1024);
 // The already public legacy ABC download mirror is not a reader asset. Keep
 // the exact routes/bytes and give them their own bounded hosted-only category.

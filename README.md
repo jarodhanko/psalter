@@ -6,9 +6,9 @@ A responsive, installable, local-first React viewer for *The Psalter* (1912), se
 
 **Source-only checkout:** Audio binaries are not tracked. Run the explicit [audio preparation](docs/audio/setup.md) step before playback, offline installation or building a complete app. It fetches 442 hash-pinned upstream samples and reproduces three Db8 extensions locally.
 
-## Current release (0.4.73)
+## Current release (0.4.74)
 
-See the [maintained feature guide](https://oldpsalter.com/about.html#features) and [plain-text reference](https://oldpsalter.com/llms.txt) for the deployed app. This source retains a separate reviewed corpus; the deployed site may contain more settings than this redistribution-safe edition. Settings groups display and playback controls, with a dedicated Shuffle shortcut and wide desktop library/lyrics panels.
+See the [maintained feature guide](https://oldpsalter.com/about.html#features) and [plain-text reference](https://oldpsalter.com/llms.txt) for the deployed app. This source retains a separate reviewed corpus; the deployed site may contain more settings than this redistribution-safe edition. Settings groups display and playback controls, with a dedicated Shuffle shortcut and wide desktop library/lyrics panels. [Curated Topics](https://oldpsalter.com/topics/) adds reviewed thematic browsing and exclusive cross-book Shuffle; the source edition lists only its own admitted settings.
 
 ## Current capabilities
 

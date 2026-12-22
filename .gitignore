@@ -42,6 +42,7 @@ scripts
 /src/data/generated/
 /public/psalter-index.html
 /public/psalter/
+/public/topics/
 /public/sitemap.xml
 
 # Explicit audio:prepare downloads and generated note extensions, never source.

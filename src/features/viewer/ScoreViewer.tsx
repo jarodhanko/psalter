@@ -682,7 +682,7 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
             {audioActive ? 'Stop' : midiOutput ? 'MIDI ▶' : 'Play'}
           </button>
           {!midiOutput && pauseTransport.current && (playback === 'playing' || playback === 'paused') && <button type="button"
-            className="pause-playback-button text-button" disabled={pauseBusy} aria-label={playback === 'paused' ? 'Resume playback' : 'Pause playback'}
+            className="pause-playback-button" disabled={pauseBusy} aria-label={playback === 'paused' ? 'Resume playback' : 'Pause playback'}
             onClick={() => void togglePause()}>{playback === 'paused' ? 'Resume' : 'Pause'}</button>}
           <p className="visually-hidden" role="status" aria-live="polite">{midiOutput ? 'MIDI: ' + playback : playbackStatus(playback, instrument, optionalInstrument)}</p>
           <span className="playback-caption" aria-hidden="true">{playback === 'loading' ? 'Loading audio…' : playback === 'playing' ? `Playing · ${tempo} ${tempoUnit}` : playback === 'paused' ? 'Paused' : midiOutput ? 'MIDI' : instruments[instrument].label}</span>

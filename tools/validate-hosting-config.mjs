@@ -1,3 +1,4 @@
+import { topicPagePaths } from './render-topics-pages.mjs';
 import { sectionPath } from './render-psalter-pages.mjs';
 import { approvedAbc } from './render-approved-abc.mjs';
 import { createHash } from 'node:crypto';
@@ -73,12 +74,22 @@ const robots = await read('public/robots.txt');
 assert.match(robots, /^User-agent: \*$/m, 'robots.txt must include the general crawler group');
 assert.doesNotMatch(robots, /^Disallow:[ \t]*\S+/m, 'robots.txt must not disallow crawling');
 assert.match(robots, /^Sitemap: https:\/\/oldpsalter\.com\/sitemap\.xml$/m, 'robots.txt must advertise the canonical sitemap');
+const topicPaths = await topicPagePaths();
+for (const path of topicPaths) {
+  const doc = new JSDOM(await read(`public${path}index.html`)).window.document;
+  assert.equal(doc.querySelector('link[rel="canonical"]')?.getAttribute('href'), 'https://oldpsalter.com' + path);
+  assert.equal(doc.querySelectorAll('script').length, 0, `${path} has usable static text`);
+  assert.ok(doc.querySelector('main h1')?.textContent.trim());
+  assert.ok(doc.querySelectorAll('main li a').length);
+  assert.ok([...doc.querySelectorAll('main li a')].every(a => /^\/topics\/[a-z]+\/$|^\/psalter\/\d+\/$|^\/\?number=/.test(a.getAttribute('href'))));
+}
 const sitemap = new JSDOM(await read('public/sitemap.xml'), { contentType: 'application/xml' }).window.document;
 assert.equal(sitemap.documentElement.namespaceURI, 'http://www.sitemaps.org/schemas/sitemap/0.9');
 assert.equal(sitemap.documentElement.localName, 'urlset');
 assert.deepEqual([...sitemap.querySelectorAll('loc')].map((loc) => loc.textContent), [
   ...landingPages.map((page) => page[1]),
   ...Array.from({ length: 434 }, (_, i) => 'https://oldpsalter.com' + sectionPath(i + 1)),
+  ...topicPaths.map(path => 'https://oldpsalter.com' + path),
 ], 'sitemap lists canonical static pages, not query-state viewer URLs');
 
 const homepage = new JSDOM(await read('index.html')).window.document;

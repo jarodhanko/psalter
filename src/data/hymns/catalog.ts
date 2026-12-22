@@ -1,15 +1,9 @@
 import booksJson from './generated/hymnbooks.json';
 import type { SongbookCatalogSong, SongbookEntry, SongbookSearchIndex } from '../../domain/songbook';
-import { listedSongbookSongs, type SongbookPackage, type SongbookMembershipMove } from '../../domain/songbookPackage';
+import { listedSongbookSongs, type SongbookPackage } from '../../domain/songbookPackage';
 
-// These are browsing moves, not source deletions. Keep every generated membership,
-// original number, provenance record and recording binding recoverable.
-const traditionalMoves: readonly SongbookMembershipMove[] = [
-  { songId: 'hymn-ly_softly-and-tenderly-thompson', number: 16, catalogId: 'H022',
-    destination: { bookId: 'christian-hymns-contemporary', number: 74, catalogId: 'B022' } },
-  { songId: 'hymn-oh_o-for-a-thousand-tongues-azmon', number: 29, catalogId: 'H042',
-    destination: { bookId: 'christian-hymns-contemporary', number: 61, catalogId: 'B040' } },
-];
+import { traditionalMoves } from './totalMembershipMoves';
+
 const searchLoaders = {
   book1: async (): Promise<SongbookSearchIndex> => (await import('./generated/hymnBook1Search.json')).default,
   book2: async (): Promise<SongbookSearchIndex> => (await import('./generated/hymnBook2Search.json')).default,

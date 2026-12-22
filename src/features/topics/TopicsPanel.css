@@ -1,0 +1,20 @@
+.topics-library { margin-block:.75rem; border-block:1px solid var(--rule,var(--line)); }
+.topics-library > summary { min-height:2.75rem; cursor:pointer; align-content:center; padding:.5rem 0; font:700 1rem/1.4 system-ui,sans-serif; }
+.topics-panel { font:.86rem/1.45 system-ui,sans-serif; color:var(--ink); padding-block:.25rem .75rem; }
+.topics-description,.topics-count,.topic-reason { color:var(--muted); font:.8rem/1.45 system-ui,sans-serif; margin:.35rem 0; }
+.topics-filters { display:grid; grid-template-columns:minmax(0,1fr); gap:.5rem; margin:.65rem 0; }
+.topics-field { display:grid; gap:.2rem; }
+.topics-field label { font-weight:650; }
+.topics-filters select { min-height:2.75rem; min-width:0; width:100%; border:1px solid var(--rule,var(--line)); border-radius:.4rem; color:var(--ink); background:var(--drawer-bg,var(--paper)); padding:.4rem .55rem; font:400 .86rem/1.35 system-ui,sans-serif; }
+.topics-filters > button { min-height:2.75rem; justify-self:start; }
+.topic-shuffle-button { min-height:2.75rem; width:100%; border:1px solid var(--binding); border-radius:.4rem; background:var(--binding); color:#fff7e8; font:650 .88rem/1.35 system-ui,sans-serif; padding:.45rem .65rem; }
+.topics-results { list-style:none; padding:0; margin:.4rem 0; }
+.topics-results > li { border-top:1px solid var(--rule,var(--line)); }
+.topic-song { display:grid; gap:.2rem; text-align:start; min-height:2.75rem; width:100%; padding:.65rem .25rem; border:0; border-radius:.25rem; background:transparent; color:var(--ink); font:inherit; overflow-wrap:anywhere; }
+.topic-song:hover { background:var(--drawer-active,var(--paper)); }
+.topic-song strong { font-weight:700; }
+.topic-song small { color:var(--muted); font-size:.76rem; }
+.topic-tags { display:flex; flex-wrap:wrap; gap:.25rem; }
+.topic-tags > span { border:1px solid var(--rule,var(--line)); border-radius:.3rem; padding:.1rem .35rem; font-size:.72rem; }
+.topics-panel :is(button,select):focus-visible,.topics-library > summary:focus-visible { outline:3px solid var(--accent-ink,var(--forest)); outline-offset:2px; }
+@media print { .topics-library { display:none !important; } }

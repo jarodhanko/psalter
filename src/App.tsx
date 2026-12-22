@@ -1,3 +1,4 @@
+import type { TopicShuffleScope } from './features/topics/topicSource';
 import { FormEvent, type KeyboardEvent, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { SongbookCatalogSong, SongbookSearchIndex, SongbookSong, SongVoice } from './domain/songbook';
 import { listedSongbookSongs, type SongbookPackage } from './domain/songbookPackage';
@@ -27,6 +28,7 @@ const PsalmReader = lazy(() => import('./features/psalms/PsalmReader').then(modu
   default: () => <p role="alert">Unable to load the Psalm reader.</p>,
 })));
 const AddToList = lazy(() => import('./features/collections/AddToList').then(module => ({ default: module.AddToList })));
+const TopicsPanel = lazy(() => import('./features/topics/TopicsPanel').then(module => ({ default: module.TopicsPanel })));
 const CollectionsPanel = lazy(() => import('./features/collections/CollectionsPanel').then(module => ({ default: module.CollectionsPanel })));
 const BookShuffle = lazy(() => import('./features/shuffle/BookShuffle').then(module => ({ default: module.BookShuffle })));
 const BookShelf = lazy(() => import('./features/viewer/BookShelf'));
@@ -304,6 +306,9 @@ export default function App({ opening, onUpdateFooterTarget, onUpdatePromptTarge
     if (section === 'library') setLibraryVisited(true);
   };
   const [libraryVisited, setLibraryVisited] = useState(false);
+  const [topicsVisited, setTopicsVisited] = useState(false);
+  const [topicsOpen, setTopicsOpen] = useState(false);
+  const [topicShuffle, setTopicShuffle] = useState<TopicShuffleScope>();
   const [shuffleVisited, setShuffleVisited] = useState(false);
   const shuffleDetails = useRef<HTMLDetailsElement>(null);
   const shuffleReveal = useRef<() => void>(() => {});
@@ -846,7 +851,7 @@ export default function App({ opening, onUpdateFooterTarget, onUpdatePromptTarge
                   </span>
                 </button>
               ))}
-              {hasCurrentBookSearchIndex && !searchError && !results.length && <p className="empty-state">No matching songbook settings.</p>}
+              {hasCurrentBookSearchIndex && !searchError && !results.length && <p className="empty-state">No songs match your search.</p>}
             </div>
           ) : null}
         </section>
@@ -938,7 +943,7 @@ export default function App({ opening, onUpdateFooterTarget, onUpdatePromptTarge
           <details id="book-shuffle-settings" ref={shuffleDetails} className="shuffle-settings settings-disclosure" onToggle={event => { if (event.currentTarget.open) setShuffleVisited(true); }}>
             <summary>Book Shuffle playback</summary>
             {shuffleVisited && <Suspense fallback={placeholder('Loading shuffle playback.')}>
-              <BookShuffle book={songbook} stopShuffle={stopShuffle} onShuffle={song => chooseSong(song, { shuffle: true })} tempo={(currentSelection?.settings ?? selection.preferences?.settings ?? selection.settings)?.tempo} />
+              <BookShuffle book={songbook} stopShuffle={stopShuffle} onShuffle={(song, nextSongbook) => chooseSong(song, { nextSongbook, shuffle: true })} topic={topicShuffle} clearTopic={() => setTopicShuffle(undefined)} tempo={(currentSelection?.settings ?? selection.preferences?.settings ?? selection.settings)?.tempo} />
             </Suspense>}
           </details>
         </section>
@@ -946,6 +951,12 @@ export default function App({ opening, onUpdateFooterTarget, onUpdatePromptTarge
           {menuVisible && (desktopReader || drawerSection === 'library') && <Suspense fallback={placeholder('Loading songbooks.')}>
             <BookShelf books={installedSongbooks} currentId={songbook.id} onSelect={chooseSongbook} error={bookError} />
           </Suspense>}
+          <details className="topics-library" onToggle={event => { const details = event.currentTarget; setTopicsOpen(details.open); if (details.open) { setTopicsVisited(true); setLibraryVisited(true); if (!desktopMenu) requestAnimationFrame(() => { if (details.open) details.querySelector('summary')?.scrollIntoView({ block: 'start', behavior: 'instant' }); }); } }}>
+            <summary>Topics</summary>
+            {topicsVisited && <Suspense fallback={placeholder('Loading curated topics.')}>
+              <TopicsPanel books={installedSongbooks} visible={topicsOpen && menuVisible && (desktopReader || drawerSection === 'library')} onOpen={(nextSongbook, song) => chooseSong(song, { nextSongbook })} onPrepareShuffle={(scope, opener) => { setTopicShuffle(scope); openShuffle(desktopMenu ? opener : document.querySelector<HTMLButtonElement>('.library-toggle') ?? opener); }} />
+            </Suspense>}
+          </details>
           {libraryVisited && <Suspense fallback={placeholder('Loading saved library…')}>
             <CollectionsPanel showCurrentActions={false} controller={collections} currentSelection={currentSelection} songbooks={installedSongbooks} onOpen={openSavedSong} onPrint={openBooklet} />
           </Suspense>}

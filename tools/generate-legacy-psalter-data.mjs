@@ -1,3 +1,4 @@
+import { renderTopicsPages } from './render-topics-pages.mjs';
 import { renderApprovedAbc } from './render-approved-abc.mjs';
 import { renderPsalterIndex } from './render-psalter-index.mjs';
 import { renderPsalterPages } from './render-psalter-pages.mjs';
@@ -132,6 +133,7 @@ await writeFile(resolve(generatedPath, "legacyPsalterManifest.ts"), `// Generate
 const approvedAbc = await renderApprovedAbc(root, songs);
 await writeFile(resolve(root, "public/psalter-index.html"), renderPsalterIndex(metadata, approvedAbc));
 await renderPsalterPages(root, metadata, approvedAbc);
+await renderTopicsPages(root, songs);
 // The D-pad picker loads just the first-line catalog, not the application or notation.
 const glassesDir = resolve(root, 'public/glasses');
 await mkdir(glassesDir, { recursive: true });

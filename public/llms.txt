@@ -7,6 +7,7 @@ Feature guide revision: 2026-12-22. The [canonical feature list](https://oldpsal
 - [Guide and source notes](https://oldpsalter.com/about.html): All current features and limitations.
 - [Interactive score viewer](https://oldpsalter.com/): Search, sheet music, lyrics, parts, MIDI, shuffle, printing, ABC, and offline-installable viewer; see the feature guide. Requires JavaScript.
 - [Glasses lyrics presenter](https://oldpsalter.com/glasses/): 600×600 keyboard/Select and text search; four book catalogs (source-only edition has separate admitted corpus), manual reading, optional 1912 audio tested in desktop browser only. Physical-glasses audio is unverified; offline operation is unsupported.
+- [Curated Topics](https://oldpsalter.com/topics/): Plain HTML reviewed themes across available books, with original setting links. Library → Topics also filters, sorts and shuffles the chosen group. Public source lists only its admitted settings.
 - [1912 Psalter number index](https://oldpsalter.com/psalter-index.html): Plain HTML selection pages for 1–434; later additions 435–450 separately link to the viewer.
 - [Original ABC index](https://oldpsalter.com/abc/psalter-1912/index.json): Exact transcription hashes, provenance and approved original ABC only.
 - [Open-source project](https://github.com/jarodhanko/psalter): Public source has its own corpus/rights scope. Even/MemoMind developer prototypes are source-only, not live supported routes.

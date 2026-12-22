@@ -248,7 +248,8 @@ export default function App({ opening, onUpdateFooterTarget, onUpdatePromptTarge
     let lostPaneFocus = false;
     const disappearing = (target: EventTarget | null) => target instanceof Element &&
       ((wasReader && !reader.matches && target.closest('.desktop-reading')) ||
-       (wasDesktop && !media.matches && target.closest('.viewer-drawer')));
+       (wasDesktop && !media.matches && target.closest('.viewer-drawer')) ||
+       (!wasDesktop && media.matches && target.closest('.menu-toggle, .library-toggle')));
     // Some browsers blur CSS-hidden controls before delivering matchMedia change.
     // Track only a focus loss during that exact breakpoint crossing.
     const rememberBlur = (event: FocusEvent) => {

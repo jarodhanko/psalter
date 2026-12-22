@@ -305,6 +305,32 @@ function engrave({width, scale, id}) {
         notes[23].soln = true;
         if (width / scale < 357) notes[25].soln = true;
       }
+
+      // Exact public score proof plans only; preserve the source-bound controls.
+      const publicCadence = plan?.cadence1A && width / scale <= 440 ? [28,25] :
+        plan?.cadence1B && width / scale <= 440 ? [30,27] :
+        plan?.cadence11B && width / scale < 357 ? [26,23] :
+        (plan?.cadence16C || plan?.cadence16D) && width / scale <= 440 ? [52,49] :
+        plan?.cadence23B && width / scale < 357 ? [28,25] :
+        plan?.cadence23E && width / scale <= 440 ? [52,...(width / scale < 357 ? [10,36] : []),49] :
+        plan?.cadence25D && width / scale <= 440 ? [36,33] : undefined;
+      if(publicCadence){
+        const [count,...indices]=publicCadence, notes=[];
+        for(let n=voices[0].sym;n;n=n.next)if(n.type===lib.C.NOTE)notes.push(n);
+        requireMatch(notes.length===count,'unproved-public-cadence');
+        for(const i of indices)notes[i].soln=true;
+      }
+      // Only exact verified source-bound proof plans may set cadenceBreaks.
+      if (plan?.cadenceBreaks) {
+        const [limit,count,...indices]=plan.cadenceBreaks;
+        requireMatch(Number.isInteger(limit)&&limit>=300&&limit<=441&&Number.isInteger(count)&&count>3&&indices.length&&new Set(indices).size===indices.length&&indices.every(i=>Number.isInteger(i)&&i>0&&i<=count-3),'unproved-cadence-break-plan');
+        if(width / scale < limit){
+          const notes=[];
+          for(let note=voices[0].sym;note;note=note.next)if(note.type===lib.C.NOTE)notes.push(note);
+          requireMatch(notes.length===count,'unmatched-cadence-break-plan');
+          for(const i of indices)notes[i].soln=true;
+        }
+      }
       if(plan?.ordinarySlurs){
         const edges=plan.ordinarySlurs, remaining=edges.map(e=>e[5]);
         for(const v of voices)for(let s=v.sym;s;s=s.next)for(const owner of [s,...s.notes||[]])for(const sl of owner.sls||[]){

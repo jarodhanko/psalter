@@ -35,21 +35,68 @@ header.write('PSA1');header.writeUInt32LE(1,4);header.writeUInt32LE(16,8);header
 const bin=Buffer.concat([header,body]), hash=digest(bin);
 if(requested==='--digest'){console.log(hash);process.exit(0);}
 assert.equal(hash,manifest.packSha256,'The reviewed proof pack digest cannot drift.');
-const rel=target+'/'+hash+'.bin';
+const packs=[{id:manifest.id,hash,bin}];
+const records=await load('tools/public-revised-preview-records.json');
+// The checked-in list is the exact public-source subset whose actual screen
+// and paper projections independently matched the corresponding proof digests.
+const approved=['1A','1B','11A','11B','16B','16C','16D','19D','23A','23B','23E','25D','25E','32C','33C','34B','38C','39B','40D','42C','42D','51B'];
+assert.deepEqual(records.map(r=>r.id),approved);
+for(const proof of records){
+ const {id,canonicalSha256,stanzaCount,events,writtenCounts,sourceHashes,layout,packSha256}=proof;
+ assert.deepEqual(Object.keys(proof).sort(),['canonicalSha256','events','id','layout','packSha256','sourceHashes','stanzaCount','writtenCounts']);
+ const entry=admission.entries[id];assert(entry);
+ assert.equal(entry.abcSha256,canonicalSha256);
+ assert.equal(digest(await read('src/data/revisedPsalter/abc/'+id+'.abc')),canonicalSha256);
+ if(entry.stanzaCount!==undefined)assert.equal(entry.stanzaCount,stanzaCount);assert.equal(Math.max(...layout[2].map(g=>g[0])),stanzaCount);assert.equal(entry.events,events);
+ assert(writtenCounts.length===4&&writtenCounts.every(n=>Number.isInteger(n)&&n>0));assert.equal(writtenCounts.reduce((a,b)=>a+b,0),events);
+ assert(sourceHashes.every(h=>/^[a-f0-9]{64}$/.test(h))&&new Set(sourceHashes).size===sourceHashes.length);
+ assert.equal(layout.length,4);assert.deepEqual(layout[0],[writtenCounts]);
+ assert.deepEqual(layout[1],sourceHashes.map((_,i)=>[i,i,0,6,0]));
+ const groups=layout[2];assert(groups.some(g=>g[0]===stanzaCount&&g.length===5));
+ assert.equal(new Set(groups.map(g=>JSON.stringify(g))).size,groups.length);
+ for(const [size,transpose,mask,accidentals,...ordered] of groups){
+   assert(Number.isInteger(size)&&size>0&&size<=stanzaCount);
+   assert.deepEqual([transpose,mask,accidentals],[0,15,0]);
+   assert(ordered.length>0&&ordered.every(i=>Number.isInteger(i)&&i>=0&&i<sourceHashes.length));
+ }
+ assert.equal(new Set(groups.flatMap(g=>g.slice(4))).size,sourceHashes.length);
+ assert.equal(layout[3].length,1);assert.equal(layout[3][0].o,1);assert.equal(layout[3][0].guardInk,1);
+ assert(Object.keys(layout[3][0]).every(k=>['o','guardInk','cadenceBreaks','cadence'+id].includes(k)));
+ const payload=Buffer.from(zlibSync(Buffer.from(JSON.stringify(layout)),{level:9}));
+ assert.deepEqual(JSON.parse(new TextDecoder().decode(unzlibSync(payload))),layout);
+ const rec=Buffer.alloc(40);rec.write('PSR2');rec.writeUInt32LE(sourceHashes.length,4);Buffer.from(canonicalSha256,'hex').copy(rec,8);
+ const body=Buffer.concat([rec,...sourceHashes.map(h=>Buffer.from(h,'hex')),payload]),head=Buffer.alloc(16);
+ head.write('PSA1');head.writeUInt32LE(1,4);head.writeUInt32LE(16,8);head.writeUInt32LE(16+body.length,12);
+ const exact=Buffer.concat([head,body]);assert.equal(digest(exact),packSha256,'Reviewed public '+id+' pack digest changed.');
+ packs.push({id,hash:packSha256,bin:exact});
+}
+const directIndex=await load('src/features/viewer/revisedPreviewIndex.json');
+assert.deepEqual(directIndex,packs.map(({id,hash,bin})=>{
+ const r=bin.subarray(16),count=r.readUInt32LE(4),groups=JSON.parse(new TextDecoder().decode(unzlibSync(r.subarray(40+32*count))))[2];
+ return [id,hash,id==='65A'?[5]:[...new Set(groups.map(g=>g[0]))]];
+}));
+const expected=packs.map(p=>p.hash+'.bin').sort();
+const folder=resolve(root,requested==='--prepare'?'public':'dist',target);
 if(requested==='--prepare'){
- const folder=resolve(root,'public',target);await mkdir(folder,{recursive:true});
+ await mkdir(folder,{recursive:true});
  const found=await readdir(folder);
- assert.deepEqual(found,found.length?[hash+'.bin']:[],'Unexpected stale or unreviewed revised proof asset.');
- if(found.length) assert.deepEqual(await read('public/'+rel),bin);
- else await writeFile(join(folder,hash+'.bin'),bin,{flag:'wx'});
- console.log('Exact source-bound 65A proof prepared ('+bin.length+' bytes).');
+ assert(found.every(name=>expected.includes(name)),'Unexpected stale or unreviewed public revised proof asset.');
+ for(const pack of packs){
+   const name=pack.hash+'.bin';
+   if(found.includes(name))assert.deepEqual(await read('public/'+target+'/'+name),pack.bin);
+   else await writeFile(join(folder,name),pack.bin,{flag:'wx'});
+   console.log('Exact public source-bound '+pack.id+' proof prepared ('+pack.bin.length+' bytes).');
+ }
 }else{
- assert.deepEqual(await read('dist/'+rel),bin);
- assert.deepEqual(await readdir(resolve(root,'dist',target)),[hash+'.bin']);
+ assert.deepEqual((await readdir(folder)).sort(),expected);
  const sw=String(await read('dist/sw.js'));
- const index=sw.indexOf(rel);
- assert.ok(index>=0&&sw.indexOf(rel,index+rel.length)===-1,'65A experimental proof must be precached once.');
- const entry=sw.slice(index,sw.indexOf('}',index));
- assert.ok(entry.includes('sha256-'+Buffer.from(hash,'hex').toString('base64')),'Offline integrity digest missing.');
- console.log('Built 65A proof exact, sole revised asset, with offline integrity.');
+ for(const pack of packs){
+   const rel=target+'/'+pack.hash+'.bin';
+   assert.deepEqual(await read('dist/'+rel),pack.bin);
+   const index=sw.indexOf(rel);
+   assert(index>=0&&sw.indexOf(rel,index+rel.length)===-1,pack.id+' public proof precache mismatch.');
+   const item=sw.slice(index,sw.indexOf('}',index));
+   assert(item.includes('sha256-'+Buffer.from(pack.hash,'hex').toString('base64')),'Offline integrity digest missing.');
+   console.log('Exact public '+pack.id+' proof, with offline integrity.');
+ }
 }

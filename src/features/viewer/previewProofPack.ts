@@ -1,12 +1,14 @@
 import publicRendererIndex from './publicRendererIndex.json';
-import revisedPreview65A from './revisedPreview65A.json';
+import revisedIndex from './revisedPreviewIndex.json';
 
 const songs = publicRendererIndex.songs;
 const ordinals = new Map(songs.map((song, i) => [song, i]));
 const hashes = publicRendererIndex.packs;
 const packs = new Map<number, Promise<ArrayBuffer>>();
 const groupSize = 16;
-let revised65AProof: Promise<ArrayBuffer> | undefined;
+type RevisedProof = [song:string, hash:string, printSizes:number[]];
+const revisedProofs = new Map((revisedIndex as RevisedProof[]).map(row=>[row[0],row] as const));
+const loadedRevised = new Map<string, Promise<ArrayBuffer>>();
 const invalid = () => new Error('The offline score verification data could not be verified.');
 
 async function loadVerifiedPack(hash: string, folder: string, expectedCount: number): Promise<ArrayBuffer> {
@@ -30,17 +32,19 @@ async function loadVerifiedPack(hash: string, folder: string, expectedCount: num
   return bytes;
 }
 
-export const hasPreviewProof = (song: string) => ordinals.has(song) || song === revisedPreview65A.id;
+export const hasPreviewProof = (song: string) => ordinals.has(song) || revisedProofs.has(song);
 
 export async function readPreviewProof(song: string): Promise<ArrayBuffer> {
   const index = ordinals.get(song);
-  if (index === undefined && song === revisedPreview65A.id) {
-    if (!revised65AProof) {
-      const result = loadVerifiedPack(revisedPreview65A.packSha256, '/preview-renderer/revised-v1/', 1);
-      revised65AProof = result;
-      result.catch(() => { if (revised65AProof === result) revised65AProof = undefined; });
+  const revisedHash = revisedProofs.get(song)?.[1];
+  if (index === undefined && revisedHash) {
+    let result=loadedRevised.get(song);
+    if (!result) {
+      result=loadVerifiedPack(revisedHash, '/preview-renderer/revised-v1/',1);
+      loadedRevised.set(song,result);
+      result.catch(()=>{if(loadedRevised.get(song)===result)loadedRevised.delete(song);});
     }
-    const bytes = await revised65AProof, offsets = new DataView(bytes);
+    const bytes=await result,offsets=new DataView(bytes);
     return bytes.slice(offsets.getUint32(8,true),offsets.getUint32(12,true));
   }
   if (index === undefined) throw invalid();
@@ -59,5 +63,5 @@ export async function readPreviewProof(song: string): Promise<ArrayBuffer> {
 
 // Allow 65A's exact five-verse paper layout only; the ten-stanza proof is screen-only.
 export function permitsRevisedPrint(song: string, groupSize: number) {
-  return song !== revisedPreview65A.id || groupSize === 5;
+  return revisedProofs.get(song)?.[2].includes(groupSize) ?? true;
 }

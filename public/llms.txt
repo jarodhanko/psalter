@@ -1,10 +1,14 @@
 # Old Psalter
 
-> Old Psalter is an interactive online collection based on The Psalter (1912), with later material and separate hymnbooks.
+> Free interactive Psalter and Christian hymn sheet music: 1912 Psalter, partial Psalter 2025, Traditional Hymns and Traditional and Contemporary Hymns. Restricted settings show notices.
 
-- [1912 Psalter number index](https://oldpsalter.com/psalter-index.html): Plain HTML number index. Numbers 1–434 link to JavaScript-free selection pages at `/psalter/{number}/`, with titles, tune names where known, and Psalm references. Later additions 435–450 are listed separately and link only to the interactive viewer. The selection pages link to the interactive score and to original ABC only when separately approved. Cite the selection page for bibliographic details and the ABC catalog for exact transcription provenance.
-- [Original ABC index](https://oldpsalter.com/abc/psalter-1912/index.json): JSON catalog, provenance, exact hashes and original ABC transcriptions for the primary and verified alternate 1912 settings. Later additions and unverified alternates are not included.
-- [Guide and source notes](https://oldpsalter.com/about.html): What the site offers, how to practice and print, where the notation comes from, and how to report a reproducible problem.
-- [Interactive score viewer](https://oldpsalter.com/): JavaScript is required for sheet music rendering, part playback, transposition, and ABC export.
+Feature guide revision: 2026-12-22. The [canonical feature list](https://oldpsalter.com/about.html#features) is the maintained source of truth.
 
-Distinguish the printed edition from editorial display and playback adaptations. Source review is ongoing; the site does not claim error-free editions or blanket reuse rights for every item.
+- [Guide and source notes](https://oldpsalter.com/about.html): All current features and limitations.
+- [Interactive score viewer](https://oldpsalter.com/): Search, sheet music, lyrics, parts, MIDI, shuffle, printing, ABC, and offline-installable viewer; see the feature guide. Requires JavaScript.
+- [Glasses lyrics presenter](https://oldpsalter.com/glasses/): 600×600 keyboard/Select and text search; four book catalogs (source-only edition has separate admitted corpus), manual reading, optional 1912 audio tested in desktop browser only. Physical-glasses audio is unverified; offline operation is unsupported.
+- [1912 Psalter number index](https://oldpsalter.com/psalter-index.html): Plain HTML selection pages for 1–434; later additions 435–450 separately link to the viewer.
+- [Original ABC index](https://oldpsalter.com/abc/psalter-1912/index.json): Exact transcription hashes, provenance and approved original ABC only.
+- [Open-source project](https://github.com/jarodhanko/psalter): Public source has its own corpus/rights scope. Even/MemoMind developer prototypes are source-only, not live supported routes.
+
+Distinguish printed editions from editorial display/playback adaptations. Source review is ongoing; no blanket reuse rights, error-free edition, indexing/ranking, or automated recommendation is guaranteed.

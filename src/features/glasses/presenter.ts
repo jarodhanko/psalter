@@ -1,15 +1,33 @@
 import './presenter.css';
 import type { SongbookSong } from '../../domain/songbook';
 import type { primeGlassesAudio } from './audio';
-import type { getStanzas } from './stanzas';
 
-type Entry = [id: string, number: string, firstLine: string];
+import type { LibraryBook, LibraryEntry } from './library';
+import type { SongbookSearchIndex } from '../../domain/songbook';
+
+type Entry = LibraryEntry;
+type PresenterRow = { number: number; text: string; lines?: string[]; label?: string };
+const books = [
+  { id: 'psalter-1912', label: 'The Psalter (1912)', short: '1912 PSALTER' },
+  { id: 'psalter-revised-2025', label: 'Psalter 2025', short: 'PSALTER 2025' },
+  { id: 'traditional-christian-hymns', label: 'Traditional Hymns', short: 'TRADITIONAL HYMNS' },
+  { id: 'christian-hymns-contemporary', label: 'Traditional and Contemporary Hymns', short: 'TRADITIONAL + CONTEMPORARY' },
+] as const;
+let bookPick = 0;
+let library: LibraryBook | undefined;
+let searchIndex: SongbookSearchIndex | undefined;
+let searchLoading = false;
+let manualReading = false;
+let unavailableReading = false;
+const currentBook = () => books[bookPick];
+const bookHeading = () => currentBook().short;
+
 type Synth = NonNullable<Awaited<ReturnType<typeof primeGlassesAudio>>>;
-type Mode = 'picker' | 'loading' | 'verse' | 'parts';
+type Mode = 'books' | 'book-loading' | 'picker' | 'loading' | 'verse' | 'parts';
 type AudioState = 'idle' | 'loading' | 'playing' | 'paused';
 const byId = (id: string) => document.getElementById(id)!;
 const screen = byId('screen');
-let mode: Mode = 'picker';
+let mode: Mode = 'books';
 let list: Entry[] = [];
 let matches: number[] = [];
 let resultPick = 0;
@@ -18,21 +36,21 @@ const pickerSearch = document.createElement('input');
 pickerSearch.type = 'search';
 pickerSearch.className = 'picker-search';
 pickerSearch.placeholder = 'Search by number or first line';
-pickerSearch.setAttribute('aria-label', 'Search by Psalter number or first line');
+pickerSearch.setAttribute('aria-label', 'Search by setting number, title or lyrics');
 pickerSearch.setAttribute('enterkeyhint', 'search');
 pickerSearch.autocomplete = 'off';
 const pickerResults = document.createElement('div');
 pickerResults.className = 'picker-results';
 let pick = 0, partPick = 0, verse = 0, lyricPage = 0;
 let song: SongbookSong | undefined;
-let stanzas: ReturnType<typeof getStanzas> = [];
+let stanzas: PresenterRow[] = [];
 let voice: number | null = null;
 let loadVersion = 0, audioVersion = 0;
 let context: AudioContext | undefined;
 let synth: Synth | undefined;
 let audioState: AudioState = 'idle';
 let error = '';
-const backState = () => location.hash === '#song' || location.hash === '#parts';
+const backState = () => ['#book','#song','#parts'].includes(location.hash);
 const clamp = (index: number, count: number) => Math.min(Math.max(0, count - 1), Math.max(0, index));
 const notice = (message: string) => { byId('status').textContent = message; };
 const heading = (kicker: string, title: string) => {
@@ -62,12 +80,58 @@ function showList(size: number, current: number, selected: number, make: (i: num
   screen.querySelector<HTMLButtonElement>('[tabindex="0"]')?.focus({ preventScroll: true });
   return { first, end };
 }
+function renderBooks() {
+  heading('OLDPSALTER', 'Choose a book');
+  screen.setAttribute('aria-label', 'Songbooks');
+  byId('help').textContent = '↑ ↓ Choose · Select Open';
+  showList(books.length, bookPick, bookPick, (index, active) =>
+    control(books[index].label, 'part', active, () => { bookPick = index; void openBook(); }));
+  notice(error || (bookPick + 1) + ' / ' + books.length + ' books');
+}
+async function openBook() {
+  if (mode !== 'books') return;
+  mode = 'book-loading';
+  const request = ++loadVersion;
+  history.pushState(null, '', '#book');
+  heading(bookHeading(), 'Loading book');
+  screen.replaceChildren(elem('p', 'Loading published settings.', 'notice'));
+  byId('help').textContent = 'Back · Books';
+  error = '';
+  try {
+    if (currentBook().id === 'psalter-1912') {
+      const response = await fetch('/glasses/catalog.json');
+      if (!response.ok) throw new Error('Catalog unavailable');
+      const rows = await response.json() as Entry[];
+      if (request !== loadVersion) return;
+      list = rows;
+      library = undefined;
+    } else {
+      const { openLibraryBook } = await import('./library');
+      const selected = await openLibraryBook(currentBook().id);
+      if (request !== loadVersion) return;
+      library = selected;
+      list = selected.entries;
+    }
+    if (!list.length) throw new Error('Empty catalogue');
+    pick = resultPick = 0;
+    query = pickerSearch.value = '';
+    searchIndex = undefined;
+    searchLoading = false;
+    mode = 'picker';
+    updateMatches();
+    renderPicker();
+  } catch {
+    if (request !== loadVersion) return;
+    error = 'Book unavailable. Select again to retry.';
+    goBack();
+  }
+}
 function renderPicker() {
-  heading('OLDPSALTER · 1912', 'Choose a Psalter number');
-  screen.setAttribute('aria-label', 'Psalter numbers');
-  byId('help').textContent = '↑ at first: Search · ← → Jump · Select Open';
+  heading(bookHeading(), 'Choose a setting');
+  screen.setAttribute('aria-label', 'Published settings');
+  byId('help').textContent = '↑ at first: Search · ← → Jump · Back: Books';
   if (!list.length) {
-    screen.replaceChildren(elem('p', error || 'Loading Psalter numbers…', 'notice'));
+    screen.replaceChildren(elem('p', error || 'Loading published settings.', 'notice'));
     notice('');
     return;
   }
@@ -78,16 +142,17 @@ const searchWords = (text: string) =>
   text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/['’]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 
 function updateMatches() {
-  const numberQuery = query.match(/^(?:psal(?:m|ter)\s*)?#?\s*(\d+)$/i)?.[1];
+  const numberQuery = query.match(/^(?:psal(?:m|ter)\s*)?#?\s*((?:SS\s*)?\d+[A-Z]?)$/i)?.[1]?.replace(/\s+/g, '').toUpperCase();
   const words = searchWords(query);
   matches = [];
   const prefixes: number[] = [];
-  list.forEach(([, number, firstLine], index) => {
+  list.forEach(([id, number, title], index) => {
     if (numberQuery) {
-      const base = number.match(/^\d+/)?.[0];
-      if (base === numberQuery) matches.push(index);
-      else if (base?.startsWith(numberQuery)) prefixes.push(index);
-    } else if (!query || (words && searchWords(firstLine).includes(words))) matches.push(index);
+      const code = number.replace(/\s+/g, '').toUpperCase();
+      const base = code.match(/^(?:SS)?\d+/)?.[0];
+      if (code === numberQuery || base === numberQuery) matches.push(index);
+      else if (code.startsWith(numberQuery)) prefixes.push(index);
+    } else if (!query || (words && (searchWords(title).includes(words) || searchWords(searchIndex?.[id] || '').includes(words)))) matches.push(index);
   });
   matches = matches.concat(prefixes);
 }
@@ -101,7 +166,7 @@ function renderPickerResults(focus: boolean) {
     button.append(elem('span', number, 'number'), elem('span', firstLine, 'first'));
     return button;
   });
-  pickerResults.replaceChildren(...(rows.length ? rows : [elem('p', 'No matching Psalter settings.', 'notice')]));
+  pickerResults.replaceChildren(...(rows.length ? rows : [elem('p', 'No matching settings.', 'notice')]));
   if (focus) (pickerResults.querySelector<HTMLButtonElement>('[tabindex="0"]') ?? pickerSearch).focus({ preventScroll: true });
   notice(error || (matches.length ? `${resultPick + 1} / ${matches.length} ${query ? 'matches' : 'settings'}` : ''));
 }
@@ -114,6 +179,20 @@ function readSearch() {
   updateMatches();
   resultPick = query ? 0 : clamp(pick, matches.length);
   renderPickerResults(false);
+  const selected = library;
+  const request = loadVersion;
+  if (query && !/^(?:psal(?:m|ter)\s*)?#?\s*(?:SS\s*)?\d+[A-Z]?$/i.test(query) && selected && !searchIndex && !searchLoading) {
+    searchLoading = true;
+    void selected.search().then(index => {
+      if (request !== loadVersion || selected !== library || mode !== 'picker') return;
+      searchIndex = index;
+      updateMatches();
+      resultPick = 0;
+      renderPickerResults(document.activeElement !== pickerSearch);
+    }).catch(() => {}).finally(() => {
+      if (request === loadVersion && selected === library) searchLoading = false;
+    });
+  }
 }
 function clearSearch() {
   pickerSearch.value = '';
@@ -129,19 +208,33 @@ async function openSong() {
   mode = 'loading';
   const request = ++loadVersion;
   error = '';
-  heading('OLDPSALTER · 1912', `Psalter ${entry[1]}`);
+  heading(bookHeading(), entry[1] + ' · ' + entry[2]);
   screen.replaceChildren(elem('p', 'Loading verses…', 'notice'));
   byId('help').textContent = 'Back · Song picker';
   notice('');
   try {
-    const [{ loadLegacyPsalterSong }, { getStanzas }] = await Promise.all([
-      import('../../data/legacyPsalterCatalog'), import('./stanzas'),
-    ]);
-    const selected = await loadLegacyPsalterSong(entry[0]);
-    if (request !== loadVersion) return;
-    if (!selected) throw new Error('Song unavailable');
-    song = selected;
-    stanzas = getStanzas(selected);
+    song = undefined;
+    stanzas = [];
+    unavailableReading = false;
+    manualReading = currentBook().id !== 'psalter-1912';
+    if (entry[3]) {
+      // Public catalog metadata-only records never load score or audio.
+      stanzas = [{ number: 0, text: entry[3], label: 'Notice' }];
+      unavailableReading = true;
+    } else {
+      const [{ getStanzas, getPublishedReading }, selected] = await Promise.all([
+        import('./stanzas'),
+        manualReading ? library?.load(entry[0]) : import('../../data/legacyPsalterCatalog').then(m => m.loadLegacyPsalterSong(entry[0])),
+      ]);
+      if (request !== loadVersion) return;
+      if (!selected || selected.id !== entry[0]) throw new Error('Song unavailable');
+      song = selected;
+      stanzas = manualReading ? getPublishedReading(selected) : getStanzas(selected);
+      if (manualReading) {
+        const credits = [...new Set([...(selected.rightsNotices ?? []), ...(selected.provenance?.rights ?? []), ...(selected.provenance?.credits ?? []), selected.provenance?.territory ?? ''])];
+        stanzas.push(...credits.filter(Boolean).map(text => ({ number: 0, text, label: 'Source and rights' })));
+      }
+    }
     verse = lyricPage = 0;
     voice = null;
     mode = 'verse';
@@ -153,9 +246,9 @@ async function openSong() {
   }
 }
 function renderVerse() {
-  if (!song) return;
   const entry = list[pick];
-  heading(`PSALTER ${entry[1]} · 1912`, song.tune || song.title || 'The Psalter');
+  if (!entry) return;
+  heading(bookHeading() + ' · ' + entry[1], song?.tune || song?.title || entry[2]);
   screen.setAttribute('aria-label', 'Current verse');
   const current = stanzas[verse];
   const box = elem('div'); box.id = 'lyrics';
@@ -164,7 +257,7 @@ function renderVerse() {
   words.setAttribute('aria-live', 'polite');
   box.append(words);
   const preview = elem('p'); preview.id = 'preview';
-  const next = control('Next verse', 'verse-control', true, () => turnVerse(1));
+  const next = control(manualReading ? 'Next page' : 'Next verse', 'verse-control', true, () => turnVerse(1));
   screen.replaceChildren(box, preview, next);
   let remaining = '';
   if (words.offsetHeight > box.clientHeight) {
@@ -188,7 +281,10 @@ function renderVerse() {
   }
   next.dataset.more = remaining ? 'true' : 'false';
   preview.textContent = remaining || (stanzas[verse + 1] ? `Next: ${stanzas[verse + 1].lines?.[0] ?? stanzas[verse + 1].text}` : '');
-  next.textContent = verse + 1 < stanzas.length ? `Verse ${current?.number ?? 1} · ${verse + 1}/${stanzas.length} · Next ›`
+  if (manualReading) next.textContent = current
+    ? `${current.label || 'Reading'} · ${verse + 1}/${stanzas.length} · ${remaining ? 'More >' : verse + 1 < stanzas.length ? 'Next ›' : 'Back'}`
+    : 'No lyrics · Back';
+  else next.textContent = verse + 1 < stanzas.length ? `Verse ${current?.number ?? 1} · ${verse + 1}/${stanzas.length} · Next ›`
     : current ? `Verse ${current.number} · ${verse + 1}/${stanzas.length} · Last` : 'No lyrics';
   next.focus({ preventScroll: true });
   updateTransport();
@@ -196,6 +292,11 @@ function renderVerse() {
 function updateTransport() {
   if (mode !== 'verse') return;
   const lyricsControl = screen.querySelector<HTMLButtonElement>('.verse-control');
+  if (manualReading) {
+    byId('help').textContent = '← → Pages · Select Next · Back: Songs';
+    notice(error || (unavailableReading ? 'Unavailable setting' : 'Manual reading · Audio not verified'));
+    return;
+  }
   byId('help').textContent = `← → Verse · ↓ Play/pause · ↑ ${lyricsControl?.dataset.more === 'true' ? 'More lyrics' : 'Part'} · Back`;
   const state = { idle: 'Ready', loading: 'Preparing piano…', playing: 'Playing', paused: 'Paused' }[audioState];
   notice(error || `${state} · ${voice === null ? 'All parts' : song?.voices[voice]?.name || song?.voices[voice]?.id || 'Part'}`);
@@ -235,8 +336,10 @@ function finished() {
   synth?.start(); // Same already-rendered verse; natural end is the time source.
 }
 function turnVerse(delta: number) {
+  if (manualReading && delta > 0 && screen.querySelector<HTMLButtonElement>('.verse-control')?.dataset.more === 'true') { lyricPage++; renderVerse(); return; }
+  if (manualReading && delta < 0 && lyricPage > 0) { lyricPage--; renderVerse(); return; }
   const next = clamp(verse + delta, stanzas.length);
-  if (next === verse) return;
+  if (next === verse) { if (manualReading && delta > 0) goBack(); return; }
   const previous = audioState;
   if (synth && (previous === 'playing' || previous === 'paused')) synth.stop();
   error = '';
@@ -247,7 +350,7 @@ function turnVerse(delta: number) {
   renderVerse();
 }
 async function togglePlay() {
-  if (!song) return;
+  if (!song || manualReading) return;
   error = '';
   if (audioState === 'loading') { stopAudio(); return updateTransport(); }
   if (audioState === 'playing') { synth?.pause(); audioState = 'paused'; return updateTransport(); }
@@ -281,13 +384,19 @@ async function togglePlay() {
 function goBack() { if (backState()) history.back(); }
 window.addEventListener('popstate', () => {
   if (location.hash === '#song' && mode === 'parts') { mode = 'verse'; renderVerse(); return; }
-  if (mode !== 'picker') {
-    loadVersion++;
-    stopAudio();
-    song = undefined;
+  loadVersion++;
+  stopAudio();
+  song = undefined;
+  if (location.hash === '#book' && list.length) {
     mode = 'picker';
+    searchLoading = false;
     resultPick = clamp(matches.indexOf(pick), matches.length);
     renderPicker();
+  } else {
+    mode = 'books';
+    library = undefined;
+    list = [];
+    renderBooks();
   }
 });
 window.addEventListener('pagehide', stopAudio);
@@ -301,6 +410,16 @@ document.addEventListener('visibilitychange', () => {
 document.addEventListener('keydown', event => {
   if (event.altKey || event.ctrlKey || event.metaKey || !['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', 'Escape'].includes(event.key)) return;
   const key = event.key;
+  if (mode === 'books') {
+    if (key === 'Enter' && event.target instanceof HTMLButtonElement && !event.repeat) return;
+    event.preventDefault();
+    if (key === 'Enter' && !event.repeat) void openBook();
+    else if (key.startsWith('Arrow')) {
+      bookPick = clamp(bookPick + (key === 'ArrowUp' || key === 'ArrowLeft' ? -1 : 1), books.length);
+      renderBooks();
+    }
+    return;
+  }
   if (mode === 'picker' && list.length) {
     if (event.defaultPrevented || event.isComposing || event.keyCode === 229) return;
     if (event.target === pickerSearch) {
@@ -318,7 +437,7 @@ document.addEventListener('keydown', event => {
     if (key === 'Enter' && event.target instanceof HTMLButtonElement && !event.repeat) return;
     event.preventDefault();
     if ((key === 'Enter' || key === 'Escape') && event.repeat) return;
-    if (key === 'Escape') clearSearch();
+    if (key === 'Escape') { if (query) clearSearch(); else goBack(); }
     else if (key === 'ArrowUp' && resultPick === 0) pickerSearch.focus({ preventScroll: true });
     else if (key === 'Enter' && matches.length) { pick = matches[resultPick]; void openSong(); }
     else {
@@ -344,8 +463,9 @@ document.addEventListener('keydown', event => {
   } else if (mode === 'verse') {
     if (key === 'ArrowLeft') turnVerse(-1);
     else if (key === 'ArrowRight' || key === 'Enter') turnVerse(1);
-    else if (key === 'ArrowDown') void togglePlay();
+    else if (key === 'ArrowDown' && !manualReading) void togglePlay();
     else if (key === 'ArrowUp') {
+      if (manualReading) { turnVerse(-1); return; }
       if (screen.querySelector<HTMLButtonElement>('.verse-control')?.dataset.more === 'true') { lyricPage++; renderVerse(); return; }
       if (audioState === 'playing') { synth?.pause(); audioState = 'paused'; }
       else if (audioState === 'loading') stopAudio();
@@ -357,10 +477,4 @@ document.addEventListener('keydown', event => {
   }
 });
 if (backState()) history.replaceState(null, '', location.pathname + location.search);
-fetch('/glasses/catalog.json').then(response => {
-  if (!response.ok) throw new Error('Catalog unavailable');
-  return response.json() as Promise<Entry[]>;
-}).then(rows => { list = rows; updateMatches(); renderPicker(); }, () => {
-  error = 'Psalter numbers unavailable. Reopen to retry.';
-  renderPicker();
-});
+renderBooks();

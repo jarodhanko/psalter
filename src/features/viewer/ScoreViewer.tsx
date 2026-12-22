@@ -5,7 +5,7 @@ import { projectHymnLyrics } from '../../domain/hymnLyricPolicy';
 import { restoreSourceEditionUpdateVoices } from '../pwa/sourceEditionVoiceSelection';
 import { hymnLyricTranscriptFromAbc } from '../../data/hymns/lyrics';
 import { originalLyricsPreferenceKey, readOriginalLyricsPreference, saveOriginalLyricsPreference } from './originalLyricsPreference';
-import { useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
 import type { RegisterVisibleScore, VisibleScoreRegistration } from './playbackTracking';
 import abcjs from 'abcjs';
@@ -40,7 +40,7 @@ import type { PlaybackTrackingControllerValue } from './PlaybackTrackingControll
 import { instruments, isInstrument, isOptionalInstrument } from './instruments';
 import type { Instrument } from './instruments';
 import { useOptionalInstrument } from './useOptionalInstrument';
-import { clearViewerUpdateSnapshot, readViewerAfterUpdate, saveViewerForUpdate, setUpdateBusy, UPDATE_PREPARE_EVENT } from '../pwa/updateSession';
+import { clearViewerUpdateSnapshot, readViewerAfterUpdate, saveViewerForUpdate, setUpdateBusy, isUpdateBusy, subscribeUpdateBusy, UPDATE_PREPARE_EVENT } from '../pwa/updateSession';
 import { restorePrintVerseSelection } from '../pwa/printSelection';
 import type { ViewerUpdateSettings } from '../pwa/updateSession';
 import { normalizeViewerSettings, voiceIdsToIndexes, voiceIndexesToIds } from '../sharing/viewerSettings';
@@ -100,7 +100,7 @@ interface ScoreViewerProps {
   desktopReader?: boolean;
   readingTarget?: HTMLElement | null;
   collectionActions?: SongCollectionActions;
-  drawerSettings?: { target: HTMLElement | null; playbackTarget?: HTMLElement | null; open: boolean; onOpen: (opener: HTMLButtonElement) => void };
+  drawerSettings?: { target: HTMLElement | null; playbackTarget?: HTMLElement | null; open: boolean; displayOptions?: ReactNode; onOpen: (opener: HTMLButtonElement) => void; onShuffleOpen?: (opener: HTMLButtonElement) => void };
 }
 type PlaybackState = 'idle' | 'loading' | 'playing' | 'paused' | 'stopped' | 'finished' | 'error';
 const instrumentPreferenceKey = 'psalter.instrument';
@@ -148,6 +148,7 @@ export function ScoreViewer(props: ScoreViewerProps) {
 }
 
 function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSettingsChange, presentationOnly = false, onPrintReady, actionsTarget, collectionActions, drawerSettings, desktopReader, readingTarget }: ScoreViewerProps) {
+  const shuffleActive = useSyncExternalStore(subscribeUpdateBusy, () => isUpdateBusy('shuffle'));
   const printed = useContext(PrintedHymnalContext);
   const repeatUnderlay = song.id === 'psalter211' && hasRepeatUnderlaySource(song.abc, psalter211RepeatUnderlay)
     ? psalter211RepeatUnderlay
@@ -693,7 +694,7 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
         </div>
         <div className="playback-follow-control">
           <button type="button" ref={followToggleRef} className="follow-toggle" aria-label="Auto-scroll to follow playing notes" aria-pressed={tracking.follow} disabled={tracking === emptyTracking || !tracking.available} aria-describedby={tracking !== emptyTracking && !tracking.available ? 'follow-unavailable' : undefined} title="Automatic scrolling is remembered between songs. Manual scrolling pauses following without stopping audio." onClick={() => tracking.setAutoScroll(!tracking.follow)}>
-            <span aria-hidden="true">{tracking.follow ? '✓ ' : ''}Auto-scroll</span>
+            <svg className="follow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M5 5h10M5 10h10M5 15h7M18 5v14m-4-4 4 4 4-4"/></svg><span className="follow-label" aria-hidden="true">{tracking.follow ? '✓ ' : ''}Auto-scroll</span>
           </button>
           {tracking !== emptyTracking && !tracking.available && <span id="follow-unavailable" className="playback-follow-unavailable" role="status">Following unavailable for this score</span>}
           {tracking.available && tracking.follow && tracking.suspended && (playback === 'loading' || playback === 'playing') && <div className="playback-follow-paused">
@@ -706,6 +707,11 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
             }}>Resume</button>
           </div>}
         </div>
+        {drawerSettings?.onShuffleOpen && <button className="disclosure-button shuffle-toggle" type="button"
+          aria-label={shuffleActive ? 'Open Book Shuffle settings (active)' : 'Open Book Shuffle settings'} title={shuffleActive ? 'Book Shuffle active' : 'Book Shuffle'} data-active={shuffleActive || undefined}
+          aria-controls="book-shuffle-settings" onClick={event => drawerSettings.onShuffleOpen?.(event.currentTarget)}>
+          <svg className="disclosure-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h2c6 0 6 12 12 12h4M17 14l4 4-4 4M3 18h2c2.3 0 3.7-1.8 5-4M14 8c1-1.3 2.1-2 4-2h3M17 2l4 4-4 4"/></svg>
+        </button>}
         <button ref={settingsToggleRef} className="disclosure-button settings-toggle" type="button" aria-label="Score settings" title="Score settings" aria-expanded={drawerSettings?.open ?? settingsOpen} aria-controls={settingsId} onClick={event => drawerSettings ? drawerSettings.onOpen(event.currentTarget) : setSettingsOpen(open => !open)}>
           <svg className="disclosure-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
             <path d="M10 3h4l.6 2.4 1.5.9 2.4-.7 2 3.4-1.8 1.7v2.6l1.8 1.7-2 3.4-2.4-.7-1.5.9L14 21h-4l-.6-2.4-1.5-.9-2.4.7-2-3.4 1.8-1.7v-2.6L3.5 9l2-3.4 2.4.7 1.5-.9Z" />
@@ -751,7 +757,7 @@ function ReadyScoreViewer({ song, songbook, navigation, initialSettings, onSetti
         }
       }}>
         {(drawerSettings?.open ?? settingsOpen) && <DeferredFeature load={loadScoreSettingsControls} label="score settings" featureProps={{
-          settingsId, displayedKey: psalter143DisplayKey(song.id, song.abc, transpose) ?? psalter226DisplayKey(song.id, song.abc, transpose) ?? displayKey(song.abc, transpose) ?? 'Unknown',
+          settingsId, displayOptions: drawerSettings?.displayOptions, displayedKey: psalter143DisplayKey(song.id, song.abc, transpose) ?? psalter226DisplayKey(song.id, song.abc, transpose) ?? displayKey(song.abc, transpose) ?? 'Unknown',
           transpose, transposeMin: MIN_TRANSPOSE, transposeMax: MAX_TRANSPOSE, setTranspose, learnerAccidentals, setLearnerAccidentals,
           hasLyrics: underlayModel.rows.length > 0 || lyrics.length > 0, unsplitHymnLyrics,
           needsAllPartsForVerseGroups: !!sourceReviewedUnderlay?.textOnlyStanzaNumbers && !reviewedUnderlay && !lyricFiltered,

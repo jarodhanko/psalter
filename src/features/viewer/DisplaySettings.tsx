@@ -3,15 +3,12 @@ export default function DisplaySettings({ experimentalRenderer, selectPreviewRen
   screenWakeStatus: 'starting' | 'active' | 'expired' | 'unavailable' | 'unsupported' | 'inactive';
 }) {
   return <>
-          <div>
-            <h3>Score settings</h3>
-            <div className="book-picker interface-appearance">
+          <div className="control-group settings-display-options">
               <label htmlFor="preview-renderer">Score renderer</label>
               <select id="preview-renderer" value={experimentalRenderer ? 'abc2svg' : 'abcjs'} onChange={event => selectPreviewRenderer(event.target.value === 'abc2svg')} aria-describedby="preview-renderer-help">
                 <option value="abcjs">Standard (abcjs)</option><option value="abc2svg">Experimental (abc2svg)</option>
               </select>
               <small id="preview-renderer-help">Unsupported layouts use Standard. Audio is unchanged. {printExperimental ? 'Print uses the new renderer where supported.' : 'Print uses Standard.'} <a href="/preview-renderer/abc2svg-1.22.1-source.zip" download>Renderer source</a></small>
-            </div>
           </div>
           <p className="screen-wake-status" aria-live="polite">{{
             starting: 'Screen awake: starting…',

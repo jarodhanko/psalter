@@ -113,3 +113,7 @@ Keep the previous verified release until the replacement passes live checks. An 
 - [Firebase Hosting local testing and preview deployments](https://firebase.google.com/docs/hosting/test-preview-deploy)
 - [Firebase CLI deployment targets](https://firebase.google.com/docs/cli/targets)
 - [Managing Hosting releases and versions](https://firebase.google.com/docs/hosting/manage-hosting-resources)
+
+## Feature guide maintenance
+
+When releasing, update the factual feature guide (public/about.html#features), matching revision in public/llms.txt, homepage metadata and README links. Distinguish the hosted catalog from the separate public-source corpus, optional reporting and source-only SDK prototypes; never claim hardware or rights verification not performed.

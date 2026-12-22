@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore, type Dispatch, type SetStateAction } from 'react';
+import { useEffect, useState, useSyncExternalStore, type Dispatch, type SetStateAction, type ReactNode } from 'react';
 import { isPianoInstrument, isSustainLevel, pianoSustain, setPianoSustain, sustainLevels } from './pianoSustain';
 import type { SongbookSong } from '../../domain/songbook';
 import { NOTATION_KEYBOARD_HELP } from './playbackNotationControls';
@@ -17,6 +17,7 @@ import { voiceName, formatScoreKey } from '../../domain/scoreLabels';
 
 interface ScoreSettingsControlsProps {
   settingsId: string;
+  displayOptions?: ReactNode;
   displayedKey: string;
   transpose: number;
   transposeMin: number;
@@ -54,7 +55,7 @@ interface ScoreSettingsControlsProps {
 
 /** Score-only controls are not needed to open, navigate, or play a song. */
 export function ScoreSettingsControls({
-  settingsId, displayedKey, transpose, transposeMin, transposeMax, setTranspose,
+  settingsId, displayOptions, displayedKey, transpose, transposeMin, transposeMax, setTranspose,
   learnerAccidentals, setLearnerAccidentals, hasLyrics, unsplitHymnLyrics,
   needsAllPartsForVerseGroups, displayedStanzasPerGroup, maxStanzasPerGroup, setStanzasPerGroup,
   tempo, autoTempo, tempoUnit, tempoAriaUnit, setTempo, sopranoVoiceId, sopranoEmphasis, sopranoEmphasisHelpId,
@@ -68,6 +69,8 @@ export function ScoreSettingsControls({
     : displayedStanzasPerGroup === maxStanzasPerGroup ? 'All (' + displayedStanzasPerGroup + ')'
     : String(displayedStanzasPerGroup);
   return <>
+    <section className="settings-group" aria-label="Display settings">
+      <h3 className="settings-group-title">Display</h3>
     <div className="score-settings-grid">
       <div className="control-group displayed-key" aria-live="polite">
         <span>Displayed key</span>
@@ -101,39 +104,7 @@ export function ScoreSettingsControls({
         {unsplitHymnLyrics && <p id={`${settingsId}-lyric-help`} className="print-verse-help">This source’s note-aligned lyrics cannot yet be separated reliably. Music only hides these rows; the lyrics transcript remains available.</p>}
         {needsAllPartsForVerseGroups && <p className="print-verse-help">Verse grouping requires All parts. With fewer parts selected, the current lyrics stay together and the full text remains in the transcript.</p>}
       </div>}
-      <div className="control-group range-control">
-        <label htmlFor="tempo">Tempo: {tempo} {tempoUnit} <span>{autoTempo ? 'Auto' : 'Fixed'}</span></label>
-        <input id="tempo" type="range" min="30" max="180" step="1" value={tempo} aria-valuetext={`${tempo} ${tempoAriaUnit}`} onChange={(event) => { stop(); setTempo(Number(event.target.value)); }} />
-        {!autoTempo && <button type="button" onClick={() => { stop(); setTempo(undefined); }}>Use song tempos</button>}
-      </div>
-      {sopranoVoiceId && <div className="soprano-emphasis-control">
-        <label><input type="checkbox" checked={sopranoEmphasis} aria-describedby={sopranoEmphasisHelpId} onChange={event => { stop(); setSopranoEmphasis(event.target.checked); }} />Emphasize soprano</label>
-        <small id={sopranoEmphasisHelpId}>Softens the other parts while soprano is selected. Applies when you press Play.</small>
-      </div>}
-      <div className="control-group instrument-control">
-        {!midi.output && <>
-          <label htmlFor="instrument">Instrument</label>
-          <select id="instrument" value={instrument} disabled={midi.pending} onChange={(event) => changeInstrument(event.target.value as Instrument)}>
-            {Object.entries(instruments).map(([value, config]) => <option key={value} value={value}>{config.label}{config.optional ? ' · download on demand' : ''}</option>)}
-          </select>
-        </>}
-        {!midi.output && isPianoInstrument(instrument) && <PianoSustainControl key={instrument} instrument={instrument} />}
-        <div className="midi-field">
-          <label htmlFor={settingsId + '-play-count'}>Playback count</label>
-          <select id={settingsId + '-play-count'} value={midi.count} aria-describedby={settingsId + '-play-count-help'} onChange={e => midi.chooseCount(Number(e.target.value))}>
-            {Array.from({ length: 10 }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}
-          </select>
-          <small id={settingsId + '-play-count-help'}>Total plays on the next Play. Repeats start from the beginning.</small>
-        </div>
-        <MidiControls {...midi} stop={stop} />
-        {!midi.output && isOptionalInstrument(instrument) && <div className="instrument-download">
-          <p>{optionalInstrument.message}</p>
-          {instrument === 'concertGrand' && !optionalInstrument.message &&
-            <button type="button" className="text-button" onClick={optionalInstrument.retryDownload}>Download for offline use (19.6 MB)</button>}
-          {optionalInstrument.busy && <button type="button" className="text-button" onClick={stop}>Cancel download</button>}
-          {optionalInstrument.retry && <button type="button" className="text-button" onClick={optionalInstrument.retryDownload}>Retry download</button>}
-        </div>}
-      </div>
+      {displayOptions}
     </div>
     {voices.length > 0 && (
       <fieldset className="voice-controls">
@@ -159,19 +130,59 @@ export function ScoreSettingsControls({
         </div>
       </fieldset>
     )}
+    </section>
+    <section className="settings-group" aria-label="Playback settings">
+      <h3 className="settings-group-title">Playback</h3>
+      <div className="score-settings-grid">
+      <div className="control-group range-control">
+        <label htmlFor="tempo">Tempo: {tempo} {tempoUnit} <span>{autoTempo ? 'Auto' : 'Fixed'}</span></label>
+        <input id="tempo" type="range" min="30" max="180" step="1" value={tempo} aria-valuetext={`${tempo} ${tempoAriaUnit}`} onChange={(event) => { stop(); setTempo(Number(event.target.value)); }} />
+        {!autoTempo && <button type="button" onClick={() => { stop(); setTempo(undefined); }}>Use song tempos</button>}
+      </div>
+      {sopranoVoiceId && <div className="soprano-emphasis-control">
+        <label><input type="checkbox" checked={sopranoEmphasis} aria-describedby={sopranoEmphasisHelpId} onChange={event => { stop(); setSopranoEmphasis(event.target.checked); }} />Emphasize soprano</label>
+        <small id={sopranoEmphasisHelpId}>Softens the other parts while soprano is selected. Applies when you press Play.</small>
+      </div>}
+      <div className="control-group instrument-control">
+        {!midi.output && <>
+          <label htmlFor="instrument">Instrument</label>
+          <select id="instrument" value={instrument} disabled={midi.pending} onChange={(event) => changeInstrument(event.target.value as Instrument)}>
+            {Object.entries(instruments).map(([value, config]) => <option key={value} value={value}>{config.label}{config.optional ? ' · download on demand' : ''}</option>)}
+          </select>
+        </>}
+        {!midi.output && isPianoInstrument(instrument) && <PianoSustainControl key={instrument} instrument={instrument} />}
+        <div className="midi-field">
+          <label htmlFor={settingsId + '-play-count'}>Playback count</label>
+          <select id={settingsId + '-play-count'} value={midi.count} aria-describedby={settingsId + '-play-count-help'} onChange={e => midi.chooseCount(Number(e.target.value))}>
+            {Array.from({ length: 10 }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}
+          </select>
+          <small id={settingsId + '-play-count-help'}>Total plays on the next Play. Repeats start from the beginning.</small>
+        </div>
+        {!midi.output && isOptionalInstrument(instrument) && <div className="instrument-download">
+          <p>{optionalInstrument.message}</p>
+          {instrument === 'concertGrand' && !optionalInstrument.message &&
+            <button type="button" className="text-button" onClick={optionalInstrument.retryDownload}>Download for offline use (19.6 MB)</button>}
+          {optionalInstrument.busy && <button type="button" className="text-button" onClick={stop}>Cancel download</button>}
+          {optionalInstrument.retry && <button type="button" className="text-button" onClick={optionalInstrument.retryDownload}>Retry download</button>}
+        </div>}
+      </div>
+    </div>
     <div className="score-help">
       <h3>Playing from a note</h3>
       <p>Tap a note to set the next Play start without interrupting playback.</p>
       <details className="playback-keyboard-help"><summary>Keyboard note selection</summary><p>{NOTATION_KEYBOARD_HELP} Changes apply the next time you press Play.</p></details>
       <p>Auto-scroll keeps the playing notes in view. If you scroll, tap Resume to rejoin. Pinch or use Score size to zoom.</p>
     </div>
+      <MidiControls {...midi} stop={stop} />
+    </section>
   </>;
 }
 
 function MidiControls({ output, access, outputs, pending, message, select, connect, stop }: ReturnType<typeof useMidiOutput> & { stop: () => void }) {
   const available = window.isSecureContext && !!navigator.requestMIDIAccess;
-  return <section className="midi-settings" aria-labelledby="midi-settings-title">
-    <h3 id="midi-settings-title">MIDI keyboard</h3>
+  return <details className="midi-settings settings-disclosure">
+    <summary id="midi-settings-title">MIDI keyboard{output ? " · Connected" : ""}</summary>
+    <div className="midi-settings-content">
     {!available ? <small>MIDI needs a compatible browser on HTTPS.</small>
       : !access ? <button type="button" className="text-button midi-connect" disabled={pending} onClick={connect}>
         {pending ? 'Connecting…' : 'Connect MIDI keyboard'}
@@ -187,7 +198,8 @@ function MidiControls({ output, access, outputs, pending, message, select, conne
         {!output && !message && <small role="status">{outputs.length ? 'Choose your keyboard above.' : 'Connect your keyboard by USB.'}</small>}
       </>}
     {message && <small role="status">{message}</small>}
-  </section>;
+    </div>
+  </details>;
 }
 
 function PianoSustainControl({ instrument }: { instrument: Parameters<typeof pianoSustain>[0] }) {

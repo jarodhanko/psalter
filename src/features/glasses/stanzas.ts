@@ -60,3 +60,17 @@ export function getStanzas(song: SongbookSong) {
   }
   return stanzas;
 }
+
+
+// Non-legacy scores can have unnumbered prose, refrains, and mixed-carrier
+// readings. Preserve the exact admitted reader rows; do not infer musical
+// repetitions or verse timing from those rows.
+export function getPublishedReading(song: SongbookSong) {
+  const rows = song.lyricTranscript ?? song.lyrics.map(text => ({ kind: 'underlay' as const, text }));
+  return rows.flatMap(row => {
+    const text = formatLyricTranscriptLine(row).trim();
+    if (!text) return [];
+    const number = lyricTranscriptStanzaNumber(row);
+    return [{ number: number ?? 0, text, label: number ? 'Verse ' + number : 'Reading' }];
+  });
+}

@@ -305,6 +305,47 @@ export default function App({ opening, onUpdateFooterTarget, onUpdatePromptTarge
   };
   const [libraryVisited, setLibraryVisited] = useState(false);
   const [shuffleVisited, setShuffleVisited] = useState(false);
+  const shuffleDetails = useRef<HTMLDetailsElement>(null);
+  const shuffleReveal = useRef<() => void>(() => {});
+  useEffect(() => () => shuffleReveal.current(), []);
+  const openShuffle = (opener: HTMLButtonElement) => {
+    shuffleReveal.current();
+    openDrawer('settings', opener);
+    setShuffleVisited(true);
+    const frame = requestAnimationFrame(() => {
+      const details = shuffleDetails.current;
+      const summary = details?.querySelector<HTMLElement>('summary');
+      const scroller = details?.closest<HTMLElement>(desktopReader ? '#song-settings-pane' : '.viewer-drawer-content');
+      if (!details || !summary || !scroller) return;
+      details.open = true;
+      summary.focus({ preventScroll: true });
+      const reveal = () => {
+        if (document.activeElement !== summary) return;
+        scroller.scrollTop += summary.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 8;
+      };
+      // Lazy score controls and the shuffle controls can expand above/within
+      // the destination after the modal opens. Keep the anchor in view only
+      // while the shortcut's summary retains focus, never after user input.
+      const observer = new ResizeObserver(reveal);
+      for (const element of [details, details.previousElementSibling, scroller.querySelector('.song-actions-target')]) if (element) observer.observe(element);
+      const cleanup = () => {
+        observer.disconnect(); window.clearTimeout(timer);
+        document.removeEventListener('pointerdown', cleanup, true);
+        document.removeEventListener('wheel', cleanup, true);
+        document.removeEventListener('keydown', cleanup, true);
+        document.removeEventListener('focusin', onFocus);
+      };
+      const onFocus = (event: FocusEvent) => { if (event.target !== summary) cleanup(); };
+      const timer = window.setTimeout(cleanup, 6000);
+      document.addEventListener('pointerdown', cleanup, {capture:true, once:true});
+      document.addEventListener('wheel', cleanup, {capture:true, once:true});
+      document.addEventListener('keydown', cleanup, {capture:true, once:true});
+      document.addEventListener('focusin', onFocus);
+      shuffleReveal.current = cleanup;
+      reveal();
+    });
+    shuffleReveal.current = () => cancelAnimationFrame(frame);
+  };
   useEffect(() => {
     if (!desktopReader || libraryVisited) return;
     // Do not compete with the first reading surface for network/CPU. The shelf
@@ -844,7 +885,8 @@ export default function App({ opening, onUpdateFooterTarget, onUpdatePromptTarge
             </nav>}
           </> : loadedSong && ScoreViewer ? (
               <ScoreViewer key={`${songbook.id}:${loadedSong.id}:${viewerRevision}`} song={loadedSong} songbook={songbook} initialSettings={selection.preferences
-                ? settingsForSongNavigation(selection.preferences.settings, selection.preferences.voices, loadedSong.voices) : selection.settings} onSettingsChange={captureSettings} desktopReader={desktopReader} readingTarget={readingTarget} actionsTarget={menuVisible || libraryVisited ? actionsTarget : null} drawerSettings={{ target: settingsTarget, playbackTarget: drawerPlaybackTarget, open: menuVisible && drawerSection === 'settings', onOpen: opener => openDrawer('settings', opener) }} collectionActions={{
+                ? settingsForSongNavigation(selection.preferences.settings, selection.preferences.voices, loadedSong.voices) : selection.settings} onSettingsChange={captureSettings} desktopReader={desktopReader} readingTarget={readingTarget} actionsTarget={menuVisible || libraryVisited ? actionsTarget : null} drawerSettings={{ target: settingsTarget, playbackTarget: drawerPlaybackTarget, open: menuVisible && drawerSection === 'settings', onOpen: opener => openDrawer('settings', opener), onShuffleOpen: openShuffle,
+                displayOptions: <Suspense fallback={placeholder('Loading display settings.')}><DisplaySettings experimentalRenderer={experimentalRenderer} selectPreviewRenderer={selectPreviewRenderer} printExperimental={experimentalPrintEnabled()} screenWakeStatus={screenWakeStatus} /></Suspense> }} collectionActions={{
                 favorite, favoriteLabel: duplicateFavoriteLabel, addToListDisabled: !collections.ready || !currentSelection, favoriteDisabled,
                 onFavorite: toggleFavorite,
                 onAddToList: () => { if (collections.ready && currentSelection) { setAddToListOpen(true); setAddToListFocusRequest(value => value + 1); setCollectionNotice(''); } },
@@ -891,17 +933,14 @@ export default function App({ opening, onUpdateFooterTarget, onUpdatePromptTarge
             }} />
           </Suspense>}
           {collectionNotice && <p className="notice collection-notice" role="status">{collectionNotice}{collections.storageNotice ? ` ${collections.storageNotice}` : ''}</p>}
-          <details className="shuffle-settings" onToggle={event => { if (event.currentTarget.open) setShuffleVisited(true); }}>
+          <div ref={setSettingsTarget}>{!loadedSong && <p role="status">Settings are available when the score loads.</p>}</div>
+          {!loadedSong && menuVisible && drawerSection === 'settings' && <section className="settings-group" aria-label="Display settings"><h3 className="settings-group-title">Display</h3><Suspense fallback={placeholder('Loading display settings.')}><DisplaySettings experimentalRenderer={experimentalRenderer} selectPreviewRenderer={selectPreviewRenderer} printExperimental={experimentalPrintEnabled()} screenWakeStatus={screenWakeStatus} /></Suspense></section>}
+          <details id="book-shuffle-settings" ref={shuffleDetails} className="shuffle-settings settings-disclosure" onToggle={event => { if (event.currentTarget.open) setShuffleVisited(true); }}>
             <summary>Book Shuffle playback</summary>
             {shuffleVisited && <Suspense fallback={placeholder('Loading shuffle playback.')}>
               <BookShuffle book={songbook} stopShuffle={stopShuffle} onShuffle={song => chooseSong(song, { shuffle: true })} tempo={(currentSelection?.settings ?? selection.preferences?.settings ?? selection.settings)?.tempo} />
             </Suspense>}
           </details>
-          <div ref={setSettingsTarget}>{!loadedSong && <p role="status">Settings are available when the score loads.</p>}</div>
-          {menuVisible && drawerSection === 'settings' && <Suspense fallback={placeholder('Loading display settings.')}>
-            <DisplaySettings experimentalRenderer={experimentalRenderer}
-              selectPreviewRenderer={selectPreviewRenderer} printExperimental={experimentalPrintEnabled()} screenWakeStatus={screenWakeStatus} />
-          </Suspense>}
         </section>
         <section data-drawer-section="library" hidden={!desktopReader && drawerSection !== 'library'}>
           {menuVisible && (desktopReader || drawerSection === 'library') && <Suspense fallback={placeholder('Loading songbooks.')}>

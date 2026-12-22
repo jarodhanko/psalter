@@ -840,3 +840,59 @@
   .desktop-lyrics-transcript p { margin:0; padding:.65rem 0; border-block-end:1px solid var(--rule); font:1.04rem/1.5 Georgia,serif; }
 }
 @media print { .desktop-reading { display:none !important; } }
+
+/* Settings uses the same typography, spacing, and control treatment in the
+   mobile drawer and the independent desktop dock. The underlying owners and
+   controls are unchanged, with advanced playback disclosures at the end. */
+@media screen {
+  [data-drawer-section="settings"] { font: .9rem/1.4 system-ui, sans-serif; }
+  [data-drawer-section="settings"] .settings-group { border-block-start:1px solid var(--rule); margin-block:.9rem; padding-block:.8rem .2rem; }
+  [data-drawer-section="settings"] .settings-group-title { font:700 1.1rem/1.3 system-ui,sans-serif; margin:0 0 .8rem; color:var(--ink); }
+  [data-drawer-section="settings"] .settings-group .score-settings-grid { gap:.8rem; align-items:stretch; padding:0; }
+  [data-drawer-section="settings"] .settings-group :is(.control-group,.midi-field) { gap:.3rem; }
+  [data-drawer-section="settings"] :is(.control-group > label,.control-group > span,.midi-field > label,.voice-controls legend) {
+    font:650 .88rem/1.35 system-ui,sans-serif; text-transform:none; letter-spacing:0; color:var(--ink);
+  }
+  [data-drawer-section="settings"] :is(.learner-accidentals-control label,.soprano-emphasis-control label,.voice-controls label) { font:600 .9rem/1.35 system-ui,sans-serif; }
+  [data-drawer-section="settings"] :is(small,.screen-wake-status,.print-verse-help,.voice-structure-note,.score-help p,.book-shuffle p) { font:400 .8rem/1.45 system-ui,sans-serif; color:var(--muted); margin:0; }
+  [data-drawer-section="settings"] :is(select, .stepper, .settings-disclosure) { border-color:var(--rule); border-radius:.4rem; }
+  [data-drawer-section="settings"] select { min-height:2.75rem; width:100%; font:400 .9rem/1.35 system-ui,sans-serif; padding-inline:.65rem; }
+  [data-drawer-section="settings"] .stepper { min-height:2.75rem; }
+  [data-drawer-section="settings"] .voice-controls { margin-block:.8rem 0; padding:0; border:0; }
+  [data-drawer-section="settings"] .voice-controls > div { gap:.4rem; }
+  [data-drawer-section="settings"] .voice-control-item { flex:1 1 45%; justify-content:space-between; }
+  [data-drawer-section="settings"] .voice-only-button { min-width:2.75rem; min-height:2.75rem; border:1px solid var(--rule); border-radius:.4rem; color:var(--ink); background:var(--drawer-bg,var(--paper)); font:650 .82rem/1.2 system-ui,sans-serif; }
+  [data-drawer-section="settings"] .instrument-control > label:not(:first-child) { margin-block-start:.4rem; }
+  [data-drawer-section="settings"] :is(small,.score-help) a { color:var(--accent-ink,var(--forest)); }
+  [data-drawer-section="settings"] .score-help { padding:0; margin:.8rem 0; border:0; background:transparent; }
+  [data-drawer-section="settings"] .score-help h3 { font:650 .88rem/1.4 system-ui,sans-serif; }
+  [data-drawer-section="settings"] .settings-disclosure { background:transparent; border:0; border-block-start:1px solid var(--rule); border-radius:0; padding:0; margin:.7rem 0; }
+  [data-drawer-section="settings"] .settings-disclosure > summary { min-height:2.75rem; align-content:center; cursor:pointer; padding:.5rem .15rem; font:700 .96rem/1.3 system-ui,sans-serif; color:var(--ink); }
+  [data-drawer-section="settings"] .midi-settings-content { display:grid; gap:.6rem; padding:.3rem 0 .7rem; }
+  [data-drawer-section="settings"] .book-shuffle { border:0; padding:.3rem 0 .7rem; margin:0; gap:.65rem; }
+  [data-drawer-section="settings"] .book-shuffle > h3 { display:none; }
+  [data-drawer-section="settings"] .book-shuffle label { display:grid; grid-template-columns:1fr; gap:.25rem; font:650 .88rem/1.35 system-ui,sans-serif; }
+  [data-drawer-section="settings"] .book-shuffle > button { background:var(--binding); color:#fff7e8; border:1px solid var(--binding); border-radius:.4rem; min-height:2.75rem; }
+  .viewer-controls.viewer-controls--with-follow:has(.shuffle-toggle) { grid-template-columns:minmax(3.5rem,6rem) minmax(4rem,15rem) auto 2.75rem 2.75rem; }
+  .viewer-controls:has(.shuffle-toggle) .shuffle-toggle { grid-column:4; grid-row:1; width:2.75rem; min-height:2.75rem; padding:0; border:1px solid var(--rule); border-radius:.35rem; color:var(--sheet-ink); background:var(--cover); }
+  .viewer-controls:has(.shuffle-toggle) .settings-toggle { grid-column:5; grid-row:1; }
+  .viewer-controls .shuffle-toggle[data-active] { color:#fff7e8; background:var(--binding); border-color:var(--binding); }
+  .viewer-controls .follow-icon { display:none; width:1.3rem; height:1.3rem; }
+}
+@media screen and (max-width:420px) {
+  .viewer-controls.viewer-controls--with-follow:has(.shuffle-toggle) { grid-template-columns:3.5rem minmax(0,1fr) 2.75rem 2.75rem 2.75rem; column-gap:.3rem; }
+  .viewer-controls:has(.shuffle-toggle) .follow-toggle { min-width:2.75rem; display:grid; place-items:center; }
+  .viewer-controls:has(.shuffle-toggle) .follow-icon { display:block; }
+  .viewer-controls:has(.shuffle-toggle) .follow-label { display:none; }
+}
+
+/* Keep desktop panel scrollbars coordinated with the hymnal palette.
+   Native tracks and thumbs preserve platform keyboard and pointer behavior. */
+@media screen and (min-width:75rem) and (forced-colors:none) {
+  [data-interface-theme="hymnal"][data-desktop-menu] :is(.viewer-drawer-content,.desktop-reading-scroll,[data-drawer-section="settings"]) {
+    scrollbar-color: var(--accent-ink) var(--cover);
+    scrollbar-width: thin;
+  }
+  [data-interface-theme="hymnal"][data-desktop-menu] input[type="range"] { accent-color: var(--accent-ink); }
+  [data-interface-theme="hymnal"][data-desktop-menu] #tempo { min-height:2.75rem; }
+}

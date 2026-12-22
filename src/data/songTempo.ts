@@ -2,6 +2,14 @@
 // transport's conducted pulse, not quarter-note BPM. Shared hymn editions
 // have the same id and source in both books. Re-review changed sources.
 const reviewed: Readonly<Record<string, readonly [bpm: number, source: string]>> = {
+  // Accompaniment-supported trial starts; not congregational listening sign-off.
+  'psalter233': [57, '06a9a80ccffd9980c1dbe5445b332219f52f1675281567ddb2e9cd91b5c8b43c'], // half note
+  'psalter90': [62, '05265b8be3210db85476765233267b6e8c5500d3e3b03cd63f2206f77d5f1c77'], // half note
+  'psalter54': [65, '09e0440e6ea3ed7939293d821670657cd3e5cfeaff2df5b119a7153079700ab8'], // half note
+  'psalter92': [65, '9c948cef5b10acbdeabc1e82e41e86c0f84ac5e98b85ca783e8e4eea2dc87e31'], // half note
+  'psalter216': [70, 'b486caa8151370ca492c6fb5259e66eaf8ec1d28bc21936757145d4af07eeef8'], // quarter note
+  'psalter225': [72, '30237f39c8c1ab41bc276b9a07cb103391487e9b620f5bdd1ef9a061bdc0a90a'], // quarter note
+  'psalter141': [78, '2214410438aec43551de0a136b7d07e5581861dc3ba89a326b1652dabf6f91ae'], // quarter note
   // Publisher-performance and score-backed starts (conducted pulse).
   'psalter102': [60, '9a9c3c29dc7905a81c170d077c9d8ae9661625489353bb1364db0bff88453138'],
   'hymn-tt-supplemental-bringing-in-the-sheaves': [90, 'f9238fa3efb59de38a0a543c35d9d4b8f5d38e07a03af0d5d2179fb66de59384'],

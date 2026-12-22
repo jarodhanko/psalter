@@ -6,13 +6,9 @@ A responsive, installable, local-first React viewer for *The Psalter* (1912), se
 
 **Source-only checkout:** Audio binaries are not tracked. Run the explicit [audio preparation](docs/audio/setup.md) step before playback, offline installation or building a complete app. It fetches 442 hash-pinned upstream samples and reproduces three Db8 extensions locally.
 
-## Version 0.4.4
+## Current release (0.4.73)
 
-New installations open in Printed hymnal with abc2svg selected for screen engraving. Settings offers Classic and Standard independently and retains saved choices. Returning readers with evidence of prior use keep the earlier defaults when no choice was recorded. The public build verifies abc2svg against the [published ABC cohort](docs/abc-source-index.md). Other editions and unsupported settings use Standard. Audio uses abcjs. The app Print command and service booklets use abc2svg for verified print layouts when Experimental is selected, otherwise Standard is used.
-
-The installed app now uses an ivory hymnal icon on burgundy. The Printed hymnal theme also sets the app window color; Classic keeps its forest-green bar.
-
-Alternate tunes and their credits appear in the song header. A bookmark saves the current arrangement and marks its number in both navigation strips. Below the score, **Show full lyrics** opens the transcript. Words missing from the visible score remain available when the transcript is closed.
+See the [maintained feature guide](https://oldpsalter.com/about.html#features) and [plain-text reference](https://oldpsalter.com/llms.txt) for the deployed app. This source retains a separate reviewed corpus; the deployed site may contain more settings than this redistribution-safe edition. Settings groups display and playback controls, with a dedicated Shuffle shortcut and wide desktop library/lyrics panels.
 
 ## Current capabilities
 
@@ -135,4 +131,4 @@ Reproducible issue reports and focused pull requests are welcome, including AI-a
 
 ### Glasses presenter
 
-Open [the glasses view](https://oldpsalter.com/glasses/) or visit `/glasses/` in a local Vite build. It presents the 1912 Psalter without opening the score viewer or installing the PWA. To test without hardware, size a desktop browser to **600 × 600**. Use ↑/↓ to pick a setting, ←/→ to jump in the picker, and Enter to open it. In a verse, use ←/→ or Select to change verses, ↓ for piano play/pause, and ↑ for part selection (or more lines on a long verse). Escape returns to the picker; the glasses’ system Back uses browser history instead. The Neural Band’s D-pad swipes and select pinch use the same actions. No gestures, microphone, or sensor permissions are requested.
+Open [the glasses view](https://oldpsalter.com/glasses/) or visit `/glasses/` in a local Vite build. It presents all four admitted public-source book catalogs without opening the score viewer or installing the PWA. Test in a 600 x 600 desktop viewport using arrow keys, Enter and Escape, or focus the search input. Manual reading works across books without audio; optional 1912 piano audio has been tested in a desktop browser only, not verified on physical glasses. Connectivity is required. Restricted revised entries show their notices. No gestures, microphone or sensor permissions are requested.

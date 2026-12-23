@@ -50,7 +50,7 @@ This is a listening preference, not an edit to the score or its dynamics. Backin
 
 ## Saved library and exports
 
-Favorites, recent selections, and service lists use browser-local storage. They work without an account or network connection after the app is installed, but do not sync between browsers or devices. Clearing browser data also clears this saved library. A share link contains only the selected song and viewer settings; it does not share a person’s saved library.
+Favorites, recent selections, and service lists use browser-local storage. They work without an account or network connection after the app is installed, but do not sync between browsers or devices. Clearing browser data also clears this saved library. Individual score links preserve the selected song and viewer settings. Copy service list link shares a printable snapshot of one list; anyone with the link can open it, but it does not share other lists or sync later changes.
 
 Service booklet preparation validates every saved book, tune, part, and verse selection before printing. Missing or invalid selections require attention rather than silently replacing the song or printing all verses. The current ABC download applies the displayed parts, key, verse grouping or music-only setting, and tempo, retaining source credits and rights metadata. Where the separate full-original-source download is offered, it retains every original verse without applying current display settings or published verse variants. Exporting does not alter the canonical score; engraving and playback may differ in other ABC tools.
 

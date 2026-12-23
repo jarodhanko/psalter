@@ -6,9 +6,9 @@ A responsive, installable, local-first React viewer for *The Psalter* (1912), se
 
 **Source-only checkout:** Audio binaries are not tracked. Run the explicit [audio preparation](docs/audio/setup.md) step before playback, offline installation or building a complete app. It fetches 442 hash-pinned upstream samples and reproduces three Db8 extensions locally.
 
-## Current release (0.4.74)
+## Current release (0.4.77)
 
-See the [maintained feature guide](https://oldpsalter.com/about.html#features) and [plain-text reference](https://oldpsalter.com/llms.txt) for the deployed app. This source retains a separate reviewed corpus; the deployed site may contain more settings than this redistribution-safe edition. Settings groups display and playback controls, with a dedicated Shuffle shortcut and wide desktop library/lyrics panels. [Curated Topics](https://oldpsalter.com/topics/) adds reviewed thematic browsing and exclusive cross-book Shuffle; the source edition lists only its own admitted settings.
+See the [maintained feature guide](https://oldpsalter.com/about.html#features) and [plain-text reference](https://oldpsalter.com/llms.txt) for the deployed app. This source retains a separate reviewed corpus; the deployed site may contain more settings than this redistribution-safe edition. Settings groups display and playback controls, with a dedicated Shuffle shortcut and wide desktop library/lyrics panels. [Curated Topics](https://oldpsalter.com/topics/) adds reviewed thematic browsing and exclusive cross-book Shuffle; the source edition lists only its own admitted settings. This public release includes 23 source-qualified revised Psalter renderer records, including the previously qualified 65A; the hosted application has its own separately reviewed catalog and renderer coverage. App printing uses the new renderer when the exact paper layout is qualified, otherwise Standard.
 
 ## Current capabilities
 
@@ -16,7 +16,7 @@ See the [maintained feature guide](https://oldpsalter.com/about.html#features) a
 - two additional installed books: Traditional Hymns, with 52 selections, and Traditional and Contemporary Hymns, with 97 selections; they share 97 source editions
 - search by number, title, tune, composer, lyrics, and encoded Psalm metadata
 - open the referenced King James Version Psalm from a locally bundled, offline-readable text
-- responsive abc2svg or abcjs notation without preserving photographed line breaks
+- responsive source-qualified abc2svg notation, with Standard abcjs fallback for unsupported scores or settings, without preserving photographed line breaks
 - semitone transposition and score scaling
 - concert grand, compact piano, and organ playback for all voices or a selected combination of parts
 - optional soprano emphasis for independently identified SATB scores, with the source mix unchanged by default

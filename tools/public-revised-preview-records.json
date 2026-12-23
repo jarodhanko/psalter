@@ -1650,5 +1650,3284 @@
       ]
     ],
     "packSha256": "fb2a7f831e3fdaa019e2f50feb18521c5d4fc20072ade179888f00293aab317b"
+  },
+  {
+    "id": "40C",
+    "canonicalSha256": "aa0d34f618b98bff3be8167df1891f2bf8da4ea4e04a953b71c181c46e986456",
+    "stanzaCount": 3,
+    "events": 254,
+    "writtenCounts": [
+      66,
+      66,
+      62,
+      60
+    ],
+    "sourceHashes": [
+      "547afe6466d0346cb79231751d8dacd3d9c5e1e532c6099637b618ce5ee9ce71",
+      "63fcc7ddd522f7675b493863974ea3c51e19291de670add8abd2925d73edbbd5",
+      "e4db823d737f8943dfcdadf28bcb1b83ead3bb28cd741dab1ffc5011396591a0"
+    ],
+    "layout": [
+      [
+        [
+          66,
+          66,
+          62,
+          60
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          0,
+          6,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          6,
+          0
+        ],
+        [
+          2,
+          2,
+          0,
+          6,
+          0
+        ]
+      ],
+      [
+        [
+          3,
+          0,
+          15,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          15,
+          0,
+          1,
+          2
+        ]
+      ],
+      [
+        {
+          "o": 1,
+          "guardInk": 1
+        }
+      ]
+    ],
+    "packSha256": "e20509459782f9e4ccffaeab006722d9cf97d17ebd42f9ff7cb0dc8f7cb4cd0e"
+  },
+  {
+    "id": "56A",
+    "canonicalSha256": "099576afddd7effed69def857e21907231f7525c4c256b5fbce80de7b7c1264e",
+    "stanzaCount": 6,
+    "events": 192,
+    "writtenCounts": [
+      48,
+      48,
+      48,
+      48
+    ],
+    "sourceHashes": [
+      "4019131dcbdf0106accb653acecff9db41a56e66df4cde8057690acc4142bad9",
+      "5499d5c12b09ad55659a25c68ff8db8d133907ad969ea1dcae6f208330774291",
+      "0081f24e358c00a0872f935b19b58b7c4e558452f3f21ef4ed02825ac936516c"
+    ],
+    "layout": [
+      [
+        [
+          48,
+          48,
+          48,
+          48
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          0,
+          6,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          6,
+          0
+        ],
+        [
+          2,
+          2,
+          0,
+          6,
+          0
+        ]
+      ],
+      [
+        [
+          6,
+          0,
+          15,
+          0,
+          0
+        ],
+        [
+          5,
+          0,
+          15,
+          0,
+          1,
+          2
+        ]
+      ],
+      [
+        {
+          "o": 1,
+          "guardInk": 1,
+          "cadenceBreaks": [
+            441,
+            48,
+            45
+          ]
+        }
+      ]
+    ],
+    "packSha256": "27e573ebd39c96b53fceb869570301dfce41ba4291841930396785c448af292e"
+  },
+  {
+    "id": "57A",
+    "canonicalSha256": "2f6fe24336471ae976ec77b3bbe33c08a0f62a4994522c323e2f6eea1048f2e9",
+    "stanzaCount": 8,
+    "events": 156,
+    "writtenCounts": [
+      40,
+      38,
+      41,
+      37
+    ],
+    "sourceHashes": [
+      "b714ab51051c3d36176dd99091620a8f7947732c6e9dac4dcdca441fcc9ddbe7",
+      "821a744f6fdf476085a06c289592fceb3cf675892be98328ff962fbaf0d35fe0",
+      "3c14899202263f6c2ba91e040a530987dfcdf6b7e9410b74a5eb21264a094f27"
+    ],
+    "layout": [
+      [
+        [
+          40,
+          38,
+          41,
+          37
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          0,
+          6,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          6,
+          0
+        ],
+        [
+          2,
+          2,
+          0,
+          6,
+          0
+        ]
+      ],
+      [
+        [
+          4,
+          0,
+          15,
+          0,
+          0,
+          1
+        ],
+        [
+          8,
+          0,
+          15,
+          0,
+          2
+        ]
+      ],
+      [
+        {
+          "o": 1,
+          "guardInk": 1,
+          "cadenceBreaks": [
+            410,
+            40,
+            37
+          ]
+        }
+      ]
+    ],
+    "packSha256": "561cf7f834da4c5b134328df76b1b2adc34f333731362f19c9d85877654aa6e4"
+  },
+  {
+    "id": "67A",
+    "canonicalSha256": "d1995d5869e1a35b0513ca3264a447f747719618cc78416a278c1c9da9c8054c",
+    "stanzaCount": 3,
+    "events": 208,
+    "writtenCounts": [
+      52,
+      52,
+      52,
+      52
+    ],
+    "sourceHashes": [
+      "294dbd2e17588e840af575f31312596425cd0a7341c19e5aaedd1a57aaa210fc",
+      "671df18b595e8893232dc84566e65bbdb029b49a8aed0e0304c4ea061b564b81",
+      "e2ea0f8af9c85ad05b3ddfce4d050044b4a28619393771bc0059d62e8f44a4e0"
+    ],
+    "layout": [
+      [
+        [
+          52,
+          52,
+          52,
+          52
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          0,
+          6,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          6,
+          0
+        ],
+        [
+          2,
+          2,
+          0,
+          6,
+          0
+        ]
+      ],
+      [
+        [
+          3,
+          0,
+          15,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          15,
+          0,
+          1,
+          2
+        ]
+      ],
+      [
+        {
+          "o": 1,
+          "guardInk": 1,
+          "cadenceBreaks": [
+            441,
+            52,
+            36,
+            49
+          ]
+        }
+      ]
+    ],
+    "packSha256": "823d26af89f469097fa0595200cb93b87a92e6dbbd93f4b966ba56624a52c18e"
+  },
+  {
+    "id": "68B",
+    "canonicalSha256": "5433aa76e8b5792cffaee7b1c2eb558ccfd764f69fd8b2789b41917b0e56300e",
+    "stanzaCount": 4,
+    "events": 128,
+    "writtenCounts": [
+      32,
+      32,
+      32,
+      32
+    ],
+    "sourceHashes": [
+      "fd07b453d826ee76412fd94a0f57fe060c76219af267d2dece052b409f059c65",
+      "48cf92bf70c4971c800c39ab8d1bbfd5d6bed29a6b62ef0d935809424f3db272",
+      "119225acffcfccf7d9a731e2483e275830d47e17ec0f8e60c1b2e3d8f7272d5a"
+    ],
+    "layout": [
+      [
+        [
+          32,
+          32,
+          32,
+          32
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          0,
+          6,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          6,
+          0
+        ],
+        [
+          2,
+          2,
+          0,
+          6,
+          0
+        ]
+      ],
+      [
+        [
+          4,
+          0,
+          15,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          15,
+          0,
+          1,
+          2
+        ]
+      ],
+      [
+        {
+          "o": 1,
+          "guardInk": 1
+        }
+      ]
+    ],
+    "packSha256": "6973a8a5f28e3ccc0eb39e70b052f052603cd4a684fc3ab108ddfd9231488673"
+  },
+  {
+    "id": "69A",
+    "canonicalSha256": "9b3f0853988d9a9b3f2bdf16274633221803c5d52697b20399421824e02ef832",
+    "stanzaCount": 9,
+    "events": 130,
+    "writtenCounts": [
+      35,
+      33,
+      32,
+      30
+    ],
+    "sourceHashes": [
+      "a1dbee74025b0c308cd37ba1812aa6d3f69016e76513bb1250396ee1a220efab",
+      "a804de76d2039e1b5cbe71391e22cf2ebdec94344ea12fc06fd7658342c0e109",
+      "00f1f05010b94050e54f8531293f48e07dca5fa82b65688a5f76282d5eb2d41a"
+    ],
+    "layout": [
+      [
+        [
+          35,
+          33,
+          32,
+          30
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          0,
+          6,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          6,
+          0
+        ],
+        [
+          2,
+          2,
+          0,
+          6,
+          0
+        ]
+      ],
+      [
+        [
+          5,
+          0,
+          15,
+          0,
+          0,
+          1
+        ],
+        [
+          9,
+          0,
+          15,
+          0,
+          2
+        ]
+      ],
+      [
+        {
+          "o": 1,
+          "guardInk": 1
+        }
+      ]
+    ],
+    "packSha256": "8224b507cde7c32f6480a5b4b0d5402820ba65ec1f1118a391d38416ffa09b36"
+  },
+  {
+    "id": "70A",
+    "canonicalSha256": "30ee75077595744a4b89e7a6b87ba7f18ec543e222912563cd1b3a168c5e2534",
+    "stanzaCount": 4,
+    "events": 152,
+    "writtenCounts": [
+      38,
+      38,
+      38,
+      38
+    ],
+    "sourceHashes": [
+      "dbe03e03e27b86914fd37812b984c6981f4ff51fa35653c028cd30b44456fa22",
+      "e1f14224ef8bdb72790b292a2e53e0fe005d89068084b933a8fd315b71fbf6da",
+      "3bf15c7125753f575284273aa24235f49a34091de4662cd74c4a11743c4f4955"
+    ],
+    "layout": [
+      [
+        [
+          38,
+          38,
+          38,
+          38
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          0,
+          6,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          6,
+          0
+        ],
+        [
+          2,
+          2,
+          0,
+          6,
+          0
+        ]
+      ],
+      [
+        [
+          4,
+          0,
+          15,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          15,
+          0,
+          1,
+          2
+        ]
+      ],
+      [
+        {
+          "o": 1,
+          "guardInk": 1
+        }
+      ]
+    ],
+    "packSha256": "1b87c9242950d174eb5903d25e5c07b5633b47832ce04d01729d61a144add3ad"
+  },
+  {
+    "id": "73C",
+    "canonicalSha256": "d791930d6ea082678b13354cb3c00aa50e63bb2603a233a24e95f333ca5b42b2",
+    "stanzaCount": 5,
+    "events": 121,
+    "writtenCounts": [
+      33,
+      31,
+      29,
+      28
+    ],
+    "sourceHashes": [
+      "3e27796ab335458b43895779725178e3635e27a63fdc7aaac33788ff39d5f99a",
+      "1afe6a326d417e2559bc04fa77ec49741f4053c76d8ae6f303161e3d84766de7",
+      "b04e83130dd0042b7d8274bad8c25f1c27dcf6d496b9def607c6cfd4a3f54432"
+    ],
+    "layout": [
+      [
+        [
+          33,
+          31,
+          29,
+          28
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          0,
+          6,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          6,
+          0
+        ],
+        [
+          2,
+          2,
+          0,
+          6,
+          0
+        ]
+      ],
+      [
+        [
+          5,
+          0,
+          15,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          15,
+          0,
+          1,
+          2
+        ]
+      ],
+      [
+        {
+          "o": 1,
+          "guardInk": 1
+        }
+      ]
+    ],
+    "packSha256": "93cb7bab205552886e65204d7d1c4e10de0edf16343a8995e84810c9095f0912"
+  },
+  {
+    "id": "76A",
+    "canonicalSha256": "c28b557a9f59fd9fb37f32c61bef7c3da263a776b93361223bfefc5ff6c1780e",
+    "stanzaCount": 4,
+    "events": 181,
+    "writtenCounts": [
+      45,
+      45,
+      46,
+      45
+    ],
+    "sourceHashes": [
+      "709e7b7debe141ec5ee4b05025e0ef75c35067fde8b42c2540bdf866448f0059",
+      "d6d7b2146c32b915fccbf4a56730bb6f8493627a8ec1a0a3fb89ed1401d7616d",
+      "6b541d2c3d77d91e791f23a0f6392b1b5e8dca3d25b762d65e7f1d80fae4c512"
+    ],
+    "layout": [
+      [
+        [
+          45,
+          45,
+          46,
+          45
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          0,
+          6,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          6,
+          0
+        ],
+        [
+          2,
+          2,
+          0,
+          6,
+          0
+        ]
+      ],
+      [
+        [
+          4,
+          0,
+          15,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          15,
+          0,
+          1,
+          2
+        ]
+      ],
+      [
+        {
+          "o": 1,
+          "guardInk": 1
+        }
+      ]
+    ],
+    "packSha256": "d4e11941788b94d1f46550c6186b7c9888a400c3298bce465a7defda1402cd36"
+  },
+  {
+    "id": "77A",
+    "canonicalSha256": "8f05e2ce47a06da71a3167cf26e1634322aeb7af4869943397ba50f5a464d2fd",
+    "stanzaCount": 11,
+    "events": 149,
+    "writtenCounts": [
+      38,
+      36,
+      38,
+      37
+    ],
+    "sourceHashes": [
+      "a0b9e53ff5b8f4a3e0ed7a2c75460ef59846dd3a791e052bcfaaa124131d7981",
+      "29a5f44946978ebb37116e90c8b051393a213fecf553fbf8299bdd7c420036c6",
+      "25131938ea052018fd9930229edb97790f9218999676317d2700ef5ab34fbbb5",
+      "bf140de3916c34ae59db95014b83b5643425a69f7610827ab32074621ee0218d"
+    ],
+    "layout": [
+      [
+        [
+          38,
+          36,
+          38,
+          37
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          0,
+          6,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          6,
+          0
+        ],
+        [
+          2,
+          2,
+          0,
+          6,
+          0
+        ],
+        [
+          3,
+          3,
+          0,
+          6,
+          0
+        ]
+      ],
+      [
+        [
+          5,
+          0,
+          15,
+          0,
+          0,
+          1,
+          2
+        ],
+        [
+          11,
+          0,
+          15,
+          0,
+          3
+        ]
+      ],
+      [
+        {
+          "o": 1,
+          "guardInk": 1
+        }
+      ]
+    ],
+    "packSha256": "fc37a4501da8a0481037f35a09f49b341de977201cad9a4cefea81a07a4226e7"
+  },
+  {
+    "id": "79A",
+    "canonicalSha256": "7b3f10420ec89af909b8f6358fe5a7943cb1b7d211f02a8203672e7d33a64efc",
+    "stanzaCount": 4,
+    "events": 254,
+    "writtenCounts": [
+      60,
+      65,
+      65,
+      64
+    ],
+    "sourceHashes": [
+      "74cc310e53aa0b5a1eb2404e97131b72ce83c7fe083f1e65e4a29299a054f160",
+      "076a247345922a19ae04defa05de57ca6ce160becd79e77a9fb78d0bed1a1ae0",
+      "6633974c61db1e96f5d638c10a6ca732cabfcff18a5403b686ad79f099259c2b"
+    ],
+    "layout": [
+      [
+        [
+          60,
+          65,
+          65,
+          64
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          0,
+          6,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          6,
+          0
+        ],
+        [
+          2,
+          2,
+          0,
+          6,
+          0
+        ]
+      ],
+      [
+        [
+          4,
+          0,
+          15,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          15,
+          0,
+          1,
+          2
+        ]
+      ],
+      [
+        {
+          "o": 1,
+          "guardInk": 1
+        }
+      ]
+    ],
+    "packSha256": "e711d60b0457ae43c7d43ee713ae6cdd40eebab12ddf4dbee95f845488b86aec"
+  },
+  {
+    "id": "80A",
+    "canonicalSha256": "8446ec0bc9d45e05e94082d516d28f4940aeffb88920afa2f8e5883cf4d04161",
+    "stanzaCount": 6,
+    "events": 240,
+    "writtenCounts": [
+      60,
+      60,
+      60,
+      60
+    ],
+    "sourceHashes": [
+      "9ebd4005575e4b2ce4b514ccae7c9a9dd1a9ec4f40237b9a712df110147020e6",
+      "2feb564fd4159675692c6bf4d4400917871a7faa83aa98fa5a43c1d3be5412bb",
+      "a480a81774f34e9d645b7595e20df99d6c5bab663b0cdc1d877e6a7228d299c8"
+    ],
+    "layout": [
+      [
+        [
+          60,
+          60,
+          60,
+          60
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          0,
+          6,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          6,
+          0
+        ],
+        [
+          2,
+          2,
+          0,
+          6,
+          0
+        ]
+      ],
+      [
+        [
+          6,
+          0,
+          15,
+          0,
+          0
+        ],
+        [
+          5,
+          0,
+          15,
+          0,
+          1,
+          2
+        ]
+      ],
+      [
+        {
+          "o": 1,
+          "guardInk": 1
+        }
+      ]
+    ],
+    "packSha256": "d8ec9939c8a146666b529cb80c01906307b25dd7292df202692d33720aedcf09"
+  },
+  {
+    "id": "86A",
+    "canonicalSha256": "166eba3ac93771e63a184ad2a6af417c277f86353a38ba9f6ca518afee9e3011",
+    "stanzaCount": 11,
+    "events": 131,
+    "writtenCounts": [
+      32,
+      33,
+      33,
+      33
+    ],
+    "sourceHashes": [
+      "abf93c4715d268e4016fff5cb6130d07dd3f19570053321ccb1d875967f7c904",
+      "ee83ac16956bca88fdc67f8973f8db69588842c2f95c032cd450670464413112",
+      "23a9a8c7175e8c54659a3d406de128a28bf9965bc5112eef6edefa37f824ccc2",
+      "eb9680c62db97b5b43fe7b4e19ef547de83c7753b4a155eefd4fb74d7fa5397c"
+    ],
+    "layout": [
+      [
+        [
+          32,
+          33,
+          33,
+          33
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          0,
+          6,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          6,
+          0
+        ],
+        [
+          2,
+          2,
+          0,
+          6,
+          0
+        ],
+        [
+          3,
+          3,
+          0,
+          6,
+          0
+        ]
+      ],
+      [
+        [
+          11,
+          0,
+          15,
+          0,
+          0
+        ],
+        [
+          5,
+          0,
+          15,
+          0,
+          1,
+          2,
+          3
+        ]
+      ],
+      [
+        {
+          "o": 1,
+          "guardInk": 1,
+          "cadenceBreaks": [
+            357,
+            32,
+            13
+          ]
+        }
+      ]
+    ],
+    "packSha256": "2c6dbb264d474ae05d92c664b6003d6c62dda25bfaca04ac6ace0d9ea33cef79"
+  },
+  {
+    "id": "87A",
+    "canonicalSha256": "3f758be7372f40c1cd75f07297fad61e79d5aa2f9d08250e2cbcec9abcd9ea2a",
+    "stanzaCount": 3,
+    "events": 187,
+    "writtenCounts": [
+      45,
+      47,
+      49,
+      46
+    ],
+    "sourceHashes": [
+      "e83fae3ccbe05b28f7d2e889df70ebd5234d650f5aa4f1c20ee52534f8975bc1",
+      "7445235c2fd26e335015669a59e65c5ea9fb6fe8ff305f0b58f16a01f49101cf",
+      "dd30a354954c0f4284f8de145f7eb3adabdb3dfda35737e3f1850a81fa164a9b"
+    ],
+    "layout": [
+      [
+        [
+          45,
+          47,
+          49,
+          46
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          0,
+          6,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          6,
+          0
+        ],
+        [
+          2,
+          2,
+          0,
+          6,
+          0
+        ]
+      ],
+      [
+        [
+          3,
+          0,
+          15,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          15,
+          0,
+          1,
+          2
+        ]
+      ],
+      [
+        {
+          "o": 1,
+          "guardInk": 1
+        }
+      ]
+    ],
+    "packSha256": "93f19234f2b02a343fd03f47f6db02b5755be1c14c2415f88425dd4b290d1b2a"
+  },
+  {
+    "id": "90A",
+    "canonicalSha256": "e6308a8cb24ac0fd5faad73d9bb7f41f412fc0524ba9cd1ffe4d10b90f86ed54",
+    "stanzaCount": 5,
+    "events": 242,
+    "writtenCounts": [
+      61,
+      61,
+      60,
+      60
+    ],
+    "sourceHashes": [
+      "0d5b6d7f11a601da7b9a96096613cf630e2f3a86f50ba2b4058a64569c18ead6",
+      "a446bf989cfa7890d4da43bf2f4b10472953d2cc748a0dd309ee1d37fdbafa8d",
+      "4a223af12d3f5a4e6a8c5b380e317920f1aabedf129f174e3e30e4a8451339ab"
+    ],
+    "layout": [
+      [
+        [
+          61,
+          61,
+          60,
+          60
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          0,
+          6,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          6,
+          0
+        ],
+        [
+          2,
+          2,
+          0,
+          6,
+          0
+        ]
+      ],
+      [
+        [
+          5,
+          0,
+          15,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          15,
+          0,
+          1,
+          2
+        ]
+      ],
+      [
+        {
+          "o": 1,
+          "guardInk": 1,
+          "cadenceBreaks": [
+            441,
+            61,
+            58
+          ]
+        }
+      ]
+    ],
+    "packSha256": "6cb4c4e67af4f4c45a57f7337dd02c6919284237d4e786e4be26145c92925fbd"
+  },
+  {
+    "id": "90B",
+    "canonicalSha256": "a74d5124e2e94a61bf9f152b504a1028f539429314eeb20711c0ca54525cf9c5",
+    "stanzaCount": 8,
+    "events": 203,
+    "writtenCounts": [
+      54,
+      48,
+      51,
+      50
+    ],
+    "sourceHashes": [
+      "2a976461ab642fdc0fd6a2ea437cdd4c83742d4e0eea149625cb52e86a806864",
+      "da09a02268c55aa55f90b9afcd0105c4ab58e39470676e5d4fa542399d71f771",
+      "6abf2b3a4ff9a7b761a389e0c504de020299409be70876831918416d4740cfcb"
+    ],
+    "layout": [
+      [
+        [
+          54,
+          48,
+          51,
+          50
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          0,
+          6,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          6,
+          0
+        ],
+        [
+          2,
+          2,
+          0,
+          6,
+          0
+        ]
+      ],
+      [
+        [
+          5,
+          0,
+          15,
+          0,
+          0,
+          1
+        ],
+        [
+          8,
+          0,
+          15,
+          0,
+          2
+        ]
+      ],
+      [
+        {
+          "o": 1,
+          "guardInk": 1
+        }
+      ]
+    ],
+    "packSha256": "80297d837c31d508c3461bf018572abf0fc8a0c80a99102b2bc29ad888037682"
+  },
+  {
+    "id": "91B",
+    "canonicalSha256": "6f3cb53bdc654783200953f195d58e6372385f0d301697c45c2e3005cd1a37d4",
+    "stanzaCount": 6,
+    "events": 134,
+    "writtenCounts": [
+      35,
+      35,
+      32,
+      32
+    ],
+    "sourceHashes": [
+      "4da27ae9f4e51ace966a071c395649cc37ff4c5f1c73cfbb13d245618ff60875",
+      "d59042e20e2916acffedbbf3d5e48ae7fc6ad2d09863474e92e5062fb1f64262",
+      "da0cc9cb718dd438ee4d2b4f00ceee59ea93d2c8cd3c676d613a9a8d82ea73c9"
+    ],
+    "layout": [
+      [
+        [
+          35,
+          35,
+          32,
+          32
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          0,
+          6,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          6,
+          0
+        ],
+        [
+          2,
+          2,
+          0,
+          6,
+          0
+        ]
+      ],
+      [
+        [
+          6,
+          0,
+          15,
+          0,
+          0
+        ],
+        [
+          5,
+          0,
+          15,
+          0,
+          1,
+          2
+        ]
+      ],
+      [
+        {
+          "o": 1,
+          "guardInk": 1
+        }
+      ]
+    ],
+    "packSha256": "c5105670f0216963ac9b81a6e3b8d006d4f77f5a2849159253d3e01173e4f132"
+  },
+  {
+    "id": "91C",
+    "canonicalSha256": "de1a709862a0395d85e49ea58fe3d88a94dbbff0cd63edb3c032b4cccd056181",
+    "stanzaCount": 6,
+    "events": 147,
+    "writtenCounts": [
+      38,
+      35,
+      38,
+      36
+    ],
+    "sourceHashes": [
+      "c37a0f3d0802ea49f997deb1bc39665048efa7e710e70634c2abb1d8a5bb28b4",
+      "39de146ef1a88ae963bbbe934537fad276fb283f62efd22514317c39073f7d79",
+      "bfa5736dd6fc31884f5dfb255f63e5a3973845eb03f51dbf7a7ecb0948130ec4"
+    ],
+    "layout": [
+      [
+        [
+          38,
+          35,
+          38,
+          36
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          0,
+          6,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          6,
+          0
+        ],
+        [
+          2,
+          2,
+          0,
+          6,
+          0
+        ]
+      ],
+      [
+        [
+          6,
+          0,
+          15,
+          0,
+          0
+        ],
+        [
+          5,
+          0,
+          15,
+          0,
+          1,
+          2
+        ]
+      ],
+      [
+        {
+          "o": 1,
+          "guardInk": 1
+        }
+      ]
+    ],
+    "packSha256": "0c0c4f45ac6005b442b9e043ddae60b2985a9eca2042a1e1804b8f4b3d547b1e"
+  },
+  {
+    "id": "92A",
+    "canonicalSha256": "663ffdc1791ee2663d7da11a159103d68c917db737b4c26e91bdab9e872263b2",
+    "stanzaCount": 5,
+    "events": 199,
+    "writtenCounts": [
+      52,
+      50,
+      49,
+      48
+    ],
+    "sourceHashes": [
+      "d65256cf16597bddffd3d0323f93be5ab9476f63603aae7a79c2a79a7584274c",
+      "eb121d86ebbd85f9f60fa5a53c3518a1e9643a4e6aaeb33b7ecb55c9fb33e5bd",
+      "d9b17e74f63459bb9cc09200975b0b2ffdbd589259f374888b6bc99f2876b307"
+    ],
+    "layout": [
+      [
+        [
+          52,
+          50,
+          49,
+          48
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          0,
+          6,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          6,
+          0
+        ],
+        [
+          2,
+          2,
+          0,
+          6,
+          0
+        ]
+      ],
+      [
+        [
+          5,
+          0,
+          15,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          15,
+          0,
+          1,
+          2
+        ]
+      ],
+      [
+        {
+          "o": 1,
+          "guardInk": 1
+        }
+      ]
+    ],
+    "packSha256": "329d30a908a262605fd827e1b75e8871068a4e7670a70a01b5f1b94015fb96d5"
+  },
+  {
+    "id": "92B",
+    "canonicalSha256": "a849f499b38ee9f2b44b39c7bce48f613f313687326b7ae8c5322c4a401c5912",
+    "stanzaCount": 3,
+    "events": 261,
+    "writtenCounts": [
+      68,
+      64,
+      67,
+      62
+    ],
+    "sourceHashes": [
+      "6807787d8a8382ca96a1eec2e2085e6cbaeda2cc2134fb9b3f86cd017612095a",
+      "1cb8300482f538cf95d2fcc45f6d1d84c7f79947219b1b24ad2fc3232a3a37bc",
+      "e3102c73f0c9f58eea4bbe731d21fcd7ad7eb6ac94f91f7546885a19c74da91f"
+    ],
+    "layout": [
+      [
+        [
+          68,
+          64,
+          67,
+          62
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          0,
+          6,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          6,
+          0
+        ],
+        [
+          2,
+          2,
+          0,
+          6,
+          0
+        ]
+      ],
+      [
+        [
+          3,
+          0,
+          15,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          15,
+          0,
+          1,
+          2
+        ]
+      ],
+      [
+        {
+          "o": 1,
+          "guardInk": 1
+        }
+      ]
+    ],
+    "packSha256": "0db1a0ac52d670919e5a4aa88aa2b3e7314a4c9adba85c85f1a1a524885573be"
+  },
+  {
+    "id": "95A",
+    "canonicalSha256": "4e62124a3115d0720e4ce1d4f36e45381746e83914de2ebcfbcae840ae151c6d",
+    "stanzaCount": 5,
+    "events": 213,
+    "writtenCounts": [
+      53,
+      55,
+      51,
+      54
+    ],
+    "sourceHashes": [
+      "af338a47a99c28f9e07e050c0c5e70603adc385cb8ba3f49cdbcd132542e5e3e",
+      "09a4f58009009275c1491d7855fc8077654bdb5f85ed6ed7fad6c0186c780aeb",
+      "57469954f2c9095e9afaa61fb5c969346e0eb705611545fceef99158623c9dbf"
+    ],
+    "layout": [
+      [
+        [
+          53,
+          55,
+          51,
+          54
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          0,
+          6,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          6,
+          0
+        ],
+        [
+          2,
+          2,
+          0,
+          6,
+          0
+        ]
+      ],
+      [
+        [
+          5,
+          0,
+          15,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          15,
+          0,
+          1,
+          2
+        ]
+      ],
+      [
+        {
+          "o": 1,
+          "guardInk": 1
+        }
+      ]
+    ],
+    "packSha256": "76a76953d0e37c7c9c9faf823b2d8010e4238d343020544bbf60457b5dd0b15c"
+  },
+  {
+    "id": "95B",
+    "canonicalSha256": "99a2fbb4e6fe7eeeef49a7a8c1e9dbc82d59c81d8377ab46135219838fb956c5",
+    "stanzaCount": 4,
+    "events": 253,
+    "writtenCounts": [
+      68,
+      64,
+      61,
+      60
+    ],
+    "sourceHashes": [
+      "5d866af8cc57fbd27a78df864c646bddd2e3a5e5f78ad5c2a6d48d20dc0ceca8",
+      "883ae793900ad26cb42678cf7dae835342e79960efe669d32d0e49f310fcb92d",
+      "5ea6dbc8e6260f40a756332af6a6d8a893ea97d3c153a4b267ff7c293feff227"
+    ],
+    "layout": [
+      [
+        [
+          68,
+          64,
+          61,
+          60
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          0,
+          6,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          6,
+          0
+        ],
+        [
+          2,
+          2,
+          0,
+          6,
+          0
+        ]
+      ],
+      [
+        [
+          4,
+          0,
+          15,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          15,
+          0,
+          1,
+          2
+        ]
+      ],
+      [
+        {
+          "o": 1,
+          "guardInk": 1
+        }
+      ]
+    ],
+    "packSha256": "a9ff6a6764554552d7a5b2cb54277fe65ad7e558800ae9507990ad3474096848"
+  },
+  {
+    "id": "95C",
+    "canonicalSha256": "6f1ccd3e9ffb74a40787137c1bc5d7d9cad8cf3a8710aa02cae69ccc6e25b2d3",
+    "stanzaCount": 5,
+    "events": 149,
+    "writtenCounts": [
+      39,
+      35,
+      39,
+      36
+    ],
+    "sourceHashes": [
+      "5cab46c39c876b8e21f1cba95b6dc41e514fc5001c2fac341f215c70bb4a5940",
+      "188499ae9c82fd458f079e2f2c29474844a6a8db975b7d6cac5b05810be6eb4b",
+      "20efc86b064a0f43117d45b9903864f478602bf3c60991c399a1e7c6b63b72e9"
+    ],
+    "layout": [
+      [
+        [
+          39,
+          35,
+          39,
+          36
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          0,
+          6,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          6,
+          0
+        ],
+        [
+          2,
+          2,
+          0,
+          6,
+          0
+        ]
+      ],
+      [
+        [
+          5,
+          0,
+          15,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          15,
+          0,
+          1,
+          2
+        ]
+      ],
+      [
+        {
+          "o": 1,
+          "guardInk": 1,
+          "cadenceBreaks": [
+            357,
+            39,
+            36
+          ]
+        }
+      ]
+    ],
+    "packSha256": "25549c905f5b3368d393f0e86b5428b609d9d4af907c16e472a3eb60aa9231a4"
+  },
+  {
+    "id": "96A",
+    "canonicalSha256": "efe9ee02f1bd3868abaa5189b0a22a88ad8bb4a86779249b44f1f612b91c1d3d",
+    "stanzaCount": 5,
+    "events": 226,
+    "writtenCounts": [
+      56,
+      56,
+      58,
+      56
+    ],
+    "sourceHashes": [
+      "f76e38749c5a3f51588aa61f00d98ea82dd59f8ec5a3182da84fed05842b8248",
+      "dac9942e40e37300a5b6e90fdf1b96d5a4c2c58c6610eb9f2fa527080dafcf0b",
+      "def59e5475ef704af4dbabd3a1d91c1c7b411854ebc09d445253a4f3b0c7d54b"
+    ],
+    "layout": [
+      [
+        [
+          56,
+          56,
+          58,
+          56
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          0,
+          6,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          6,
+          0
+        ],
+        [
+          2,
+          2,
+          0,
+          6,
+          0
+        ]
+      ],
+      [
+        [
+          5,
+          0,
+          15,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          15,
+          0,
+          1,
+          2
+        ]
+      ],
+      [
+        {
+          "o": 1,
+          "guardInk": 1
+        }
+      ]
+    ],
+    "packSha256": "011c7c27acec6e9d2abd550b623548b8b3925037a3d5e1667ddda4226006071c"
+  },
+  {
+    "id": "96B",
+    "canonicalSha256": "9fe2befaef9b3bf092d19f60d5c4bddfe625404fd0f01af50571a04a2a4bc454",
+    "stanzaCount": 7,
+    "events": 150,
+    "writtenCounts": [
+      35,
+      36,
+      42,
+      37
+    ],
+    "sourceHashes": [
+      "3d6a7e054b73bfaa55c5d5220129a0e3843a5c778d6920b1c7c2ae3c1b0cf159",
+      "f751c76fca6f4179a4e7debf12431e1e4f03b6cef34fe22cd86f7667af941d07",
+      "04088c07a240aae933689658e862bf4a3dd180655da33c41fac8f05526d52162"
+    ],
+    "layout": [
+      [
+        [
+          35,
+          36,
+          42,
+          37
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          0,
+          6,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          6,
+          0
+        ],
+        [
+          2,
+          2,
+          0,
+          6,
+          0
+        ]
+      ],
+      [
+        [
+          7,
+          0,
+          15,
+          0,
+          0
+        ],
+        [
+          5,
+          0,
+          15,
+          0,
+          1,
+          2
+        ]
+      ],
+      [
+        {
+          "o": 1,
+          "guardInk": 1,
+          "cadenceBreaks": [
+            357,
+            35,
+            32
+          ]
+        }
+      ]
+    ],
+    "packSha256": "7eb7c3e68289b2904384843e603dd93ed1a7f0571281b5f9f27877f1541ecfa6"
+  },
+  {
+    "id": "96C",
+    "canonicalSha256": "327de53545cbdc7ce9d684ec961177d85a249a056e40eda165874eb09b938a2c",
+    "stanzaCount": 6,
+    "events": 168,
+    "writtenCounts": [
+      42,
+      43,
+      41,
+      42
+    ],
+    "sourceHashes": [
+      "e451f8cea859f3744e6a54dba7485dce1ded4395a35e79acc64e5624d6a12ca6",
+      "062850d3aea3ec5b972a6d87990ce9ce2c36d02d5de3b008d90742da321fca23",
+      "49feec86d7e0315dbe1315ef7e35c0d249a904f87a797103d0f73dff356151a1"
+    ],
+    "layout": [
+      [
+        [
+          42,
+          43,
+          41,
+          42
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          0,
+          6,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          6,
+          0
+        ],
+        [
+          2,
+          2,
+          0,
+          6,
+          0
+        ]
+      ],
+      [
+        [
+          6,
+          0,
+          15,
+          0,
+          0
+        ],
+        [
+          5,
+          0,
+          15,
+          0,
+          1,
+          2
+        ]
+      ],
+      [
+        {
+          "o": 1,
+          "guardInk": 1
+        }
+      ]
+    ],
+    "packSha256": "2a00aafbb4a5beea049acfb4768edbd3c9e3930f84d1e08c0837908c1dd19e95"
+  },
+  {
+    "id": "97B",
+    "canonicalSha256": "a3a9aaa184d78f1b22625d1846dcb6fa916b55e07a86b89adffa5ab12156021c",
+    "stanzaCount": 6,
+    "events": 139,
+    "writtenCounts": [
+      37,
+      34,
+      35,
+      33
+    ],
+    "sourceHashes": [
+      "c132899019cd3cbb0f90bc14471ded5751c0e5c60071d0c2e90c2e43696ba28b",
+      "7335163ff357f6b5b4e868afc84165abe3565904e6ace9e089d27b161a57c932",
+      "53aaeab0b4fbe5d07cc5a860c9e4d9f60949f5616f9e3ef8329a6be5220b1137"
+    ],
+    "layout": [
+      [
+        [
+          37,
+          34,
+          35,
+          33
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          0,
+          6,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          6,
+          0
+        ],
+        [
+          2,
+          2,
+          0,
+          6,
+          0
+        ]
+      ],
+      [
+        [
+          5,
+          0,
+          15,
+          0,
+          0,
+          1
+        ],
+        [
+          6,
+          0,
+          15,
+          0,
+          2
+        ]
+      ],
+      [
+        {
+          "o": 1,
+          "guardInk": 1
+        }
+      ]
+    ],
+    "packSha256": "21347a6dd62bac13c3ae3c81e0cd06310156979e7900da96500198fd630be161"
+  },
+  {
+    "id": "98A",
+    "canonicalSha256": "1636028fb2ef5e73428d3e1e07fcdba2fa99500a84c7d38eb7b668512ac0ae82",
+    "stanzaCount": 7,
+    "events": 128,
+    "writtenCounts": [
+      32,
+      32,
+      32,
+      32
+    ],
+    "sourceHashes": [
+      "c984a30a6636d5c6fa22bef3d28bbb23791618e651a3f64f62249602cbaba984",
+      "53cfaa59e71e7febb7e2ebe8b719a53648de01381a1042b9d2e4508f074b7678",
+      "e7638f255b0719dca941ed6a25c8e39df4eefbebeb1cf53ceae8285516852d24"
+    ],
+    "layout": [
+      [
+        [
+          32,
+          32,
+          32,
+          32
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          0,
+          6,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          6,
+          0
+        ],
+        [
+          2,
+          2,
+          0,
+          6,
+          0
+        ]
+      ],
+      [
+        [
+          5,
+          0,
+          15,
+          0,
+          0,
+          1
+        ],
+        [
+          7,
+          0,
+          15,
+          0,
+          2
+        ]
+      ],
+      [
+        {
+          "o": 1,
+          "guardInk": 1
+        }
+      ]
+    ],
+    "packSha256": "4b13fdbc0ebe3ceb32c897f46b5d2de2a32bde67134d008c6317335a6f07aeab"
+  },
+  {
+    "id": "98B",
+    "canonicalSha256": "7d0f22264bb3ff18fd9dd5dc711b33bc9662c4e3740e63087245128329437d58",
+    "stanzaCount": 3,
+    "events": 262,
+    "writtenCounts": [
+      71,
+      63,
+      66,
+      62
+    ],
+    "sourceHashes": [
+      "d8271bcb81b466288623e24a3d567cba4707b6ae04dc0e56150ebe4bafe98a1c",
+      "37c0541516880922c9f1545aecc497fd65621579d37e9ba3dc32a7436c46e3d8",
+      "0a22d6409d17e0c4d0680b14a4aa6d143a49924796df73a38ff266d40636585e"
+    ],
+    "layout": [
+      [
+        [
+          71,
+          63,
+          66,
+          62
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          0,
+          6,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          6,
+          0
+        ],
+        [
+          2,
+          2,
+          0,
+          6,
+          0
+        ]
+      ],
+      [
+        [
+          3,
+          0,
+          15,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          15,
+          0,
+          1,
+          2
+        ]
+      ],
+      [
+        {
+          "o": 1,
+          "guardInk": 1
+        }
+      ]
+    ],
+    "packSha256": "79a90b63493cfc412f670de5598572414a5ce5c8a799635e355859c055d78945"
+  },
+  {
+    "id": "98D",
+    "canonicalSha256": "381335de056256f66800ed1d41a8162ee27e674149ede09eba53abdc6acf6099",
+    "stanzaCount": 3,
+    "events": 176,
+    "writtenCounts": [
+      44,
+      44,
+      44,
+      44
+    ],
+    "sourceHashes": [
+      "274d845a486c7ced10a3f625937b1822e310fa7a4d319f1fe588ebbfb723a89d",
+      "6eb0e173f6b32bcc89b8c8321dc658554007781adcebf9fd8e2b0965764ccd51",
+      "aa798b2e1ef2d2268264b4a60470a6ce5a711474ebfa76f037338b25ef401952"
+    ],
+    "layout": [
+      [
+        [
+          44,
+          44,
+          44,
+          44
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          0,
+          6,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          6,
+          0
+        ],
+        [
+          2,
+          2,
+          0,
+          6,
+          0
+        ]
+      ],
+      [
+        [
+          3,
+          0,
+          15,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          15,
+          0,
+          1,
+          2
+        ]
+      ],
+      [
+        {
+          "o": 1,
+          "guardInk": 1,
+          "cadenceBreaks": [
+            357,
+            44,
+            30
+          ]
+        }
+      ]
+    ],
+    "packSha256": "2d8b7fc88272c78c0c68e492df58b6ccd39a0e789fb4e13eed3f2fade25b6bf6"
+  },
+  {
+    "id": "98E",
+    "canonicalSha256": "0ce732dd120508a01779f592603c68f7b6a236f54221cdf9323ee0283aff5788",
+    "stanzaCount": 3,
+    "events": 181,
+    "writtenCounts": [
+      44,
+      46,
+      46,
+      45
+    ],
+    "sourceHashes": [
+      "e626c0d2e0e882bccf44f174fe511ca92d954c1a07d74ecbce8fc774527d3e70",
+      "ea1504740f3877b6122f27150afacd2d05bb0cb6402c18ff442a4b8578c283bd",
+      "8a9fc4de71ef968def6fef89c4f81546da159eede45886d17f4fdc780b2cbae1"
+    ],
+    "layout": [
+      [
+        [
+          44,
+          46,
+          46,
+          45
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          0,
+          6,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          6,
+          0
+        ],
+        [
+          2,
+          2,
+          0,
+          6,
+          0
+        ]
+      ],
+      [
+        [
+          3,
+          0,
+          15,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          15,
+          0,
+          1,
+          2
+        ]
+      ],
+      [
+        {
+          "o": 1,
+          "guardInk": 1,
+          "cadenceBreaks": [
+            357,
+            44,
+            8,
+            19,
+            30
+          ]
+        }
+      ]
+    ],
+    "packSha256": "8fbc50160084eabb3419b9d624398c8a171880cd291cd85e932a41d38f9234ff"
+  },
+  {
+    "id": "99A",
+    "canonicalSha256": "b7a7cccccd2cd933b1379b38ff056b342b837ebd8a1859e461ebf44b0ec7764a",
+    "stanzaCount": 3,
+    "events": 250,
+    "writtenCounts": [
+      65,
+      66,
+      60,
+      59
+    ],
+    "sourceHashes": [
+      "db24b4fb612fd3fabc4de2b34eee0eecd719ad3364d163a67b8ace482496e4a4",
+      "f6a1033e878c1c772e015fb113ac3dd42c2813b8cdaadf69e52594e340122ca4",
+      "c87f8a4a7be50d1253364b59fe90bd7eb5ced7c6b1be524d82bacfb52b9a91ca"
+    ],
+    "layout": [
+      [
+        [
+          65,
+          66,
+          60,
+          59
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          0,
+          6,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          6,
+          0
+        ],
+        [
+          2,
+          2,
+          0,
+          6,
+          0
+        ]
+      ],
+      [
+        [
+          3,
+          0,
+          15,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          15,
+          0,
+          1,
+          2
+        ]
+      ],
+      [
+        {
+          "o": 1,
+          "guardInk": 1
+        }
+      ]
+    ],
+    "packSha256": "493b2c4652afc53f33e391bba59c821115c1facadca2980c5193ef52a129d3f9"
+  },
+  {
+    "id": "99B",
+    "canonicalSha256": "6a7364c4ccd488f5c8d1f7e1430206919ed39295c5247c091505b70a362d9206",
+    "stanzaCount": 3,
+    "events": 201,
+    "writtenCounts": [
+      47,
+      52,
+      55,
+      47
+    ],
+    "sourceHashes": [
+      "beac7423176af837dd395cedf281e70ac3cc89dc246102dd0091f32575a8df0e",
+      "ec63a0b707b27b760e9f4a193db00fbed91bb8d83e8a5f041907f0b902e7f7b4",
+      "26f1a64f1b857215dd9c226b7837d55ccdf37c6f4260bd79ad299263ea3db8f2"
+    ],
+    "layout": [
+      [
+        [
+          47,
+          52,
+          55,
+          47
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          0,
+          6,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          6,
+          0
+        ],
+        [
+          2,
+          2,
+          0,
+          6,
+          0
+        ]
+      ],
+      [
+        [
+          3,
+          0,
+          15,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          15,
+          0,
+          1,
+          2
+        ]
+      ],
+      [
+        {
+          "o": 1,
+          "guardInk": 1
+        }
+      ]
+    ],
+    "packSha256": "719fc8ef2f4e012d0352852b7fa6011a2eb117b2675b736308bc30cbdce4ed2d"
+  },
+  {
+    "id": "99C",
+    "canonicalSha256": "b5c33d7e1dcfc6924a2255fceb21b0b3bdcc4fe49f2951ba91a68a49065cfc29",
+    "stanzaCount": 4,
+    "events": 117,
+    "writtenCounts": [
+      30,
+      29,
+      28,
+      30
+    ],
+    "sourceHashes": [
+      "e54ee68ea2ab854fdf4bab2efbc8ba6bff230a27945f45e714fa9e775c7431ee",
+      "38aae858acd62337d2587555534d6928d1f8fdfff176834ba6ba4fa3e8cad289",
+      "a9d0b4326428a2682d17a27b974c8b1711e7c2fded81ac0b52f1a6ccc9f6f557"
+    ],
+    "layout": [
+      [
+        [
+          30,
+          29,
+          28,
+          30
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          0,
+          6,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          6,
+          0
+        ],
+        [
+          2,
+          2,
+          0,
+          6,
+          0
+        ]
+      ],
+      [
+        [
+          4,
+          0,
+          15,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          15,
+          0,
+          1,
+          2
+        ]
+      ],
+      [
+        {
+          "o": 1,
+          "guardInk": 1,
+          "cadenceBreaks": [
+            441,
+            30,
+            12
+          ]
+        }
+      ]
+    ],
+    "packSha256": "2d91b8068def374efce01557fae8f510d3eb6d0d7004262eccdb2fdb6cd798cf"
+  },
+  {
+    "id": "100A",
+    "canonicalSha256": "bbc1b4c0f0c815aabcda58340d024d59443da7396c1217ab1b585287381427db",
+    "stanzaCount": 4,
+    "events": 132,
+    "writtenCounts": [
+      32,
+      33,
+      34,
+      33
+    ],
+    "sourceHashes": [
+      "2739756bee9c996b0587a49514e2386dab2e2256f2890f82754f501a81c1fd57",
+      "9d1fcbfa45455b9e3375751b00f00a420c55e3d03f8fffded80fca318c668947",
+      "8885400d3ad1bc1623a78f357aa7bf48b65ecb6798b12cbc1f4a7bb1630f9eda"
+    ],
+    "layout": [
+      [
+        [
+          32,
+          33,
+          34,
+          33
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          0,
+          6,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          6,
+          0
+        ],
+        [
+          2,
+          2,
+          0,
+          6,
+          0
+        ]
+      ],
+      [
+        [
+          4,
+          0,
+          15,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          15,
+          0,
+          1,
+          2
+        ]
+      ],
+      [
+        {
+          "o": 1,
+          "guardInk": 1
+        }
+      ]
+    ],
+    "packSha256": "3c6aa02415c1cde18c8e3e17a75a8414a41c681292bba0e973e1bec2753d4080"
+  },
+  {
+    "id": "100B",
+    "canonicalSha256": "daba29e120d72f64ce732247ad95c890d9348f862c4acd3528351906bbc3abfe",
+    "stanzaCount": 4,
+    "events": 128,
+    "writtenCounts": [
+      32,
+      32,
+      32,
+      32
+    ],
+    "sourceHashes": [
+      "e9120f38c5749b13269d542ddf14844ede76ded3c091921baadfd9e2b4de49b1",
+      "f479bae27781d2f2d4ad561efc3879662aa46f73a1a7e1025b8b09f3ab96764d",
+      "7e5eb77445a8c075d3b0be585c43cab2972fa28bc34f1331166b7e20769e0a21"
+    ],
+    "layout": [
+      [
+        [
+          32,
+          32,
+          32,
+          32
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          0,
+          6,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          6,
+          0
+        ],
+        [
+          2,
+          2,
+          0,
+          6,
+          0
+        ]
+      ],
+      [
+        [
+          4,
+          0,
+          15,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          15,
+          0,
+          1,
+          2
+        ]
+      ],
+      [
+        {
+          "o": 1,
+          "guardInk": 1
+        }
+      ]
+    ],
+    "packSha256": "f26367ea17cd39ad44ec348b16dc6d22ed9fcee9c8b17d45e6b2e85b89e6ac6b"
+  },
+  {
+    "id": "100C",
+    "canonicalSha256": "c90887b1f5dfccab5e646be0219aac77a53d9c2bd523455f4c556b83114c4a8a",
+    "stanzaCount": 4,
+    "events": 122,
+    "writtenCounts": [
+      30,
+      30,
+      32,
+      30
+    ],
+    "sourceHashes": [
+      "5de343b924affe75fe4388cfb90bd3f911be5165c9cd4fd74fb238a7276cb359",
+      "931b799e4171d18346e28e6f735c04edf1c5a403edaa32dc4e76134120728be8",
+      "4391a1a6fd543750d078a8c852a759787c5679f896ffe03fc87b7166e11ee9bc"
+    ],
+    "layout": [
+      [
+        [
+          30,
+          30,
+          32,
+          30
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          0,
+          6,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          6,
+          0
+        ],
+        [
+          2,
+          2,
+          0,
+          6,
+          0
+        ]
+      ],
+      [
+        [
+          4,
+          0,
+          15,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          15,
+          0,
+          1,
+          2
+        ]
+      ],
+      [
+        {
+          "o": 1,
+          "guardInk": 1,
+          "cadenceBreaks": [
+            357,
+            30,
+            27
+          ]
+        }
+      ]
+    ],
+    "packSha256": "e41e575afbfa3f41353f040e270c77f336cddae2227eab8fadc44495cd40722c"
+  },
+  {
+    "id": "102A",
+    "canonicalSha256": "013509258a08bec79b794f7443cd71051547fccc0572a1fae89255c4f3748b96",
+    "stanzaCount": 8,
+    "events": 265,
+    "writtenCounts": [
+      67,
+      67,
+      67,
+      64
+    ],
+    "sourceHashes": [
+      "83a6ede0c8b0d858cba0e7f9306a409bd4f4dc00b5eb8bbcc048fb67c74f7011",
+      "d07b07b860f55e625427154f4f435e7e69a8a2c44aa0056adf8a1930fc6fb733",
+      "d3e184029cb226b2fa8ad9f4d21cf8bbf98191fab626e76e37c86790b831984e"
+    ],
+    "layout": [
+      [
+        [
+          67,
+          67,
+          67,
+          64
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          0,
+          6,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          6,
+          0
+        ],
+        [
+          2,
+          2,
+          0,
+          6,
+          0
+        ]
+      ],
+      [
+        [
+          8,
+          0,
+          15,
+          0,
+          0
+        ],
+        [
+          5,
+          0,
+          15,
+          0,
+          1,
+          2
+        ]
+      ],
+      [
+        {
+          "o": 1,
+          "guardInk": 1
+        }
+      ]
+    ],
+    "packSha256": "b598bca7f2ec5e5473b392752b60b1418d6037260a4c00a040f6db1d6dea9227"
+  },
+  {
+    "id": "102B",
+    "canonicalSha256": "dc1d3c72873730bb64775c1916011bc03e31993dc7ea99cb85899cd31e5c6a87",
+    "stanzaCount": 4,
+    "events": 234,
+    "writtenCounts": [
+      61,
+      58,
+      57,
+      58
+    ],
+    "sourceHashes": [
+      "086c986f6fc997a66a7d25e0dfb2508aa81d2b57afe3569d6ccc0ab8c32209b6",
+      "742ba0465b985b43296e95f5814fe8cf0c9f72f0ee0bda562ea84cf29f4e286c",
+      "8a9f1da3b884ae5529bd86c738e378317f451d35104c59394bd758632f8bc9a3"
+    ],
+    "layout": [
+      [
+        [
+          61,
+          58,
+          57,
+          58
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          0,
+          6,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          6,
+          0
+        ],
+        [
+          2,
+          2,
+          0,
+          6,
+          0
+        ]
+      ],
+      [
+        [
+          4,
+          0,
+          15,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          15,
+          0,
+          1,
+          2
+        ]
+      ],
+      [
+        {
+          "o": 1,
+          "guardInk": 1
+        }
+      ]
+    ],
+    "packSha256": "f7a929812be25870305df2d19073b9f82c673e589e3ddfe8847ab30ead14cf53"
+  },
+  {
+    "id": "102C",
+    "canonicalSha256": "dffcecfdad9d73124ca634a8c6afe6cb9dc6cd13a057f815821b62dfd8732a48",
+    "stanzaCount": 4,
+    "events": 131,
+    "writtenCounts": [
+      35,
+      32,
+      35,
+      29
+    ],
+    "sourceHashes": [
+      "ef9f67074f4515d95468fb970721afaacae5d8c5d67fc6382f738da41ed42aae",
+      "74b0acad85c819e6715e1237fad350a6603ffefd3f8b5b91bddb51e62899648b",
+      "3242fbef9a9b3a75549784dbb04c88f6fcbdc016739f3285c04006de97c2bf9e"
+    ],
+    "layout": [
+      [
+        [
+          35,
+          32,
+          35,
+          29
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          0,
+          6,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          6,
+          0
+        ],
+        [
+          2,
+          2,
+          0,
+          6,
+          0
+        ]
+      ],
+      [
+        [
+          4,
+          0,
+          15,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          15,
+          0,
+          1,
+          2
+        ]
+      ],
+      [
+        {
+          "o": 1,
+          "guardInk": 1,
+          "cadenceBreaks": [
+            441,
+            35,
+            14
+          ]
+        }
+      ]
+    ],
+    "packSha256": "063e366faa146dc7c3482f58ae2e69a207b8537ce40c8e6826f1443394fdcb66"
+  },
+  {
+    "id": "103C",
+    "canonicalSha256": "2c102df1405898f7c1d5826c5a9bc1c2f9a33e6fd91050662dbc10fc6fd702ae",
+    "stanzaCount": 4,
+    "events": 245,
+    "writtenCounts": [
+      62,
+      62,
+      61,
+      60
+    ],
+    "sourceHashes": [
+      "3e8937f1cbba23d0e7ef555326d7714e740423376f78455a7f028fbfcc5b8e4d",
+      "0228a605a16717ee2e60c9afc2f4f30e23c77e4809c4536ff7b8f7fc9c0b0632",
+      "e3540a760123cb3727db2154deb6ffb1ce4fb352977cf63919f50c21de0b2606"
+    ],
+    "layout": [
+      [
+        [
+          62,
+          62,
+          61,
+          60
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          0,
+          6,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          6,
+          0
+        ],
+        [
+          2,
+          2,
+          0,
+          6,
+          0
+        ]
+      ],
+      [
+        [
+          4,
+          0,
+          15,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          15,
+          0,
+          1,
+          2
+        ]
+      ],
+      [
+        {
+          "o": 1,
+          "guardInk": 1,
+          "cadenceBreaks": [
+            357,
+            62,
+            59
+          ]
+        }
+      ]
+    ],
+    "packSha256": "d34e8a9b6cbf12b5c57f200793ffb199c88e3215c762625ca2e7d8c6f7b96cf5"
+  },
+  {
+    "id": "4B",
+    "canonicalSha256": "fe009de54bf593644163b7e98df9621b53b7eb2441aca792a53f2fd1ab591b65",
+    "stanzaCount": 3,
+    "events": 186,
+    "writtenCounts": [
+      47,
+      48,
+      46,
+      45
+    ],
+    "sourceHashes": [
+      "f70eb14ae583c04654bd52a24b43a5b717e2ab05854a198f991b0b133f03009b",
+      "f496792e577d39c96380a12534ec8c01eb9e056cfeeec0fc8f2b2bb7808a3d51",
+      "709ac04cfca19b3ad7cb85cd71bc6091794e0266017253f4f26024fffaae85a3"
+    ],
+    "layout": [
+      [
+        [
+          47,
+          48,
+          46,
+          45
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          0,
+          6,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          6,
+          0
+        ],
+        [
+          2,
+          2,
+          0,
+          6,
+          0
+        ]
+      ],
+      [
+        [
+          3,
+          0,
+          15,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          15,
+          0,
+          1,
+          2
+        ]
+      ],
+      [
+        {
+          "o": 1,
+          "guardInk": 1,
+          "cadenceBreaks": [
+            441,
+            47,
+            8,
+            44
+          ]
+        }
+      ]
+    ],
+    "packSha256": "06c38a364ec0bff6daa35ca70937df91cea71f2de476f077f07b2776276efc8f"
+  },
+  {
+    "id": "4C",
+    "canonicalSha256": "68a5c9aecf3bb412e3317221c490b6c30849ef479f7280b8084f8ee9d8f116ee",
+    "stanzaCount": 4,
+    "events": 98,
+    "writtenCounts": [
+      24,
+      23,
+      25,
+      26
+    ],
+    "sourceHashes": [
+      "5e0c484ddf764851aaab3718a470e2f158b1d2edcb2188f3e43200dc89bd2687",
+      "707086cbdd69a5689312dac58088370d0cef448f60f7d8b230d53c6c34cc8a74",
+      "b763651dab35708843d3f729eeca75d41dcbc9d39454945d375fabf434bea9c0"
+    ],
+    "layout": [
+      [
+        [
+          24,
+          23,
+          25,
+          26
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          0,
+          6,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          6,
+          0
+        ],
+        [
+          2,
+          2,
+          0,
+          6,
+          0
+        ]
+      ],
+      [
+        [
+          4,
+          0,
+          15,
+          0,
+          0
+        ],
+        [
+          3,
+          0,
+          15,
+          0,
+          1,
+          2
+        ]
+      ],
+      [
+        {
+          "o": 1,
+          "guardInk": 1,
+          "cadenceBreaks": [
+            441,
+            24,
+            21
+          ]
+        }
+      ]
+    ],
+    "packSha256": "cb519198b85be6d2234702cd0e2a79feb03c1a298cef6325de083e83594a0d8c"
   }
 ]

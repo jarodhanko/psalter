@@ -39,7 +39,7 @@ const packs=[{id:manifest.id,hash,bin}];
 const records=await load('tools/public-revised-preview-records.json');
 // The checked-in list is the exact public-source subset whose actual screen
 // and paper projections independently matched the corresponding proof digests.
-const approved=['1A','1B','11A','11B','16B','16C','16D','19D','23A','23B','23E','25D','25E','32C','33C','34B','38C','39B','40D','42C','42D','51B'];
+const approved=["1A","1B","11A","11B","16B","16C","16D","19D","23A","23B","23E","25D","25E","32C","33C","34B","38C","39B","40D","42C","42D","51B","40C","56A","57A","67A","68B","69A","70A","73C","76A","77A","79A","80A","86A","87A","90A","90B","91B","91C","92A","92B","95A","95B","95C","96A","96B","96C","97B","98A","98B","98D","98E","99A","99B","99C","100A","100B","100C","102A","102B","102C","103C","4B","4C"];
 assert.deepEqual(records.map(r=>r.id),approved);
 for(const proof of records){
  const {id,canonicalSha256,stanzaCount,events,writtenCounts,sourceHashes,layout,packSha256}=proof;
@@ -47,6 +47,23 @@ for(const proof of records){
  const entry=admission.entries[id];assert(entry);
  assert.equal(entry.abcSha256,canonicalSha256);
  assert.equal(digest(await read('src/data/revisedPsalter/abc/'+id+'.abc')),canonicalSha256);
+  // Exact historical 4B/C admission has a reviewed decoded SMF graph digest,
+  // rather than the later integer timedEvents field. Recompute the established
+  // decoder identity; never fill a missing historical metadata field.
+  const historical = {'4B':['fe009de54bf593644163b7e98df9621b53b7eb2441aca792a53f2fd1ab591b65','18cb147e687cc14f896322789c04b03044f882e91d5f2edaf00b3a5d48068b88',[47,48,46,45]],'4C':['68a5c9aecf3bb412e3317221c490b6c30849ef479f7280b8084f8ee9d8f116ee','f9e2dbac58b976d3cb305e137706ee863d9e5b5f0821219daa13378f2ebe9129',[24,23,25,26]]}[id];
+  if(historical){
+    assert.equal(canonicalSha256,historical[0]);assert.equal(entry.timedEvents,undefined);
+    assert.equal(entry.timedSha256,historical[1]);
+    const {default:abcjs}=await import('abcjs');
+    const {decodeRevisedPsalterMidi}=await import('./revised-psalter-midi.mjs');
+    const source=String(await read('src/data/revisedPsalter/abc/'+id+'.abc'));
+    const data=Buffer.from(abcjs.synth.getMidiFile(source,{midiOutputType:'binary'})[0]);
+    const graph=decodeRevisedPsalterMidi(data,id,source);
+    assert.equal(digest(JSON.stringify(graph)),historical[1]);
+    assert.deepEqual(graph.map(v=>v.length),historical[2]);assert.deepEqual(writtenCounts,historical[2]);
+    assert.equal(graph.reduce((n,v)=>n+v.length,0),events);
+  }
+
  if(entry.stanzaCount!==undefined)assert.equal(entry.stanzaCount,stanzaCount);assert.equal(Math.max(...layout[2].map(g=>g[0])),stanzaCount);assert.equal(entry.events,events);
  assert(writtenCounts.length===4&&writtenCounts.every(n=>Number.isInteger(n)&&n>0));assert.equal(writtenCounts.reduce((a,b)=>a+b,0),events);
  assert(sourceHashes.every(h=>/^[a-f0-9]{64}$/.test(h))&&new Set(sourceHashes).size===sourceHashes.length);

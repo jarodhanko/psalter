@@ -296,5 +296,5 @@ export function usePlaybackTracking(song: string, abc: string, enabled: boolean,
     tick();
   };
   const setAutoScroll = (value: boolean) => { saveFollowPreference(value); followRef.current = value; setFollow(value); suspendedRef.current = false; setSuspended(false); scrollTarget.current = undefined; };
-  return { written, pending, notice: notice || (layoutUnsupported ? TRACKING_UNSUPPORTED : ''), available, overlapping, dismissOverlapping: () => { setOverlapping([]); setNotice(''); }, chooseHead, label, registerVisible, snapshot, loading, start, clearActive, clearSelection, setNotice, follow, suspended, setAutoScroll };
+  return { written, pending, notice: notice || (layoutUnsupported ? TRACKING_UNSUPPORTED : ''), available, overlapping, dismissOverlapping: () => { setOverlapping([]); setNotice(''); }, chooseHead, label, registerVisible, snapshot, visibleHeads: allHeads, loading, start, clearActive, clearSelection, setNotice, follow, suspended, setAutoScroll };
 }

@@ -65,6 +65,55 @@ export function previewDataPacking() {
     },
     transform(_code,id) {
       const file=id.split('?')[0], table=tables.find(([suffix])=>file.endsWith(suffix));
+      // Preserve the readable editorial source and the exact source SHA-256
+      // tuple; only change the emitted representation of the lazy topic module.
+      if(file.endsWith('/src/features/topics/topicsSeed.ts')) {
+        const original=readFileSync(file,'utf8');
+        const labels=original.match(/export const topicLabels = (\{[\s\S]*?\}) as const;/)?.[1];
+        const data=original.match(/export const topicSeeds: readonly TopicSeed\[\] = ([\s\S]+?);\s*$/)?.[1];
+        if(!labels||!data) throw Error('Unrecognized reviewed Topics module');
+        const rows=JSON.parse(data.replace(/,\s*\]$/,']'));
+        const books=[...new Set(rows.map(row=>row[0]))];
+        const tags=[...new Set(rows.flatMap(row=>row[3]))];
+        const hashes=[...new Set(rows.map(row=>row[2]))];
+        const reasons=[...new Set(rows.map(row=>row[4]))];
+        const prefixes=books.map(book=>book==='psalter-1912'?'psalter':book==='psalter-revised-2025'?'':'hymn-');
+        const compact=rows.map(([book,id,sha,topics,reason])=>{
+          const b=books.indexOf(book),prefix=prefixes[b];
+          if(!/^[a-f0-9]{64}$/.test(sha)||!id.startsWith(prefix)||tags.length>26) throw Error('Invalid reviewed Topics identity');
+          return [b,id.slice(prefix.length),hashes.indexOf(sha),topics.map(tag=>String.fromCharCode(65+tags.indexOf(tag))).join(''),reasons.indexOf(reason)];
+        });
+        const columns=[0,1,2,3,4].map(i=>compact.map(row=>row[i]));
+        const digestBytes=Buffer.concat(hashes.map(sha=>Buffer.from(sha,'hex')));
+        const encoded=digestBytes.toString('base64');
+        // Direct compact constants avoid inflating the entire catalogue when
+        // the user first opens Topics. One digest table also deduplicates the
+        // same hymn appearing in both books. The decoded tuple remains exact.
+        const restored=Buffer.from(encoded,'base64');
+        const reconstructed=columns[0].map((b,i)=>[
+          books[b],prefixes[b]+columns[1][i],restored.subarray(columns[2][i]*32,(columns[2][i]+1)*32).toString('hex'),
+          Array.from(columns[3][i],c=>tags[c.charCodeAt(0)-65]),reasons[columns[4][i]],
+        ]);
+        if(JSON.stringify(reconstructed)!==JSON.stringify(rows)) throw Error('Compact reviewed Topics differs from source');
+        return {code:'export const topicLabels='+labels+';\n'+
+          'const books='+JSON.stringify(books)+',prefixes='+JSON.stringify(prefixes)+',tags='+JSON.stringify(tags)+',reasons='+JSON.stringify(reasons)+';\n'+
+          'const hex=Array.from({length:256},(_,i)=>i.toString(16).padStart(2,"0")),raw=atob('+JSON.stringify(encoded)+'),hashes=[];\n'+
+          'for(let i=0;i<raw.length;i+=32){let sha="";for(let j=i;j<i+32;j++)sha+=hex[raw.charCodeAt(j)];hashes.push(sha)}\n'+
+          'const [bs,ids,hs,ts,rs]='+JSON.stringify(columns)+';\n'+
+          'export const topicSeeds=bs.map((b,i)=>[books[b],prefixes[b]+ids[i],hashes[hs[i]],Array.from(ts[i],c=>tags[c.charCodeAt(0)-65]),reasons[rs[i]]]);',map:null};
+      }
+      // Direct proof fetch/cache keys stay exact hexadecimal SHA-256 digests.
+      // Encode them more compactly in the JS index, not in the URLs or proof bins.
+      if(file.endsWith('/src/features/viewer/revisedPreviewIndex.json')) {
+        const rows=JSON.parse(readFileSync(file,'utf8'));
+        const compact=rows.map(([id,sha,sizes])=>{
+          if(!/^[a-f0-9]{64}$/.test(sha)) throw Error('Invalid revised proof SHA');
+          return [id,Buffer.from(sha,'hex').toString('base64'),sizes];
+        });
+        if(JSON.stringify(compact.map(([id,sha,sizes])=>[id,Buffer.from(sha,'base64').toString('hex'),sizes]))!==JSON.stringify(rows)) throw Error('Packed proof index differs from source');
+        return {code:'const hex=Array.from({length:256},(_,i)=>i.toString(16).padStart(2,"0"));\n'+
+          'export default '+JSON.stringify(compact)+'.map(([id,sha,sizes])=>[id,Array.from(atob(sha),c=>hex[c.charCodeAt(0)]).join(""),sizes]);',map:null};
+      }
       const json=file.endsWith('/src/features/viewer/optionalInstrumentManifest.json') ||
         /\/src\/data\/(?:psalms\/kjvPsalms|hymns\/editions\/hymnEdition-[^/]+|hymns\/generated\/(?:hymnMetadata|hymnBook[12]Search))\.json$/.test(file);
       const written = /\/src\/data\/generated\/abc\/psalter[0-9]+[a-z]*\.ts$/.test(file);

@@ -78,6 +78,6 @@ export async function renderApprovedAbc(root, songs) {
   await rm(output, { recursive: true, force: true });
   await mkdir(output, { recursive: true });
   for (const [filename, abc] of artifacts) await writeFile(resolve(output, filename), abc, { flag: 'wx' });
-  await writeFile(resolve(output, 'index.json'), JSON.stringify(index, null, 2)+'\n', { flag:'wx' });
+  await writeFile(resolve(output, 'index.json'), JSON.stringify(index)+'\n', { flag:'wx' });
   return entries;
 }

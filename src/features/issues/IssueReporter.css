@@ -28,6 +28,7 @@
 .issue-report-panel button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 
 @media screen and (prefers-color-scheme: dark) {
+  .issue-reporter { color: var(--sheet-ink, #f8edda); }
   .issue-report-panel {
     color: var(--sheet-ink, #f8edda);
     background: var(--cover, #302825);

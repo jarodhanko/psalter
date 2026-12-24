@@ -76,5 +76,9 @@ export async function prepareQualifiedProjection(song: string, raw: string, sour
   if (!edition[0] || !edition[1]) throw error();
   const source=sources[copy];
   const display=steps ? (await import('./previewTranspose')).materializePreviewTranspose(source,steps) : source;
-  return {display,edition, checkOpening:!!(guardFlags & 2)};
+  // The public #53 proof matches the exact admitted source hash. Do not
+  // enable this treatment for other editions or settings without a proof.
+  const singleSyllableHyphen = !music && song === 'psalter53' &&
+    proof.raw === '36f5243f15da376eb3aee70bd0da342e2766f2fdf55260935521e5e635b96439';
+  return {display,edition, checkOpening:!!(guardFlags & 2),singleSyllableHyphen};
 }

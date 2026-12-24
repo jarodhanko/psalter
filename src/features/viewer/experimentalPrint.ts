@@ -6,7 +6,7 @@ let printSequence = 0;
 const PAPER_STAFF_WIDTH = 720;
 
 function engrave(source: string, edition: Awaited<ReturnType<typeof prepareQualifiedProjection>>['edition'],
-    musicOnly: boolean, signal: AbortSignal): Promise<{ svg: string; fontFace: string }> {
+    musicOnly: boolean, singleSyllableHyphen: boolean, signal: AbortSignal): Promise<{ svg: string; fontFace: string }> {
   return new Promise((resolve, reject) => {
     signal.throwIfAborted();
     const worker = new Worker('/preview-renderer/engrave-v12.js');
@@ -27,7 +27,7 @@ function engrave(source: string, edition: Awaited<ReturnType<typeof prepareQuali
       else if (data.id === 1 && typeof data.svg === 'string' && typeof data.fontFace === 'string') finish(undefined, data);
       else fail();
     };
-    worker.postMessage({ source, edition, printed: false, musicOnly, namespace: 'paper' + ++printSequence + 'x' });
+    worker.postMessage({ source, edition, printed: false, musicOnly, singleSyllableHyphen, namespace: 'paper' + ++printSequence + 'x' });
   });
 }
 
@@ -49,8 +49,8 @@ export async function prepareExperimentalPrint(host: HTMLElement, settings: {
   stage.append(face);
   document.body.append(stage);
   try {
-    for (const { display, edition, checkOpening } of projections) {
-      const result = await engrave(display, edition, musicOnly, signal);
+    for (const { display, edition, checkOpening, singleSyllableHyphen } of projections) {
+      const result = await engrave(display, edition, musicOnly, singleSyllableHyphen, signal);
       if (!face.textContent) {
         face.textContent = result.fontFace;
         if (!(await document.fonts.load('16px music')).length) throw new Error('The print music font is unavailable.');

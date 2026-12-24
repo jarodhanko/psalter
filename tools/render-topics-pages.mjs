@@ -35,12 +35,12 @@ async function verifiedRows(root, legacySongs) {
   const rows=[];
   for(const [bookId,id,sha,tags] of topicSeeds){
     if(!/^[a-zA-Z0-9_-]+$/.test(id)||!/^[a-f0-9]{64}$/.test(sha)) throw Error('Invalid reviewed Topics identity');
-    let title,number,book,abc,url;
+    let title,number,book,abc,url,tune;
     if(bookId==='psalter-1912'){
       const song=legacy.get(id);
       if(!song||song.unavailableReason||song.reviewPlaceholder||song.revisedMusicOnly||!song.voices?.length)continue;
       abc=song.abc??(await dataTs(root,`src/data/generated/abc/${id}.ts`)).default;
-      number=String(song.number);book='Psalter (1912)';title=song.title;
+      number=String(song.number);book='Psalter (1912)';title=song.title;tune=song.tune;
       url=song.variant||song.number>434?`/?number=${song.number}&book=${bookId}&tune=${encodeURIComponent(id)}`:sectionPath(song.number);
     }else if(bookId==='psalter-revised-2025'){
       const song=revised[id];
@@ -63,7 +63,7 @@ async function verifiedRows(root, legacySongs) {
       url=`/?number=${number}&book=${bookId}&tune=${encodeURIComponent(id)}`;
     }
     if(typeof abc!=='string'||hash(abc)!==sha||!lyricRows(abc)||!title?.trim())continue;
-    rows.push({bookId,id,title,book,number,url,tags});
+    rows.push({bookId,id,title,book,number,url,tags,tune});
   }
   return { labels:topicLabels,rows:rows.sort((a,b)=>compare(a.bookId,b.bookId)||compare(a.number,b.number)) };
 }
@@ -79,9 +79,17 @@ export async function renderTopicsPages(root,legacySongs){
   for(const [tag,label] of Object.entries(labels)){
     const matches=rows.filter(r=>r.tags.includes(tag));
     if(!matches.length){const old=resolve(root,'public/topics',tag,'index.html');if(existsSync(old))unlinkSync(old);continue;}
-    save(tag,template(pathFor(tag),label+' · Psalter and hymn settings',`Browse reviewed Old Psalter settings for ${label.toLowerCase()}, with original book and number links.`,`<h1>${esc(label)}</h1><p>${matches.length} reviewed settings.</p><ul>${matches.map(r=>`<li><a href="${esc(r.url)}">${esc(r.book)} #${esc(r.number)}: ${esc(r.title)}</a></li>`).join('')}</ul>`));
+    // In one static theme, identical legacy titles/numbers can have different
+    // destinations. Name both printed tunes only for those colliding links.
+    const legacyLabels=new Map();
+    const labelKey=r=>`${r.bookId}/${r.number}/${r.title}`;
+    for(const r of matches)if(r.bookId==='psalter-1912'){
+      const key=labelKey(r);legacyLabels.set(key,(legacyLabels.get(key)??0)+1);
+    }
+    const tuneSuffix=r=>r.bookId==='psalter-1912'&&legacyLabels.get(labelKey(r))>1&&r.tune?.trim() ? ' · '+esc(r.tune) : '';
+    save(tag,template(pathFor(tag),label+' · Psalter and hymn settings',`Browse reviewed Old Psalter settings for ${label.toLowerCase()}, with original book and number links.`,`<h1>${esc(label)}</h1><p>${matches.length} reviewed settings.</p><ul>${matches.map(r=>`<li><a href="${esc(r.url)}">${esc(r.book)} #${esc(r.number)}: ${esc(r.title)}${tuneSuffix(r)}</a></li>`).join('')}</ul>`));
   }
   const sitemapPath=resolve(root,'public/sitemap.xml');const sitemap=readFileSync(sitemapPath,'utf8');
-  writeFileSync(sitemapPath,sitemap.replace('</urlset>',[pathFor(''),...active.map(pathFor)].map(p=>`  <url><loc>${siteUrl}${p}</loc></url>\n`).join('')+'</urlset>'));
+  writeFileSync(sitemapPath,sitemap.replace('</urlset>',[pathFor(''),...active.map(pathFor)].map(p=>`<url><loc>${siteUrl}${p}</loc></url>`).join('')+'</urlset>'));
   console.log(`Generated ${active.length+1} static Topics pages with ${rows.length} exact reviewed settings.`);
 }

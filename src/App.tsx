@@ -3,6 +3,7 @@ import { FormEvent, type KeyboardEvent, lazy, Suspense, useCallback, useEffect, 
 import type { SongbookCatalogSong, SongbookSearchIndex, SongbookSong, SongVoice } from './domain/songbook';
 import { listedSongbookSongs, type SongbookPackage } from './domain/songbookPackage';
 import { isRevisedSettingCode, revisedPsalterBookId, revisedSettingNumber } from './domain/revisedPsalterIdentity';
+import { variantLabel } from './domain/scoreLabels';
 import { getInstalledSongbook, installedSongbooks, loadRevisedSongbook } from './songbooks/registry';
 import { useScreenWakeLock } from './features/pwa/useScreenWakeLock';
 import { ViewerDrawer } from './features/viewer/ViewerDrawer';
@@ -95,13 +96,6 @@ const normalizeSearchQuery = (value: string) => normalize(value).replace(/^ps ([
 const unmodifiedSearchKey = (event: KeyboardEvent<HTMLElement>) =>
   !event.nativeEvent.isComposing && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
 
-const variantLabel = (variant: string) => {
-  if (!variant) return '';
-  if (/^b$/i.test(variant)) return 'Second tune';
-  const tuneNumber = variant.match(/_tune(\d+)/i)?.[1];
-  if (tuneNumber) return `Tune ${tuneNumber}`;
-  return variant.replace(/^_/, '').replace(/_/g, ' ');
-};
 
 function writeLocation(songbook: SongbookPackage, song: SongbookCatalogSong, settings?: ViewerSettings, search?: SearchSession, replace = false) {
   const url = settings ? new URL(createShareUrl(window.location.href,
@@ -529,6 +523,10 @@ export default function App({ opening, onUpdateFooterTarget, onUpdatePromptTarge
     const exactNumber = Number(needle);
     const bookSearchIndex = searchIndex?.songbookId === songbook.id ? searchIndex.index : undefined;
     if (!bookSearchIndex) return [];
+    const scripturePsalm = songbook.id === 'psalter-1912' ? /^psalm ([1-9][0-9]{0,2})$/.exec(needle) : null;
+    if (scripturePsalm && Number(scripturePsalm[1]) <= 150) {
+      return listedSongs.filter(song => song.psalmNumber === Number(scripturePsalm[1])).slice(0, 30);
+    }
     return listedSongs
       .filter((song) => (!isRevised && Number.isInteger(exactNumber) && exactNumber === song.number) || bookSearchIndex[song.id]?.includes(needle))
       .slice(0, 30);

@@ -15,7 +15,11 @@ export async function loadLegacyPsalterSource(song: SongbookCatalogSong, loadAbc
   const editorialUnderlay = song.id === 'psalter233'
     ? await import('./rollandEditorialUnderlay').then(module => module.psalter233EditorialUnderlay(abc), () => undefined)
     : undefined;
-  const lyricTranscript = lyricTranscriptFromAbc(abc, song.id);
+  // RFPA printed #53, verse 5: retain the exact lexical compound in prose.
+  const lyricTranscript = lyricTranscriptFromAbc(abc, song.id).map(line =>
+    song.id === 'psalter53' && sourceSha256 === '36f5243f15da376eb3aee70bd0da342e2766f2fdf55260935521e5e635b96439' &&
+    line.kind === 'underlay' && line.text.startsWith('5.')
+      ? { ...line, text: line.text.replace('My dwell-ing-place shall be.', 'My dwell-ing\\-place shall be.') } : line);
   return { ...song, abc, editorialUnderlay, defaultTempo: reviewedTempo(song.id, sourceSha256), sourceTimingContext, sourceSha256, lyricTranscript,
     lyrics: lyricTranscript.map((line) => line.text), rightsNotices: rightsNoticesFromAbc(abc) };
 }

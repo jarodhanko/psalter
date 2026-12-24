@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { SongbookCatalogSong } from '../../domain/songbook';
 import type { SongbookPackage } from '../../domain/songbookPackage';
-import { revisedSettingNumber } from '../../domain/revisedPsalterIdentity';
+import { revisedPsalterBookId, revisedSettingLabel, revisedSettingNumber } from '../../domain/revisedPsalterIdentity';
+import { variantLabel } from '../../domain/scoreLabels';
 import { topicLabels, topicSeeds, type TopicId, type TopicSeed } from './topicsSeed';
 import { isUpdateBusy, subscribeUpdateBusy } from '../pwa/updateSession';
 import { loadVerifiedTopicSource, topicEligible, topicSourceKey, type TopicShuffleScope } from './topicSource';
@@ -12,6 +13,12 @@ const keyOf = topicSourceKey;
 const collator = new Intl.Collator('en', {numeric:true,sensitivity:'base'});
 const bookOrder = ['psalter-1912','psalter-revised-2025','traditional-christian-hymns','christian-hymns-contemporary'];
 const printedNumber = ({book,song}: TopicMatch) => revisedSettingNumber(book.id,song.id,song.number) + (book.id !== 'psalter-revised-2025' ? song.variant : '');
+
+// Display only: keep the catalog identity and the existing numeric sort key.
+// The revised book's letter is part of its printed setting code, not a tune suffix.
+const displayNumber = ({book,song}: TopicMatch) => book.id === revisedPsalterBookId
+  ? revisedSettingLabel(song.id)
+  : [String(song.number), variantLabel(song.variant)].filter(Boolean).join(' · ');
 
 /** The catalog is already available to Library. A public/subset build simply
  * omits unavailable members; never fetch other books or reveal held text here. */
@@ -92,8 +99,8 @@ export function TopicsPanel({ books, visible, onOpen, onPrepareShuffle }: {
     {notice && <p className="notice" role="status">{notice}</p>}
     <ul className="topics-results">{rows.slice(0,visibleCount).map(row=><li key={keyOf(row)}>
       <button className="topic-song" type="button" data-topic-entry={keyOf(row)} aria-busy={busy===keyOf(row)} aria-disabled={busy===keyOf(row)} onClick={()=>{if(busy!==keyOf(row))void open(row)}}>
-        <small>{row.book.shortName} #{printedNumber(row)}</small>
-        <strong>{row.song.title || `Song ${printedNumber(row)}`}</strong>
+        <small>{row.book.shortName} #{displayNumber(row)}</small>
+        <strong>{row.song.title || `Song ${displayNumber(row)}`}</strong>
         {row.song.tune && <small>{row.song.tune}</small>}
         <span className="topic-tags">{row.seed[3].map(t=><span key={t}>{topicLabels[t]}</span>)}</span>
         <span className="topic-reason">{row.seed[4]}</span>

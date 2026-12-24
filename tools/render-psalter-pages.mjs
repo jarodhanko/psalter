@@ -93,12 +93,16 @@ ${links}
     // text and accessible names while keeping the distribution cap.
     // Join adjacent head tags only; text, metadata, and body markup are unchanged.
     const compactHtml = html.replace(/<head>[\s\S]*?<\/head>/, head => head.replace(/>\n[ \t]*(?=<)/g, '>'));
-    await writeFile(resolve(dir, 'index.html'), compactHtml.replace(/^[ \t]+(?=<)/gm, ''));
+    // These templates have no preformatted content. Adjacent body elements
+    // are block or flex-navigation items; keep all inline textual separators.
+    // HTML void tags need no XHTML closing slash.
+    const compactDocument = compactHtml.replace(/^[ \t]+(?=<)/gm, '')
+      .replace(/^[ \t]*\r?\n/gm, '')
+      .replace(/>\r?\n(?=<)/g, '>')
+      .replace(/(<(?:meta|link)\b[^>]*?) \/>/g, '$1>');
+    await writeFile(resolve(dir, 'index.html'), compactDocument);
   }
   const paths = ['/', guidePath, indexPath, ...selections.map(({ number }) => sectionPath(number))];
-  await writeFile(resolve(root, 'public/sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${paths.map(path => `  <url><loc>${siteUrl}${path}</loc></url>`).join('\n')}
-</urlset>
+  await writeFile(resolve(root, 'public/sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${paths.map(path => `<url><loc>${siteUrl}${path}</loc></url>`).join('')}</urlset>
 `);
 }

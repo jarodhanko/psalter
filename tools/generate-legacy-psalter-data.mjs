@@ -99,7 +99,12 @@ const exported = [...source.matchAll(/export const (psalter\w+) = `([\s\S]*?)`;/
   .filter(({ match }) => match && Number(match[1]) >= 1 && Number(match[1]) <= legacyPsalterCanonicalCount);
 const songs = exported.map(({ id, abc, match }) => {
   const number = Number(match[1]);
-  return { id, abc, number, variant: match[2], ...parseMetadata(abc, psalmNumbersByPsalterNumber[number] ?? undefined) };
+  const metadata = parseMetadata(abc, psalmNumbersByPsalterNumber[number] ?? undefined);
+  // Preserve the existing joined/syllabified aliases, plus the exact printed
+  // compound spelling as a searchable phrase. This is a source-bound alias.
+  if (id === 'psalter53' && sha256(abc) === '36f5243f15da376eb3aee70bd0da342e2766f2fdf55260935521e5e635b96439')
+    metadata.searchText += ' my dwelling place shall be';
+  return { id, abc, number, variant: match[2], ...metadata };
 })
   .filter((song) => song.variant !== "combined")
   .sort((left, right) => left.number - right.number || (left.variant === "" ? -1 : right.variant === "" ? 1 : left.id.localeCompare(right.id)))

@@ -14,3 +14,11 @@ export const voiceName = (id: string, name: string | undefined, index: number) =
 
 export const formatScoreKey = (displayedKey: string) => displayedKey.replace(/^([A-G])([b#])(?=\s|$)/, (_, tonic: string, accidental: string) =>
     tonic + (accidental === 'b' ? '♭' : '♯'));
+
+export const variantLabel = (variant: string) => {
+  if (!variant) return '';
+  if (/^b$/i.test(variant)) return 'Second tune';
+  const tuneNumber = variant.match(/_tune(\d+)/i)?.[1];
+  if (tuneNumber) return `Tune ${tuneNumber}`;
+  return variant.replace(/^_/, '').replace(/_/g, ' ');
+};

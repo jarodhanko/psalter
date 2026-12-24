@@ -73,7 +73,7 @@ export function PreviewEngraving({canonical, sources, groupSize, steps, mask, le
     const schedule = () => { if (!frame) frame = requestAnimationFrame(measure); };
     const fail = (layoutOnly?: unknown) => { if (!stopped) { stopped = true; onFailure(source,layoutOnly === true); } };
     bind.current = rebind;
-    prepareQualifiedProjection(songId, canonical, sources, copy, groupSize, steps, mask, learner, musicOnly).then(({display, edition, checkOpening}) => {
+    prepareQualifiedProjection(songId, canonical, sources, copy, groupSize, steps, mask, learner, musicOnly).then(({display, edition, checkOpening, singleSyllableHyphen}) => {
       if (stopped) return;
       layerSong=edition[3]?.layers?.id;
       courtesyAccidentals = learner || edition[3]?.c === 1;
@@ -121,7 +121,7 @@ export function PreviewEngraving({canonical, sources, groupSize, steps, mask, le
         send();
       };
       worker.postMessage({ source:display, edition, printed, musicOnly, namespace,
-        singleSyllableHyphen: songId === 'psalter1' || songId === 'psalter450' });
+        singleSyllableHyphen: singleSyllableHyphen || songId === 'psalter1' || songId === 'psalter450' });
     }).catch(fail);
     scheduleRef.current = schedule;
     // The SVG insertion changes height even when geometry is already known.

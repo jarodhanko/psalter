@@ -1,3 +1,4 @@
+import { compactStaticAttributes } from './compact-static-attributes.mjs';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, mkdirSync, writeFileSync, unlinkSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -74,7 +75,7 @@ export async function topicPagePaths(root=rootDir){const {labels,rows}=await ver
 export async function renderTopicsPages(root,legacySongs){
   const {labels,rows}=await verifiedRows(root,legacySongs);
   const active=Object.keys(labels).filter(tag=>rows.some(r=>r.tags.includes(tag)));
-  const save=(slug,html)=>{const dir=resolve(root,'public/topics',slug);mkdirSync(dir,{recursive:true});writeFileSync(resolve(dir,'index.html'),html);};
+  const save=(slug,html)=>{const dir=resolve(root,'public/topics',slug);mkdirSync(dir,{recursive:true});writeFileSync(resolve(dir,'index.html'),compactStaticAttributes(html));};
   save('',template(pathFor(''),'Curated Psalter and hymn topics','Browse reviewed themes across the published Old Psalter songbooks, with original setting links.',`<h1>Curated Psalter and hymn topics</h1><p>Browse ${rows.length} reviewed settings across the available books.</p><ul>${active.map(t=>`<li><a href="${pathFor(t)}">${esc(labels[t])}</a> (${rows.filter(r=>r.tags.includes(t)).length} settings)</li>`).join('')}</ul>`));
   for(const [tag,label] of Object.entries(labels)){
     const matches=rows.filter(r=>r.tags.includes(tag));

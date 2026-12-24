@@ -1,3 +1,4 @@
+import { compactStaticAttributes } from './compact-static-attributes.mjs';
 import { createHash } from 'node:crypto';
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -100,7 +101,7 @@ ${links}
       .replace(/^[ \t]*\r?\n/gm, '')
       .replace(/>\r?\n(?=<)/g, '>')
       .replace(/(<(?:meta|link)\b[^>]*?) \/>/g, '$1>');
-    await writeFile(resolve(dir, 'index.html'), compactDocument);
+    await writeFile(resolve(dir, 'index.html'), compactStaticAttributes(compactDocument));
   }
   const paths = ['/', guidePath, indexPath, ...selections.map(({ number }) => sectionPath(number))];
   await writeFile(resolve(root, 'public/sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${paths.map(path => `<url><loc>${siteUrl}${path}</loc></url>`).join('')}</urlset>

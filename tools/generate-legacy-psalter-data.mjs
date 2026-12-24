@@ -1,3 +1,4 @@
+import { compactStaticAttributes } from './compact-static-attributes.mjs';
 import { renderTopicsPages } from './render-topics-pages.mjs';
 import { renderApprovedAbc } from './render-approved-abc.mjs';
 import { renderPsalterIndex } from './render-psalter-index.mjs';
@@ -136,7 +137,7 @@ const manifest = {
 };
 await writeFile(resolve(generatedPath, "legacyPsalterManifest.ts"), `// Generated from src/psalter-abc.ts. Do not edit manually.\n\nexport const legacyPsalterManifest = ${JSON.stringify(manifest, null, 2)} as const;\n`);
 const approvedAbc = await renderApprovedAbc(root, songs);
-await writeFile(resolve(root, "public/psalter-index.html"), renderPsalterIndex(metadata, approvedAbc));
+await writeFile(resolve(root, "public/psalter-index.html"), compactStaticAttributes(renderPsalterIndex(metadata, approvedAbc)));
 await renderPsalterPages(root, metadata, approvedAbc);
 await renderTopicsPages(root, songs);
 // The D-pad picker loads just the first-line catalog, not the application or notation.

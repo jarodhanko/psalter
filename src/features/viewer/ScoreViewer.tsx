@@ -57,7 +57,7 @@ const loadScoreSettingsControls = () => import('./ScoreSettingsControls').then(m
 const loadPlaybackTracking = () => import('./PlaybackTrackingController').then(module => module.PlaybackTrackingController);
 const emptyTracking: PlaybackTrackingControllerValue = {
   written: undefined, pending: undefined, notice: '', available: false, overlapping: [], follow: false, suspended: false,
-  registerVisible: () => () => {}, snapshot: () => undefined,
+  registerVisible: () => () => {}, snapshot: () => undefined, visibleHeads: () => [],
   loading: () => {}, start: () => {}, clearActive: () => {}, clearSelection: () => {},
   setNotice: () => {}, setAutoScroll: () => {}, dismissOverlapping: () => {}, chooseHead: () => {}, label: () => '',
 };

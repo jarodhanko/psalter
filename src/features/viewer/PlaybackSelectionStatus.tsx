@@ -36,7 +36,7 @@ export function PlaybackSelectionStatus({controller,busy,deferred}: {
   };
   return <div className="playback-tracking-status" ref={status} tabIndex={-1}>
     <div aria-live="polite">
-      {controller.pending ? <span>{busy ? 'Next Play starts at the outlined note.' : 'Play starts at the red note.'} Repeated notes use their first occurrence. </span> : null}
+      {controller.pending ? <span>{busy ? 'Next Play starts at the outlined note.' : 'Play starts at the selected note.'} Repeated notes use their first occurrence. </span> : null}
       {busy && deferred && <p role="status">Note following wasn’t ready when this playback started. Press Play again to retry note following.</p>}
       {controller.notice && <p role="status">{controller.notice}</p>}
     </div>

@@ -867,7 +867,7 @@
   .viewer-controls .follow-icon { display:none; width:1.3rem; height:1.3rem; }
 }
 @media screen and (max-width:420px) {
-  .viewer-controls.viewer-controls--with-follow:has(.shuffle-toggle) { grid-template-columns:3.5rem minmax(0,1fr) 2.75rem 2.75rem 2.75rem; column-gap:.3rem; }
+  .viewer-controls.viewer-controls--with-follow:has(.shuffle-toggle) { grid-template-columns:max(3.5rem,2.5em) minmax(0,1fr) 2.75rem 2.75rem 2.75rem; column-gap:.3rem; }
   .viewer-controls:has(.shuffle-toggle) .follow-toggle { min-width:2.75rem; display:grid; place-items:center; }
   .viewer-controls:has(.shuffle-toggle) .follow-icon { display:block; }
   .viewer-controls:has(.shuffle-toggle) .follow-label { display:none; }
@@ -882,4 +882,16 @@
   }
   [data-interface-theme="hymnal"][data-desktop-menu] input[type="range"] { accent-color: var(--accent-ink); }
   [data-interface-theme="hymnal"][data-desktop-menu] #tempo { min-height:2.75rem; }
+}
+/* Preserve visible state when system palettes suppress custom backgrounds. */
+@media screen and (forced-colors: active) {
+  .viewer-drawer-tabs button[aria-current=page],
+  .library-navigation button[aria-current=page] {
+    text-decoration: underline;
+    text-underline-offset: .2em;
+  }
+  [data-interface-theme="hymnal"] .score-canvas :is(.playback-sounding-head, .playback-start-head) { fill: Highlight !important; forced-color-adjust: none; }
+  [data-interface-theme="hymnal"] .score-canvas .playback-next-head { stroke: Highlight !important; forced-color-adjust: none; }
+  [data-interface-theme="hymnal"] .score-canvas .playback-start-marker { fill: Highlight; forced-color-adjust: none; }
+  [data-interface-theme="hymnal"] .score-canvas .playback-selectable-head:focus-visible { outline-color: CanvasText; }
 }

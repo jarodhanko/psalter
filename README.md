@@ -42,6 +42,12 @@ The included hymn editions retain their original ABC, source attribution, licens
 
 Parts follow the selected edition: independent voices, chordal staves, or a melody with chord symbols. The app does not invent four SATB parts or synthesize an unprinted chord-symbol accompaniment. Most editions carry source-specific U.S. public-domain assertions; OpenPsalm arrangements require CC BY 4.0 attribution. This is not blanket worldwide clearance. “I Have Decided to Follow Jesus” remains excluded pending exact-edition rights evidence, as do other originally held or excluded catalog entries.
 
+## Online-only collection groundwork
+
+The source tree contains inactive, reusable edition-status helpers for separately reviewed online-only collections. They require a caller-supplied HTTPS status endpoint and an independently vetted list of edition/setting/source identities. A missing, malformed, expired or unreachable status fails closed; the session helper stops on offline or hidden state.
+
+No extra collections or hosted catalog are bundled here, no runtime route consumes these helpers, and the existing local library does not read any remote status. Forks must supply their own independently cleared and reviewed content, endpoint and integration before enabling an online collection. The direct URL of previously distributed content cannot be recalled by these helpers. The [hosted feature guide](https://oldpsalter.com/about.html#features) describes the separately maintained website.
+
 ## Playback balance
 
 In Score settings, **Emphasize soprano** softens the other selected parts while soprano remains selected. It is available only for four separately identified soprano, alto, tenor, and bass parts. The original mix is the default; solo parts and selections without soprano keep their original level. Changing the option stops current playback; press Play to hear the new mix.

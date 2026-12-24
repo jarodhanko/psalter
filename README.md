@@ -6,7 +6,7 @@ A responsive, installable, local-first React viewer for *The Psalter* (1912), se
 
 **Source-only checkout:** Audio binaries are not tracked. Run the explicit [audio preparation](docs/audio/setup.md) step before playback, offline installation or building a complete app. It fetches 442 hash-pinned upstream samples and reproduces three Db8 extensions locally.
 
-## Current release (0.4.77)
+## Current source release (0.4.77)
 
 See the [maintained feature guide](https://oldpsalter.com/about.html#features) and [plain-text reference](https://oldpsalter.com/llms.txt) for the deployed app. This source retains a separate reviewed corpus; the deployed site may contain more settings than this redistribution-safe edition. Settings groups display and playback controls, with a dedicated Shuffle shortcut and wide desktop library/lyrics panels. [Curated Topics](https://oldpsalter.com/topics/) adds reviewed thematic browsing and exclusive cross-book Shuffle; the source edition lists only its own admitted settings. This public source includes 66 source-qualified revised Psalter renderer records, including the previously qualified 65A; the hosted application has its own separately reviewed catalog and renderer coverage. App printing uses the new renderer when the exact paper layout is qualified, otherwise Standard.
 
@@ -46,7 +46,7 @@ Parts follow the selected edition: independent voices, chordal staves, or a melo
 
 The source tree contains inactive, reusable edition-status helpers for separately reviewed online-only collections. They require a caller-supplied HTTPS status endpoint and an independently vetted list of edition/setting/source identities. A missing, malformed, expired or unreachable status fails closed; the session helper stops on offline or hidden state.
 
-No extra collections or hosted catalog are bundled here, no runtime route consumes these helpers, and the existing local library does not read any remote status. Forks must supply their own independently cleared and reviewed content, endpoint and integration before enabling an online collection. The direct URL of previously distributed content cannot be recalled by these helpers. The [hosted feature guide](https://oldpsalter.com/about.html#features) describes the separately maintained website.
+The separately maintained hosted site also offers opt-in, online-only 1927 Psalter Hymnal and seasonal books. Those additional editions, their catalogs and active reader are not bundled here. No extra collections or hosted catalog are bundled here, no runtime route consumes these helpers, and the existing local library does not read any remote status. Forks must supply their own independently cleared and reviewed content, endpoint and integration before enabling an online collection. The direct URL of previously distributed content cannot be recalled by these helpers. The [hosted feature guide](https://oldpsalter.com/about.html#features) describes the separately maintained website.
 
 ## Playback balance
 

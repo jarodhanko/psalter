@@ -13,7 +13,7 @@ export function createMidiShuffleOutput(interrupt: (message: string) => void, te
   const changed = () => {
     if (port?.state === 'disconnected' || port?.connection === 'closed') disconnect();
   };
-  const background = () => interrupt('Shuffle stopped in the background.');
+  const background = () => interrupt('MIDI Shuffle stopped. Keep OldPsalter visible and the screen on.');
   const hide = () => { if (document.hidden) background(); };
   return {
     unlockMessage: 'Connect and choose a MIDI keyboard in Score settings, then try again.',

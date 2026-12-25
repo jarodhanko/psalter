@@ -22,6 +22,8 @@ export function BookShuffle({ book, tempo, stopShuffle, onShuffle, topic, clearT
   const [verses, setVerses] = useState<ShuffleVerses>(5);
   const [minutes, setMinutes] = useState(3);
   const [midi, setMidi] = useState(false);
+  const [keepAwake,setKeepAwake]=useState(()=>{try{return localStorage.getItem('psalter.midiShuffleAwake')==='true'}catch{return false}});
+  const [wakeMessage,setWakeMessage]=useState('');
   const [style, setStyle] = useState<ShuffleStyle>('written');
   const [status, setStatus] = useState(emptyShuffle);
   const [manualBusy, setManualBusy] = useState(manualPlayback);
@@ -50,6 +52,23 @@ export function BookShuffle({ book, tempo, stopShuffle, onShuffle, topic, clearT
     setUpdateBusy('shuffle', busy);
     return () => setUpdateBusy('shuffle', false);
   }, [busy]);
+  // Explicit foreground-only fallback for browser hardware MIDI. This does
+  // not defeat visibility/pagehide guards or ask the OS to run in background.
+  const wakeSupported=window.isSecureContext&&!!navigator.wakeLock?.request;
+  useLayoutEffect(()=>{
+    if(!busy||!midi||!keepAwake||!wakeSupported||document.visibilityState!=='visible')return;
+    let disposed=false,lock:WakeLockSentinel|undefined;
+    const release=(s:WakeLockSentinel)=>{try{if(!s.released)void s.release().catch(()=>{})}catch{/* Already unavailable. */}};
+    const leave=()=>{if(document.visibilityState!=='visible'){disposed=true;if(lock)release(lock)}};
+    document.addEventListener('visibilitychange',leave);
+    setWakeMessage('Requesting screen wake lock.');
+    void(async()=>{try{const acquired=await navigator.wakeLock.request('screen');
+      if(disposed||document.visibilityState!=='visible'){release(acquired);return;}
+      lock=acquired;setWakeMessage('Screen stays awake while visible.');
+      acquired.addEventListener('release',()=>{if(!disposed)setWakeMessage('Screen wake lock ended. Keep the screen on manually.');},{once:true});
+    }catch{if(!disposed)setWakeMessage('Screen wake lock unavailable. Keep the screen on manually.');}})();
+    return()=>{disposed=true;document.removeEventListener('visibilitychange',leave);if(lock)release(lock)};
+  },[busy,midi,keepAwake,wakeSupported]);
   useLayoutEffect(() => () => runner.stop('Shuffle closed.'), [runner]);
   useLayoutEffect(() => { if (lastBook.current !== book) { lastBook.current = book; if (!activeTopic.current) runner.stop('Book changed.'); } }, [book,runner]);
   const notice = soundNotice && status.phase === 'playing' && <p role="status">{soundNotice}</p>;
@@ -71,6 +90,11 @@ export function BookShuffle({ book, tempo, stopShuffle, onShuffle, topic, clearT
       <label>Playback output <select aria-label="Shuffle playback output" value={midi ? 'midi' : 'piano'} disabled={busy} onChange={e => setMidi(e.currentTarget.value === 'midi')}>
         <option value="piano">Built-in piano</option><option value="midi">MIDI keyboard</option>
       </select></label>
+      {midi&&<div className="shuffle-wake">
+        <p>MIDI Shuffle needs this app visible and the screen unlocked. Locking or closing the screen stops MIDI playback.</p>
+        {wakeSupported&&<label><input type="checkbox" checked={keepAwake} disabled={busy} onChange={e=>{const awake=e.currentTarget.checked;setKeepAwake(awake);try{localStorage.setItem('psalter.midiShuffleAwake',String(awake))}catch{/* This session still works. */}}} /> Keep screen awake while shuffling</label>}
+        {keepAwake&&busy&&wakeSupported&&<p role="status">{wakeMessage}</p>}
+      </div>}
       <label>Piano style <select value={style} disabled={busy}
         onChange={e => setStyle(e.currentTarget.value as ShuffleStyle)}>
         <option value="written">As written</option>

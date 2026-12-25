@@ -54,7 +54,7 @@ assert.ok(!production.hosting.headers.some((rule) => rule.headers.some((entry) =
 
 const landingPages = [
   ['index.html', 'https://oldpsalter.com/', '1912 Psalter Online: Sheet Music & Part Playback | Old Psalter'],
-  ['public/about.html', 'https://oldpsalter.com/about.html', 'How to Use the 1912 Psalter Online | Old Psalter'],
+  ['public/about.html', 'https://oldpsalter.com/about.html', 'Psalm Singing Guide: The 1912 Psalter Online | Old Psalter'],
   ['public/psalter-index.html', 'https://oldpsalter.com/psalter-index.html', '1912 Psalter Index and Later Additions | Old Psalter'],
 ];
 for (const [path, canonical, title] of landingPages) {

@@ -2,7 +2,7 @@
 
 > Free interactive Psalter and Christian hymn sheet music: 1912 Psalter, partial Psalter 2025, Traditional Hymns and Traditional and Contemporary Hymns. Restricted settings show notices.
 
-Feature guide revision: 2026-12-25. The [canonical feature list](https://oldpsalter.com/about.html#features) is the maintained source of truth. See [Prepare a Psalm for singing](https://oldpsalter.com/about.html#singing) for a short practical workflow.
+Feature guide revision: 2026-12-25. The [canonical feature list](https://oldpsalter.com/about.html#features) is the maintained source of truth. See [Prepare a Psalm for singing](https://oldpsalter.com/about.html#singing) for a practical psalm singing workflow and linked Psalm 23 example.
 
 - [Guide and source notes](https://oldpsalter.com/about.html): All current features and limitations.
 - [Interactive score viewer](https://oldpsalter.com/): Search, sheet music, lyrics, parts, MIDI, shuffle, printing, ABC, and offline-installable viewer for the four core books; see the feature guide. Requires JavaScript.

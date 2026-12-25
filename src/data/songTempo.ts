@@ -12,6 +12,8 @@ const reviewed: Readonly<Record<string, readonly [bpm: number, source: string]>>
   'psalter141': [78, '2214410438aec43551de0a136b7d07e5581861dc3ba89a326b1652dabf6f91ae'], // quarter note
   // Publisher-performance and score-backed starts (conducted pulse).
   'psalter102': [60, '9a9c3c29dc7905a81c170d077c9d8ae9661625489353bb1364db0bff88453138'],
+  // CUTTING: source-verified half-note trial start.
+  'psalter298': [90, '7d8e692e22dfca656f339a6a231563bacdb88fbc66f0d224776ea7d92d954066'],
   'hymn-tt-supplemental-bringing-in-the-sheaves': [90, 'f9238fa3efb59de38a0a543c35d9d4b8f5d38e07a03af0d5d2179fb66de59384'],
   'hymn-final-tt-higher-ground': [90, '5578087fdb3f768d3b45109e1e42c8da70b6421477ac7d50432edda03959288c'],
   'hymn-final-htg-i-must-tell-jesus': [67, '17c44cc4a790dd46712f0f70f81ef25dfefa75f2ade73b855c286dec1ddb7faa'],

@@ -60,15 +60,30 @@ function ListEntry({ entry, index, list, props, announce }: {
     </button>
     {!resolved && <p className="collections-hint">This book or tune is unavailable. You can keep or remove it.</p>}
     <div className="collections-entry-actions">
-      <button type="button" aria-label={`Move ${title} up`} disabled={index === 0} onClick={() => {
+      <button type="button" aria-label={`Move ${title} up`} disabled={index === 0} onClick={event => {
+        const button = event.currentTarget;
+        const row = button.closest('li');
+        requestAnimationFrame(() => {
+          if (document.activeElement === document.body || (document.activeElement === button && button.disabled))
+            (button.disabled ? row?.querySelector<HTMLButtonElement>('button:not(:disabled)') : button)?.focus();
+        });
         dispatch({ type: 'list/move', id: list.id, entryId: entry.id, direction: -1 });
         announce(`${title} moved to position ${index}.`);
       }}>↑ Up</button>
-      <button type="button" aria-label={`Move ${title} down`} disabled={index === list.entries.length - 1} onClick={() => {
+      <button type="button" aria-label={`Move ${title} down`} disabled={index === list.entries.length - 1} onClick={event => {
+        const button = event.currentTarget;
+        const row = button.closest('li');
+        requestAnimationFrame(() => {
+          if (document.activeElement === document.body || (document.activeElement === button && button.disabled))
+            (button.disabled ? row?.querySelector<HTMLButtonElement>('button:not(:disabled)') : button)?.focus();
+        });
         dispatch({ type: 'list/move', id: list.id, entryId: entry.id, direction: 1 });
         announce(`${title} moved to position ${index + 2}.`);
       }}>↓ Down</button>
-      <button type="button" aria-label={`Remove ${title} from ${list.name}`} onClick={() => {
+      <button type="button" aria-label={`Remove ${title} from ${list.name}`} onClick={event => {
+        const row = event.currentTarget.closest('li');
+        const neighbor = row?.nextElementSibling ?? row?.previousElementSibling;
+        (neighbor?.querySelector<HTMLButtonElement>('button:not(:disabled)') ?? row?.closest('.collections-panel')?.querySelector<HTMLElement>('select'))?.focus();
         dispatch({ type: 'list/remove', id: list.id, entryId: entry.id });
         announce(`${title} removed from ${list.name}.`);
       }}>Remove</button>
@@ -100,10 +115,13 @@ function ListEditor({ list, props, announce }: { list: SavedSongList; props: Col
   const [deleting, setDeleting] = useState(false);
   const [manualShare, setManualShare] = useState('');
   const nameId = useId();
+  const renameButton = useRef<HTMLButtonElement>(null);
+  const deleteButton = useRef<HTMLButtonElement>(null);
   const unavailable = list.entries.some((entry) => !resolveSavedSong(entry.song, songbooks));
   const rename = (event: FormEvent) => {
     event.preventDefault();
     if (!name.trim()) return;
+    renameButton.current?.focus();
     dispatch({ type: 'list/rename', id: list.id, name: name.trim() });
     setRenaming(false);
     announce('List renamed.');
@@ -111,22 +129,22 @@ function ListEditor({ list, props, announce }: { list: SavedSongList; props: Col
 
   return <div className="collections-list-editor">
     <div className="collections-entry-actions">
-      <button type="button" onClick={() => { setName(list.name); setRenaming(!renaming); setDeleting(false); }}>Rename list</button>
-      <button type="button" onClick={() => { setDeleting(!deleting); setRenaming(false); }}>Delete list</button>
+      <button ref={renameButton} type="button" onClick={() => { setName(list.name); setRenaming(!renaming); setDeleting(false); }}>Rename list</button>
+      <button ref={deleteButton} type="button" onClick={() => { setDeleting(!deleting); setRenaming(false); }}>Delete list</button>
     </div>
     {renaming && <form className="collections-form" onSubmit={rename}>
       <label htmlFor={nameId}>Rename list to</label>
       <input id={nameId} value={name} maxLength={COLLECTION_LIMITS.name} required onChange={(event) => setName(event.target.value)} />
       <div className="collections-entry-actions">
         <button type="submit" disabled={!name.trim()}>Save name</button>
-        <button type="button" onClick={() => setRenaming(false)}>Cancel rename</button>
+        <button type="button" onClick={() => { renameButton.current?.focus(); setRenaming(false); }}>Cancel rename</button>
       </div>
     </form>}
     {deleting && <div className="collections-delete-confirmation">
       <p>Delete “{list.name}” and its {list.entries.length} saved song selections?</p>
       <div className="collections-entry-actions">
-        <button type="button" onClick={() => { dispatch({ type: 'list/delete', id: list.id }); announce(`Deleted ${list.name}.`); }}>Confirm delete</button>
-        <button type="button" onClick={() => setDeleting(false)}>Keep list</button>
+        <button type="button" onClick={event => { event.currentTarget.closest('.collections-panel')?.querySelector<HTMLInputElement>('input[id$="-new-list"]')?.focus(); dispatch({ type: 'list/delete', id: list.id }); announce(`Deleted ${list.name}.`); }}>Confirm delete</button>
+        <button type="button" onClick={() => { deleteButton.current?.focus(); setDeleting(false); }}>Keep list</button>
       </div>
     </div>}
     {list.entries.length >= COLLECTION_LIMITS.entries && <p className="collections-hint">This list has reached its {COLLECTION_LIMITS.entries}-song limit.</p>}
@@ -183,6 +201,7 @@ export function CollectionsPanel(props: CollectionsPanelProps) {
     if (add && !currentSelection) return;
     dispatch(add && currentSelection ? { type: 'list/create-with-entry', id: listId, name: newName.trim(), entryId: newCollectionId(), song: currentSelection } : { type: 'list/create', id: listId, name: newName.trim() });
     setSelectedListId(listId);
+    event.currentTarget.querySelector('input')?.focus();
     setNewName('');
     setAnnouncement(add ? 'List created and current song added.' : 'List created.');
   };
@@ -206,7 +225,7 @@ export function CollectionsPanel(props: CollectionsPanelProps) {
             <SongLabel selection={song} songbooks={songbooks} />
           </button>
           {!resolveSavedSong(song, songbooks) && <small>Book or tune unavailable</small>}
-          <button type="button" aria-label={`Remove ${song.title || song.number} from favorites`} onClick={() => dispatch({ type: 'favorite/remove', bookId: song.bookId, songId: song.songId })}>Remove</button>
+          <button type="button" aria-label={`Remove ${song.title || song.number} from favorites`} onClick={event => { event.currentTarget.closest('details')?.querySelector<HTMLElement>('summary')?.focus(); dispatch({ type: 'favorite/remove', bookId: song.bookId, songId: song.songId }); }}>Remove</button>
         </li>)}
       </ul> : <p className="collections-hint">Favorite a song to find it here.</p>}
     </details>
@@ -221,7 +240,7 @@ export function CollectionsPanel(props: CollectionsPanelProps) {
             {!resolveSavedSong(song, songbooks) && <small>Book or tune unavailable</small>}
           </li>)}
         </ol>
-        <button type="button" onClick={() => { dispatch({ type: 'recent/clear' }); setAnnouncement('Recent songs cleared.'); }}>Clear recent songs</button>
+        <button type="button" onClick={event => { event.currentTarget.closest('details')?.querySelector<HTMLElement>('summary')?.focus(); dispatch({ type: 'recent/clear' }); setAnnouncement('Recent songs cleared.'); }}>Clear recent songs</button>
       </> : <p className="collections-hint">The last {COLLECTION_LIMITS.recent} songs you open will appear here.</p>}
     </details>
     </>}

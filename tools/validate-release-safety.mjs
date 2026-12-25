@@ -1,10 +1,14 @@
 import { spawnSync } from 'node:child_process';
+import { readFile } from 'node:fs/promises';
+import { validateScoreSettingsGlyphs, validateInterfaceGlyphs } from './validate-score-settings-glyphs.mjs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readPsalterRecordingPolicy } from './psalter-recording-policy.mjs';
 import { readHymnRecordingPolicy } from './hymn-recording-policy.mjs';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
+validateScoreSettingsGlyphs(await readFile(resolve(root, 'src/features/viewer/ScoreSettingsControls.tsx'), 'utf8'));
+validateInterfaceGlyphs(await readFile(resolve(root, 'src/features/viewer/ScoreViewer.tsx'), 'utf8'));
 // Check identities and qualifications before release, independently of emitted
 // build coverage. The existing Psalter pair pin remains a separate policy.
 await readPsalterRecordingPolicy(root);

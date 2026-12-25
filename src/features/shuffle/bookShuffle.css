@@ -11,3 +11,10 @@
 body:has(.viewer-drawer-backdrop:not([hidden]) [aria-modal="true"]) > .book-shuffle-bar { display: none; }
 body:has(.viewer-drawer-backdrop:not([hidden]) [data-drawer-section="settings"]:not([hidden]) .shuffle-settings[open]) > .book-shuffle-bar { display: none; }
 @media print { .book-shuffle, .book-shuffle-bar { display: none; } }
+
+body > .book-shuffle-bar[data-interface-theme] { color: var(--sheet-ink); background: var(--cover); border-color: var(--rule); font: 600 .88rem/1.4 system-ui,sans-serif; }
+.shuffle-controls button { min-height: 2.75rem; padding: .35rem .65rem; font: 650 .88rem/1.25 system-ui,sans-serif; border-radius: .4rem; border: 1px solid var(--rule,var(--line)); color: var(--accent-ink,var(--forest)); background: var(--cover,var(--paper)); }
+.shuffle-controls button:last-child { background: var(--binding); color: #fff7e8; border-color: var(--accent-ink); }
+.shuffle-controls button:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; box-shadow: none; }
+@media (hover:hover) { .shuffle-controls button:not(:disabled):hover { box-shadow: inset 0 0 0 1px currentColor; } }
+@media screen and (prefers-color-scheme: dark) { .book-shuffle-bar { color-scheme: dark; } }

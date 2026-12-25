@@ -100,7 +100,7 @@ export function BookShuffle({ book, tempo, stopShuffle, onShuffle, topic, clearT
       {notice}
       <p role="status">{busy ? line : manualBusy ? 'Stop playback to shuffle.' : history || (!available ? topic ? 'No playable settings in these topics.' : 'No playable songs in this book.' : '')}</p>
     </section>
-    {busy && createPortal(<aside className="book-shuffle-bar" aria-label="Shuffle now playing">
+    {busy && createPortal(<aside className="book-shuffle-bar" data-interface-theme="hymnal" aria-label="Shuffle now playing">
       <p role="status">{line}</p>{notice}{controls}
     </aside>, document.body)}
   </>;

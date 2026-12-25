@@ -2,10 +2,11 @@
 
 > Free interactive Psalter and Christian hymn sheet music: 1912 Psalter, partial Psalter 2025, Traditional Hymns and Traditional and Contemporary Hymns. Restricted settings show notices.
 
-Feature guide revision: 2026-12-24. The [canonical feature list](https://oldpsalter.com/about.html#features) is the maintained source of truth. See [Prepare a Psalm for singing](https://oldpsalter.com/about.html#singing) for a short practical workflow.
+Feature guide revision: 2026-12-25. The [canonical feature list](https://oldpsalter.com/about.html#features) is the maintained source of truth. See [Prepare a Psalm for singing](https://oldpsalter.com/about.html#singing) for a short practical workflow.
 
 - [Guide and source notes](https://oldpsalter.com/about.html): All current features and limitations.
-- [Interactive score viewer](https://oldpsalter.com/): Search, sheet music, lyrics, parts, MIDI, shuffle, printing, ABC, and offline-installable viewer; see the feature guide. Requires JavaScript.
+- [Interactive score viewer](https://oldpsalter.com/): Search, sheet music, lyrics, parts, MIDI, shuffle, printing, ABC, and offline-installable viewer for the four core books; see the feature guide. Requires JavaScript.
+- On the hosted site, the 1927 Psalter Hymnal and Christmas, Easter and Thanksgiving collections open from their own Library → Books covers in the same score viewer as the core books. These require an internet connection; they are not included in the public source build.
 - [Glasses lyrics presenter](https://oldpsalter.com/glasses/): 600×600 keyboard/Select and text search; four book catalogs (source-only edition has separate admitted corpus), manual reading, optional 1912 audio tested in desktop browser only. Physical-glasses audio is unverified; offline operation is unsupported.
 - [Curated Topics](https://oldpsalter.com/topics/): Plain HTML reviewed themes across available books, with original setting links. Library → Topics also filters, sorts and shuffles the chosen group. Public source lists only its admitted settings.
 - [1912 Psalter number index](https://oldpsalter.com/psalter-index.html): Plain HTML selection pages for 1–434; later additions 435–450 separately link to the viewer.

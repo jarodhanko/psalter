@@ -297,6 +297,10 @@
     --rule: #796857;
     background: #27231f;
   }
+  /* The wide reading pane is a sibling of the drawer, not its descendant. */
+  .desktop-reading .viewer-drawer-tabs button:not([aria-current]) { color: var(--sheet-ink); }
+  .desktop-reading .viewer-drawer-tabs button:not([aria-current]):hover { background: #503b36; }
+  .desktop-reading .viewer-drawer-tabs button:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 1px; }
   /* Dark binding and end matter surround a dim, ink-on-paper score. Keep
      colors on the canvas, not every SVG path: noteheads and rests share
      these glyphs with playing, selected and transparent hit targets. */
